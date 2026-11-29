@@ -1,0 +1,38 @@
+HDE-EPIC043 acceptance-map viability
+schema_version=epic_acceptance_map_viability.v1
+epic_id=HDE-EPIC043
+acceptance_map=docs/acceptance_map_epic043.json
+acceptance_map_sha256=9c1a9d5e01977ea655cb4df91c2079fd5e2a182253ac34aa0681e8b8462959cd
+candidate_source=audit/EPIC-043_close_candidate_source.json
+candidate_source_sha256=e6939cb136f468a926c606ac3b1f4b32c8b64313c90c3179a9886e3cbeb51ffc
+qa_step_logs_manifest=audit/qa/hde-epic043/qa_step_logs_manifest.json
+qa_step_logs_manifest_sha256=8a874dfe4da3b267c531667c7e7aea9d22c6d3a530d3cd307bd1acb7414575bc
+acceptance_claims_mode=exact_source_requirement_rows_no_token_roster
+token_roster=none
+requirement_ids=R-01,R-02,R-03,R-04,R-05,R-06,R-07,R-08,R-10,R-11,R-12,R-13,R-14,R-15,R-16,R-17
+criterion:R-01 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-owner-tests-at-t
+criterion:R-02 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-owner-tests-at-t
+criterion:R-03 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-owner-tests-at-t
+criterion:R-04 viability=PASS result=MET evidence_bindings=4 passing_checks=qa-03-owner-tests-at-t,qa-09-deployed-reader-syn,qa-10-live-compat-cli
+criterion:R-05 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-owner-tests-at-t
+criterion:R-06 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-owner-tests-at-t
+criterion:R-07 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-owner-tests-at-t
+criterion:R-08 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-04-cut-record-and-index,qa-05-release-identity-and-guard
+criterion:R-10 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-owner-tests-at-t
+criterion:R-11 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-owner-tests-at-t
+criterion:R-12 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-03-owner-tests-at-t,qa-04-cut-record-and-index
+criterion:R-13 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-owner-tests-at-t
+criterion:R-14 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-03-owner-tests-at-t,qa-04-cut-record-and-index
+criterion:R-15 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-03-owner-tests-at-t,qa-05-release-identity-and-guard
+criterion:R-16 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-07-deployed-identity,qa-08-deployed-commit
+criterion:R-17 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-owner-tests-at-t
+requirement_coverage=16/16
+summary:PASS
+nonclaim:epic_closeout_claimed=false
+nonclaim:ops_completion_claimed=false
+nonclaim:pf09_status_movement_claimed=false
+nonclaim:pf_canon_drainage_claimed=false
+nonclaim:public_reader_scope_claimed=false
+nonclaim:public_route_or_flag_expansion_claimed=false
+nonclaim:qa_pass_claimed=false
+nonclaim:runtime_conformance_claimed=false
