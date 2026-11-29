@@ -1,0 +1,157 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-04-cut-record-and-index","check_name":"The cut record verifies and the Epic's records are indexed","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["python3","-I","-c","import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"],["python3","-I","-c","import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"],["python","tools/evidence/generate_hde_epic043_cut_record.py","--check"],["bash","-c","python3 -I \"$1\" paths17 \"$2\" | tee \"$3\"","_","/tmp/hde-epic043-qa/tool/qa_helper.py","/tmp/hde-epic043-qa/state/discovery.txt","/tmp/hde-epic043-qa/checks/qa-04-cut-record-and-index/req/paths17.lst"],["python3","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","index","/tmp/hde-epic043-qa/checks/qa-04-cut-record-and-index/req/paths17.lst"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1 CHECK 4; QA-90 task collection v1.0 task T04 attempt 1; normalizations: N-1, N-7, N-8","evidence_artifacts":["audit/qa/hde-epic043/checks/qa-04-cut-record-and-index/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF12-Canon-HDE-Schemas-and-Artifacts","PF19-Canon-Glow-QA-Guide"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-11-29T08:36:46Z"}
+=== CONTEXT ===
+check: qa-04-cut-record-and-index; task: T04; attempt: 1
+task collection: docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs), version 1.0
+plan: docs/ephemeral/HDE-EPIC043-QA-50-qa-plan-v1.1.md (blob 1e1ece5a6da1270f824804fbfb7740e1e1130a14); review: docs/ephemeral/HDE-EPIC043-QA-70-qa-plan-review-v1.1.md (blob 3cd6de88a67881cc59eee641c4e9e329f8aed96d); audit: docs/ephemeral/HDE-EPIC043-QA-50-qa-audit-v1.0.md (blob fe369c439cd98dd5472e7b7713f461d1e94b6efc)
+T: 18deeb4d30fc2a955da491de72b86bc691b31b44; tree: 427fbbc94a77d3c368b69d31f570c771b16ff105
+environment class: E-L; venue: Local Codex shell on the Product Owner workspace host; executor: Codex, directed by Nathan
+rails: SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev; pins: LC_ALL=C LANG=C TZ=UTC
+start: 2026-11-29T08:28:59Z
+end: 2026-11-29T08:36:45Z
+=== READINESS ===
+--- command 1 ---
+argv: ["git", "rev-parse", "HEAD"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:28:59Z end: 2026-11-29T08:28:59Z exit: 0
+stdout: 41 bytes sha256 b331d895fdffa086fbb8d998a3949581a203e5e6f8eb695f2d90dfeca320ee33
+18deeb4d30fc2a955da491de72b86bc691b31b44
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 2 ---
+argv: ["git", "rev-parse", "--is-shallow-repository"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:28:59Z end: 2026-11-29T08:28:59Z exit: 0
+stdout: 6 bytes sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 3 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:28:59Z end: 2026-11-29T08:28:59Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 4 ---
+argv: ["python", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:29:00Z end: 2026-11-29T08:29:00Z exit: 0
+stdout: 15 bytes sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 5 ---
+argv: ["python", "-m", "pytest", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:29:00Z end: 2026-11-29T08:29:00Z exit: 0
+stdout: 13 bytes sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 6 ---
+argv: ["python", "-c", "import engine; print(engine.__file__)"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:29:00Z end: 2026-11-29T08:29:00Z exit: 0
+stdout: 45 bytes sha256 a2fe4ef94b2438a89e69bc798037a3922520da3f09b9e47b606866eb40f3b3c0
+/tmp/hde-epic043-qa/clone/engine/__init__.py
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 7 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:29:00Z end: 2026-11-29T08:29:00Z exit: 0
+stdout: 97 bytes sha256 eda73dd3757d35e942f53b0d6ccf2f8a82a9958543f733d41fdc3969bd357a63
+HD_API_KEY=UNSET GEO_API_KEY=UNSET HD_API_BASE_URL=UNSET HDAPI_BASE_URL=UNSET DATABASE_URL=UNSET
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 8 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:29:00Z end: 2026-11-29T08:29:00Z exit: 0
+stdout: 89 bytes sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== COMMANDS ===
+--- command 9 ---
+argv: ["python", "tools/evidence/generate_hde_epic043_cut_record.py", "--check"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:29:00Z end: 2026-11-29T08:36:30Z exit: 0
+stdout: 23 bytes sha256 b747988c4604d662246c808245a1faf8c46fabff640904ae582fc55bfd2aef8c
+v2 cut record check ok
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 10 ---
+argv: ["bash", "-c", "python3 -I \"$1\" paths17 \"$2\" | tee \"$3\"", "_", "/tmp/hde-epic043-qa/tool/qa_helper.py", "/tmp/hde-epic043-qa/state/discovery.txt", "/tmp/hde-epic043-qa/checks/qa-04-cut-record-and-index/req/paths17.lst"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:30Z end: 2026-11-29T08:36:30Z exit: 0
+stdout: 984 bytes sha256 15d68cc82ff4ac2ba740bc4042f7d43e6351bc18b4cf6998dae9e16115d90b46
+audit/qa/hde-epic043/pr-10/v2_cut_record.txt
+audit/qa/hde-epic043/pr-11/v2_bundle_evidence.txt
+audit/qa/hde-epic043/pr-12/v2_integration_evidence.txt
+audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt
+audit/qa/hde-epic043/pr-14/ferm009_observation_report.txt
+audit/ops/hde-epic043/wu-ops-01/smoke/body_get.json
+audit/ops/hde-epic043/wu-ops-01/smoke/body_get.sha256
+audit/ops/hde-epic043/wu-ops-01/smoke/cond_if_modified_since_headers.txt
+audit/ops/hde-epic043/wu-ops-01/smoke/cond_if_none_match_headers.txt
+audit/ops/hde-epic043/wu-ops-01/smoke/db_posture_spot_check.json
+audit/ops/hde-epic043/wu-ops-01/smoke/env_pins.txt
+audit/ops/hde-epic043/wu-ops-01/smoke/headers_get.txt
+audit/ops/hde-epic043/wu-ops-01/smoke/headers_head.txt
+audit/ops/hde-epic043/wu-ops-01/smoke/provenance_note.md
+audit/ops/hde-epic043/wu-ops-01/smoke/reader_refusal_get.txt
+audit/ops/hde-epic043/wu-ops-01/smoke/retained_path_manifest.json
+audit/ops/hde-epic043/wu-ops-01/smoke/success_writers_errors.txt
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 11 ---
+argv: ["python3", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "index", "/tmp/hde-epic043-qa/checks/qa-04-cut-record-and-index/req/paths17.lst"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:30Z end: 2026-11-29T08:36:30Z exit: 0
+stdout: 8603 bytes sha256 12e881b725ccacb0ec15446815463a8acd9dc58e11cf39fd735fa53e44dfed16
+{"file_present": true, "file_sha256": "122ca1df07776f01829f02d1c1c7a9523212cea49711643be0bedcaeb1875bba", "file_size": 17126, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "122ca1df07776f01829f02d1c1c7a9523212cea49711643be0bedcaeb1875bba", "mirror_size_bytes": 17126, "path": "audit/qa/hde-epic043/pr-10/v2_cut_record.txt", "proof_anchor": "audit/qa/hde-epic043/pr-10/v2_cut_record.txt.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "8a99a1da3ee677104118a40a5950127c0fc3eefa8d00d48e5004ebc8875e1baa", "file_size": 4987, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "8a99a1da3ee677104118a40a5950127c0fc3eefa8d00d48e5004ebc8875e1baa", "mirror_size_bytes": 4987, "path": "audit/qa/hde-epic043/pr-11/v2_bundle_evidence.txt", "proof_anchor": "audit/qa/hde-epic043/pr-11/v2_bundle_evidence.txt.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "162b0c62eb6b0d4c06f8e538fb95e1752785048d02d6eec795c08b08923acb83", "file_size": 24192, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "162b0c62eb6b0d4c06f8e538fb95e1752785048d02d6eec795c08b08923acb83", "mirror_size_bytes": 24192, "path": "audit/qa/hde-epic043/pr-12/v2_integration_evidence.txt", "proof_anchor": "audit/qa/hde-epic043/pr-12/v2_integration_evidence.txt.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "5902c3ee325ab0061b4d4e85cc20cb9f7340391522a5be39fe1c28fd3bf6b399", "file_size": 38687, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "5902c3ee325ab0061b4d4e85cc20cb9f7340391522a5be39fe1c28fd3bf6b399", "mirror_size_bytes": 38687, "path": "audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt", "proof_anchor": "audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "e96b706844ff7b09296a64cbfb9fde8f06bb1ea97a73476d0356b1e7ad56a442", "file_size": 15807, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "e96b706844ff7b09296a64cbfb9fde8f06bb1ea97a73476d0356b1e7ad56a442", "mirror_size_bytes": 15807, "path": "audit/qa/hde-epic043/pr-14/ferm009_observation_report.txt", "proof_anchor": "audit/qa/hde-epic043/pr-14/ferm009_observation_report.txt.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "a0ba94deb91e74eafbc699137827e61935a5e5bc31a27b68164b6501defe4f14", "file_size": 347, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "a0ba94deb91e74eafbc699137827e61935a5e5bc31a27b68164b6501defe4f14", "mirror_size_bytes": 347, "path": "audit/ops/hde-epic043/wu-ops-01/smoke/body_get.json", "proof_anchor": "audit/ops/hde-epic043/wu-ops-01/smoke/body_get.json.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "3dc6e5997328b8e4feaf0fc5b145941091c247ab3372b4db7b88239339d19e8c", "file_size": 65, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "3dc6e5997328b8e4feaf0fc5b145941091c247ab3372b4db7b88239339d19e8c", "mirror_size_bytes": 65, "path": "audit/ops/hde-epic043/wu-ops-01/smoke/body_get.sha256", "proof_anchor": "audit/ops/hde-epic043/wu-ops-01/smoke/body_get.sha256.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "59eeefdceeabe97b75b7994e73449d2a62003ead6986c89d7af3f0053fbfb6c3", "file_size": 296, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "59eeefdceeabe97b75b7994e73449d2a62003ead6986c89d7af3f0053fbfb6c3", "mirror_size_bytes": 296, "path": "audit/ops/hde-epic043/wu-ops-01/smoke/cond_if_modified_since_headers.txt", "proof_anchor": "audit/ops/hde-epic043/wu-ops-01/smoke/cond_if_modified_since_headers.txt.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "158c65e7354d3ddaa1b3ae339172d850d22b999fcf1ad5628d34ede3d9c3ae67", "file_size": 292, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "158c65e7354d3ddaa1b3ae339172d850d22b999fcf1ad5628d34ede3d9c3ae67", "mirror_size_bytes": 292, "path": "audit/ops/hde-epic043/wu-ops-01/smoke/cond_if_none_match_headers.txt", "proof_anchor": "audit/ops/hde-epic043/wu-ops-01/smoke/cond_if_none_match_headers.txt.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "c462a1e1c42863da62975007d91a5f78d2b3ecd72fe100b9aae7c4528098ab81", "file_size": 1987, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "c462a1e1c42863da62975007d91a5f78d2b3ecd72fe100b9aae7c4528098ab81", "mirror_size_bytes": 1987, "path": "audit/ops/hde-epic043/wu-ops-01/smoke/db_posture_spot_check.json", "proof_anchor": "audit/ops/hde-epic043/wu-ops-01/smoke/db_posture_spot_check.json.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "f94e54864c64db077a271972c1285ac82009ab565124ca01b964e9ab21e19354", "file_size": 239, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "f94e54864c64db077a271972c1285ac82009ab565124ca01b964e9ab21e19354", "mirror_size_bytes": 239, "path": "audit/ops/hde-epic043/wu-ops-01/smoke/env_pins.txt", "proof_anchor": "audit/ops/hde-epic043/wu-ops-01/smoke/env_pins.txt.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "cba801a51e56aff3d131c4153fa3a42382b41c741e1c2013733bd323aa39a01b", "file_size": 262, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "cba801a51e56aff3d131c4153fa3a42382b41c741e1c2013733bd323aa39a01b", "mirror_size_bytes": 262, "path": "audit/ops/hde-epic043/wu-ops-01/smoke/headers_get.txt", "proof_anchor": "audit/ops/hde-epic043/wu-ops-01/smoke/headers_get.txt.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "ec5ef36167d78bbdf20594ba1a9e28902a3fb11eccec4dfae68dc69a0b9cde17", "file_size": 261, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "ec5ef36167d78bbdf20594ba1a9e28902a3fb11eccec4dfae68dc69a0b9cde17", "mirror_size_bytes": 261, "path": "audit/ops/hde-epic043/wu-ops-01/smoke/headers_head.txt", "proof_anchor": "audit/ops/hde-epic043/wu-ops-01/smoke/headers_head.txt.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "2e1aa74e16ab9a70e1b0ebb57b2106314ccab4e09765eab9d66394a95cdc2d3d", "file_size": 1955, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "2e1aa74e16ab9a70e1b0ebb57b2106314ccab4e09765eab9d66394a95cdc2d3d", "mirror_size_bytes": 1955, "path": "audit/ops/hde-epic043/wu-ops-01/smoke/provenance_note.md", "proof_anchor": "audit/ops/hde-epic043/wu-ops-01/smoke/provenance_note.md.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "a6528b03b05878c9208269edbf6ba9c6f2b70171b667005dda1972fe481ce1b6", "file_size": 247, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "a6528b03b05878c9208269edbf6ba9c6f2b70171b667005dda1972fe481ce1b6", "mirror_size_bytes": 247, "path": "audit/ops/hde-epic043/wu-ops-01/smoke/reader_refusal_get.txt", "proof_anchor": "audit/ops/hde-epic043/wu-ops-01/smoke/reader_refusal_get.txt.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "dd8d9385f68261793a6db2cbcfdab6ee6ccf2df6c3c766f407c0a41cdd2dd6fc", "file_size": 5240, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "dd8d9385f68261793a6db2cbcfdab6ee6ccf2df6c3c766f407c0a41cdd2dd6fc", "mirror_size_bytes": 5240, "path": "audit/ops/hde-epic043/wu-ops-01/smoke/retained_path_manifest.json", "proof_anchor": "audit/ops/hde-epic043/wu-ops-01/smoke/retained_path_manifest.json.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+{"file_present": true, "file_sha256": "891bd24abaef3363f6698c7452485b4e2703b221e1afee5ecbcb3efb1c1ed801", "file_size": 436, "index_entries": 1, "mirror_rows": 1, "mirror_sha256": "891bd24abaef3363f6698c7452485b4e2703b221e1afee5ecbcb3efb1c1ed801", "mirror_size_bytes": 436, "path": "audit/ops/hde-epic043/wu-ops-01/smoke/success_writers_errors.txt", "proof_anchor": "audit/ops/hde-epic043/wu-ops-01/smoke/success_writers_errors.txt.path_proof.txt", "proof_anchor_exists": true, "sha256_equal": true, "size_equal": true}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 12 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:30Z end: 2026-11-29T08:36:30Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== PREDICATES ===
+P1 Rule A R1–R8: holds, commands 1–8.
+P2 AC-08-r: check mode exit 0 and v2 cut record check ok with empty stderr, command 9.
+P3 AC-12-i and AC-14-i: all 17 unique declared paths resolve. Matching Index/Mirror coverage, file hash and size, and proof anchors, commands 10–11.
+P4 E-L stayed clean, command 12.
+=== NOTES ===
+N-1, N-7, N-8. The Index/Mirror read covers the pre-existing PR and Ops evidence, including 12 smoke files, and decides no publication state of this QA run.

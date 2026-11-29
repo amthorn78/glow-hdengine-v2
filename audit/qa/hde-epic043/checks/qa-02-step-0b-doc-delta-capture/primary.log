@@ -1,0 +1,212 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-02-step-0b-doc-delta-capture","check_name":"Step-0B Doc Delta Capture","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["python3","-I","-c","import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"],["python3","-I","-c","import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"],["bash","-c","for p in audit/qa/hde-epic043/00_meta/doc_deltas.md audit/docdeltas/hde-epic043_doc_deltas.md; do ls -l \"$p\"; printf \"exit=%s\\n\" \"$?\"; done"],["bash","-c","cd \"$1\" && for p in audit/qa/hde-epic043/00_meta/doc_deltas.md audit/docdeltas/hde-epic043_doc_deltas.md; do ls -l \"$p\"; printf \"exit=%s\\n\" \"$?\"; done","_","/tmp/hde-epic043-qa/evidence"],["bash","-c","grep -c \"audit/qa/hde-epic043/checks/\" tools/evidence/update_evidence_index.py | tee \"$1/writer_count.txt\"; printf \"exit=%s\\n\" \"${PIPESTATUS[0]}\"","_","/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/req"],["bash","-c","head -1 ci/checks/check_release_identity.sh ci/checks/check_mirror_schema.sh | tee \"$1/heads.txt\"","_","/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/req"],["bash","-c","grep -c magic10_v2 ARCHITECTURE.md | tee \"$1/arch_count.txt\"; printf \"exit=%s\\n\" \"${PIPESTATUS[0]}\"","_","/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/req"],["bash","-c","grep -n \"\\\"schema\\\": \\\"v1\\\"\" engine/http/compat_handler.py | tee \"$1/probe_schema.txt\"; printf \"exit=%s\\n\" \"${PIPESTATUS[0]}\"","_","/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/req"],["python3","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","deltas","/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/req","/tmp/hde-epic043-qa/state/qa01_drift.txt","/tmp/hde-epic043-qa/state/blockers.txt","/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/doc_deltas.md"],["python3","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","deltas","/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/req","/tmp/hde-epic043-qa/state/qa01_drift.txt","/tmp/hde-epic043-qa/state/blockers.txt","/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/doc_deltas.md"]],"command_provenance":"QA Plan v1.1 CHECK 2; QA-90 task collection v1.0 task T02 attempt 1; normalizations: N-1, N-7, N-8, N-12","evidence_artifacts":["audit/qa/hde-epic043/checks/qa-02-step-0b-doc-delta-capture/primary.log","audit/qa/hde-epic043/00_meta/doc_deltas.md"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF27-Canon-Plan-Templates","PF06-Canon-Change-Process-Guide"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-11-29T08:27:22Z"}
+=== CONTEXT ===
+check: qa-02-step-0b-doc-delta-capture; task: T02; attempt: 1
+task collection: docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs), version 1.0
+plan: docs/ephemeral/HDE-EPIC043-QA-50-qa-plan-v1.1.md (blob 1e1ece5a6da1270f824804fbfb7740e1e1130a14); review: docs/ephemeral/HDE-EPIC043-QA-70-qa-plan-review-v1.1.md (blob 3cd6de88a67881cc59eee641c4e9e329f8aed96d); audit: docs/ephemeral/HDE-EPIC043-QA-50-qa-audit-v1.0.md (blob fe369c439cd98dd5472e7b7713f461d1e94b6efc)
+T: 18deeb4d30fc2a955da491de72b86bc691b31b44; tree: 427fbbc94a77d3c368b69d31f570c771b16ff105
+environment class: E-L for the reads; E-E for the recording; venue: Local Codex shell on the Product Owner workspace host; executor: Codex, directed by Nathan
+rails: SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev; pins: LC_ALL=C LANG=C TZ=UTC
+start: 2026-11-29T08:26:46Z
+end: 2026-11-29T08:27:21Z
+=== READINESS ===
+--- command 1 ---
+argv: ["git", "rev-parse", "HEAD"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:46Z end: 2026-11-29T08:26:46Z exit: 0
+stdout: 41 bytes sha256 b331d895fdffa086fbb8d998a3949581a203e5e6f8eb695f2d90dfeca320ee33
+18deeb4d30fc2a955da491de72b86bc691b31b44
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 2 ---
+argv: ["git", "rev-parse", "--is-shallow-repository"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:47Z end: 2026-11-29T08:26:47Z exit: 0
+stdout: 6 bytes sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 3 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:47Z end: 2026-11-29T08:26:47Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 4 ---
+argv: ["python", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:47Z end: 2026-11-29T08:26:47Z exit: 0
+stdout: 15 bytes sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 5 ---
+argv: ["python", "-m", "pytest", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:47Z end: 2026-11-29T08:26:47Z exit: 0
+stdout: 13 bytes sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 6 ---
+argv: ["python", "-c", "import engine; print(engine.__file__)"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:47Z end: 2026-11-29T08:26:47Z exit: 0
+stdout: 45 bytes sha256 a2fe4ef94b2438a89e69bc798037a3922520da3f09b9e47b606866eb40f3b3c0
+/tmp/hde-epic043-qa/clone/engine/__init__.py
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 7 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:47Z end: 2026-11-29T08:26:47Z exit: 0
+stdout: 97 bytes sha256 eda73dd3757d35e942f53b0d6ccf2f8a82a9958543f733d41fdc3969bd357a63
+HD_API_KEY=UNSET GEO_API_KEY=UNSET HD_API_BASE_URL=UNSET HDAPI_BASE_URL=UNSET DATABASE_URL=UNSET
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 8 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:47Z end: 2026-11-29T08:26:47Z exit: 0
+stdout: 89 bytes sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== COMMANDS ===
+--- command 9 ---
+argv: ["bash", "-c", "for p in audit/qa/hde-epic043/00_meta/doc_deltas.md audit/docdeltas/hde-epic043_doc_deltas.md; do ls -l \"$p\"; printf \"exit=%s\\n\" \"$?\"; done"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:47Z end: 2026-11-29T08:26:47Z exit: 0
+stdout: 14 bytes sha256 c0d5c26996e89f353d9bc03c1e7dd3723330066e8ea268f57e228ee344a68dad
+exit=2
+exit=2
+--- end stdout ---
+stderr: 179 bytes sha256 65451c4332fd8046531e5dbf20c670cb0ddb16593a0f3f7a52e284370d1d1363
+ls: cannot access 'audit/qa/hde-epic043/00_meta/doc_deltas.md': No such file or directory
+ls: cannot access 'audit/docdeltas/hde-epic043_doc_deltas.md': No such file or directory
+--- end stderr ---
+--- command 10 ---
+argv: ["bash", "-c", "cd \"$1\" && for p in audit/qa/hde-epic043/00_meta/doc_deltas.md audit/docdeltas/hde-epic043_doc_deltas.md; do ls -l \"$p\"; printf \"exit=%s\\n\" \"$?\"; done", "_", "/tmp/hde-epic043-qa/evidence"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:48Z end: 2026-11-29T08:26:48Z exit: 0
+stdout: 14 bytes sha256 c0d5c26996e89f353d9bc03c1e7dd3723330066e8ea268f57e228ee344a68dad
+exit=2
+exit=2
+--- end stdout ---
+stderr: 179 bytes sha256 65451c4332fd8046531e5dbf20c670cb0ddb16593a0f3f7a52e284370d1d1363
+ls: cannot access 'audit/qa/hde-epic043/00_meta/doc_deltas.md': No such file or directory
+ls: cannot access 'audit/docdeltas/hde-epic043_doc_deltas.md': No such file or directory
+--- end stderr ---
+--- command 11 ---
+argv: ["bash", "-c", "grep -c \"audit/qa/hde-epic043/checks/\" tools/evidence/update_evidence_index.py | tee \"$1/writer_count.txt\"; printf \"exit=%s\\n\" \"${PIPESTATUS[0]}\"", "_", "/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:48Z end: 2026-11-29T08:26:48Z exit: 0
+stdout: 9 bytes sha256 76392a84bc0ad34357db66cf121d8e5d2afba5cae53b3881be6937d86b984c51
+0
+exit=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 12 ---
+argv: ["bash", "-c", "head -1 ci/checks/check_release_identity.sh ci/checks/check_mirror_schema.sh | tee \"$1/heads.txt\"", "_", "/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:48Z end: 2026-11-29T08:26:48Z exit: 0
+stdout: 132 bytes sha256 cb78b9e0b5e4906f41eb079040306f8fe1f3c4386b112bc60c8f8b78ab1bef32
+==> ci/checks/check_release_identity.sh <==
+#!/usr/bin/env python3
+
+==> ci/checks/check_mirror_schema.sh <==
+#!/usr/bin/env python3
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 13 ---
+argv: ["bash", "-c", "grep -c magic10_v2 ARCHITECTURE.md | tee \"$1/arch_count.txt\"; printf \"exit=%s\\n\" \"${PIPESTATUS[0]}\"", "_", "/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:48Z end: 2026-11-29T08:26:48Z exit: 0
+stdout: 9 bytes sha256 76392a84bc0ad34357db66cf121d8e5d2afba5cae53b3881be6937d86b984c51
+0
+exit=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 14 ---
+argv: ["bash", "-c", "grep -n \"\\\"schema\\\": \\\"v1\\\"\" engine/http/compat_handler.py | tee \"$1/probe_schema.txt\"; printf \"exit=%s\\n\" \"${PIPESTATUS[0]}\"", "_", "/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:48Z end: 2026-11-29T08:26:48Z exit: 0
+stdout: 51 bytes sha256 59a3a397fed6230b43b92720e694bcc8b7c47ba7a1a2c0ccd6bc870c1a42553b
+144:    body = {"ok": True, "schema": "v1"}
+exit=0
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 15 ---
+argv: ["python3", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "deltas", "/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/req", "/tmp/hde-epic043-qa/state/qa01_drift.txt", "/tmp/hde-epic043-qa/state/blockers.txt", "/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/doc_deltas.md"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:26:48Z end: 2026-11-29T08:26:48Z exit: 0
+stdout: 2687 bytes sha256 91126fd01d1ca93ccb0c971cce5f949a71e989087ba479e756b2ed97dfe06d65
+# HDE-EPIC043 doc deltas (Step-0B)
+
+## BLOCKERS
+
+none
+
+## CAVEATS
+
+- DELTA-001: the evidence writer holds no QA registration for HDE-EPIC043 (`tools/evidence/update_evidence_index.py` holds 0 lines naming `audit/qa/hde-epic043/checks/`). Target: the writer registration of QA Plan v1.1 section 9.1. Owner: the Product Owner (pub-01). CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-002: Implementation Plan section 5 names `bash ci/checks/check_release_identity.sh` and `bash ci/checks/check_mirror_schema.sh`, while both files start `#!/usr/bin/env python3` (RA-20261127-07; Guide section 17 item 3). Target: the Implementation Plan's command wording. Owner: the Product Owner. CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-003: `ARCHITECTURE.md` does not name `engine/magic10_v2` (RA-20261127-10). Target: `ARCHITECTURE.md`. Owner: the Product Owner or a later documentation unit. CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-004: the `GET /api/compat/v1` probe body names `"schema": "v1"` (`engine/http/compat_handler.py` line 144) while POST emits `magic10_compat_result.v2` (RA-20261127-22). Target: the probe label. Owner: the Product Owner. CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-005: canon describes the state before the cutover (RA-20261127-27; the Reality Audit's section 12.4 lists clause, line and repository evidence). Target: PF01, PF02, PF05, PF07, PF12, PF14, PF19, PF29 and PF09.3 to PF09.7. Owner: the Product Owner, at close. CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-006: PF10 addendum 2.20's correction is not drained into PF05 section 5.2.3 (RA-20261127-32). Target: PF05 section 5.2.3. Owner: the Product Owner. CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-007: the Doc-Delta content Implementation Plan section 8.1 assigns to close is owed at close by CL-05: the Audit's EC-02 to EC-13 paths, the v2 configuration path, the `band_edges.v2` tag, the v2 golden path, and the observation population path and pin. Target: HDE Schemas & Artifacts. Owner: CL-05's operator (CCR-E043-01). CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-008: Glow Infrastructure records the Railway project identifier as TBD and holds no service or environment identifier for the HD Engine, while qa-08's call needs all three (HDE Build Notes addendum 2.23 R-5 carries the observed values to the owner of Glow Infrastructure). Target: Glow Infrastructure sections 3.1 and 9. Owner: the Product Owner. CAVEAT; drives decision: No; a non-mandatory drain candidate.
+
+plan-against-execution drift from qa-01: none
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 16 ---
+argv: ["python3", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "deltas", "/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/req", "/tmp/hde-epic043-qa/state/qa01_drift.txt", "/tmp/hde-epic043-qa/state/blockers.txt", "/tmp/hde-epic043-qa/checks/qa-02-step-0b-doc-delta-capture/doc_deltas.md"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:27:21Z end: 2026-11-29T08:27:21Z exit: 0
+stdout: 2989 bytes sha256 75ae627e7cc6b66d9976b3ab18274b6410c1925022babf2803f64d3ed484bf71
+# HDE-EPIC043 doc deltas (Step-0B)
+
+## BLOCKERS
+
+- qa-07-deployed-identity and qa-09-deployed-reader-syn: task-specific EI-3 authorization pending.
+- qa-08-deployed-commit: EI-3 authorization and Railway identifiers pending.
+- qa-10-live-compat-cli and qa-11-live-vendor-functional: EI-2 vendor-client console and EI-3 task-specific authorization pending.
+
+## CAVEATS
+
+- DELTA-001: the evidence writer holds no QA registration for HDE-EPIC043 (`tools/evidence/update_evidence_index.py` holds 0 lines naming `audit/qa/hde-epic043/checks/`). Target: the writer registration of QA Plan v1.1 section 9.1. Owner: the Product Owner (pub-01). CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-002: Implementation Plan section 5 names `bash ci/checks/check_release_identity.sh` and `bash ci/checks/check_mirror_schema.sh`, while both files start `#!/usr/bin/env python3` (RA-20261127-07; Guide section 17 item 3). Target: the Implementation Plan's command wording. Owner: the Product Owner. CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-003: `ARCHITECTURE.md` does not name `engine/magic10_v2` (RA-20261127-10). Target: `ARCHITECTURE.md`. Owner: the Product Owner or a later documentation unit. CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-004: the `GET /api/compat/v1` probe body names `"schema": "v1"` (`engine/http/compat_handler.py` line 144) while POST emits `magic10_compat_result.v2` (RA-20261127-22). Target: the probe label. Owner: the Product Owner. CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-005: canon describes the state before the cutover (RA-20261127-27; the Reality Audit's section 12.4 lists clause, line and repository evidence). Target: PF01, PF02, PF05, PF07, PF12, PF14, PF19, PF29 and PF09.3 to PF09.7. Owner: the Product Owner, at close. CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-006: PF10 addendum 2.20's correction is not drained into PF05 section 5.2.3 (RA-20261127-32). Target: PF05 section 5.2.3. Owner: the Product Owner. CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-007: the Doc-Delta content Implementation Plan section 8.1 assigns to close is owed at close by CL-05: the Audit's EC-02 to EC-13 paths, the v2 configuration path, the `band_edges.v2` tag, the v2 golden path, and the observation population path and pin. Target: HDE Schemas & Artifacts. Owner: CL-05's operator (CCR-E043-01). CAVEAT; drives decision: No; a non-mandatory drain candidate.
+- DELTA-008: Glow Infrastructure records the Railway project identifier as TBD and holds no service or environment identifier for the HD Engine, while qa-08's call needs all three (HDE Build Notes addendum 2.23 R-5 carries the observed values to the owner of Glow Infrastructure). Target: Glow Infrastructure sections 3.1 and 9. Owner: the Product Owner. CAVEAT; drives decision: No; a non-mandatory drain candidate.
+
+plan-against-execution drift from qa-01: none
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== PREDICATES ===
+P1 Rule A R1–R8: holds, commands 1–8.
+P2 Both prior surfaces absent in E-L and E-E, commands 9–10 (exit=2 for each lookup).
+P3 Writer count 0, Python shebangs, architecture count 0, probe v1, commands 11–14.
+P4 Nonempty capture with BLOCKERS and CAVEATS, exactly one final LF, all eight deltas have a target and owner, command 16 and capture byte check.
+P5 Primary includes the four deciding reads and generated capture, commands 11–14 and 16; E-E capture equals source confirmed after recording.
+=== NOTES ===
+N-1, N-7, N-8, N-12. Assembly corrected before recording to include the known pending live prerequisites in BLOCKERS; original helper output retained in scratch.

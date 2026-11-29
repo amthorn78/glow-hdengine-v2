@@ -1,0 +1,241 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-05-release-identity-and-guard","check_name":"Release identity, one active configuration, unchanged members and shapes, and the cutover guard at T","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["python3","-I","-c","import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"],["python3","-I","-c","import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"],["python","scripts/release_id_recompute.py","--check-manifest-only"],["python","ci/checks/check_release_identity.sh"],["sha256sum","catalog/manifest.json"],["python","-c","from engine.config.registry_loader import load_active_mechanics_bundle as l; b=l(); print(b.release_id); print(b.mechanics['config_id'])"],["bash","-c","python3 -I -c \"import json; p=[f[\\\"path\\\"] for f in json.load(open(\\\"catalog/manifest.json\\\"))[\\\"files\\\"]]; print(*p, sep=chr(10)); print(\\\"COUNT\\\", len(p))\" | tee \"$1\"","_","/tmp/hde-epic043-qa/state/members.txt"],["bash","-c","git diff --quiet ce27daf34877bb6df4e13d8675ddbae503c3e794 HEAD -- catalog/manifest.json $(grep -v \"^COUNT \" \"$1\")","_","/tmp/hde-epic043-qa/state/members.txt"],["git","diff","--quiet","a9cf2356360ff93d413396381c3ae8089cc4f631","HEAD","--","schemas/reader.v1.schema.json","schemas/reader.v1.schema.json.sha256","schemas/reader.v2.schema.json","schemas/reader.v2.schema.json.sha256"],["bash","-c","python scripts/m10_cutover_guard.py --candidate \"$1\" --prior 26158fcbc3c79eec311e9a802e5740076f7f57d9 > \"$2/guard.stdout\" 2> \"$2/guard.stderr\"; rc=$?; cat \"$2/guard.stdout\"; cat \"$2/guard.stderr\" >&2; exit $rc","_","/tmp/hde-epic043-qa/clone","/tmp/hde-epic043-qa/checks/qa-05-release-identity-and-guard/req"],["python3","-I","-c","import json,sys; t=open(sys.argv[1]).read(); r=json.loads(t); print('DOCUMENTS', len([l for l in t.splitlines() if l.strip()])); print('schema', r.get('schema')); print('result', r.get('result')); print('candidate.head', r.get('candidate', {}).get('head')); print('candidate_release_id', r.get('candidate_release_id')); print('prior_release_id', r.get('prior_release_id'))","/tmp/hde-epic043-qa/checks/qa-05-release-identity-and-guard/req/guard.stdout"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1 CHECK 5; QA-90 task collection v1.0 task T05 attempt 1; normalizations: N-1, N-7, N-8","evidence_artifacts":["audit/qa/hde-epic043/checks/qa-05-release-identity-and-guard/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF04-Canon-HDE-Governance"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-11-29T08:36:47Z"}
+=== CONTEXT ===
+check: qa-05-release-identity-and-guard; task: T05; attempt: 1
+task collection: docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs), version 1.0
+plan: docs/ephemeral/HDE-EPIC043-QA-50-qa-plan-v1.1.md (blob 1e1ece5a6da1270f824804fbfb7740e1e1130a14); review: docs/ephemeral/HDE-EPIC043-QA-70-qa-plan-review-v1.1.md (blob 3cd6de88a67881cc59eee641c4e9e329f8aed96d); audit: docs/ephemeral/HDE-EPIC043-QA-50-qa-audit-v1.0.md (blob fe369c439cd98dd5472e7b7713f461d1e94b6efc)
+T: 18deeb4d30fc2a955da491de72b86bc691b31b44; tree: 427fbbc94a77d3c368b69d31f570c771b16ff105
+environment class: E-L; venue: Local Codex shell on the Product Owner workspace host; executor: Codex, directed by Nathan
+rails: SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev; pins: LC_ALL=C LANG=C TZ=UTC
+start: 2026-11-29T08:36:30Z
+end: 2026-11-29T08:36:46Z
+=== READINESS ===
+--- command 1 ---
+argv: ["git", "rev-parse", "HEAD"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:31Z end: 2026-11-29T08:36:31Z exit: 0
+stdout: 41 bytes sha256 b331d895fdffa086fbb8d998a3949581a203e5e6f8eb695f2d90dfeca320ee33
+18deeb4d30fc2a955da491de72b86bc691b31b44
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 2 ---
+argv: ["git", "rev-parse", "--is-shallow-repository"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:31Z end: 2026-11-29T08:36:31Z exit: 0
+stdout: 6 bytes sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 3 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:31Z end: 2026-11-29T08:36:31Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 4 ---
+argv: ["python", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:31Z end: 2026-11-29T08:36:31Z exit: 0
+stdout: 15 bytes sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 5 ---
+argv: ["python", "-m", "pytest", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:31Z end: 2026-11-29T08:36:31Z exit: 0
+stdout: 13 bytes sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 6 ---
+argv: ["python", "-c", "import engine; print(engine.__file__)"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:31Z end: 2026-11-29T08:36:31Z exit: 0
+stdout: 45 bytes sha256 a2fe4ef94b2438a89e69bc798037a3922520da3f09b9e47b606866eb40f3b3c0
+/tmp/hde-epic043-qa/clone/engine/__init__.py
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 7 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:31Z end: 2026-11-29T08:36:31Z exit: 0
+stdout: 97 bytes sha256 eda73dd3757d35e942f53b0d6ccf2f8a82a9958543f733d41fdc3969bd357a63
+HD_API_KEY=UNSET GEO_API_KEY=UNSET HD_API_BASE_URL=UNSET HDAPI_BASE_URL=UNSET DATABASE_URL=UNSET
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 8 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:31Z end: 2026-11-29T08:36:31Z exit: 0
+stdout: 89 bytes sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== COMMANDS ===
+--- command 9 ---
+argv: ["python", "scripts/release_id_recompute.py", "--check-manifest-only"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:32Z end: 2026-11-29T08:36:32Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 10 ---
+argv: ["python", "ci/checks/check_release_identity.sh"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:32Z end: 2026-11-29T08:36:32Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 11 ---
+argv: ["sha256sum", "catalog/manifest.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:32Z end: 2026-11-29T08:36:32Z exit: 0
+stdout: 88 bytes sha256 ff213653641fe5b8815098592516f8a25077b6b3a54a92b39297008e6bb4f8d4
+be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0  catalog/manifest.json
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 12 ---
+argv: ["python", "-c", "from engine.config.registry_loader import load_active_mechanics_bundle as l; b=l(); print(b.release_id); print(b.mechanics['config_id'])"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:32Z end: 2026-11-29T08:36:33Z exit: 0
+stdout: 99 bytes sha256 a0ba13f2f0c6d83bb1ddda1f780457f67fdbf0dd7214ab80c4be7a8262bcefa2
+be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
+m10-relevance-centers-type-v2.0.0
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 13 ---
+argv: ["bash", "-c", "python3 -I -c \"import json; p=[f[\\\"path\\\"] for f in json.load(open(\\\"catalog/manifest.json\\\"))[\\\"files\\\"]]; print(*p, sep=chr(10)); print(\\\"COUNT\\\", len(p))\" | tee \"$1\"", "_", "/tmp/hde-epic043-qa/state/members.txt"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:33Z end: 2026-11-29T08:36:33Z exit: 0
+stdout: 1576 bytes sha256 79ee3d6f5f6fa28a962f8936db61aaa81d949442e0103a1824f97a9eeb78bbed
+adapter/http_reader.py
+adapter/schemas/error_v1.schema.json
+catalog/centers_v1.json
+catalog/channels_v1.json
+catalog/gates_v1.json
+catalog/magic10.json
+catalog/magic10_caps.json
+catalog/magic10_mechanics_v2.json
+catalog/magic10_seeds.json
+catalog/narratives/keys.json
+catalog/narratives/manifest.json
+catalog/narratives/palettes.json
+catalog/narratives/suppression_map.json
+catalog/narratives/templates.json
+catalog/type_pairing_v1.json
+engine/bodygraph/gates.py
+engine/bodygraph/mapped_cache.py
+engine/bodygraph/projection.py
+engine/bodygraph/resolver.py
+engine/bodygraph/v2_adapter.py
+engine/categories/registry.py
+engine/cli/main.py
+engine/compat/compute.py
+engine/compat/error_tokens.py
+engine/config/magic10_v2_loader.py
+engine/config/registry_loader.py
+engine/core/core.py
+engine/http/compat_handler.py
+engine/magic10_v2/calculation.py
+engine/magic10_v2/compat.py
+engine/magic10_v2/kernel.py
+engine/magic10_v2/signals.py
+engine/narratives/router.py
+engine/presenter/emitter.py
+engine/runtime/public.py
+engine/serializer/canon.py
+engine/stable/sercanon.py
+errors/token_map/token_map.json
+math/thresholds.json
+migrations/005_identity.sql
+presenter/reader_v1/emitter.py
+schemas/centers_v1.schema.json
+schemas/channels_v1.schema.json
+schemas/gates_v1.schema.json
+schemas/magic10_compat_result_v2.schema.json
+schemas/magic10_mechanics_v2.schema.json
+schemas/magic10_result_v2.schema.json
+schemas/reader.v1.schema.json
+schemas/reader.v2.schema.json
+schemas/thresholds_v2.schema.json
+schemas/type_pairing_v1.schema.json
+tools/bodygraph/check_magic10_gate_readiness.py
+COUNT 52
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 14 ---
+argv: ["bash", "-c", "git diff --quiet ce27daf34877bb6df4e13d8675ddbae503c3e794 HEAD -- catalog/manifest.json $(grep -v \"^COUNT \" \"$1\")", "_", "/tmp/hde-epic043-qa/state/members.txt"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:33Z end: 2026-11-29T08:36:33Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 15 ---
+argv: ["git", "diff", "--quiet", "a9cf2356360ff93d413396381c3ae8089cc4f631", "HEAD", "--", "schemas/reader.v1.schema.json", "schemas/reader.v1.schema.json.sha256", "schemas/reader.v2.schema.json", "schemas/reader.v2.schema.json.sha256"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:33Z end: 2026-11-29T08:36:33Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 16 ---
+argv: ["bash", "-c", "python scripts/m10_cutover_guard.py --candidate \"$1\" --prior 26158fcbc3c79eec311e9a802e5740076f7f57d9 > \"$2/guard.stdout\" 2> \"$2/guard.stderr\"; rc=$?; cat \"$2/guard.stdout\"; cat \"$2/guard.stderr\" >&2; exit $rc", "_", "/tmp/hde-epic043-qa/clone", "/tmp/hde-epic043-qa/checks/qa-05-release-identity-and-guard/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:33Z end: 2026-11-29T08:36:42Z exit: 0
+stdout: 1017 bytes sha256 a338de7d998237e4959cfb9ce770cc26487a80ae341cc04725579fc53db741a3
+{"admission_codes":{"candidate":null,"prior":null},"admitted_config_id":"m10-relevance-centers-type-v2.0.0","candidate":{"head":"18deeb4d30fc2a955da491de72b86bc691b31b44","root":"/tmp/hde-epic043-qa/clone"},"candidate_release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0","contract_test":0,"exit_code":0,"prior":{"commit":"26158fcbc3c79eec311e9a802e5740076f7f57d9","resolved":"26158fcbc3c79eec311e9a802e5740076f7f57d9"},"prior_release_id":"2d5a4ec485fde5dd51004e0286fff1cb1211e4ee79fa71bc62b2a5ecd0b6c129","proofs":{"P1":{"name":"one_active_configuration","refusals":[],"result":"PASS","subjects":[]},"P2":{"name":"no_reachable_v1_or_fallback","refusals":[],"result":"PASS","subjects":[]},"P3":{"name":"release_identity","refusals":[],"result":"PASS","subjects":[]},"P4":{"name":"compatible_prior_pack","refusals":[],"result":"PASS","subjects":[]}},"refusal":null,"result":"PASS","schema":"m10_cutover_guard_report.v1","validation_pair":{"check_release_identity":0,"release_id_recompute":0}}
+--- end stdout ---
+stderr: 134 bytes sha256 c9a01ecbeefcdc82bb2f437469c81e3937370457030caf81008b1498d4e8d380
+M10_CUTOVER_GUARD:P1=PASS
+M10_CUTOVER_GUARD:P2=PASS
+M10_CUTOVER_GUARD:P3=PASS
+M10_CUTOVER_GUARD:P4=PASS
+M10_CUTOVER_GUARD_RESULT:PASS
+--- end stderr ---
+--- command 17 ---
+argv: ["python3", "-I", "-c", "import json,sys; t=open(sys.argv[1]).read(); r=json.loads(t); print('DOCUMENTS', len([l for l in t.splitlines() if l.strip()])); print('schema', r.get('schema')); print('result', r.get('result')); print('candidate.head', r.get('candidate', {}).get('head')); print('candidate_release_id', r.get('candidate_release_id')); print('prior_release_id', r.get('prior_release_id'))", "/tmp/hde-epic043-qa/checks/qa-05-release-identity-and-guard/req/guard.stdout"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:42Z end: 2026-11-29T08:36:42Z exit: 0
+stdout: 283 bytes sha256 1de46ae6bd5b661730ee6dfb0c2c9a775139312d5c2fef331892371cca296da9
+DOCUMENTS 1
+schema m10_cutover_guard_report.v1
+result PASS
+candidate.head 18deeb4d30fc2a955da491de72b86bc691b31b44
+candidate_release_id be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
+prior_release_id 2d5a4ec485fde5dd51004e0286fff1cb1211e4ee79fa71bc62b2a5ecd0b6c129
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 18 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:42Z end: 2026-11-29T08:36:42Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== PREDICATES ===
+P1 Rule A R1–R8: holds, commands 1–8.
+P2 AC-08-a: both release validation commands exit 0 and the manifest digest, admitted bundle release ID and T01 release digest agree, commands 9–12 and T01 command 15.
+P3 AC-19 and INV-2: admitted configuration m10-relevance-centers-type-v2.0.0, command 12; guard proof P1 passes, command 16.
+P4 INV-12: 52 manifest release members, no difference against the frozen candidate, commands 13–14.
+P5 AC-20-s and INV-6: Reader shapes and sentinels unchanged from the Epic base, command 15.
+P6 AC-15-g: guard exit 0, P1–P4 and final result PASS. One report with the expected schema, candidate head, candidate release and prior release, commands 16–17.
+P7 E-L stayed clean, command 18.
+=== NOTES ===
+N-1, N-7, N-8. Retained both the validation pair and the guard. Scope is the local frozen release and four guard proofs.
