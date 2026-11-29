@@ -1,0 +1,144 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-06-score-distribution","check_name":"Score-distribution report against the target and the re-frozen baseline","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["python3","-I","-c","import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"],["python3","-I","-c","import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"],["bash","-c","python tools/score_distribution/score_distribution.py reference --compare target > \"$1\"; rc=$?; cat \"$1\"; exit $rc","_","/tmp/hde-epic043-qa/checks/qa-06-score-distribution/req/target.json"],["bash","-c","python tools/score_distribution/score_distribution.py reference --compare baseline > \"$1\"; rc=$?; cat \"$1\"; exit $rc","_","/tmp/hde-epic043-qa/checks/qa-06-score-distribution/req/baseline.json"],["python3","-I","-c","import json,sys; raw=open(sys.argv[1],'rb').read(); d=json.loads(raw); c=d['comparison']; print('ONE_DOC_ONE_LF', raw.endswith(b'\\n') and raw.count(b'\\n') == 1, len(raw)); print('against', c.get('against')); print('categories_beyond_tolerance', json.dumps(c.get('categories_beyond_tolerance'))); [print('overall', b, v.get('share_points'), v.get('difference_points')) for b, v in c.get('overall', {}).items()]; print('category_results', d.get('category_results', c.get('category_results')))","/tmp/hde-epic043-qa/checks/qa-06-score-distribution/req/target.json"],["python3","-I","-c","import json,sys; raw=open(sys.argv[1],'rb').read(); d=json.loads(raw); c=d['comparison']; print('ONE_DOC_ONE_LF', raw.endswith(b'\\n') and raw.count(b'\\n') == 1, len(raw)); print('equal', json.dumps(c.get('equal'))); print('baseline_release', json.dumps(c.get('baseline_release'), sort_keys=True))","/tmp/hde-epic043-qa/checks/qa-06-score-distribution/req/baseline.json"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1 CHECK 6; QA-90 task collection v1.0 task T06 attempt 1; normalizations: N-1, N-7, N-8","evidence_artifacts":["audit/qa/hde-epic043/checks/qa-06-score-distribution/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF06-Canon-Change-Process-Guide","PF01-Canon-HDE-Math-Spec"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-11-29T08:41:29Z"}
+=== CONTEXT ===
+check: qa-06-score-distribution; task: T06; attempt: 1
+task collection: docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs), version 1.0
+plan: docs/ephemeral/HDE-EPIC043-QA-50-qa-plan-v1.1.md (blob 1e1ece5a6da1270f824804fbfb7740e1e1130a14); review: docs/ephemeral/HDE-EPIC043-QA-70-qa-plan-review-v1.1.md (blob 3cd6de88a67881cc59eee641c4e9e329f8aed96d); audit: docs/ephemeral/HDE-EPIC043-QA-50-qa-audit-v1.0.md (blob fe369c439cd98dd5472e7b7713f461d1e94b6efc)
+T: 18deeb4d30fc2a955da491de72b86bc691b31b44; tree: 427fbbc94a77d3c368b69d31f570c771b16ff105
+environment class: E-L; venue: Local Codex shell on the Product Owner workspace host; executor: Codex, directed by Nathan
+rails: SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev; pins: LC_ALL=C LANG=C TZ=UTC
+start: 2026-11-29T08:36:24Z
+end: 2026-11-29T08:41:28Z
+=== READINESS ===
+--- command 1 ---
+argv: ["git", "rev-parse", "HEAD"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:24Z end: 2026-11-29T08:36:24Z exit: 0
+stdout: 41 bytes sha256 b331d895fdffa086fbb8d998a3949581a203e5e6f8eb695f2d90dfeca320ee33
+18deeb4d30fc2a955da491de72b86bc691b31b44
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 2 ---
+argv: ["git", "rev-parse", "--is-shallow-repository"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:24Z end: 2026-11-29T08:36:24Z exit: 0
+stdout: 6 bytes sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 3 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:24Z end: 2026-11-29T08:36:24Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 4 ---
+argv: ["python", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:24Z end: 2026-11-29T08:36:24Z exit: 0
+stdout: 15 bytes sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 5 ---
+argv: ["python", "-m", "pytest", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:25Z end: 2026-11-29T08:36:25Z exit: 0
+stdout: 13 bytes sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 6 ---
+argv: ["python", "-c", "import engine; print(engine.__file__)"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:25Z end: 2026-11-29T08:36:25Z exit: 0
+stdout: 45 bytes sha256 a2fe4ef94b2438a89e69bc798037a3922520da3f09b9e47b606866eb40f3b3c0
+/tmp/hde-epic043-qa/clone/engine/__init__.py
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 7 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:25Z end: 2026-11-29T08:36:25Z exit: 0
+stdout: 97 bytes sha256 eda73dd3757d35e942f53b0d6ccf2f8a82a9958543f733d41fdc3969bd357a63
+HD_API_KEY=UNSET GEO_API_KEY=UNSET HD_API_BASE_URL=UNSET HDAPI_BASE_URL=UNSET DATABASE_URL=UNSET
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 8 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:25Z end: 2026-11-29T08:36:25Z exit: 0
+stdout: 89 bytes sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== COMMANDS ===
+--- command 9 ---
+argv: ["bash", "-c", "python tools/score_distribution/score_distribution.py reference --compare target > \"$1\"; rc=$?; cat \"$1\"; exit $rc", "_", "/tmp/hde-epic043-qa/checks/qa-06-score-distribution/req/target.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:36:26Z end: 2026-11-29T08:38:54Z exit: 0
+stdout: 8395 bytes sha256 1c19943a6daaf7ce2e13c1982b2526a262b6e9f3ce7b1329bfd86fee6879898b
+{"band_counts":{"overall":{"Cool":59379,"Glow":19235,"Open":70026,"Warm":51360},"per_category":{"alignment":{"Cool":6135,"Glow":1781,"Open":6794,"Warm":5290},"balance":{"Cool":5846,"Glow":1988,"Open":7269,"Warm":4897},"comfort":{"Cool":5755,"Glow":1904,"Open":6999,"Warm":5342},"communication":{"Cool":6242,"Glow":1955,"Open":6542,"Warm":5261},"consistency":{"Cool":6147,"Glow":1969,"Open":6617,"Warm":5267},"creativity":{"Cool":5623,"Glow":2102,"Open":7742,"Warm":4533},"drive":{"Cool":5735,"Glow":1823,"Open":7391,"Warm":5051},"expansion":{"Cool":5621,"Glow":2053,"Open":7283,"Warm":5043},"harmony":{"Cool":6127,"Glow":1819,"Open":6722,"Warm":5332},"heat":{"Cool":6148,"Glow":1841,"Open":6667,"Warm":5344}}},"band_shares":{"overall":{"Cool":"0.296895","Glow":"0.096175","Open":"0.350130","Warm":"0.256800"},"per_category":{"alignment":{"Cool":"0.306750","Glow":"0.089050","Open":"0.339700","Warm":"0.264500"},"balance":{"Cool":"0.292300","Glow":"0.099400","Open":"0.363450","Warm":"0.244850"},"comfort":{"Cool":"0.287750","Glow":"0.095200","Open":"0.349950","Warm":"0.267100"},"communication":{"Cool":"0.312100","Glow":"0.097750","Open":"0.327100","Warm":"0.263050"},"consistency":{"Cool":"0.307350","Glow":"0.098450","Open":"0.330850","Warm":"0.263350"},"creativity":{"Cool":"0.281150","Glow":"0.105100","Open":"0.387100","Warm":"0.226650"},"drive":{"Cool":"0.286750","Glow":"0.091150","Open":"0.369550","Warm":"0.252550"},"expansion":{"Cool":"0.281050","Glow":"0.102650","Open":"0.364150","Warm":"0.252150"},"harmony":{"Cool":"0.306350","Glow":"0.090950","Open":"0.336100","Warm":"0.266600"},"heat":{"Cool":"0.307400","Glow":"0.092050","Open":"0.333350","Warm":"0.267200"}}},"band_variety_per_pair":{"1":41,"2":1567,"3":9901,"4":8491},"category_results":200000,"channels_formed_per_pair":{"counts":[0,0,3,22,91,305,802,1593,2612,3183,3479,2892,2084,1355,818,435,225,72,23,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"max":19,"min":2,"p50":10,"p90":13},"comparison":{"against":"target","categories_beyond_tolerance":[],"overall":{"Cool":{"difference_points":"-0.31","share_points":"29.69"},"Glow":{"difference_points":"-0.38","share_points":"9.62"},"Open":{"difference_points":"0.01","share_points":"35.01"},"Warm":{"difference_points":"0.68","share_points":"25.68"}},"per_category":{"alignment":{"Cool":{"beyond_tolerance":false,"difference_points":"0.68","share_points":"30.68"},"Glow":{"beyond_tolerance":false,"difference_points":"-1.10","share_points":"8.90"},"Open":{"beyond_tolerance":false,"difference_points":"-1.03","share_points":"33.97"},"Warm":{"beyond_tolerance":false,"difference_points":"1.45","share_points":"26.45"}},"balance":{"Cool":{"beyond_tolerance":false,"difference_points":"-0.77","share_points":"29.23"},"Glow":{"beyond_tolerance":false,"difference_points":"-0.06","share_points":"9.94"},"Open":{"beyond_tolerance":false,"difference_points":"1.34","share_points":"36.34"},"Warm":{"beyond_tolerance":false,"difference_points":"-0.52","share_points":"24.48"}},"comfort":{"Cool":{"beyond_tolerance":false,"difference_points":"-1.22","share_points":"28.78"},"Glow":{"beyond_tolerance":false,"difference_points":"-0.48","share_points":"9.52"},"Open":{"beyond_tolerance":false,"difference_points":"-0.00","share_points":"35.00"},"Warm":{"beyond_tolerance":false,"difference_points":"1.71","share_points":"26.71"}},"communication":{"Cool":{"beyond_tolerance":false,"difference_points":"1.21","share_points":"31.21"},"Glow":{"beyond_tolerance":false,"difference_points":"-0.22","share_points":"9.78"},"Open":{"beyond_tolerance":false,"difference_points":"-2.29","share_points":"32.71"},"Warm":{"beyond_tolerance":false,"difference_points":"1.30","share_points":"26.30"}},"consistency":{"Cool":{"beyond_tolerance":false,"difference_points":"0.74","share_points":"30.74"},"Glow":{"beyond_tolerance":false,"difference_points":"-0.16","share_points":"9.84"},"Open":{"beyond_tolerance":false,"difference_points":"-1.92","share_points":"33.08"},"Warm":{"beyond_tolerance":false,"difference_points":"1.34","share_points":"26.34"}},"creativity":{"Cool":{"beyond_tolerance":false,"difference_points":"-1.88","share_points":"28.12"},"Glow":{"beyond_tolerance":false,"difference_points":"0.51","share_points":"10.51"},"Open":{"beyond_tolerance":false,"difference_points":"3.71","share_points":"38.71"},"Warm":{"beyond_tolerance":false,"difference_points":"-2.34","share_points":"22.66"}},"drive":{"Cool":{"beyond_tolerance":false,"difference_points":"-1.32","share_points":"28.68"},"Glow":{"beyond_tolerance":false,"difference_points":"-0.88","share_points":"9.12"},"Open":{"beyond_tolerance":false,"difference_points":"1.96","share_points":"36.96"},"Warm":{"beyond_tolerance":false,"difference_points":"0.26","share_points":"25.26"}},"expansion":{"Cool":{"beyond_tolerance":false,"difference_points":"-1.90","share_points":"28.10"},"Glow":{"beyond_tolerance":false,"difference_points":"0.26","share_points":"10.26"},"Open":{"beyond_tolerance":false,"difference_points":"1.42","share_points":"36.42"},"Warm":{"beyond_tolerance":false,"difference_points":"0.22","share_points":"25.22"}},"harmony":{"Cool":{"beyond_tolerance":false,"difference_points":"0.64","share_points":"30.64"},"Glow":{"beyond_tolerance":false,"difference_points":"-0.90","share_points":"9.10"},"Open":{"beyond_tolerance":false,"difference_points":"-1.39","share_points":"33.61"},"Warm":{"beyond_tolerance":false,"difference_points":"1.66","share_points":"26.66"}},"heat":{"Cool":{"beyond_tolerance":false,"difference_points":"0.74","share_points":"30.74"},"Glow":{"beyond_tolerance":false,"difference_points":"-0.80","share_points":"9.20"},"Open":{"beyond_tolerance":false,"difference_points":"-1.66","share_points":"33.34"},"Warm":{"beyond_tolerance":false,"difference_points":"1.72","share_points":"26.72"}}},"target_mix_percent":{"Cool":30,"Glow":10,"Open":35,"Warm":25},"tolerance_points":5},"mode":"reference","population":{"corpus_sha256":"740d1a3acc2557832431ac4fd14f69223ed6c2cb402329619af97e8e66c8a873","pairs":20000,"people":2000,"synthetic":true},"read_only":true,"release":{"config_id":"m10-relevance-centers-type-v2.0.0","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0","version":"2.0.0"},"schema":"score_distribution_report.v1","score_percentiles":{"overall":{"max":88,"min":0,"p10":27,"p25":35,"p50":44,"p75":52,"p90":59,"p95":63,"p99":71},"per_category":{"alignment":{"max":72,"min":0,"p10":29,"p25":36,"p50":44,"p75":52,"p90":57,"p95":60,"p99":64},"balance":{"max":88,"min":0,"p10":38,"p25":49,"p50":58,"p75":65,"p90":70,"p95":74,"p99":80},"comfort":{"max":70,"min":0,"p10":26,"p25":33,"p50":41,"p75":48,"p90":53,"p95":56,"p99":61},"communication":{"max":76,"min":0,"p10":26,"p25":34,"p50":43,"p75":51,"p90":57,"p95":61,"p99":66},"consistency":{"max":75,"min":0,"p10":32,"p25":39,"p50":47,"p75":55,"p90":60,"p95":63,"p99":68},"creativity":{"max":73,"min":0,"p10":25,"p25":32,"p50":40,"p75":47,"p90":54,"p95":57,"p99":63},"drive":{"max":74,"min":0,"p10":30,"p25":38,"p50":47,"p75":55,"p90":60,"p95":63,"p99":67},"expansion":{"max":73,"min":0,"p10":25,"p25":32,"p50":40,"p75":48,"p90":55,"p95":58,"p99":64},"harmony":{"max":70,"min":0,"p10":27,"p25":33,"p50":41,"p75":48,"p90":53,"p95":56,"p99":61},"heat":{"max":77,"min":0,"p10":25,"p25":33,"p50":41,"p75":49,"p90":55,"p95":58,"p99":63}}},"tie_share":{"per_category":{"alignment":{"count":809,"score":45,"share":"0.040450"},"balance":{"count":805,"score":65,"share":"0.040250"},"comfort":{"count":907,"score":39,"share":"0.045350"},"communication":{"count":801,"score":44,"share":"0.040050"},"consistency":{"count":849,"score":45,"share":"0.042450"},"creativity":{"count":985,"score":39,"share":"0.049250"},"drive":{"count":703,"score":43,"share":"0.035150"},"expansion":{"count":956,"score":39,"share":"0.047800"},"harmony":{"count":996,"score":39,"share":"0.049800"},"heat":{"count":820,"score":40,"share":"0.041000"}}},"zero_share":{"overall":{"count":170,"share":"0.000850"},"per_category":{"alignment":{"count":3,"share":"0.000150"},"balance":{"count":7,"share":"0.000350"},"comfort":{"count":4,"share":"0.000200"},"communication":{"count":119,"share":"0.005950"},"consistency":{"count":10,"share":"0.000500"},"creativity":{"count":6,"share":"0.000300"},"drive":{"count":6,"share":"0.000300"},"expansion":{"count":5,"share":"0.000250"},"harmony":{"count":4,"share":"0.000200"},"heat":{"count":6,"share":"0.000300"}}}}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 10 ---
+argv: ["bash", "-c", "python tools/score_distribution/score_distribution.py reference --compare baseline > \"$1\"; rc=$?; cat \"$1\"; exit $rc", "_", "/tmp/hde-epic043-qa/checks/qa-06-score-distribution/req/baseline.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:38:54Z end: 2026-11-29T08:41:20Z exit: 0
+stdout: 7343 bytes sha256 06ef55045d56b3942ec7137e9a671650e1142977deb23dd540cc924545a2ab1d
+{"band_counts":{"overall":{"Cool":59379,"Glow":19235,"Open":70026,"Warm":51360},"per_category":{"alignment":{"Cool":6135,"Glow":1781,"Open":6794,"Warm":5290},"balance":{"Cool":5846,"Glow":1988,"Open":7269,"Warm":4897},"comfort":{"Cool":5755,"Glow":1904,"Open":6999,"Warm":5342},"communication":{"Cool":6242,"Glow":1955,"Open":6542,"Warm":5261},"consistency":{"Cool":6147,"Glow":1969,"Open":6617,"Warm":5267},"creativity":{"Cool":5623,"Glow":2102,"Open":7742,"Warm":4533},"drive":{"Cool":5735,"Glow":1823,"Open":7391,"Warm":5051},"expansion":{"Cool":5621,"Glow":2053,"Open":7283,"Warm":5043},"harmony":{"Cool":6127,"Glow":1819,"Open":6722,"Warm":5332},"heat":{"Cool":6148,"Glow":1841,"Open":6667,"Warm":5344}}},"band_shares":{"overall":{"Cool":"0.296895","Glow":"0.096175","Open":"0.350130","Warm":"0.256800"},"per_category":{"alignment":{"Cool":"0.306750","Glow":"0.089050","Open":"0.339700","Warm":"0.264500"},"balance":{"Cool":"0.292300","Glow":"0.099400","Open":"0.363450","Warm":"0.244850"},"comfort":{"Cool":"0.287750","Glow":"0.095200","Open":"0.349950","Warm":"0.267100"},"communication":{"Cool":"0.312100","Glow":"0.097750","Open":"0.327100","Warm":"0.263050"},"consistency":{"Cool":"0.307350","Glow":"0.098450","Open":"0.330850","Warm":"0.263350"},"creativity":{"Cool":"0.281150","Glow":"0.105100","Open":"0.387100","Warm":"0.226650"},"drive":{"Cool":"0.286750","Glow":"0.091150","Open":"0.369550","Warm":"0.252550"},"expansion":{"Cool":"0.281050","Glow":"0.102650","Open":"0.364150","Warm":"0.252150"},"harmony":{"Cool":"0.306350","Glow":"0.090950","Open":"0.336100","Warm":"0.266600"},"heat":{"Cool":"0.307400","Glow":"0.092050","Open":"0.333350","Warm":"0.267200"}}},"band_variety_per_pair":{"1":41,"2":1567,"3":9901,"4":8491},"category_results":200000,"channels_formed_per_pair":{"counts":[0,0,3,22,91,305,802,1593,2612,3183,3479,2892,2084,1355,818,435,225,72,23,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"max":19,"min":2,"p50":10,"p90":13},"comparison":{"against":"baseline","baseline_release":{"config_id":"m10-relevance-centers-type-v2.0.0","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0","version":"2.0.0"},"equal":true,"overall":{"Cool":{"baseline":59379,"difference":0,"measured":59379},"Glow":{"baseline":19235,"difference":0,"measured":19235},"Open":{"baseline":70026,"difference":0,"measured":70026},"Warm":{"baseline":51360,"difference":0,"measured":51360}},"per_category":{"alignment":{"Cool":{"baseline":6135,"difference":0,"measured":6135},"Glow":{"baseline":1781,"difference":0,"measured":1781},"Open":{"baseline":6794,"difference":0,"measured":6794},"Warm":{"baseline":5290,"difference":0,"measured":5290}},"balance":{"Cool":{"baseline":5846,"difference":0,"measured":5846},"Glow":{"baseline":1988,"difference":0,"measured":1988},"Open":{"baseline":7269,"difference":0,"measured":7269},"Warm":{"baseline":4897,"difference":0,"measured":4897}},"comfort":{"Cool":{"baseline":5755,"difference":0,"measured":5755},"Glow":{"baseline":1904,"difference":0,"measured":1904},"Open":{"baseline":6999,"difference":0,"measured":6999},"Warm":{"baseline":5342,"difference":0,"measured":5342}},"communication":{"Cool":{"baseline":6242,"difference":0,"measured":6242},"Glow":{"baseline":1955,"difference":0,"measured":1955},"Open":{"baseline":6542,"difference":0,"measured":6542},"Warm":{"baseline":5261,"difference":0,"measured":5261}},"consistency":{"Cool":{"baseline":6147,"difference":0,"measured":6147},"Glow":{"baseline":1969,"difference":0,"measured":1969},"Open":{"baseline":6617,"difference":0,"measured":6617},"Warm":{"baseline":5267,"difference":0,"measured":5267}},"creativity":{"Cool":{"baseline":5623,"difference":0,"measured":5623},"Glow":{"baseline":2102,"difference":0,"measured":2102},"Open":{"baseline":7742,"difference":0,"measured":7742},"Warm":{"baseline":4533,"difference":0,"measured":4533}},"drive":{"Cool":{"baseline":5735,"difference":0,"measured":5735},"Glow":{"baseline":1823,"difference":0,"measured":1823},"Open":{"baseline":7391,"difference":0,"measured":7391},"Warm":{"baseline":5051,"difference":0,"measured":5051}},"expansion":{"Cool":{"baseline":5621,"difference":0,"measured":5621},"Glow":{"baseline":2053,"difference":0,"measured":2053},"Open":{"baseline":7283,"difference":0,"measured":7283},"Warm":{"baseline":5043,"difference":0,"measured":5043}},"harmony":{"Cool":{"baseline":6127,"difference":0,"measured":6127},"Glow":{"baseline":1819,"difference":0,"measured":1819},"Open":{"baseline":6722,"difference":0,"measured":6722},"Warm":{"baseline":5332,"difference":0,"measured":5332}},"heat":{"Cool":{"baseline":6148,"difference":0,"measured":6148},"Glow":{"baseline":1841,"difference":0,"measured":1841},"Open":{"baseline":6667,"difference":0,"measured":6667},"Warm":{"baseline":5344,"difference":0,"measured":5344}}},"release_equal":true},"mode":"reference","population":{"corpus_sha256":"740d1a3acc2557832431ac4fd14f69223ed6c2cb402329619af97e8e66c8a873","pairs":20000,"people":2000,"synthetic":true},"read_only":true,"release":{"config_id":"m10-relevance-centers-type-v2.0.0","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0","version":"2.0.0"},"schema":"score_distribution_report.v1","score_percentiles":{"overall":{"max":88,"min":0,"p10":27,"p25":35,"p50":44,"p75":52,"p90":59,"p95":63,"p99":71},"per_category":{"alignment":{"max":72,"min":0,"p10":29,"p25":36,"p50":44,"p75":52,"p90":57,"p95":60,"p99":64},"balance":{"max":88,"min":0,"p10":38,"p25":49,"p50":58,"p75":65,"p90":70,"p95":74,"p99":80},"comfort":{"max":70,"min":0,"p10":26,"p25":33,"p50":41,"p75":48,"p90":53,"p95":56,"p99":61},"communication":{"max":76,"min":0,"p10":26,"p25":34,"p50":43,"p75":51,"p90":57,"p95":61,"p99":66},"consistency":{"max":75,"min":0,"p10":32,"p25":39,"p50":47,"p75":55,"p90":60,"p95":63,"p99":68},"creativity":{"max":73,"min":0,"p10":25,"p25":32,"p50":40,"p75":47,"p90":54,"p95":57,"p99":63},"drive":{"max":74,"min":0,"p10":30,"p25":38,"p50":47,"p75":55,"p90":60,"p95":63,"p99":67},"expansion":{"max":73,"min":0,"p10":25,"p25":32,"p50":40,"p75":48,"p90":55,"p95":58,"p99":64},"harmony":{"max":70,"min":0,"p10":27,"p25":33,"p50":41,"p75":48,"p90":53,"p95":56,"p99":61},"heat":{"max":77,"min":0,"p10":25,"p25":33,"p50":41,"p75":49,"p90":55,"p95":58,"p99":63}}},"tie_share":{"per_category":{"alignment":{"count":809,"score":45,"share":"0.040450"},"balance":{"count":805,"score":65,"share":"0.040250"},"comfort":{"count":907,"score":39,"share":"0.045350"},"communication":{"count":801,"score":44,"share":"0.040050"},"consistency":{"count":849,"score":45,"share":"0.042450"},"creativity":{"count":985,"score":39,"share":"0.049250"},"drive":{"count":703,"score":43,"share":"0.035150"},"expansion":{"count":956,"score":39,"share":"0.047800"},"harmony":{"count":996,"score":39,"share":"0.049800"},"heat":{"count":820,"score":40,"share":"0.041000"}}},"zero_share":{"overall":{"count":170,"share":"0.000850"},"per_category":{"alignment":{"count":3,"share":"0.000150"},"balance":{"count":7,"share":"0.000350"},"comfort":{"count":4,"share":"0.000200"},"communication":{"count":119,"share":"0.005950"},"consistency":{"count":10,"share":"0.000500"},"creativity":{"count":6,"share":"0.000300"},"drive":{"count":6,"share":"0.000300"},"expansion":{"count":5,"share":"0.000250"},"harmony":{"count":4,"share":"0.000200"},"heat":{"count":6,"share":"0.000300"}}}}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 11 ---
+argv: ["python3", "-I", "-c", "import json,sys; raw=open(sys.argv[1],'rb').read(); d=json.loads(raw); c=d['comparison']; print('ONE_DOC_ONE_LF', raw.endswith(b'\\n') and raw.count(b'\\n') == 1, len(raw)); print('against', c.get('against')); print('categories_beyond_tolerance', json.dumps(c.get('categories_beyond_tolerance'))); [print('overall', b, v.get('share_points'), v.get('difference_points')) for b, v in c.get('overall', {}).items()]; print('category_results', d.get('category_results', c.get('category_results')))", "/tmp/hde-epic043-qa/checks/qa-06-score-distribution/req/target.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:41:21Z end: 2026-11-29T08:41:21Z exit: 0
+stdout: 192 bytes sha256 f2e873efb0e0eeddd474b5d6ca948164bc081dbc556b8e222db9e6f517ddf2f3
+ONE_DOC_ONE_LF True 8395
+against target
+categories_beyond_tolerance []
+overall Cool 29.69 -0.31
+overall Glow 9.62 -0.38
+overall Open 35.01 0.01
+overall Warm 25.68 0.68
+category_results 200000
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 12 ---
+argv: ["python3", "-I", "-c", "import json,sys; raw=open(sys.argv[1],'rb').read(); d=json.loads(raw); c=d['comparison']; print('ONE_DOC_ONE_LF', raw.endswith(b'\\n') and raw.count(b'\\n') == 1, len(raw)); print('equal', json.dumps(c.get('equal'))); print('baseline_release', json.dumps(c.get('baseline_release'), sort_keys=True))", "/tmp/hde-epic043-qa/checks/qa-06-score-distribution/req/baseline.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:41:21Z end: 2026-11-29T08:41:21Z exit: 0
+stdout: 206 bytes sha256 9ea835eaecb32d0072d3379a2fe000299102c8c085b8b9e699c8207e55542ee4
+ONE_DOC_ONE_LF True 7343
+equal true
+baseline_release {"config_id": "m10-relevance-centers-type-v2.0.0", "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "version": "2.0.0"}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 13 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:41:21Z end: 2026-11-29T08:41:21Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== PREDICATES ===
+P1 Rule A R1–R8: holds, commands 1–8.
+P2 SD-1 / SD-2: both reports exit 0 with empty stderr, each holding one canonical JSON document and one final LF, commands 9–12.
+P3 SD-1: the report is against target and includes overall shares, differences and tolerance result, command 11.
+P4 SD-2: frozen baseline equality is true and baseline release equals T01 digest, command 12 and T01 command 15.
+P5 E-L stayed clean, command 13.
+=== NOTES ===
+N-1, N-7, N-8. Synthetic reference corpus and aggregate distribution only.

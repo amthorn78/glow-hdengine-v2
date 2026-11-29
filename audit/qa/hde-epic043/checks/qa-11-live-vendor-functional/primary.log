@@ -1,0 +1,230 @@
+{"captured_env":{"ALLOW_NETWORK":"1","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"0","TZ":"UTC"},"check_id":"qa-11-live-vendor-functional","check_name":"The mandatory bounded live vendor test","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["python3","-I","-c","import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"],["python3","-I","-c","import os; s=lambda k: 'SET' if os.environ.get(k,'').strip() else 'UNSET'; u=os.environ.get('HD_API_BASE_URL','').strip().rstrip('/'); l=os.environ.get('HDAPI_BASE_URL','').strip().rstrip('/'); a=os.environ.get('APP_ENV','').strip().lower(); g=os.environ.get('ENGINE_ENV','').strip().lower(); print(*[k+'='+s(k) for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')], 'BASE_CONFLICT='+str(bool(u and l and u!=l)), 'ENGINE_ENV='+(g or 'UNSET'), 'ENGINE_ENV_OK='+str(not g or g==a))"],["python3","-I","-c","import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"],["bash","-c","env -u DATABASE_URL hdctl showcompat --source vendor --birthdate-a 1990-01-01 --birthtime-a 12:00 --location-a \"Amsterdam, Netherlands\" --birthdate-b 1991-02-02 --birthtime-b 13:00 --location-b \"Berlin, DE\" > \"$1/F0.stdout\" 2> \"$1/F0.stderr\"; rc=$?; printf \"F0 exit=%s stdout_bytes=%s stderr=%s\\n\" \"$rc\" \"$(wc -c < \"$1/F0.stdout\")\" \"$(cat \"$1/F0.stderr\")\"; test \"$rc\" -eq 1 && test ! -s \"$1/F0.stdout\" && test \"$(cat \"$1/F0.stderr\")\" = PROVIDER_REFUSED","_","/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req"],["bash","-c","env -u DATABASE_URL hdctl showcompat --source vendor --birthdate-a 1990-01-01 --birthtime-a 12:00 --location-a \"Amsterdam, Netherlands\" --birthdate-b 1991-02-02 --birthtime-b 13:00 --location-b \"Berlin, DE\" --dump-reader \"$1/F1.reader.json\" > \"$1/F1.stdout\" 2> \"$1/F1.stderr\"; rc=$?; cat \"$1/F1.stdout\"; cat \"$1/F1.stderr\" >&2; exit $rc","_","/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req"],["python","-c","import json,sys; from engine.config.registry_loader import load_active_mechanics_bundle as l; from engine.compat.compute import admitted_bundle as a; b=l(); m=a().magic10_v2.maxima; t=json.dumps({'release_id': b.release_id, 'config_id': b.mechanics['config_id'], 'maxima': {k: list(v) for k, v in m.items()}}, sort_keys=True); open(sys.argv[1], 'w').write(t + '\\n'); print(t)","/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req/admitted.json"],["python3","-I","-c","import json; t=json.load(open('math/thresholds.json')); print('version', json.dumps(t['version'])); [print(c['category_id'], c['maxima']) for c in t['categories']]"],["sha256sum","catalog/manifest.json"],["python","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","doc","schemas/magic10_compat_result_v2.schema.json","/tmp/hde-epic043-qa/state/manifest.sha256","/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req/F1.stdout"],["python3","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","bands","/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req/F1.stdout","math/thresholds.json","/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req/admitted.json"],["python3","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","reader","/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req/F1.reader.json"],["bash","-c","cat \"$1/F1.stdout\" \"$1/F1.reader.json\"","_","/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1 CHECK 11; QA-90 task collection v1.0 task T11 attempt 1; normalizations: N-1, N-6, N-7, N-8, N-11","evidence_artifacts":["audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/primary.log","audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/vendor_request.txt","audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/vendor_run1.json","audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/vendor_run1.reader.json"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF04-Canon-HDE-Governance","PF27-Canon-Plan-Templates","PF19-Canon-Glow-QA-Guide"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-11-29T08:49:14Z"}
+=== CONTEXT ===
+check: qa-11-live-vendor-functional; task: T11; attempt: 1
+task collection: docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs), version 1.0
+plan: docs/ephemeral/HDE-EPIC043-QA-50-qa-plan-v1.1.md (blob 1e1ece5a6da1270f824804fbfb7740e1e1130a14); review: docs/ephemeral/HDE-EPIC043-QA-70-qa-plan-review-v1.1.md (blob 3cd6de88a67881cc59eee641c4e9e329f8aed96d); audit: docs/ephemeral/HDE-EPIC043-QA-50-qa-audit-v1.0.md (blob fe369c439cd98dd5472e7b7713f461d1e94b6efc)
+T: 18deeb4d30fc2a955da491de72b86bc691b31b44; tree: 427fbbc94a77d3c368b69d31f570c771b16ff105
+environment class: E-V; venue: Local Codex shell on the Product Owner workspace host; executor: Codex, directed by Nathan
+rails: SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev for F1 only; SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev for F0 and everything else; pins: LC_ALL=C LANG=C TZ=UTC
+start: 2026-11-29T08:48:23Z
+Execution input successor: QA-90 task collection v1.1, §3.2, amthorn78/glow-docs bd4534e.
+Evidence class: Ops evidence under HDE Governance section 3.4, recorded under the QA root.
+Product Owner authorization reference: amthorn78/glow-docs docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.1.md §3.2 at bd4534e. Nathan, 2026-11-29: "I give all necesary authorizations". Attempt 1 limits per §3.3.
+EI-2: credentialed local QA console, QA-90 v1.1 section 3.2. Nathan, 2026-11-29: I give all necesary authorizations.
+end: 2026-11-29T08:49:14Z
+=== READINESS ===
+--- command 1 ---
+argv: ["git", "rev-parse", "HEAD"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:23Z end: 2026-11-29T08:48:23Z exit: 0
+stdout: 41 bytes sha256 b331d895fdffa086fbb8d998a3949581a203e5e6f8eb695f2d90dfeca320ee33
+18deeb4d30fc2a955da491de72b86bc691b31b44
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 2 ---
+argv: ["git", "rev-parse", "--is-shallow-repository"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:23Z end: 2026-11-29T08:48:23Z exit: 0
+stdout: 6 bytes sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 3 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:23Z end: 2026-11-29T08:48:23Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 4 ---
+argv: ["python", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:23Z end: 2026-11-29T08:48:23Z exit: 0
+stdout: 15 bytes sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 5 ---
+argv: ["python", "-m", "pytest", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:23Z end: 2026-11-29T08:48:24Z exit: 0
+stdout: 13 bytes sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 6 ---
+argv: ["python", "-c", "import engine; print(engine.__file__)"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:24Z end: 2026-11-29T08:48:24Z exit: 0
+stdout: 45 bytes sha256 a2fe4ef94b2438a89e69bc798037a3922520da3f09b9e47b606866eb40f3b3c0
+/tmp/hde-epic043-qa/clone/engine/__init__.py
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 7 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:24Z end: 2026-11-29T08:48:24Z exit: 0
+stdout: 89 bytes sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 8 ---
+argv: ["python3", "-I", "-c", "import os; s=lambda k: 'SET' if os.environ.get(k,'').strip() else 'UNSET'; u=os.environ.get('HD_API_BASE_URL','').strip().rstrip('/'); l=os.environ.get('HDAPI_BASE_URL','').strip().rstrip('/'); a=os.environ.get('APP_ENV','').strip().lower(); g=os.environ.get('ENGINE_ENV','').strip().lower(); print(*[k+'='+s(k) for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')], 'BASE_CONFLICT='+str(bool(u and l and u!=l)), 'ENGINE_ENV='+(g or 'UNSET'), 'ENGINE_ENV_OK='+str(not g or g==a))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:24Z end: 2026-11-29T08:48:24Z exit: 0
+stdout: 147 bytes sha256 d36f0bece9d8bfc89d64479c4ad5e426ec4548a59db3ca6850ba6025e59a40df
+HD_API_KEY=SET GEO_API_KEY=SET HD_API_BASE_URL=SET HDAPI_BASE_URL=UNSET DATABASE_URL=UNSET BASE_CONFLICT=False ENGINE_ENV=UNSET ENGINE_ENV_OK=True
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 9 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:24Z end: 2026-11-29T08:48:24Z exit: 0
+stdout: 89 bytes sha256 180b432b1307c70de99e78c84ece5050b1450a82ec0bb6e987cb4ccd993e62d9
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== COMMANDS ===
+--- command 10 ---
+argv: ["bash", "-c", "env -u DATABASE_URL hdctl showcompat --source vendor --birthdate-a 1990-01-01 --birthtime-a 12:00 --location-a \"Amsterdam, Netherlands\" --birthdate-b 1991-02-02 --birthtime-b 13:00 --location-b \"Berlin, DE\" > \"$1/F0.stdout\" 2> \"$1/F0.stderr\"; rc=$?; printf \"F0 exit=%s stdout_bytes=%s stderr=%s\\n\" \"$rc\" \"$(wc -c < \"$1/F0.stdout\")\" \"$(cat \"$1/F0.stderr\")\"; test \"$rc\" -eq 1 && test ! -s \"$1/F0.stdout\" && test \"$(cat \"$1/F0.stderr\")\" = PROVIDER_REFUSED", "_", "/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:24Z end: 2026-11-29T08:48:25Z exit: 0
+stdout: 49 bytes sha256 06d95b11125f36f1c90383154c74020d22725a0c896ab2482b732059fe4b34af
+F0 exit=1 stdout_bytes=0 stderr=PROVIDER_REFUSED
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 11 ---
+argv: ["bash", "-c", "env -u DATABASE_URL hdctl showcompat --source vendor --birthdate-a 1990-01-01 --birthtime-a 12:00 --location-a \"Amsterdam, Netherlands\" --birthdate-b 1991-02-02 --birthtime-b 13:00 --location-b \"Berlin, DE\" --dump-reader \"$1/F1.reader.json\" > \"$1/F1.stdout\" 2> \"$1/F1.stderr\"; rc=$?; cat \"$1/F1.stdout\"; cat \"$1/F1.stderr\" >&2; exit $rc", "_", "/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:25Z end: 2026-11-29T08:48:26Z exit: 0
+stdout: 3323 bytes sha256 752d5bdba1686bed016455d4715720aab842b18c48df5902703d7f7c0062021f
+{"categories":[{"band":"Warm","category_id":"harmony","personal_hi_to_lo_key":"nar.harmony.warm.b_to_a.1.sage-01","personal_lo_to_hi_key":"nar.harmony.warm.a_to_b.1.sage-01","score":49,"shared_key":"nar.harmony.warm.shared.1.sage-01"},{"band":"Cool","category_id":"heat","personal_hi_to_lo_key":"nar.heat.cool.b_to_a.1.spark-01","personal_lo_to_hi_key":"nar.heat.cool.a_to_b.1.spark-01","score":26,"shared_key":"nar.heat.cool.shared.1.spark-01"},{"band":"Cool","category_id":"communication","personal_hi_to_lo_key":"nar.communication.cool.b_to_a.1.voice-01","personal_lo_to_hi_key":"nar.communication.cool.a_to_b.1.voice-01","score":35,"shared_key":"nar.communication.cool.shared.1.voice-01"},{"band":"Open","category_id":"alignment","personal_hi_to_lo_key":"nar.alignment.open.b_to_a.1.face-01","personal_lo_to_hi_key":"nar.alignment.open.a_to_b.1.face-01","score":47,"shared_key":"nar.alignment.open.shared.1.face-01"},{"band":"Cool","category_id":"comfort","personal_hi_to_lo_key":"nar.comfort.cool.b_to_a.1.safe-01","personal_lo_to_hi_key":"nar.comfort.cool.a_to_b.1.safe-01","score":30,"shared_key":"nar.comfort.cool.shared.1.safe-01"},{"band":"Cool","category_id":"consistency","personal_hi_to_lo_key":"nar.consistency.cool.b_to_a.1.rhythm-01","personal_lo_to_hi_key":"nar.consistency.cool.a_to_b.1.rhythm-01","score":35,"shared_key":"nar.consistency.cool.shared.1.rhythm-01"},{"band":"Cool","category_id":"expansion","personal_hi_to_lo_key":"nar.expansion.cool.b_to_a.1.wide-01","personal_lo_to_hi_key":"nar.expansion.cool.a_to_b.1.wide-01","score":16,"shared_key":"nar.expansion.cool.shared.1.wide-01"},{"band":"Open","category_id":"creativity","personal_hi_to_lo_key":"nar.creativity.open.b_to_a.1.make-01","personal_lo_to_hi_key":"nar.creativity.open.a_to_b.1.make-01","score":36,"shared_key":"nar.creativity.open.shared.1.make-01"},{"band":"Open","category_id":"drive","personal_hi_to_lo_key":"nar.drive.open.b_to_a.1.move-01","personal_lo_to_hi_key":"nar.drive.open.a_to_b.1.move-01","score":40,"shared_key":"nar.drive.open.shared.1.move-01"},{"band":"Warm","category_id":"balance","personal_hi_to_lo_key":"nar.balance.warm.b_to_a.1.fair-01","personal_lo_to_hi_key":"nar.balance.warm.a_to_b.1.fair-01","score":63,"shared_key":"nar.balance.warm.shared.1.fair-01"}],"config_id":"m10-relevance-centers-type-v2.0.0","pair_key":"f4dabec35697a46cc56c8377865d07f89134d60136f9bde78cfc0fbf18421f43","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0","schema":"magic10_compat_result.v2","signals":[{"q":429,"signal_id":"rapport_delta"},{"q":429,"signal_id":"resonance_strength"},{"q":200,"signal_id":"spark_intensity"},{"q":0,"signal_id":"momentum_flux"},{"q":0,"signal_id":"signal_clarity"},{"q":500,"signal_id":"exchange_density"},{"q":500,"signal_id":"vector_cohesion"},{"q":429,"signal_id":"axis_agreement"},{"q":429,"signal_id":"soothe_index"},{"q":0,"signal_id":"buffer_resilience"},{"q":333,"signal_id":"pattern_integrity"},{"q":0,"signal_id":"variance_stability"},{"q":0,"signal_id":"growth_tendency"},{"q":0,"signal_id":"horizon_reach"},{"q":0,"signal_id":"novelty_factor"},{"q":500,"signal_id":"expression_flow"},{"q":200,"signal_id":"willpower_current"},{"q":429,"signal_id":"focus_pressure"},{"q":667,"signal_id":"equilibrium_score"},{"q":500,"signal_id":"counterweight_ratio"}]}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 12 ---
+argv: ["python", "-c", "import json,sys; from engine.config.registry_loader import load_active_mechanics_bundle as l; from engine.compat.compute import admitted_bundle as a; b=l(); m=a().magic10_v2.maxima; t=json.dumps({'release_id': b.release_id, 'config_id': b.mechanics['config_id'], 'maxima': {k: list(v) for k, v in m.items()}}, sort_keys=True); open(sys.argv[1], 'w').write(t + '\\n'); print(t)", "/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req/admitted.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:26Z end: 2026-11-29T08:48:27Z exit: 0
+stdout: 457 bytes sha256 afeceed4cab3dde5e24c7e609010c00090bfe2b5c3defe0c1dce05782bb8d2cd
+{"config_id": "m10-relevance-centers-type-v2.0.0", "maxima": {"alignment": [38, 48, 57, 100], "balance": [50, 62, 70, 100], "comfort": [34, 44, 53, 100], "communication": [36, 47, 57, 100], "consistency": [41, 51, 60, 100], "creativity": [33, 44, 53, 100], "drive": [39, 51, 60, 100], "expansion": [33, 44, 54, 100], "harmony": [35, 44, 53, 100], "heat": [35, 45, 55, 100]}, "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0"}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 13 ---
+argv: ["python3", "-I", "-c", "import json; t=json.load(open('math/thresholds.json')); print('version', json.dumps(t['version'])); [print(c['category_id'], c['maxima']) for c in t['categories']]"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:27Z end: 2026-11-29T08:48:27Z exit: 0
+stdout: 284 bytes sha256 f9c9ec1af8e4090700aec5e198ce9ae0b358ffd46d6206734661232114a2581b
+version "2"
+harmony [35, 44, 53, 100]
+heat [35, 45, 55, 100]
+communication [36, 47, 57, 100]
+alignment [38, 48, 57, 100]
+comfort [34, 44, 53, 100]
+consistency [41, 51, 60, 100]
+expansion [33, 44, 54, 100]
+creativity [33, 44, 53, 100]
+drive [39, 51, 60, 100]
+balance [50, 62, 70, 100]
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 14 ---
+argv: ["sha256sum", "catalog/manifest.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:27Z end: 2026-11-29T08:48:27Z exit: 0
+stdout: 88 bytes sha256 ff213653641fe5b8815098592516f8a25077b6b3a54a92b39297008e6bb4f8d4
+be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0  catalog/manifest.json
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 15 ---
+argv: ["python", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "doc", "schemas/magic10_compat_result_v2.schema.json", "/tmp/hde-epic043-qa/state/manifest.sha256", "/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req/F1.stdout"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:28Z end: 2026-11-29T08:48:28Z exit: 0
+stdout: 630 bytes sha256 184ed7629a4709f32b7a004930b68c5de99390e7c95656d164c902af7e8d0616
+{"bands": {"alignment": "Open", "balance": "Warm", "comfort": "Cool", "communication": "Cool", "consistency": "Cool", "creativity": "Open", "drive": "Open", "expansion": "Cool", "harmony": "Warm", "heat": "Cool"}, "bytes": 3323, "categories_count": 10, "config_id": "m10-relevance-centers-type-v2.0.0", "file": "F1.stdout", "json": true, "one_doc_one_lf": true, "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_equals_manifest_digest_at_T": true, "schema": "magic10_compat_result.v2", "schema_valid": true, "sha256": "752d5bdba1686bed016455d4715720aab842b18c48df5902703d7f7c0062021f"}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 16 ---
+argv: ["python3", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "bands", "/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req/F1.stdout", "math/thresholds.json", "/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req/admitted.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:28Z end: 2026-11-29T08:48:28Z exit: 0
+stdout: 1581 bytes sha256 82d21ed805983c3341787f4f52472c116869c5ba49514713798f11ffec5ebd69
+THRESHOLDS_VERSION "2" is_2=True
+MAXIMA_FILE_EQUALS_ADMITTED True categories 10 10
+MAXIMA harmony file=[35, 44, 53, 100] admitted=[35, 44, 53, 100] equal=True
+MAXIMA heat file=[35, 45, 55, 100] admitted=[35, 45, 55, 100] equal=True
+MAXIMA communication file=[36, 47, 57, 100] admitted=[36, 47, 57, 100] equal=True
+MAXIMA alignment file=[38, 48, 57, 100] admitted=[38, 48, 57, 100] equal=True
+MAXIMA comfort file=[34, 44, 53, 100] admitted=[34, 44, 53, 100] equal=True
+MAXIMA consistency file=[41, 51, 60, 100] admitted=[41, 51, 60, 100] equal=True
+MAXIMA expansion file=[33, 44, 54, 100] admitted=[33, 44, 54, 100] equal=True
+MAXIMA creativity file=[33, 44, 53, 100] admitted=[33, 44, 53, 100] equal=True
+MAXIMA drive file=[39, 51, 60, 100] admitted=[39, 51, 60, 100] equal=True
+MAXIMA balance file=[50, 62, 70, 100] admitted=[50, 62, 70, 100] equal=True
+RELEASE_ID doc=be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0 admitted=be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0 equal=True
+CONFIG_ID doc=m10-relevance-centers-type-v2.0.0 admitted=m10-relevance-centers-type-v2.0.0 equal=True is_v2=True
+CATEGORY | score | band | computed_band | equal
+harmony | 49 | Warm | Warm | True
+heat | 26 | Cool | Cool | True
+communication | 35 | Cool | Cool | True
+alignment | 47 | Open | Open | True
+comfort | 30 | Cool | Cool | True
+consistency | 35 | Cool | Cool | True
+expansion | 16 | Cool | Cool | True
+creativity | 36 | Open | Open | True
+drive | 40 | Open | Open | True
+balance | 63 | Warm | Warm | True
+ALL_BANDS_EQUAL=True COUNT=10
+HARMONY_BAND Warm
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 17 ---
+argv: ["python3", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "reader", "/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req/F1.reader.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:28Z end: 2026-11-29T08:48:28Z exit: 0
+stdout: 271 bytes sha256 9d5285dcdae6a214ba33ba78811b687498483a515e783575a88df6867d09107c
+{"bands": {"harmony": "Warm"}, "bytes": 330, "categories_count": 1, "categories_keys_exactly_id_band": true, "file": "F1.reader.json", "number_under_categories": false, "reader_version": "v1", "sha256": "e127067cb6f8a84e2b6a04c889f111c3cef7fe738f066c0704b637da90a7c9b4"}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 18 ---
+argv: ["bash", "-c", "cat \"$1/F1.stdout\" \"$1/F1.reader.json\"", "_", "/tmp/hde-epic043-qa/checks/qa-11-live-vendor-functional/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:28Z end: 2026-11-29T08:48:28Z exit: 0
+stdout: 3653 bytes sha256 4db77c17df2eedeff84bcf4bf31f088185079cc22e9cab691acbb392755d824b
+{"categories":[{"band":"Warm","category_id":"harmony","personal_hi_to_lo_key":"nar.harmony.warm.b_to_a.1.sage-01","personal_lo_to_hi_key":"nar.harmony.warm.a_to_b.1.sage-01","score":49,"shared_key":"nar.harmony.warm.shared.1.sage-01"},{"band":"Cool","category_id":"heat","personal_hi_to_lo_key":"nar.heat.cool.b_to_a.1.spark-01","personal_lo_to_hi_key":"nar.heat.cool.a_to_b.1.spark-01","score":26,"shared_key":"nar.heat.cool.shared.1.spark-01"},{"band":"Cool","category_id":"communication","personal_hi_to_lo_key":"nar.communication.cool.b_to_a.1.voice-01","personal_lo_to_hi_key":"nar.communication.cool.a_to_b.1.voice-01","score":35,"shared_key":"nar.communication.cool.shared.1.voice-01"},{"band":"Open","category_id":"alignment","personal_hi_to_lo_key":"nar.alignment.open.b_to_a.1.face-01","personal_lo_to_hi_key":"nar.alignment.open.a_to_b.1.face-01","score":47,"shared_key":"nar.alignment.open.shared.1.face-01"},{"band":"Cool","category_id":"comfort","personal_hi_to_lo_key":"nar.comfort.cool.b_to_a.1.safe-01","personal_lo_to_hi_key":"nar.comfort.cool.a_to_b.1.safe-01","score":30,"shared_key":"nar.comfort.cool.shared.1.safe-01"},{"band":"Cool","category_id":"consistency","personal_hi_to_lo_key":"nar.consistency.cool.b_to_a.1.rhythm-01","personal_lo_to_hi_key":"nar.consistency.cool.a_to_b.1.rhythm-01","score":35,"shared_key":"nar.consistency.cool.shared.1.rhythm-01"},{"band":"Cool","category_id":"expansion","personal_hi_to_lo_key":"nar.expansion.cool.b_to_a.1.wide-01","personal_lo_to_hi_key":"nar.expansion.cool.a_to_b.1.wide-01","score":16,"shared_key":"nar.expansion.cool.shared.1.wide-01"},{"band":"Open","category_id":"creativity","personal_hi_to_lo_key":"nar.creativity.open.b_to_a.1.make-01","personal_lo_to_hi_key":"nar.creativity.open.a_to_b.1.make-01","score":36,"shared_key":"nar.creativity.open.shared.1.make-01"},{"band":"Open","category_id":"drive","personal_hi_to_lo_key":"nar.drive.open.b_to_a.1.move-01","personal_lo_to_hi_key":"nar.drive.open.a_to_b.1.move-01","score":40,"shared_key":"nar.drive.open.shared.1.move-01"},{"band":"Warm","category_id":"balance","personal_hi_to_lo_key":"nar.balance.warm.b_to_a.1.fair-01","personal_lo_to_hi_key":"nar.balance.warm.a_to_b.1.fair-01","score":63,"shared_key":"nar.balance.warm.shared.1.fair-01"}],"config_id":"m10-relevance-centers-type-v2.0.0","pair_key":"f4dabec35697a46cc56c8377865d07f89134d60136f9bde78cfc0fbf18421f43","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0","schema":"magic10_compat_result.v2","signals":[{"q":429,"signal_id":"rapport_delta"},{"q":429,"signal_id":"resonance_strength"},{"q":200,"signal_id":"spark_intensity"},{"q":0,"signal_id":"momentum_flux"},{"q":0,"signal_id":"signal_clarity"},{"q":500,"signal_id":"exchange_density"},{"q":500,"signal_id":"vector_cohesion"},{"q":429,"signal_id":"axis_agreement"},{"q":429,"signal_id":"soothe_index"},{"q":0,"signal_id":"buffer_resilience"},{"q":333,"signal_id":"pattern_integrity"},{"q":0,"signal_id":"variance_stability"},{"q":0,"signal_id":"growth_tendency"},{"q":0,"signal_id":"horizon_reach"},{"q":0,"signal_id":"novelty_factor"},{"q":500,"signal_id":"expression_flow"},{"q":200,"signal_id":"willpower_current"},{"q":429,"signal_id":"focus_pressure"},{"q":667,"signal_id":"equilibrium_score"},{"q":500,"signal_id":"counterweight_ratio"}]}
+{"categories":[{"band":"Warm","id":"harmony"}],"eligible":true,"idempotence_hash":"3de142f6111e1c4e5941b2f50d89e41b88592a202ffcb33691a18e62a1be0fcd","meta":{"engine_tag":"hdengine@prod","invocation_tag":"INV-f2ac55d77ce9aacc"},"reader_version":"v1","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0"}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 19 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:28Z end: 2026-11-29T08:48:28Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== PREDICATES ===
+Local vendor preflight held: step-local dev rails, two keys and one base configured, and database name absent. Closed-rails refusal exit 1 with empty stdout, command 10.
+One live invocation exited 0 with empty stderr, command 11. Canonical v2 schema, ten categories, admitted release and config, commands 12–16.
+Threshold v2 equals admitted maxima and all ten computed bands agree, command 16. Reader v1 is bands-only with matching harmony, command 17. Scan NO_HIT. Three sidecars. E-L clean, command 19.
+=== NOTES ===
+sidecar vendor_run1.json: 3323 bytes sha256 752d5bdba1686bed016455d4715720aab842b18c48df5902703d7f7c0062021f
+sidecar vendor_run1.reader.json: 330 bytes sha256 e127067cb6f8a84e2b6a04c889f111c3cef7fe738f066c0704b637da90a7c9b4
+sidecar vendor_request.txt: 1060 bytes sha256 b3b04f9baff3886abe0c7dc9bf54f6aba400a1818a34942795a7f2758466b1c2

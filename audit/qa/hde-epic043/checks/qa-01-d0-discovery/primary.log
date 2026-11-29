@@ -1,0 +1,522 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-01-d0-discovery","check_name":"D0 Discovery and tooling bootstrap","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["python3","-I","-c","import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"],["python3","-I","-c","import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"],["bash","-c","git rev-parse HEAD | tee \"$1\"","_","/tmp/hde-epic043-qa/state/T"],["git","rev-parse","HEAD^{tree}"],["git","log","-1","--format=%cI"],["bash","-c","git merge-base --is-ancestor 18deeb4d30fc2a955da491de72b86bc691b31b44 HEAD; printf \"exit=%s\\n\" \"$?\""],["git","diff","--name-only","18deeb4d30fc2a955da491de72b86bc691b31b44","HEAD"],["hdctl","--version"],["bash","-c","sha256sum catalog/manifest.json | tee \"$1\"","_","/tmp/hde-epic043-qa/state/manifest.sha256"],["ls","ci/checks/classify_ci_changes.py","tools/evidence/update_evidence_index.py","tools/evidence/generate_hde_epic043_cut_record.py","tools/evidence/generate_hde_epic043_v2_proof_family_record.py","tools/qa/qa_harness.py","tools/score_distribution/score_distribution.py","tools/score_distribution/reference_baseline_v1.json","tools/score_distribution/reference_corpus_v1.json","scripts/m10_cutover_guard.py","scripts/release_id_recompute.py","ci/checks/check_release_identity.sh","engine/config/registry_loader.py","math/thresholds.json","schemas/magic10_compat_result_v2.schema.json","schemas/reader.v1.schema.json","schemas/reader.v2.schema.json","tests/ops/test_evidence_index.py"],["hdctl","showcompat","--help"],["python","scripts/m10_cutover_guard.py","--help"],["python","tools/score_distribution/score_distribution.py","reference","--help"],["python","tools/evidence/update_evidence_index.py","--help"],["python","tools/evidence/generate_hde_epic043_v2_proof_family_record.py","--help"],["python","scripts/release_id_recompute.py","--help"],["python","ci/checks/classify_ci_changes.py","--help"],["head","-1","ci/checks/check_release_identity.sh"],["head","-1","ci/checks/check_mirror_schema.sh"],["head","-1","ci/checks/check_evidence_index_hash.sh"],["head","-1","ci/checks/check_final_lf.sh"],["python","-c","from tools.qa import qa_harness as q; print(*[s.value for s in q.Status]); print('record_check' if callable(getattr(q, 'record_check', None)) else 'record_check MISSING')"],["python","-c","import sys, tools.evidence.update_evidence_index as u; r=['RECORD ' + e['discovered_physical_path'] for n in ('EPIC043_PR10_PRIMARY_ARTIFACTS', 'EPIC043_PR11_PRIMARY_ARTIFACTS', 'EPIC043_PR12_PRIMARY_ARTIFACTS', 'EPIC043_PR13_PRIMARY_ARTIFACTS', 'EPIC043_PR14_PRIMARY_ARTIFACTS') for e in getattr(u, n)]; t='\\n'.join(['SMOKE_ROOT ' + u.HDE_EPIC043_SMOKE_ROOT, 'SMOKE_FILES ' + str(len(u.HDE_EPIC043_SMOKE_FILES)) + ' ' + ' '.join(u.HDE_EPIC043_SMOKE_FILES)] + r) + '\\n'; open(sys.argv[1], 'w').write(t); print(t, end='')","/tmp/hde-epic043-qa/state/discovery.txt"],["python","-c","import tools.qa.qa_harness as q, engine.compat.compute as c, tools.evidence.update_evidence_index as u; print(hasattr(q, 'CheckResult'), hasattr(c, 'admitted_bundle'), hasattr(u, '_load_human_index'))"],["grep","-c","_assert_targets_present","tests/ops/test_evidence_index.py"],["ls","-l","schemas/reader.v1.schema.json.sha256","schemas/reader.v2.schema.json.sha256"],["bash","-c","ls audit/qa/hde-epic043; printf \"exit=%s\\n\" \"$?\""],["bash","-c","for p in audit/qa/hde-epic043/00_meta/doc_deltas.md audit/docdeltas/hde-epic043_doc_deltas.md; do if test -e \"$p\"; then echo \"EXISTS $p\"; else echo \"ABSENT $p\"; fi; done"],["bash","-c","grep -c \"audit/qa/hde-epic043/checks/\" tools/evidence/update_evidence_index.py; printf \"exit=%s\\n\" \"$?\""],["sha256sum","tools/evidence/update_evidence_index.py"],["bash","-c","git check-ignore -v audit/qa/hde-epic043/checks/qa-01-d0-discovery/primary.log; printf \"exit=%s\\n\" \"$?\""],["git","status","--porcelain"],["printf","%s\\n","D0 reach: qa-01 to qa-06 the CLI and repository tools of the E-L clone and its E-T worktree under closed rails, no network; qa-07 and qa-09 the production base URL https://glow-hdengine-v2-production.up.railway.app, read-only requests with no credential header; qa-08 one read-only Railway connector call; qa-10 and qa-11 the vendor through hdctl showcompat --source vendor under APP_ENV=dev, open rails for the vendor invocations only; each live check only on its recorded Product Owner authorization and request limit; not reached: the production vendor override, database-backed compat, any production write, production A7 success routes"]],"command_provenance":"QA Plan v1.1 CHECK 1; QA-90 task collection v1.0 task T01 attempt 1; normalizations: N-1, N-7, N-8","evidence_artifacts":["audit/qa/hde-epic043/checks/qa-01-d0-discovery/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF06-Canon-Change-Process-Guide","PF27-Canon-Plan-Templates"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-11-29T08:26:46Z"}
+=== CONTEXT ===
+check: qa-01-d0-discovery; task: T01; attempt: 1
+task collection: docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs), version 1.0
+plan: docs/ephemeral/HDE-EPIC043-QA-50-qa-plan-v1.1.md (blob 1e1ece5a6da1270f824804fbfb7740e1e1130a14); review: docs/ephemeral/HDE-EPIC043-QA-70-qa-plan-review-v1.1.md (blob 3cd6de88a67881cc59eee641c4e9e329f8aed96d); audit: docs/ephemeral/HDE-EPIC043-QA-50-qa-audit-v1.0.md (blob fe369c439cd98dd5472e7b7713f461d1e94b6efc)
+T: 18deeb4d30fc2a955da491de72b86bc691b31b44; tree: 427fbbc94a77d3c368b69d31f570c771b16ff105
+environment class: E-L; venue: Local Codex shell on the Product Owner workspace host; executor: Codex, directed by Nathan
+rails: SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev; pins: LC_ALL=C LANG=C TZ=UTC
+start: 2026-11-29T08:25:30Z
+end: 2026-11-29T08:26:46Z
+=== READINESS ===
+--- command 1 ---
+argv: ["git", "rev-parse", "HEAD"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:29Z end: 2026-11-29T08:25:29Z exit: 0
+stdout: 41 bytes sha256 b331d895fdffa086fbb8d998a3949581a203e5e6f8eb695f2d90dfeca320ee33
+18deeb4d30fc2a955da491de72b86bc691b31b44
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 2 ---
+argv: ["git", "rev-parse", "--is-shallow-repository"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:29Z end: 2026-11-29T08:25:29Z exit: 0
+stdout: 6 bytes sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 3 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:29Z end: 2026-11-29T08:25:29Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 4 ---
+argv: ["python", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:29Z end: 2026-11-29T08:25:29Z exit: 0
+stdout: 15 bytes sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 5 ---
+argv: ["python", "-m", "pytest", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:29Z end: 2026-11-29T08:25:30Z exit: 0
+stdout: 13 bytes sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 6 ---
+argv: ["python", "-c", "import engine; print(engine.__file__)"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:30Z end: 2026-11-29T08:25:30Z exit: 0
+stdout: 45 bytes sha256 a2fe4ef94b2438a89e69bc798037a3922520da3f09b9e47b606866eb40f3b3c0
+/tmp/hde-epic043-qa/clone/engine/__init__.py
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 7 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:30Z end: 2026-11-29T08:25:30Z exit: 0
+stdout: 97 bytes sha256 eda73dd3757d35e942f53b0d6ccf2f8a82a9958543f733d41fdc3969bd357a63
+HD_API_KEY=UNSET GEO_API_KEY=UNSET HD_API_BASE_URL=UNSET HDAPI_BASE_URL=UNSET DATABASE_URL=UNSET
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 8 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:30Z end: 2026-11-29T08:25:30Z exit: 0
+stdout: 89 bytes sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== COMMANDS ===
+--- command 9 ---
+argv: ["bash", "-c", "git rev-parse HEAD | tee \"$1\"", "_", "/tmp/hde-epic043-qa/state/T"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:30Z end: 2026-11-29T08:25:30Z exit: 0
+stdout: 41 bytes sha256 b331d895fdffa086fbb8d998a3949581a203e5e6f8eb695f2d90dfeca320ee33
+18deeb4d30fc2a955da491de72b86bc691b31b44
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 10 ---
+argv: ["git", "rev-parse", "HEAD^{tree}"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:31Z end: 2026-11-29T08:25:31Z exit: 0
+stdout: 41 bytes sha256 e6dd8c3ca182b4c8fea3ae91ee3342eac427af15156c9ae729e5692e25a544a7
+427fbbc94a77d3c368b69d31f570c771b16ff105
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 11 ---
+argv: ["git", "log", "-1", "--format=%cI"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:31Z end: 2026-11-29T08:25:31Z exit: 0
+stdout: 21 bytes sha256 a58cbd39c9cca6d15b51bc36d84e4355c95654b6441af802e424527057cc9a41
+2026-11-27T07:07:39Z
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 12 ---
+argv: ["bash", "-c", "git merge-base --is-ancestor 18deeb4d30fc2a955da491de72b86bc691b31b44 HEAD; printf \"exit=%s\\n\" \"$?\""]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:31Z end: 2026-11-29T08:25:31Z exit: 0
+stdout: 7 bytes sha256 19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061
+exit=0
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 13 ---
+argv: ["git", "diff", "--name-only", "18deeb4d30fc2a955da491de72b86bc691b31b44", "HEAD"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:31Z end: 2026-11-29T08:25:31Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 14 ---
+argv: ["hdctl", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:31Z end: 2026-11-29T08:25:31Z exit: 0
+stdout: 93 bytes sha256 c4d7b3acbd7ccfcccc96e509a070f7fae43184b595524ad29f56b4ea122c41d4
+hdctl 0.0.0 (hdengine@prod;be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0)
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 15 ---
+argv: ["bash", "-c", "sha256sum catalog/manifest.json | tee \"$1\"", "_", "/tmp/hde-epic043-qa/state/manifest.sha256"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:31Z end: 2026-11-29T08:25:31Z exit: 0
+stdout: 88 bytes sha256 ff213653641fe5b8815098592516f8a25077b6b3a54a92b39297008e6bb4f8d4
+be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0  catalog/manifest.json
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 16 ---
+argv: ["ls", "ci/checks/classify_ci_changes.py", "tools/evidence/update_evidence_index.py", "tools/evidence/generate_hde_epic043_cut_record.py", "tools/evidence/generate_hde_epic043_v2_proof_family_record.py", "tools/qa/qa_harness.py", "tools/score_distribution/score_distribution.py", "tools/score_distribution/reference_baseline_v1.json", "tools/score_distribution/reference_corpus_v1.json", "scripts/m10_cutover_guard.py", "scripts/release_id_recompute.py", "ci/checks/check_release_identity.sh", "engine/config/registry_loader.py", "math/thresholds.json", "schemas/magic10_compat_result_v2.schema.json", "schemas/reader.v1.schema.json", "schemas/reader.v2.schema.json", "tests/ops/test_evidence_index.py"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:31Z end: 2026-11-29T08:25:31Z exit: 0
+stdout: 646 bytes sha256 6ab12b572be9e4cf09d95e4799c24ce0b6fb13fcffcd156b7791e3e8c36f5d63
+ci/checks/check_release_identity.sh
+ci/checks/classify_ci_changes.py
+engine/config/registry_loader.py
+math/thresholds.json
+schemas/magic10_compat_result_v2.schema.json
+schemas/reader.v1.schema.json
+schemas/reader.v2.schema.json
+scripts/m10_cutover_guard.py
+scripts/release_id_recompute.py
+tests/ops/test_evidence_index.py
+tools/evidence/generate_hde_epic043_cut_record.py
+tools/evidence/generate_hde_epic043_v2_proof_family_record.py
+tools/evidence/update_evidence_index.py
+tools/qa/qa_harness.py
+tools/score_distribution/reference_baseline_v1.json
+tools/score_distribution/reference_corpus_v1.json
+tools/score_distribution/score_distribution.py
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 17 ---
+argv: ["hdctl", "showcompat", "--help"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:31Z end: 2026-11-29T08:25:32Z exit: 0
+stdout: 2721 bytes sha256 c73c1252cfc1794f1d3258241081011a540c5ef448eb57cf33b8faffe3e3a5dc
+usage: hdctl showcompat [-h] [--pair-file PAIR_FILE] [--a-file A_FILE]
+                        [--b-file B_FILE] [--a A_FILE] [--b B_FILE]
+                        [--dump-reader DUMP_READER]
+                        [--dump-admin-dir DUMP_ADMIN_DIR]
+                        [--source {db,vendor,auto}] [--conjunction]
+                        [--viewer-prefs-file VIEWER_PREFS_FILE]
+                        [--user-a USER_A] [--user-b USER_B]
+                        [--birthdate-a BIRTHDATE_A]
+                        [--birthtime-a BIRTHTIME_A] [--location-a LOCATION_A]
+                        [--birthdate-b BIRTHDATE_B]
+                        [--birthtime-b BIRTHTIME_B] [--location-b LOCATION_B]
+                        [--allow-prod-vendor AUTHORIZATION_REF]
+
+options:
+  -h, --help            show this help message and exit
+  --pair-file PAIR_FILE
+                        Path to JSON with left/right payloads
+  --a-file A_FILE       Path to JSON file containing the left payload
+  --b-file B_FILE       Path to JSON file containing the right payload
+  --a A_FILE            Alias for --a-file
+  --b B_FILE            Alias for --b-file
+  --dump-reader DUMP_READER
+                        Optional path to write public Reader JSON (canonical
+                        bytes)
+  --dump-admin-dir DUMP_ADMIN_DIR
+                        Directory for admin proofs (writes 0600 JSON + .sha256
+                        sidecars)
+  --source {db,vendor,auto}
+                        Explicit BodyGraph source (db, vendor, or auto)
+  --conjunction         Emit conjunction contract JSON (requires
+                        --user-a/--user-b or conjunction pair input; uses SAFE
+                        rails resolver gating)
+  --viewer-prefs-file VIEWER_PREFS_FILE
+                        Path to JSON viewer prefs (top_category + weights)
+  --user-a USER_A       DB user identifier for party A
+  --user-b USER_B       DB user identifier for party B
+  --birthdate-a BIRTHDATE_A
+                        Birthdate for party A (YYYY-MM-DD)
+  --birthtime-a BIRTHTIME_A
+                        Birth time for party A (HH:MM)
+  --location-a LOCATION_A
+                        Location for party A
+  --birthdate-b BIRTHDATE_B
+                        Birthdate for party B (YYYY-MM-DD)
+  --birthtime-b BIRTHTIME_B
+                        Birth time for party B (HH:MM)
+  --location-b LOCATION_B
+                        Location for party B
+  --allow-prod-vendor AUTHORIZATION_REF
+                        Production-like environments only, with --source
+                        vendor or --conjunction without --source db/auto:
+                        audit reference of the approved work item (not a
+                        credential)
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 18 ---
+argv: ["python", "scripts/m10_cutover_guard.py", "--help"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:32Z end: 2026-11-29T08:25:32Z exit: 0
+stdout: 453 bytes sha256 1f6a8b593d68371067f6a73dd81d9349a32870dbb6f17cfa0053d9cdbf8c28d8
+usage: m10_cutover_guard.py [-h] --candidate CANDIDATE --prior PRIOR
+
+Read-only Magic10 cutover preflight over a release candidate checkout and the
+prior release commit.
+
+options:
+  -h, --help            show this help message and exit
+  --candidate CANDIDATE
+                        root of a clean git checkout of the release candidate
+  --prior PRIOR         the prior release's commit, resolved in the
+                        candidate's repository
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 19 ---
+argv: ["python", "tools/score_distribution/score_distribution.py", "reference", "--help"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:32Z end: 2026-11-29T08:25:32Z exit: 0
+stdout: 284 bytes sha256 b6468c63b3e1462b6519074b4a3f39a44536860d649540097d040109957b5525
+usage: score_distribution.py reference [-h] [--compare {baseline,target}]
+
+options:
+  -h, --help            show this help message and exit
+  --compare {baseline,target}
+                        compare with the frozen baseline (exact counts) or the
+                        target mix
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 20 ---
+argv: ["python", "tools/evidence/update_evidence_index.py", "--help"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:32Z end: 2026-11-29T08:25:33Z exit: 0
+stdout: 593 bytes sha256 51c77abdf6bfa55f7fa7e751cef76530f03cc5e4f54d87be31f7d807fb00b10b
+usage: update_evidence_index.py [-h] [--check] [--rebind-sanity-log]
+                                [--epic-id EPIC_ID]
+
+Maintain the evidence index and mirror
+
+options:
+  -h, --help           show this help message and exit
+  --check              Fail if files would change
+  --rebind-sanity-log  Rebind only the canonical sanity log: after a failed
+                       pipeline run, or to the exact generic PASS model at the
+                       canonical run's sealing stage
+  --epic-id EPIC_ID    Integrate epic-specific governed artifacts (e.g. HDE-
+                       EPIC020)
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 21 ---
+argv: ["python", "tools/evidence/generate_hde_epic043_v2_proof_family_record.py", "--help"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:33Z end: 2026-11-29T08:25:33Z exit: 0
+stdout: 496 bytes sha256 5995e92f6bf85f0effbc9055bbd256e471ad12bdd02c6d5d555623c802ce320f
+usage: generate_hde_epic043_v2_proof_family_record.py [-h]
+                                                      (--actor ACTOR | --check)
+
+Magic-10 v2 proof family record on the candidate (HDE-EPIC043 WU-PR-13; HDE-
+DIST008.1).
+
+options:
+  -h, --help     show this help message and exit
+  --actor ACTOR  the responsible actor of this run; writes the record
+  --check        compare the tested inputs, re-run the family, re-derive every
+                 line and compare the bytes; write nothing
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 22 ---
+argv: ["python", "scripts/release_id_recompute.py", "--help"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:33Z end: 2026-11-29T08:25:33Z exit: 0
+stdout: 563 bytes sha256 599a8cabda30452635c8f5486bde17cb19f377c024e246d202547518f2fe4285
+usage: release_id_recompute.py [-h] [--manifest MANIFEST] [--check]
+                               [--check-manifest-only]
+
+Recompute and validate release_id from the canonical manifest
+
+options:
+  -h, --help            show this help message and exit
+  --manifest MANIFEST   Path to the source-of-truth manifest
+  --check               Fail non-zero on derived-output mismatches without
+                        writing
+  --check-manifest-only
+                        Read-only validation of the canonical manifest and its
+                        declared inputs
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 23 ---
+argv: ["python", "ci/checks/classify_ci_changes.py", "--help"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:33Z end: 2026-11-29T08:25:33Z exit: 0
+stdout: 843 bytes sha256 796e871c46aaa1c9e5500a4afe516d2eeaa022e1dc5df61c92f1c9fec1fe7783
+usage: classify_ci_changes.py [-h] --base BASE --head HEAD --event-name
+                              {pull_request,push} [--repo-root REPO_ROOT]
+                              [--github-output GITHUB_OUTPUT]
+                              [--changed-tests-output CHANGED_TESTS_OUTPUT]
+
+Classify an exact Git change into the smallest safe CI lane set. The
+classifier is deliberately repository-owned and fail-safe. Known paths select
+only the lanes whose protected inputs they can affect. Unclassified paths and
+Git events without a usable comparison base fail explicitly rather than
+silently skipping protection.
+
+options:
+  -h, --help            show this help message and exit
+  --base BASE
+  --head HEAD
+  --event-name {pull_request,push}
+  --repo-root REPO_ROOT
+  --github-output GITHUB_OUTPUT
+  --changed-tests-output CHANGED_TESTS_OUTPUT
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 24 ---
+argv: ["head", "-1", "ci/checks/check_release_identity.sh"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:33Z end: 2026-11-29T08:25:33Z exit: 0
+stdout: 23 bytes sha256 d682cbdb4c8b07518bf486c58990fc391783aa20a916bfb27ad211eb1d5c3642
+#!/usr/bin/env python3
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 25 ---
+argv: ["head", "-1", "ci/checks/check_mirror_schema.sh"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:33Z end: 2026-11-29T08:25:33Z exit: 0
+stdout: 23 bytes sha256 d682cbdb4c8b07518bf486c58990fc391783aa20a916bfb27ad211eb1d5c3642
+#!/usr/bin/env python3
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 26 ---
+argv: ["head", "-1", "ci/checks/check_evidence_index_hash.sh"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:34Z end: 2026-11-29T08:25:34Z exit: 0
+stdout: 20 bytes sha256 1d95fc04a80c952f49ce4188627c53b0fbe8c44041b952d592acd1de99861466
+#!/usr/bin/env bash
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 27 ---
+argv: ["head", "-1", "ci/checks/check_final_lf.sh"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:34Z end: 2026-11-29T08:25:34Z exit: 0
+stdout: 20 bytes sha256 1d95fc04a80c952f49ce4188627c53b0fbe8c44041b952d592acd1de99861466
+#!/usr/bin/env bash
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 28 ---
+argv: ["python", "-c", "from tools.qa import qa_harness as q; print(*[s.value for s in q.Status]); print('record_check' if callable(getattr(q, 'record_check', None)) else 'record_check MISSING')"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:34Z end: 2026-11-29T08:25:34Z exit: 0
+stdout: 68 bytes sha256 bc715fee060dcabb0104ad0c2f2aef28ece61509a4563dc8342ecfa56f779123
+PASS FAIL_BEHAVIOR FAIL_TOOLING TOOLING_BLOCKED PARKED
+record_check
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 29 ---
+argv: ["python", "-c", "import sys, tools.evidence.update_evidence_index as u; r=['RECORD ' + e['discovered_physical_path'] for n in ('EPIC043_PR10_PRIMARY_ARTIFACTS', 'EPIC043_PR11_PRIMARY_ARTIFACTS', 'EPIC043_PR12_PRIMARY_ARTIFACTS', 'EPIC043_PR13_PRIMARY_ARTIFACTS', 'EPIC043_PR14_PRIMARY_ARTIFACTS') for e in getattr(u, n)]; t='\\n'.join(['SMOKE_ROOT ' + u.HDE_EPIC043_SMOKE_ROOT, 'SMOKE_FILES ' + str(len(u.HDE_EPIC043_SMOKE_FILES)) + ' ' + ' '.join(u.HDE_EPIC043_SMOKE_FILES)] + r) + '\\n'; open(sys.argv[1], 'w').write(t); print(t, end='')", "/tmp/hde-epic043-qa/state/discovery.txt"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:34Z end: 2026-11-29T08:25:34Z exit: 0
+stdout: 627 bytes sha256 755fff616c360470dbade8a733c0d0ea12fb0c31d773a52b9d740240e8be50f4
+SMOKE_ROOT audit/ops/hde-epic043/wu-ops-01/smoke
+SMOKE_FILES 12 body_get.json body_get.sha256 cond_if_modified_since_headers.txt cond_if_none_match_headers.txt db_posture_spot_check.json env_pins.txt headers_get.txt headers_head.txt provenance_note.md reader_refusal_get.txt retained_path_manifest.json success_writers_errors.txt
+RECORD audit/qa/hde-epic043/pr-10/v2_cut_record.txt
+RECORD audit/qa/hde-epic043/pr-11/v2_bundle_evidence.txt
+RECORD audit/qa/hde-epic043/pr-12/v2_integration_evidence.txt
+RECORD audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt
+RECORD audit/qa/hde-epic043/pr-14/ferm009_observation_report.txt
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 30 ---
+argv: ["python", "-c", "import tools.qa.qa_harness as q, engine.compat.compute as c, tools.evidence.update_evidence_index as u; print(hasattr(q, 'CheckResult'), hasattr(c, 'admitted_bundle'), hasattr(u, '_load_human_index'))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:34Z end: 2026-11-29T08:25:34Z exit: 0
+stdout: 15 bytes sha256 1de60df3eaa1cc846c7055b67e21b2b96422ba94144cbbdfa80baec3ed5a70f8
+True True True
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 31 ---
+argv: ["grep", "-c", "_assert_targets_present", "tests/ops/test_evidence_index.py"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:34Z end: 2026-11-29T08:25:34Z exit: 0
+stdout: 3 bytes sha256 917df3320d778ddbaa5c5c7742bc4046bf803c36ed2b050f30844ed206783469
+10
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 32 ---
+argv: ["ls", "-l", "schemas/reader.v1.schema.json.sha256", "schemas/reader.v2.schema.json.sha256"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:35Z end: 2026-11-29T08:25:35Z exit: 0
+stdout: 160 bytes sha256 5a52c163dceea750dbd6dc541577d8c2915c302c12824e37d8f846046dbcd303
+-rw-r--r-- 1 nathan nathan 96 Nov 29 08:24 schemas/reader.v1.schema.json.sha256
+-rw-r--r-- 1 nathan nathan 96 Nov 29 08:24 schemas/reader.v2.schema.json.sha256
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 33 ---
+argv: ["bash", "-c", "ls audit/qa/hde-epic043; printf \"exit=%s\\n\" \"$?\""]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:35Z end: 2026-11-29T08:25:35Z exit: 0
+stdout: 37 bytes sha256 9360c87cfbd0aaa9de8ee0e095eb2f94f5b391fb4d00097dc7ab7aeec5816435
+pr-10
+pr-11
+pr-12
+pr-13
+pr-14
+exit=0
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 34 ---
+argv: ["bash", "-c", "for p in audit/qa/hde-epic043/00_meta/doc_deltas.md audit/docdeltas/hde-epic043_doc_deltas.md; do if test -e \"$p\"; then echo \"EXISTS $p\"; else echo \"ABSENT $p\"; fi; done"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:35Z end: 2026-11-29T08:25:35Z exit: 0
+stdout: 99 bytes sha256 113255b7f88946b16d3d28ebd5e2288fdefe1ee67336d5af5579b3544368c886
+ABSENT audit/qa/hde-epic043/00_meta/doc_deltas.md
+ABSENT audit/docdeltas/hde-epic043_doc_deltas.md
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 35 ---
+argv: ["bash", "-c", "grep -c \"audit/qa/hde-epic043/checks/\" tools/evidence/update_evidence_index.py; printf \"exit=%s\\n\" \"$?\""]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:35Z end: 2026-11-29T08:25:35Z exit: 0
+stdout: 9 bytes sha256 76392a84bc0ad34357db66cf121d8e5d2afba5cae53b3881be6937d86b984c51
+0
+exit=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 36 ---
+argv: ["sha256sum", "tools/evidence/update_evidence_index.py"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:35Z end: 2026-11-29T08:25:35Z exit: 0
+stdout: 106 bytes sha256 c36da40c0ccfeb55a9baef2ce0548a036a7a4e51affd77fb482d72376f436331
+8c5118c6bf11891f66f597996a03c94d0ddbc71ace9103db7afa1e005d716f7c  tools/evidence/update_evidence_index.py
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 37 ---
+argv: ["bash", "-c", "git check-ignore -v audit/qa/hde-epic043/checks/qa-01-d0-discovery/primary.log; printf \"exit=%s\\n\" \"$?\""]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:35Z end: 2026-11-29T08:25:35Z exit: 0
+stdout: 7 bytes sha256 cf205dbb8cea84897b488abcc281bf96698d5e94b1096b16657b4caba9082a22
+exit=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 38 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:35Z end: 2026-11-29T08:25:35Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 39 ---
+argv: ["printf", "%s\\n", "D0 reach: qa-01 to qa-06 the CLI and repository tools of the E-L clone and its E-T worktree under closed rails, no network; qa-07 and qa-09 the production base URL https://glow-hdengine-v2-production.up.railway.app, read-only requests with no credential header; qa-08 one read-only Railway connector call; qa-10 and qa-11 the vendor through hdctl showcompat --source vendor under APP_ENV=dev, open rails for the vendor invocations only; each live check only on its recorded Product Owner authorization and request limit; not reached: the production vendor override, database-backed compat, any production write, production A7 success routes"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:25:35Z end: 2026-11-29T08:25:35Z exit: 0
+stdout: 641 bytes sha256 4ba489616f0a1182ccf5c768ee282c07a9baf01790c3862690ad7dd57ab25c1b
+D0 reach: qa-01 to qa-06 the CLI and repository tools of the E-L clone and its E-T worktree under closed rails, no network; qa-07 and qa-09 the production base URL https://glow-hdengine-v2-production.up.railway.app, read-only requests with no credential header; qa-08 one read-only Railway connector call; qa-10 and qa-11 the vendor through hdctl showcompat --source vendor under APP_ENV=dev, open rails for the vendor invocations only; each live check only on its recorded Product Owner authorization and request limit; not reached: the production vendor override, database-backed compat, any production write, production A7 success routes
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== PREDICATES ===
+P1 Rule A R1–R8: holds, commands 1–8.
+P2 Planned loci: all exist, command 16 exit 0.
+P3 Help and showcompat options: holds, commands 17–23 all exit 0; command 17 lists the eight required flags and --allow-prod-vendor.
+P4 Interpreter lines: python3, python3, bash, bash, commands 24–27.
+P5 Status vocabulary and callable recorder: holds, command 28.
+P6 Discovery: 12 smoke files and five record paths, command 29; all three symbol reads true, command 30.
+P7 Owner-test target assertion count 10, both shape sentinels exist, commands 31–32.
+P8 Clean tree and reach statement: holds, commands 38–39.
+=== NOTES ===
+N-1, N-7, N-8. Tested T equals planning T0. The check exercised local discovery under closed rails.

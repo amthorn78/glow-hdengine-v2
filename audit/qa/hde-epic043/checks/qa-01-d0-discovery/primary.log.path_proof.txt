@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/checks/qa-01-d0-discovery/primary.log
+size_bytes: 34051
+sha256: 53cff681dfdc202c33d40d3c771a2e60c7130334d0bc8644ad88cb3466f7bca9
+mtime_utc: 2026-11-29T08:26:46Z
+produced_at_utc: 2026-11-20T05:17:35Z

@@ -1,0 +1,240 @@
+{"captured_env":{"ALLOW_NETWORK":"1","APP_ENV":"prod","LANG":"C","LC_ALL":"C","SAFE_MODE":"0","TZ":"UTC"},"check_id":"qa-07-deployed-identity","check_name":"Prod handshake and the deployed release against main","claimed_tokens":[],"command":[["curl","--version"],["python3","--version"],["python3","-I","-c","import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"],["python3","-I","-c","import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"],["git","-C","/tmp/hde-epic043-qa/clone","rev-parse","HEAD"],["curl","--http1.1","-sS","-D","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r1.headers","-o","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r1.body","-w","%{http_code} %{http_version}\\n","https://glow-hdengine-v2-production.up.railway.app/internal/version"],["curl","--http1.1","-sS","-I","-D","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r2.headers","-o","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r2.body","-w","%{http_code} %{http_version}\\n","https://glow-hdengine-v2-production.up.railway.app/internal/version"],["curl","--http1.1","-sS","-H","If-None-Match: \"qa\"","-D","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r3.headers","-o","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r3.body","-w","%{http_code} %{http_version}\\n","https://glow-hdengine-v2-production.up.railway.app/internal/version"],["curl","--http1.1","-sS","-H","If-Modified-Since: Thu, 01 Jan 2026 00:00:00 GMT","-D","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r4.headers","-o","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r4.body","-w","%{http_code} %{http_version}\\n","https://glow-hdengine-v2-production.up.railway.app/internal/version"],["python3","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","http","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req","r1","r2","r3","r4"],["cmp","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r1.body","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r3.body"],["cmp","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r1.body","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r4.body"],["bash","-c","for f in r1 r2 r3 r4; do printf \"=== %s headers\\n\" \"$f\"; cat \"$1/$f.headers\"; printf \"=== %s body\\n\" \"$f\"; cat \"$1/$f.body\"; done","_","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req"],["bash","-c","sha256sum catalog/manifest.json | tee \"$1/manifest.sha256\"","_","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req"],["python3","-I","-c","import json; [print(e.get('method'), e.get('path'), 'a7_eligible=' + str(e.get('a7_eligible'))) for e in json.load(open('docs/ENDPOINTS_CATALOG.json'))['endpoints'] if e.get('path') == '/internal/version']"],["bash","-c","r=$(python3 -I -c \"import json,sys; print(json.load(open(sys.argv[1]))[\\\"release_id\\\"])\" \"$1/r1.body\"); m=$(cut -d\" \" -f1 \"$1/manifest.sha256\"); if [ \"$r\" = \"$m\" ]; then echo DEPLOYED_RELEASE=MATCH; else echo \"DEPLOYED_RELEASE=MISMATCH deployed=$r main_at_T=$m\"; fi","_","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req"]],"command_provenance":"QA Plan v1.1 CHECK 7; QA-90 task collection v1.0 task T07 attempt 1; normalizations: N-1, N-2, N-6, N-7, N-8","evidence_artifacts":["audit/qa/hde-epic043/checks/qa-07-deployed-identity/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF07-Canon-Glow-Infrastructure"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-11-29T08:47:19Z"}
+=== CONTEXT ===
+check: qa-07-deployed-identity; task: T07; attempt: 1
+task collection: docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs), version 1.0
+plan: docs/ephemeral/HDE-EPIC043-QA-50-qa-plan-v1.1.md (blob 1e1ece5a6da1270f824804fbfb7740e1e1130a14); review: docs/ephemeral/HDE-EPIC043-QA-70-qa-plan-review-v1.1.md (blob 3cd6de88a67881cc59eee641c4e9e329f8aed96d); audit: docs/ephemeral/HDE-EPIC043-QA-50-qa-audit-v1.0.md (blob fe369c439cd98dd5472e7b7713f461d1e94b6efc)
+T: 18deeb4d30fc2a955da491de72b86bc691b31b44; tree: 427fbbc94a77d3c368b69d31f570c771b16ff105
+environment class: E-P, with one read of E-L; venue: Local Codex shell on the Product Owner workspace host; executor: Codex, directed by Nathan
+rails: SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod for the requests; default rails for the E-L reads; pins: LC_ALL=C LANG=C TZ=UTC
+start: 2026-11-29T08:46:21Z
+Execution input successor: QA-90 task collection v1.1, §3.2, amthorn78/glow-docs bd4534e.
+Evidence class: Ops evidence under HDE Governance section 3.4, recorded under the QA root as Glow QA Guide section 3.5.7 requires; it feeds QA only through this check's predicates
+Product Owner authorization reference: amthorn78/glow-docs docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.1.md §3.2 at bd4534e. Nathan, 2026-11-29: "I give all necesary authorizations". Attempt 1 limits per §3.3.
+end: 2026-11-29T08:47:18Z
+=== READINESS ===
+--- command 1 ---
+argv: ["curl", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:21Z end: 2026-11-29T08:46:21Z exit: 0
+stdout: 579 bytes sha256 4870e27617372477dc169f5899702e7181c831502810d4c9310ae350ed43a077
+curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.10
+Release-Date: 2026-01-07, security patched: 8.18.0-1ubuntu2.8
+Protocols: dict file ftp ftps gopher gophers http https imap imaps ipfs ipns ldap ldaps mqtt pop3 pop3s rtmp rtsp scp sftp smb smbs smtp smtps telnet tftp ws wss
+Features: alt-svc AsynchDNS brotli GSS-API HSTS HTTP2 HTTPS-proxy IDN IPv6 Kerberos Largefile libz NTLM PSL SPNEGO SSL threadsafe TLS-SRP UnixSockets zstd
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 2 ---
+argv: ["python3", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:21Z end: 2026-11-29T08:46:21Z exit: 0
+stdout: 14 bytes sha256 63990b3ee50c49ab28d70e29c0f967f0c71330e39243ffeb4d3a8d5878c8a978
+Python 3.14.4
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 3 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:21Z end: 2026-11-29T08:46:21Z exit: 0
+stdout: 97 bytes sha256 eda73dd3757d35e942f53b0d6ccf2f8a82a9958543f733d41fdc3969bd357a63
+HD_API_KEY=UNSET GEO_API_KEY=UNSET HD_API_BASE_URL=UNSET HDAPI_BASE_URL=UNSET DATABASE_URL=UNSET
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 4 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:21Z end: 2026-11-29T08:46:21Z exit: 0
+stdout: 90 bytes sha256 c86a034954b3e45e0fb6f6d5ad7922c25c6cac67ec74fe7cfac32b25543788d3
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod PYTHONDONTWRITEBYTECODE=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 5 ---
+argv: ["git", "-C", "/tmp/hde-epic043-qa/clone", "rev-parse", "HEAD"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:21Z end: 2026-11-29T08:46:21Z exit: 0
+stdout: 41 bytes sha256 b331d895fdffa086fbb8d998a3949581a203e5e6f8eb695f2d90dfeca320ee33
+18deeb4d30fc2a955da491de72b86bc691b31b44
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== COMMANDS ===
+--- command 6 ---
+argv: ["curl", "--http1.1", "-sS", "-D", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r1.headers", "-o", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r1.body", "-w", "%{http_code} %{http_version}\\n", "https://glow-hdengine-v2-production.up.railway.app/internal/version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:22Z end: 2026-11-29T08:46:22Z exit: 0
+stdout: 8 bytes sha256 d99568df78812c2bc675d59c9cd00160c1474a591f04a9de9665f35156dd798b
+200 1.1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 7 ---
+argv: ["curl", "--http1.1", "-sS", "-I", "-D", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r2.headers", "-o", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r2.body", "-w", "%{http_code} %{http_version}\\n", "https://glow-hdengine-v2-production.up.railway.app/internal/version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:22Z end: 2026-11-29T08:46:22Z exit: 0
+stdout: 8 bytes sha256 d99568df78812c2bc675d59c9cd00160c1474a591f04a9de9665f35156dd798b
+200 1.1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 8 ---
+argv: ["curl", "--http1.1", "-sS", "-H", "If-None-Match: \"qa\"", "-D", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r3.headers", "-o", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r3.body", "-w", "%{http_code} %{http_version}\\n", "https://glow-hdengine-v2-production.up.railway.app/internal/version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:22Z end: 2026-11-29T08:46:22Z exit: 0
+stdout: 8 bytes sha256 d99568df78812c2bc675d59c9cd00160c1474a591f04a9de9665f35156dd798b
+200 1.1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 9 ---
+argv: ["curl", "--http1.1", "-sS", "-H", "If-Modified-Since: Thu, 01 Jan 2026 00:00:00 GMT", "-D", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r4.headers", "-o", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r4.body", "-w", "%{http_code} %{http_version}\\n", "https://glow-hdengine-v2-production.up.railway.app/internal/version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:22Z end: 2026-11-29T08:46:22Z exit: 0
+stdout: 8 bytes sha256 d99568df78812c2bc675d59c9cd00160c1474a591f04a9de9665f35156dd798b
+200 1.1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 10 ---
+argv: ["python3", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "http", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req", "r1", "r2", "r3", "r4"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:23Z end: 2026-11-29T08:46:23Z exit: 0
+stdout: 2225 bytes sha256 3927cdd7ac38a4f3aa783f11f65a27ad22ac3c889dd6edce4a6bb53c3622928f
+{"body_bytes": 347, "body_equals_header_file": false, "body_sha256": "a0ba94deb91e74eafbc699137827e61935a5e5bc31a27b68164b6501defe4f14", "cache_control": "no-store", "content_length": "347", "content_type": "application/json; charset=utf-8", "ends_with_one_lf": true, "etag_present": false, "json_object": true, "keys": ["build_commit", "emitter_sha256", "engine_tag", "invocation_sha256", "invocation_tag", "release_id"], "last_modified_present": false, "name": "r1", "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_hex64": true, "status_line": "HTTP/1.1 200 OK"}
+{"body_bytes": 292, "body_equals_header_file": true, "body_sha256": "9ee2d90c1fec0c90c7c9e1119d988d0052d20d5767f870581a008834fa66a323", "cache_control": "no-store", "content_length": "347", "content_type": "application/json; charset=utf-8", "ends_with_one_lf": true, "etag_present": false, "json_object": false, "last_modified_present": false, "name": "r2", "status_line": "HTTP/1.1 200 OK"}
+{"body_bytes": 347, "body_equals_header_file": false, "body_sha256": "a0ba94deb91e74eafbc699137827e61935a5e5bc31a27b68164b6501defe4f14", "cache_control": "no-store", "content_length": "347", "content_type": "application/json; charset=utf-8", "ends_with_one_lf": true, "etag_present": false, "json_object": true, "keys": ["build_commit", "emitter_sha256", "engine_tag", "invocation_sha256", "invocation_tag", "release_id"], "last_modified_present": false, "name": "r3", "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_hex64": true, "status_line": "HTTP/1.1 200 OK"}
+{"body_bytes": 347, "body_equals_header_file": false, "body_sha256": "a0ba94deb91e74eafbc699137827e61935a5e5bc31a27b68164b6501defe4f14", "cache_control": "no-store", "content_length": "347", "content_type": "application/json; charset=utf-8", "ends_with_one_lf": true, "etag_present": false, "json_object": true, "keys": ["build_commit", "emitter_sha256", "engine_tag", "invocation_sha256", "invocation_tag", "release_id"], "last_modified_present": false, "name": "r4", "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_hex64": true, "status_line": "HTTP/1.1 200 OK"}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 11 ---
+argv: ["cmp", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r1.body", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r3.body"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:23Z end: 2026-11-29T08:46:23Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 12 ---
+argv: ["cmp", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r1.body", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r4.body"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:23Z end: 2026-11-29T08:46:23Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 13 ---
+argv: ["bash", "-c", "for f in r1 r2 r3 r4; do printf \"=== %s headers\\n\" \"$f\"; cat \"$1/$f.headers\"; printf \"=== %s body\\n\" \"$f\"; cat \"$1/$f.body\"; done", "_", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:23Z end: 2026-11-29T08:46:23Z exit: 0
+stdout: 2678 bytes sha256 85c70d261f644b428bb06102bd7c2e20266937b3551f76626953f3357e0a583d
+=== r1 headers
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Date: Sun, 29 Nov 2026 08:46:22 GMT
+Server: railway-hikari
+x-railway-request-id: F7al-bemRL68ot57YqdHTg
+Content-Length: 347
+x-hikari-trace: jfk1.57w5
+x-railway-edge: jfk1
+vary: accept-encoding
+Connection: keep-alive
+
+=== r1 body
+{"engine_tag":"hdengine@prod","build_commit":"9479d28","invocation_tag":"INV-f2ac55d77ce9aacc","invocation_sha256":"3f119e727a2a1f8a5332fe8f159321ea5274988e6a05633103fe0a5ae42c6e69","emitter_sha256":"c828effe645deae150593adbc90589f67141ab20fab1e719171cd8effad9bc19","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0"}
+=== r2 headers
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Date: Sun, 29 Nov 2026 08:46:22 GMT
+Server: railway-hikari
+x-railway-request-id: NUNvDPKARteWIkkuWVMv1w
+Content-Length: 347
+x-hikari-trace: jfk1.cv40
+x-railway-edge: jfk1
+Connection: keep-alive
+
+=== r2 body
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Date: Sun, 29 Nov 2026 08:46:22 GMT
+Server: railway-hikari
+x-railway-request-id: NUNvDPKARteWIkkuWVMv1w
+Content-Length: 347
+x-hikari-trace: jfk1.cv40
+x-railway-edge: jfk1
+Connection: keep-alive
+
+=== r3 headers
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Date: Sun, 29 Nov 2026 08:46:22 GMT
+Server: railway-hikari
+x-railway-request-id: YDX3SuCURe2-W5gRnbOCzg
+Content-Length: 347
+x-hikari-trace: yul1.12cz
+x-railway-edge: yul1
+vary: accept-encoding
+Connection: keep-alive
+
+=== r3 body
+{"engine_tag":"hdengine@prod","build_commit":"9479d28","invocation_tag":"INV-f2ac55d77ce9aacc","invocation_sha256":"3f119e727a2a1f8a5332fe8f159321ea5274988e6a05633103fe0a5ae42c6e69","emitter_sha256":"c828effe645deae150593adbc90589f67141ab20fab1e719171cd8effad9bc19","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0"}
+=== r4 headers
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Date: Sun, 29 Nov 2026 08:46:22 GMT
+Server: railway-hikari
+x-railway-request-id: OD-1lVQeRDi_sIZa63j4Ww
+Content-Length: 347
+x-hikari-trace: yul1.12cz
+x-railway-edge: yul1
+vary: accept-encoding
+Connection: keep-alive
+
+=== r4 body
+{"engine_tag":"hdengine@prod","build_commit":"9479d28","invocation_tag":"INV-f2ac55d77ce9aacc","invocation_sha256":"3f119e727a2a1f8a5332fe8f159321ea5274988e6a05633103fe0a5ae42c6e69","emitter_sha256":"c828effe645deae150593adbc90589f67141ab20fab1e719171cd8effad9bc19","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0"}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 14 ---
+argv: ["bash", "-c", "sha256sum catalog/manifest.json | tee \"$1/manifest.sha256\"", "_", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:23Z end: 2026-11-29T08:46:23Z exit: 0
+stdout: 88 bytes sha256 ff213653641fe5b8815098592516f8a25077b6b3a54a92b39297008e6bb4f8d4
+be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0  catalog/manifest.json
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 15 ---
+argv: ["python3", "-I", "-c", "import json; [print(e.get('method'), e.get('path'), 'a7_eligible=' + str(e.get('a7_eligible'))) for e in json.load(open('docs/ENDPOINTS_CATALOG.json'))['endpoints'] if e.get('path') == '/internal/version']"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:23Z end: 2026-11-29T08:46:23Z exit: 0
+stdout: 81 bytes sha256 b5d1618f883ec3d50a6ac96acfa3a8308bf134d371487e173aa1da93bf21e9a9
+GET /internal/version a7_eligible=False
+HEAD /internal/version a7_eligible=False
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 16 ---
+argv: ["bash", "-c", "r=$(python3 -I -c \"import json,sys; print(json.load(open(sys.argv[1]))[\\\"release_id\\\"])\" \"$1/r1.body\"); m=$(cut -d\" \" -f1 \"$1/manifest.sha256\"); if [ \"$r\" = \"$m\" ]; then echo DEPLOYED_RELEASE=MATCH; else echo \"DEPLOYED_RELEASE=MISMATCH deployed=$r main_at_T=$m\"; fi", "_", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:46:23Z end: 2026-11-29T08:46:23Z exit: 0
+stdout: 23 bytes sha256 b61e4c23dc093270d789cbb6216842f3cdb796bf9caf1e1f1c069ac13a82793f
+DEPLOYED_RELEASE=MATCH
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== PREDICATES ===
+P1 Readiness held. Four HTTP 200 responses, commands 6–9.
+P2 HEAD and GET types match, HEAD has no body by N-2; GET no-store, no ETag/Last-Modified, six expected JSON keys and canonical trailing LF, command 10.
+P3 Conditional GET bytes matched R1 twice, commands 11–12. Catalog A7 exclusion confirmed, command 15.
+P4 DEPLOYED_RELEASE=MATCH, command 16. Header scan of full raw captures: NO_HIT.
+=== NOTES ===
+Initial scan matched only the helper-generated authorization metadata label in CONTEXT. Exact line matched the recorded non-secret reference. Reassembled that context line with an unambiguous metadata label, preserved original scratch and repeated only the scan. No HTTP request was repeated.
+normalization: CR bytes in command 13 stdout converted to LF for the LF-only primary; the raw SHA-256 above is of the bytes before conversion

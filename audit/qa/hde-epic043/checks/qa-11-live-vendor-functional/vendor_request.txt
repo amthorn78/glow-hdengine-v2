@@ -1,0 +1,13 @@
+# HDE-EPIC043 qa-11-live-vendor-functional vendor request description (Glow QA Guide section 3.5.7)
+
+command family: hdctl showcompat --source vendor, each invocation prefixed by env -u DATABASE_URL
+environment class: E-V (QA Plan v1.1 section 3.2); pins LC_ALL=C LANG=C TZ=UTC
+venue: Local Codex shell on the Product Owner workspace host
+rails: F0: SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev (closed-rails refusal; no request)
+rails: F1: SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev
+request limit: one vendor invocation (F1): at most two vendor acquisitions and six vendor requests
+input: P3 (party A of P1, party B of P2): --birthdate-a 1990-01-01 --birthtime-a 12:00 --location-a "Amsterdam, Netherlands" --birthdate-b 1991-02-02 --birthtime-b 13:00 --location-b "Berlin, DE"
+input: F0: P3 under the default rails; F1: P3 under the open rails, once
+vendor names: HD_API_KEY, GEO_API_KEY and one base URL, held by the environment, recorded SET or UNSET only
+no override flag; no --source db; no user id; no bg:resolve
+no real person, user or production data is used

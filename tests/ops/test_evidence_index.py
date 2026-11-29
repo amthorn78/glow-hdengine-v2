@@ -201,6 +201,143 @@ EPIC042_QA_TARGETS = [
     ),
 ]
 
+EPIC043_QA_CHECK_IDS = [
+    "qa-01-d0-discovery",
+    "qa-02-step-0b-doc-delta-capture",
+    "qa-03-owner-tests-at-t",
+    "qa-04-cut-record-and-index",
+    "qa-05-release-identity-and-guard",
+    "qa-06-score-distribution",
+    "qa-07-deployed-identity",
+    "qa-08-deployed-commit",
+    "qa-09-deployed-reader-syn",
+    "qa-10-live-compat-cli",
+    "qa-11-live-vendor-functional",
+]
+
+EPIC043_QA_TARGETS = [
+    (
+        "epic043.qa_step_logs_manifest",
+        "audit/qa/hde-epic043/qa_step_logs_manifest.json",
+    ),
+    (
+        "audit.qa.hde_epic043.00_meta.doc_deltas.md",
+        "audit/qa/hde-epic043/00_meta/doc_deltas.md",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_01_d0_discovery.primary.log",
+        "audit/qa/hde-epic043/checks/qa-01-d0-discovery/primary.log",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_02_step_0b_doc_delta_capture.primary.log",
+        "audit/qa/hde-epic043/checks/qa-02-step-0b-doc-delta-capture/primary.log",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_03_owner_tests_at_t.primary.log",
+        "audit/qa/hde-epic043/checks/qa-03-owner-tests-at-t/primary.log",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_04_cut_record_and_index.primary.log",
+        "audit/qa/hde-epic043/checks/qa-04-cut-record-and-index/primary.log",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_05_release_identity_and_guard.primary.log",
+        "audit/qa/hde-epic043/checks/qa-05-release-identity-and-guard/primary.log",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_06_score_distribution.primary.log",
+        "audit/qa/hde-epic043/checks/qa-06-score-distribution/primary.log",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_07_deployed_identity.primary.log",
+        "audit/qa/hde-epic043/checks/qa-07-deployed-identity/primary.log",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_08_deployed_commit.primary.log",
+        "audit/qa/hde-epic043/checks/qa-08-deployed-commit/primary.log",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_09_deployed_reader_syn.primary.log",
+        "audit/qa/hde-epic043/checks/qa-09-deployed-reader-syn/primary.log",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.primary.log",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/primary.log",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_11_live_vendor_functional.primary.log",
+        "audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/primary.log",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_request.txt",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_request.txt",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run1.json",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1.json",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run2.json",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run2.json",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run3.json",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run3.json",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run4.json",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4.json",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run5.json",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run5.json",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run1.reader.json",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1.reader.json",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run2.reader.json",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run2.reader.json",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run3.reader.json",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run3.reader.json",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run4.reader.json",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4.reader.json",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run5.reader.json",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run5.reader.json",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run1_vs_run2.diff",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1-vs-run2.diff",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run1_vs_run3.diff",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1-vs-run3.diff",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run4_vs_run5.diff",
+        "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4-vs-run5.diff",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_11_live_vendor_functional.vendor_request.txt",
+        "audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/vendor_request.txt",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_11_live_vendor_functional.vendor_run1.json",
+        "audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/vendor_run1.json",
+    ),
+    (
+        "audit.qa.hde_epic043.checks.qa_11_live_vendor_functional.vendor_run1.reader.json",
+        "audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/vendor_run1.reader.json",
+    ),
+]
+
 EPIC027_TARGETS = [
     ("epic027.acceptance_map", "docs/acceptance_map_epic027.json"),
     (
@@ -484,6 +621,30 @@ def test_epic042_qa_roster_matches_canonical_bindings():
     assert sorted(manifest) == EPIC042_QA_CHECK_IDS
     assert {manifest[check_id]["log_path"] for check_id in EPIC042_QA_CHECK_IDS} == {
         path for _, path in EPIC042_QA_TARGETS if path.endswith("/primary.log")
+    }
+
+
+def test_evidence_index_has_required_epic043_qa_artifacts():
+    _assert_targets_present(EPIC043_QA_TARGETS)
+
+
+def test_epic043_qa_roster_matches_canonical_bindings():
+    roster = update_evidence_index.EPIC043_QA_PRIMARY_ARTIFACTS
+    actual = [
+        (entry["artifact_key"], entry["discovered_physical_path"])
+        for entry in roster
+    ]
+
+    assert actual == EPIC043_QA_TARGETS
+    assert {entry["epic_id"] for entry in roster} == {"HDE-EPIC043"}
+    assert len({key for key, _ in actual}) == len(actual)
+    assert len({path for _, path in actual}) == len(actual)
+    manifest = json.loads(
+        Path("audit/qa/hde-epic043/qa_step_logs_manifest.json").read_text(encoding="utf-8")
+    )
+    assert sorted(manifest) == EPIC043_QA_CHECK_IDS
+    assert {manifest[check_id]["log_path"] for check_id in EPIC043_QA_CHECK_IDS} == {
+        path for _, path in EPIC043_QA_TARGETS if path.endswith("/primary.log")
     }
 
 

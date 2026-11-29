@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/checks/qa-03-owner-tests-at-t/primary.log
+size_bytes: 83006
+sha256: 7a0c26285ba5a095266d63612f0035428fb3bbca95c147ec1245beb3d48ec859
+mtime_utc: 2026-11-29T08:29:48Z
+produced_at_utc: 2026-11-20T05:17:35Z

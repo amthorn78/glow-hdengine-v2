@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/checks/qa-06-score-distribution/primary.log
+size_bytes: 26994
+sha256: 054144c366f505fe3e1093c54a1342b83ea5fb12dde41fc433408ca0f64fb931
+mtime_utc: 2026-11-29T08:41:29Z
+produced_at_utc: 2026-11-20T05:17:35Z

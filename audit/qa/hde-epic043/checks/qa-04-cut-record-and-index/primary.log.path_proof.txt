@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/checks/qa-04-cut-record-and-index/primary.log
+size_bytes: 18141
+sha256: ab595b540e6b0b2e32f47dc465267697985a38bb4dc122bc2bae7009df8e799a
+mtime_utc: 2026-11-29T08:36:46Z
+produced_at_utc: 2026-11-20T05:17:35Z

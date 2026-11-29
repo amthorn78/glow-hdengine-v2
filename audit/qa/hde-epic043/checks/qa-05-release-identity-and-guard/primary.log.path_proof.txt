@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/checks/qa-05-release-identity-and-guard/primary.log
+size_bytes: 16855
+sha256: a794582066f0774dbecdb2a3890d4902f136d7e0b3aa4886800075b8f5e96239
+mtime_utc: 2026-11-29T08:36:47Z
+produced_at_utc: 2026-11-20T05:17:35Z

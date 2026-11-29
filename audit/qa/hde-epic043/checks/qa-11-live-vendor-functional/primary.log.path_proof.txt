@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/primary.log
+size_bytes: 27623
+sha256: e8adbfea3be95588d0b4c8c2de0add7f5aed10e645bade1fd8a5dcfb6ce44bbc
+mtime_utc: 2026-11-29T08:49:14Z
+produced_at_utc: 2026-11-20T05:17:35Z
