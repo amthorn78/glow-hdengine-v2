@@ -1,0 +1,5 @@
+path: audit/EPIC-043_MANIFEST.json
+size_bytes: 7079
+sha256: 10d4ceb0b94247a4bb6156565e167a3652a75a2ac1ea120c28a1550ab34e447a
+mtime_utc: 2026-11-29T10:51:47Z
+produced_at_utc: 2026-11-20T05:17:35Z

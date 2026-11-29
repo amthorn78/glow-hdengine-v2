@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/close/close-pack-write/primary.log
+size_bytes: 814
+sha256: 6cb032dac4fa0ab98388b06327a50d5f10d8f9f660ef96919d09208e32ac631b
+mtime_utc: 2026-11-29T10:52:04Z
+produced_at_utc: 2026-11-20T05:17:35Z
