@@ -1,0 +1,281 @@
+{"captured_env":{"ALLOW_NETWORK":"1","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"0","TZ":"UTC"},"check_id":"qa-10-live-compat-cli","check_name":"The live vendor compat test","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["python3","-I","-c","import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"],["python3","-I","-c","import os; s=lambda k: 'SET' if os.environ.get(k,'').strip() else 'UNSET'; u=os.environ.get('HD_API_BASE_URL','').strip().rstrip('/'); l=os.environ.get('HDAPI_BASE_URL','').strip().rstrip('/'); a=os.environ.get('APP_ENV','').strip().lower(); g=os.environ.get('ENGINE_ENV','').strip().lower(); print(*[k+'='+s(k) for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')], 'BASE_CONFLICT='+str(bool(u and l and u!=l)), 'ENGINE_ENV='+(g or 'UNSET'), 'ENGINE_ENV_OK='+str(not g or g==a))"],["python3","-I","-c","import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"],["bash","-c","env -u DATABASE_URL hdctl showcompat --source vendor --birthdate-a 1990-01-01 --birthtime-a 12:00 --location-a \"Amsterdam, Netherlands\" --birthdate-b 1985-07-15 --birthtime-b 08:30 --location-b \"London, United Kingdom\" > \"$1/L0.stdout\" 2> \"$1/L0.stderr\"; rc=$?; printf \"L0 exit=%s stdout_bytes=%s stderr=%s\\n\" \"$rc\" \"$(wc -c < \"$1/L0.stdout\")\" \"$(cat \"$1/L0.stderr\")\"; test \"$rc\" -eq 1 && test ! -s \"$1/L0.stdout\" && test \"$(cat \"$1/L0.stderr\")\" = PROVIDER_REFUSED","_","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req"],["bash","-c","d=$1; id=$2; shift 2; env -u DATABASE_URL hdctl showcompat --source vendor \"$@\" --dump-reader \"$d/$id.reader.json\" > \"$d/$id.stdout\" 2> \"$d/$id.stderr\"; rc=$?; cat \"$d/$id.stdout\"; cat \"$d/$id.stderr\" >&2; exit $rc","_","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req","L1","--birthdate-a","1990-01-01","--birthtime-a","12:00","--location-a","Amsterdam, Netherlands","--birthdate-b","1985-07-15","--birthtime-b","08:30","--location-b","London, United Kingdom"],["bash","-c","d=$1; id=$2; shift 2; env -u DATABASE_URL hdctl showcompat --source vendor \"$@\" --dump-reader \"$d/$id.reader.json\" > \"$d/$id.stdout\" 2> \"$d/$id.stderr\"; rc=$?; cat \"$d/$id.stdout\"; cat \"$d/$id.stderr\" >&2; exit $rc","_","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req","L2","--birthdate-a","1985-07-15","--birthtime-a","08:30","--location-a","London, United Kingdom","--birthdate-b","1990-01-01","--birthtime-b","12:00","--location-b","Amsterdam, Netherlands"],["bash","-c","d=$1; id=$2; shift 2; env -u DATABASE_URL hdctl showcompat --source vendor \"$@\" --dump-reader \"$d/$id.reader.json\" > \"$d/$id.stdout\" 2> \"$d/$id.stderr\"; rc=$?; cat \"$d/$id.stdout\"; cat \"$d/$id.stderr\" >&2; exit $rc","_","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req","L3","--birthdate-a","1990-01-01","--birthtime-a","12:00","--location-a","Amsterdam, Netherlands","--birthdate-b","1985-07-15","--birthtime-b","08:30","--location-b","London, United Kingdom"],["bash","-c","d=$1; id=$2; shift 2; env -u DATABASE_URL hdctl showcompat --source vendor \"$@\" --dump-reader \"$d/$id.reader.json\" > \"$d/$id.stdout\" 2> \"$d/$id.stderr\"; rc=$?; cat \"$d/$id.stdout\"; cat \"$d/$id.stderr\" >&2; exit $rc","_","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req","L4","--birthdate-a","1990-01-01","--birthtime-a","07:41","--location-a","Amsterdam, NL","--birthdate-b","1991-02-02","--birthtime-b","13:00","--location-b","Berlin, DE"],["bash","-c","d=$1; id=$2; shift 2; env -u DATABASE_URL hdctl showcompat --source vendor \"$@\" --dump-reader \"$d/$id.reader.json\" > \"$d/$id.stdout\" 2> \"$d/$id.stderr\"; rc=$?; cat \"$d/$id.stdout\"; cat \"$d/$id.stderr\" >&2; exit $rc","_","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req","L5","--birthdate-a","1991-02-02","--birthtime-a","13:00","--location-a","Berlin, DE","--birthdate-b","1990-01-01","--birthtime-b","07:41","--location-b","Amsterdam, NL"],["python","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","doc","schemas/magic10_compat_result_v2.schema.json","/tmp/hde-epic043-qa/state/manifest.sha256","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.stdout","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L2.stdout","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L3.stdout","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L4.stdout","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L5.stdout"],["cmp","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.stdout","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L2.stdout"],["cmp","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L4.stdout","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L5.stdout"],["cmp","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.stdout","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L3.stdout"],["python3","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","reader","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.reader.json","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L2.reader.json","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L3.reader.json","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L4.reader.json","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L5.reader.json"],["cmp","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.reader.json","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L2.reader.json"],["cmp","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.reader.json","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L3.reader.json"],["cmp","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L4.reader.json","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L5.reader.json"],["python3","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","nopair","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.stdout","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L4.stdout"],["python3","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","obs","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.stdout","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.reader.json"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1 CHECK 10; QA-90 task collection v1.0 task T10 attempt 1; normalizations: N-1, N-6, N-7, N-8, N-11","evidence_artifacts":["audit/qa/hde-epic043/checks/qa-10-live-compat-cli/primary.log","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_request.txt","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1.json","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run2.json","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run3.json","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4.json","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run5.json","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1.reader.json","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run2.reader.json","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run3.reader.json","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4.reader.json","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run5.reader.json","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1-vs-run2.diff","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1-vs-run3.diff","audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4-vs-run5.diff"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF04-Canon-HDE-Governance","PF07-Canon-Glow-Infrastructure"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-11-29T08:49:14Z"}
+=== CONTEXT ===
+check: qa-10-live-compat-cli; task: T10; attempt: 1
+task collection: docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs), version 1.0
+plan: docs/ephemeral/HDE-EPIC043-QA-50-qa-plan-v1.1.md (blob 1e1ece5a6da1270f824804fbfb7740e1e1130a14); review: docs/ephemeral/HDE-EPIC043-QA-70-qa-plan-review-v1.1.md (blob 3cd6de88a67881cc59eee641c4e9e329f8aed96d); audit: docs/ephemeral/HDE-EPIC043-QA-50-qa-audit-v1.0.md (blob fe369c439cd98dd5472e7b7713f461d1e94b6efc)
+T: 18deeb4d30fc2a955da491de72b86bc691b31b44; tree: 427fbbc94a77d3c368b69d31f570c771b16ff105
+environment class: E-V; venue: Local Codex shell on the Product Owner workspace host; executor: Codex, directed by Nathan
+rails: SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev for L1 to L5 only; SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev for L0 and everything else; pins: LC_ALL=C LANG=C TZ=UTC
+start: 2026-11-29T08:48:10Z
+Execution input successor: QA-90 task collection v1.1, §3.2, amthorn78/glow-docs bd4534e.
+Evidence class: Ops evidence under HDE Governance section 3.4, recorded under the QA root.
+Product Owner authorization reference: amthorn78/glow-docs docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.1.md §3.2 at bd4534e. Nathan, 2026-11-29: "I give all necesary authorizations". Attempt 1 limits per §3.3.
+EI-2: credentialed local QA console, QA-90 v1.1 section 3.2. Nathan, 2026-11-29: I give all necesary authorizations.
+end: 2026-11-29T08:49:13Z
+=== READINESS ===
+--- command 1 ---
+argv: ["git", "rev-parse", "HEAD"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:11Z end: 2026-11-29T08:48:11Z exit: 0
+stdout: 41 bytes sha256 b331d895fdffa086fbb8d998a3949581a203e5e6f8eb695f2d90dfeca320ee33
+18deeb4d30fc2a955da491de72b86bc691b31b44
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 2 ---
+argv: ["git", "rev-parse", "--is-shallow-repository"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:11Z end: 2026-11-29T08:48:11Z exit: 0
+stdout: 6 bytes sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 3 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:11Z end: 2026-11-29T08:48:11Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 4 ---
+argv: ["python", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:11Z end: 2026-11-29T08:48:11Z exit: 0
+stdout: 15 bytes sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 5 ---
+argv: ["python", "-m", "pytest", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:11Z end: 2026-11-29T08:48:11Z exit: 0
+stdout: 13 bytes sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 6 ---
+argv: ["python", "-c", "import engine; print(engine.__file__)"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:11Z end: 2026-11-29T08:48:11Z exit: 0
+stdout: 45 bytes sha256 a2fe4ef94b2438a89e69bc798037a3922520da3f09b9e47b606866eb40f3b3c0
+/tmp/hde-epic043-qa/clone/engine/__init__.py
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 7 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:11Z end: 2026-11-29T08:48:11Z exit: 0
+stdout: 89 bytes sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 8 ---
+argv: ["python3", "-I", "-c", "import os; s=lambda k: 'SET' if os.environ.get(k,'').strip() else 'UNSET'; u=os.environ.get('HD_API_BASE_URL','').strip().rstrip('/'); l=os.environ.get('HDAPI_BASE_URL','').strip().rstrip('/'); a=os.environ.get('APP_ENV','').strip().lower(); g=os.environ.get('ENGINE_ENV','').strip().lower(); print(*[k+'='+s(k) for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')], 'BASE_CONFLICT='+str(bool(u and l and u!=l)), 'ENGINE_ENV='+(g or 'UNSET'), 'ENGINE_ENV_OK='+str(not g or g==a))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:11Z end: 2026-11-29T08:48:11Z exit: 0
+stdout: 147 bytes sha256 d36f0bece9d8bfc89d64479c4ad5e426ec4548a59db3ca6850ba6025e59a40df
+HD_API_KEY=SET GEO_API_KEY=SET HD_API_BASE_URL=SET HDAPI_BASE_URL=UNSET DATABASE_URL=UNSET BASE_CONFLICT=False ENGINE_ENV=UNSET ENGINE_ENV_OK=True
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 9 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:12Z end: 2026-11-29T08:48:12Z exit: 0
+stdout: 89 bytes sha256 180b432b1307c70de99e78c84ece5050b1450a82ec0bb6e987cb4ccd993e62d9
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== COMMANDS ===
+--- command 10 ---
+argv: ["bash", "-c", "env -u DATABASE_URL hdctl showcompat --source vendor --birthdate-a 1990-01-01 --birthtime-a 12:00 --location-a \"Amsterdam, Netherlands\" --birthdate-b 1985-07-15 --birthtime-b 08:30 --location-b \"London, United Kingdom\" > \"$1/L0.stdout\" 2> \"$1/L0.stderr\"; rc=$?; printf \"L0 exit=%s stdout_bytes=%s stderr=%s\\n\" \"$rc\" \"$(wc -c < \"$1/L0.stdout\")\" \"$(cat \"$1/L0.stderr\")\"; test \"$rc\" -eq 1 && test ! -s \"$1/L0.stdout\" && test \"$(cat \"$1/L0.stderr\")\" = PROVIDER_REFUSED", "_", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:12Z end: 2026-11-29T08:48:12Z exit: 0
+stdout: 49 bytes sha256 cc8c09bc5fc0d17ddc5abd8ecf1db614a00674f468e03d8be86d55cbf50c613d
+L0 exit=1 stdout_bytes=0 stderr=PROVIDER_REFUSED
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 11 ---
+argv: ["bash", "-c", "d=$1; id=$2; shift 2; env -u DATABASE_URL hdctl showcompat --source vendor \"$@\" --dump-reader \"$d/$id.reader.json\" > \"$d/$id.stdout\" 2> \"$d/$id.stderr\"; rc=$?; cat \"$d/$id.stdout\"; cat \"$d/$id.stderr\" >&2; exit $rc", "_", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req", "L1", "--birthdate-a", "1990-01-01", "--birthtime-a", "12:00", "--location-a", "Amsterdam, Netherlands", "--birthdate-b", "1985-07-15", "--birthtime-b", "08:30", "--location-b", "London, United Kingdom"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:12Z end: 2026-11-29T08:48:14Z exit: 0
+stdout: 3329 bytes sha256 3b577fe7c5a97c4310c82ec75b6950bfb97a2ab134286823fda6497b20eacd21
+{"categories":[{"band":"Open","category_id":"harmony","personal_hi_to_lo_key":"nar.harmony.open.b_to_a.1.sage-01","personal_lo_to_hi_key":"nar.harmony.open.a_to_b.1.sage-01","score":40,"shared_key":"nar.harmony.open.shared.1.sage-01"},{"band":"Open","category_id":"heat","personal_hi_to_lo_key":"nar.heat.open.b_to_a.1.spark-01","personal_lo_to_hi_key":"nar.heat.open.a_to_b.1.spark-01","score":42,"shared_key":"nar.heat.open.shared.1.spark-01"},{"band":"Open","category_id":"communication","personal_hi_to_lo_key":"nar.communication.open.b_to_a.1.voice-01","personal_lo_to_hi_key":"nar.communication.open.a_to_b.1.voice-01","score":38,"shared_key":"nar.communication.open.shared.1.voice-01"},{"band":"Warm","category_id":"alignment","personal_hi_to_lo_key":"nar.alignment.warm.b_to_a.1.face-01","personal_lo_to_hi_key":"nar.alignment.warm.a_to_b.1.face-01","score":52,"shared_key":"nar.alignment.warm.shared.1.face-01"},{"band":"Open","category_id":"comfort","personal_hi_to_lo_key":"nar.comfort.open.b_to_a.1.safe-01","personal_lo_to_hi_key":"nar.comfort.open.a_to_b.1.safe-01","score":42,"shared_key":"nar.comfort.open.shared.1.safe-01"},{"band":"Warm","category_id":"consistency","personal_hi_to_lo_key":"nar.consistency.warm.b_to_a.1.rhythm-01","personal_lo_to_hi_key":"nar.consistency.warm.a_to_b.1.rhythm-01","score":59,"shared_key":"nar.consistency.warm.shared.1.rhythm-01"},{"band":"Warm","category_id":"expansion","personal_hi_to_lo_key":"nar.expansion.warm.b_to_a.1.wide-01","personal_lo_to_hi_key":"nar.expansion.warm.a_to_b.1.wide-01","score":46,"shared_key":"nar.expansion.warm.shared.1.wide-01"},{"band":"Warm","category_id":"creativity","personal_hi_to_lo_key":"nar.creativity.warm.b_to_a.1.make-01","personal_lo_to_hi_key":"nar.creativity.warm.a_to_b.1.make-01","score":47,"shared_key":"nar.creativity.warm.shared.1.make-01"},{"band":"Glow","category_id":"drive","personal_hi_to_lo_key":"nar.drive.glow.b_to_a.1.move-01","personal_lo_to_hi_key":"nar.drive.glow.a_to_b.1.move-01","score":68,"shared_key":"nar.drive.glow.shared.1.move-01"},{"band":"Warm","category_id":"balance","personal_hi_to_lo_key":"nar.balance.warm.b_to_a.1.fair-01","personal_lo_to_hi_key":"nar.balance.warm.a_to_b.1.fair-01","score":70,"shared_key":"nar.balance.warm.shared.1.fair-01"}],"config_id":"m10-relevance-centers-type-v2.0.0","pair_key":"511240b7c1272ffa9017b0df1e8aa42c7e9aa4e85e6922a1782774797199a148","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0","schema":"magic10_compat_result.v2","signals":[{"q":429,"signal_id":"rapport_delta"},{"q":0,"signal_id":"resonance_strength"},{"q":636,"signal_id":"spark_intensity"},{"q":0,"signal_id":"momentum_flux"},{"q":500,"signal_id":"signal_clarity"},{"q":0,"signal_id":"exchange_density"},{"q":200,"signal_id":"vector_cohesion"},{"q":692,"signal_id":"axis_agreement"},{"q":429,"signal_id":"soothe_index"},{"q":0,"signal_id":"buffer_resilience"},{"q":636,"signal_id":"pattern_integrity"},{"q":429,"signal_id":"variance_stability"},{"q":500,"signal_id":"growth_tendency"},{"q":500,"signal_id":"horizon_reach"},{"q":429,"signal_id":"novelty_factor"},{"q":500,"signal_id":"expression_flow"},{"q":692,"signal_id":"willpower_current"},{"q":636,"signal_id":"focus_pressure"},{"q":800,"signal_id":"equilibrium_score"},{"q":545,"signal_id":"counterweight_ratio"}]}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 12 ---
+argv: ["bash", "-c", "d=$1; id=$2; shift 2; env -u DATABASE_URL hdctl showcompat --source vendor \"$@\" --dump-reader \"$d/$id.reader.json\" > \"$d/$id.stdout\" 2> \"$d/$id.stderr\"; rc=$?; cat \"$d/$id.stdout\"; cat \"$d/$id.stderr\" >&2; exit $rc", "_", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req", "L2", "--birthdate-a", "1985-07-15", "--birthtime-a", "08:30", "--location-a", "London, United Kingdom", "--birthdate-b", "1990-01-01", "--birthtime-b", "12:00", "--location-b", "Amsterdam, Netherlands"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:14Z end: 2026-11-29T08:48:16Z exit: 0
+stdout: 3329 bytes sha256 3b577fe7c5a97c4310c82ec75b6950bfb97a2ab134286823fda6497b20eacd21
+{"categories":[{"band":"Open","category_id":"harmony","personal_hi_to_lo_key":"nar.harmony.open.b_to_a.1.sage-01","personal_lo_to_hi_key":"nar.harmony.open.a_to_b.1.sage-01","score":40,"shared_key":"nar.harmony.open.shared.1.sage-01"},{"band":"Open","category_id":"heat","personal_hi_to_lo_key":"nar.heat.open.b_to_a.1.spark-01","personal_lo_to_hi_key":"nar.heat.open.a_to_b.1.spark-01","score":42,"shared_key":"nar.heat.open.shared.1.spark-01"},{"band":"Open","category_id":"communication","personal_hi_to_lo_key":"nar.communication.open.b_to_a.1.voice-01","personal_lo_to_hi_key":"nar.communication.open.a_to_b.1.voice-01","score":38,"shared_key":"nar.communication.open.shared.1.voice-01"},{"band":"Warm","category_id":"alignment","personal_hi_to_lo_key":"nar.alignment.warm.b_to_a.1.face-01","personal_lo_to_hi_key":"nar.alignment.warm.a_to_b.1.face-01","score":52,"shared_key":"nar.alignment.warm.shared.1.face-01"},{"band":"Open","category_id":"comfort","personal_hi_to_lo_key":"nar.comfort.open.b_to_a.1.safe-01","personal_lo_to_hi_key":"nar.comfort.open.a_to_b.1.safe-01","score":42,"shared_key":"nar.comfort.open.shared.1.safe-01"},{"band":"Warm","category_id":"consistency","personal_hi_to_lo_key":"nar.consistency.warm.b_to_a.1.rhythm-01","personal_lo_to_hi_key":"nar.consistency.warm.a_to_b.1.rhythm-01","score":59,"shared_key":"nar.consistency.warm.shared.1.rhythm-01"},{"band":"Warm","category_id":"expansion","personal_hi_to_lo_key":"nar.expansion.warm.b_to_a.1.wide-01","personal_lo_to_hi_key":"nar.expansion.warm.a_to_b.1.wide-01","score":46,"shared_key":"nar.expansion.warm.shared.1.wide-01"},{"band":"Warm","category_id":"creativity","personal_hi_to_lo_key":"nar.creativity.warm.b_to_a.1.make-01","personal_lo_to_hi_key":"nar.creativity.warm.a_to_b.1.make-01","score":47,"shared_key":"nar.creativity.warm.shared.1.make-01"},{"band":"Glow","category_id":"drive","personal_hi_to_lo_key":"nar.drive.glow.b_to_a.1.move-01","personal_lo_to_hi_key":"nar.drive.glow.a_to_b.1.move-01","score":68,"shared_key":"nar.drive.glow.shared.1.move-01"},{"band":"Warm","category_id":"balance","personal_hi_to_lo_key":"nar.balance.warm.b_to_a.1.fair-01","personal_lo_to_hi_key":"nar.balance.warm.a_to_b.1.fair-01","score":70,"shared_key":"nar.balance.warm.shared.1.fair-01"}],"config_id":"m10-relevance-centers-type-v2.0.0","pair_key":"511240b7c1272ffa9017b0df1e8aa42c7e9aa4e85e6922a1782774797199a148","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0","schema":"magic10_compat_result.v2","signals":[{"q":429,"signal_id":"rapport_delta"},{"q":0,"signal_id":"resonance_strength"},{"q":636,"signal_id":"spark_intensity"},{"q":0,"signal_id":"momentum_flux"},{"q":500,"signal_id":"signal_clarity"},{"q":0,"signal_id":"exchange_density"},{"q":200,"signal_id":"vector_cohesion"},{"q":692,"signal_id":"axis_agreement"},{"q":429,"signal_id":"soothe_index"},{"q":0,"signal_id":"buffer_resilience"},{"q":636,"signal_id":"pattern_integrity"},{"q":429,"signal_id":"variance_stability"},{"q":500,"signal_id":"growth_tendency"},{"q":500,"signal_id":"horizon_reach"},{"q":429,"signal_id":"novelty_factor"},{"q":500,"signal_id":"expression_flow"},{"q":692,"signal_id":"willpower_current"},{"q":636,"signal_id":"focus_pressure"},{"q":800,"signal_id":"equilibrium_score"},{"q":545,"signal_id":"counterweight_ratio"}]}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 13 ---
+argv: ["bash", "-c", "d=$1; id=$2; shift 2; env -u DATABASE_URL hdctl showcompat --source vendor \"$@\" --dump-reader \"$d/$id.reader.json\" > \"$d/$id.stdout\" 2> \"$d/$id.stderr\"; rc=$?; cat \"$d/$id.stdout\"; cat \"$d/$id.stderr\" >&2; exit $rc", "_", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req", "L3", "--birthdate-a", "1990-01-01", "--birthtime-a", "12:00", "--location-a", "Amsterdam, Netherlands", "--birthdate-b", "1985-07-15", "--birthtime-b", "08:30", "--location-b", "London, United Kingdom"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:16Z end: 2026-11-29T08:48:17Z exit: 0
+stdout: 3329 bytes sha256 3b577fe7c5a97c4310c82ec75b6950bfb97a2ab134286823fda6497b20eacd21
+{"categories":[{"band":"Open","category_id":"harmony","personal_hi_to_lo_key":"nar.harmony.open.b_to_a.1.sage-01","personal_lo_to_hi_key":"nar.harmony.open.a_to_b.1.sage-01","score":40,"shared_key":"nar.harmony.open.shared.1.sage-01"},{"band":"Open","category_id":"heat","personal_hi_to_lo_key":"nar.heat.open.b_to_a.1.spark-01","personal_lo_to_hi_key":"nar.heat.open.a_to_b.1.spark-01","score":42,"shared_key":"nar.heat.open.shared.1.spark-01"},{"band":"Open","category_id":"communication","personal_hi_to_lo_key":"nar.communication.open.b_to_a.1.voice-01","personal_lo_to_hi_key":"nar.communication.open.a_to_b.1.voice-01","score":38,"shared_key":"nar.communication.open.shared.1.voice-01"},{"band":"Warm","category_id":"alignment","personal_hi_to_lo_key":"nar.alignment.warm.b_to_a.1.face-01","personal_lo_to_hi_key":"nar.alignment.warm.a_to_b.1.face-01","score":52,"shared_key":"nar.alignment.warm.shared.1.face-01"},{"band":"Open","category_id":"comfort","personal_hi_to_lo_key":"nar.comfort.open.b_to_a.1.safe-01","personal_lo_to_hi_key":"nar.comfort.open.a_to_b.1.safe-01","score":42,"shared_key":"nar.comfort.open.shared.1.safe-01"},{"band":"Warm","category_id":"consistency","personal_hi_to_lo_key":"nar.consistency.warm.b_to_a.1.rhythm-01","personal_lo_to_hi_key":"nar.consistency.warm.a_to_b.1.rhythm-01","score":59,"shared_key":"nar.consistency.warm.shared.1.rhythm-01"},{"band":"Warm","category_id":"expansion","personal_hi_to_lo_key":"nar.expansion.warm.b_to_a.1.wide-01","personal_lo_to_hi_key":"nar.expansion.warm.a_to_b.1.wide-01","score":46,"shared_key":"nar.expansion.warm.shared.1.wide-01"},{"band":"Warm","category_id":"creativity","personal_hi_to_lo_key":"nar.creativity.warm.b_to_a.1.make-01","personal_lo_to_hi_key":"nar.creativity.warm.a_to_b.1.make-01","score":47,"shared_key":"nar.creativity.warm.shared.1.make-01"},{"band":"Glow","category_id":"drive","personal_hi_to_lo_key":"nar.drive.glow.b_to_a.1.move-01","personal_lo_to_hi_key":"nar.drive.glow.a_to_b.1.move-01","score":68,"shared_key":"nar.drive.glow.shared.1.move-01"},{"band":"Warm","category_id":"balance","personal_hi_to_lo_key":"nar.balance.warm.b_to_a.1.fair-01","personal_lo_to_hi_key":"nar.balance.warm.a_to_b.1.fair-01","score":70,"shared_key":"nar.balance.warm.shared.1.fair-01"}],"config_id":"m10-relevance-centers-type-v2.0.0","pair_key":"511240b7c1272ffa9017b0df1e8aa42c7e9aa4e85e6922a1782774797199a148","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0","schema":"magic10_compat_result.v2","signals":[{"q":429,"signal_id":"rapport_delta"},{"q":0,"signal_id":"resonance_strength"},{"q":636,"signal_id":"spark_intensity"},{"q":0,"signal_id":"momentum_flux"},{"q":500,"signal_id":"signal_clarity"},{"q":0,"signal_id":"exchange_density"},{"q":200,"signal_id":"vector_cohesion"},{"q":692,"signal_id":"axis_agreement"},{"q":429,"signal_id":"soothe_index"},{"q":0,"signal_id":"buffer_resilience"},{"q":636,"signal_id":"pattern_integrity"},{"q":429,"signal_id":"variance_stability"},{"q":500,"signal_id":"growth_tendency"},{"q":500,"signal_id":"horizon_reach"},{"q":429,"signal_id":"novelty_factor"},{"q":500,"signal_id":"expression_flow"},{"q":692,"signal_id":"willpower_current"},{"q":636,"signal_id":"focus_pressure"},{"q":800,"signal_id":"equilibrium_score"},{"q":545,"signal_id":"counterweight_ratio"}]}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 14 ---
+argv: ["bash", "-c", "d=$1; id=$2; shift 2; env -u DATABASE_URL hdctl showcompat --source vendor \"$@\" --dump-reader \"$d/$id.reader.json\" > \"$d/$id.stdout\" 2> \"$d/$id.stderr\"; rc=$?; cat \"$d/$id.stdout\"; cat \"$d/$id.stderr\" >&2; exit $rc", "_", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req", "L4", "--birthdate-a", "1990-01-01", "--birthtime-a", "07:41", "--location-a", "Amsterdam, NL", "--birthdate-b", "1991-02-02", "--birthtime-b", "13:00", "--location-b", "Berlin, DE"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:17Z end: 2026-11-29T08:48:19Z exit: 0
+stdout: 3317 bytes sha256 1e80b84708229c0284cc6026ef778dcfbb9fc9f774a29a633a7477aee00399c3
+{"categories":[{"band":"Open","category_id":"harmony","personal_hi_to_lo_key":"nar.harmony.open.b_to_a.1.sage-01","personal_lo_to_hi_key":"nar.harmony.open.a_to_b.1.sage-01","score":36,"shared_key":"nar.harmony.open.shared.1.sage-01"},{"band":"Cool","category_id":"heat","personal_hi_to_lo_key":"nar.heat.cool.b_to_a.1.spark-01","personal_lo_to_hi_key":"nar.heat.cool.a_to_b.1.spark-01","score":35,"shared_key":"nar.heat.cool.shared.1.spark-01"},{"band":"Cool","category_id":"communication","personal_hi_to_lo_key":"nar.communication.cool.b_to_a.1.voice-01","personal_lo_to_hi_key":"nar.communication.cool.a_to_b.1.voice-01","score":35,"shared_key":"nar.communication.cool.shared.1.voice-01"},{"band":"Cool","category_id":"alignment","personal_hi_to_lo_key":"nar.alignment.cool.b_to_a.1.face-01","personal_lo_to_hi_key":"nar.alignment.cool.a_to_b.1.face-01","score":34,"shared_key":"nar.alignment.cool.shared.1.face-01"},{"band":"Cool","category_id":"comfort","personal_hi_to_lo_key":"nar.comfort.cool.b_to_a.1.safe-01","personal_lo_to_hi_key":"nar.comfort.cool.a_to_b.1.safe-01","score":17,"shared_key":"nar.comfort.cool.shared.1.safe-01"},{"band":"Cool","category_id":"consistency","personal_hi_to_lo_key":"nar.consistency.cool.b_to_a.1.rhythm-01","personal_lo_to_hi_key":"nar.consistency.cool.a_to_b.1.rhythm-01","score":35,"shared_key":"nar.consistency.cool.shared.1.rhythm-01"},{"band":"Cool","category_id":"expansion","personal_hi_to_lo_key":"nar.expansion.cool.b_to_a.1.wide-01","personal_lo_to_hi_key":"nar.expansion.cool.a_to_b.1.wide-01","score":16,"shared_key":"nar.expansion.cool.shared.1.wide-01"},{"band":"Open","category_id":"creativity","personal_hi_to_lo_key":"nar.creativity.open.b_to_a.1.make-01","personal_lo_to_hi_key":"nar.creativity.open.a_to_b.1.make-01","score":36,"shared_key":"nar.creativity.open.shared.1.make-01"},{"band":"Open","category_id":"drive","personal_hi_to_lo_key":"nar.drive.open.b_to_a.1.move-01","personal_lo_to_hi_key":"nar.drive.open.a_to_b.1.move-01","score":40,"shared_key":"nar.drive.open.shared.1.move-01"},{"band":"Open","category_id":"balance","personal_hi_to_lo_key":"nar.balance.open.b_to_a.1.fair-01","personal_lo_to_hi_key":"nar.balance.open.a_to_b.1.fair-01","score":53,"shared_key":"nar.balance.open.shared.1.fair-01"}],"config_id":"m10-relevance-centers-type-v2.0.0","pair_key":"6e794d67555483dda97fb63ab24f66206ea5a09ec95323075abb2fa9a43e48a0","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0","schema":"magic10_compat_result.v2","signals":[{"q":0,"signal_id":"rapport_delta"},{"q":429,"signal_id":"resonance_strength"},{"q":500,"signal_id":"spark_intensity"},{"q":0,"signal_id":"momentum_flux"},{"q":0,"signal_id":"signal_clarity"},{"q":500,"signal_id":"exchange_density"},{"q":500,"signal_id":"vector_cohesion"},{"q":0,"signal_id":"axis_agreement"},{"q":0,"signal_id":"soothe_index"},{"q":0,"signal_id":"buffer_resilience"},{"q":333,"signal_id":"pattern_integrity"},{"q":0,"signal_id":"variance_stability"},{"q":0,"signal_id":"growth_tendency"},{"q":0,"signal_id":"horizon_reach"},{"q":0,"signal_id":"novelty_factor"},{"q":500,"signal_id":"expression_flow"},{"q":200,"signal_id":"willpower_current"},{"q":429,"signal_id":"focus_pressure"},{"q":500,"signal_id":"equilibrium_score"},{"q":333,"signal_id":"counterweight_ratio"}]}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 15 ---
+argv: ["bash", "-c", "d=$1; id=$2; shift 2; env -u DATABASE_URL hdctl showcompat --source vendor \"$@\" --dump-reader \"$d/$id.reader.json\" > \"$d/$id.stdout\" 2> \"$d/$id.stderr\"; rc=$?; cat \"$d/$id.stdout\"; cat \"$d/$id.stderr\" >&2; exit $rc", "_", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req", "L5", "--birthdate-a", "1991-02-02", "--birthtime-a", "13:00", "--location-a", "Berlin, DE", "--birthdate-b", "1990-01-01", "--birthtime-b", "07:41", "--location-b", "Amsterdam, NL"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:19Z end: 2026-11-29T08:48:20Z exit: 0
+stdout: 3317 bytes sha256 1e80b84708229c0284cc6026ef778dcfbb9fc9f774a29a633a7477aee00399c3
+{"categories":[{"band":"Open","category_id":"harmony","personal_hi_to_lo_key":"nar.harmony.open.b_to_a.1.sage-01","personal_lo_to_hi_key":"nar.harmony.open.a_to_b.1.sage-01","score":36,"shared_key":"nar.harmony.open.shared.1.sage-01"},{"band":"Cool","category_id":"heat","personal_hi_to_lo_key":"nar.heat.cool.b_to_a.1.spark-01","personal_lo_to_hi_key":"nar.heat.cool.a_to_b.1.spark-01","score":35,"shared_key":"nar.heat.cool.shared.1.spark-01"},{"band":"Cool","category_id":"communication","personal_hi_to_lo_key":"nar.communication.cool.b_to_a.1.voice-01","personal_lo_to_hi_key":"nar.communication.cool.a_to_b.1.voice-01","score":35,"shared_key":"nar.communication.cool.shared.1.voice-01"},{"band":"Cool","category_id":"alignment","personal_hi_to_lo_key":"nar.alignment.cool.b_to_a.1.face-01","personal_lo_to_hi_key":"nar.alignment.cool.a_to_b.1.face-01","score":34,"shared_key":"nar.alignment.cool.shared.1.face-01"},{"band":"Cool","category_id":"comfort","personal_hi_to_lo_key":"nar.comfort.cool.b_to_a.1.safe-01","personal_lo_to_hi_key":"nar.comfort.cool.a_to_b.1.safe-01","score":17,"shared_key":"nar.comfort.cool.shared.1.safe-01"},{"band":"Cool","category_id":"consistency","personal_hi_to_lo_key":"nar.consistency.cool.b_to_a.1.rhythm-01","personal_lo_to_hi_key":"nar.consistency.cool.a_to_b.1.rhythm-01","score":35,"shared_key":"nar.consistency.cool.shared.1.rhythm-01"},{"band":"Cool","category_id":"expansion","personal_hi_to_lo_key":"nar.expansion.cool.b_to_a.1.wide-01","personal_lo_to_hi_key":"nar.expansion.cool.a_to_b.1.wide-01","score":16,"shared_key":"nar.expansion.cool.shared.1.wide-01"},{"band":"Open","category_id":"creativity","personal_hi_to_lo_key":"nar.creativity.open.b_to_a.1.make-01","personal_lo_to_hi_key":"nar.creativity.open.a_to_b.1.make-01","score":36,"shared_key":"nar.creativity.open.shared.1.make-01"},{"band":"Open","category_id":"drive","personal_hi_to_lo_key":"nar.drive.open.b_to_a.1.move-01","personal_lo_to_hi_key":"nar.drive.open.a_to_b.1.move-01","score":40,"shared_key":"nar.drive.open.shared.1.move-01"},{"band":"Open","category_id":"balance","personal_hi_to_lo_key":"nar.balance.open.b_to_a.1.fair-01","personal_lo_to_hi_key":"nar.balance.open.a_to_b.1.fair-01","score":53,"shared_key":"nar.balance.open.shared.1.fair-01"}],"config_id":"m10-relevance-centers-type-v2.0.0","pair_key":"6e794d67555483dda97fb63ab24f66206ea5a09ec95323075abb2fa9a43e48a0","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0","schema":"magic10_compat_result.v2","signals":[{"q":0,"signal_id":"rapport_delta"},{"q":429,"signal_id":"resonance_strength"},{"q":500,"signal_id":"spark_intensity"},{"q":0,"signal_id":"momentum_flux"},{"q":0,"signal_id":"signal_clarity"},{"q":500,"signal_id":"exchange_density"},{"q":500,"signal_id":"vector_cohesion"},{"q":0,"signal_id":"axis_agreement"},{"q":0,"signal_id":"soothe_index"},{"q":0,"signal_id":"buffer_resilience"},{"q":333,"signal_id":"pattern_integrity"},{"q":0,"signal_id":"variance_stability"},{"q":0,"signal_id":"growth_tendency"},{"q":0,"signal_id":"horizon_reach"},{"q":0,"signal_id":"novelty_factor"},{"q":500,"signal_id":"expression_flow"},{"q":200,"signal_id":"willpower_current"},{"q":429,"signal_id":"focus_pressure"},{"q":500,"signal_id":"equilibrium_score"},{"q":333,"signal_id":"counterweight_ratio"}]}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 16 ---
+argv: ["python", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "doc", "schemas/magic10_compat_result_v2.schema.json", "/tmp/hde-epic043-qa/state/manifest.sha256", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.stdout", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L2.stdout", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L3.stdout", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L4.stdout", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L5.stdout"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:20Z end: 2026-11-29T08:48:21Z exit: 0
+stdout: 3150 bytes sha256 88e15eac85030befb79a02fa3948118d5a6a399f5a825d14822736878e962946
+{"bands": {"alignment": "Warm", "balance": "Warm", "comfort": "Open", "communication": "Open", "consistency": "Warm", "creativity": "Warm", "drive": "Glow", "expansion": "Warm", "harmony": "Open", "heat": "Open"}, "bytes": 3329, "categories_count": 10, "config_id": "m10-relevance-centers-type-v2.0.0", "file": "L1.stdout", "json": true, "one_doc_one_lf": true, "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_equals_manifest_digest_at_T": true, "schema": "magic10_compat_result.v2", "schema_valid": true, "sha256": "3b577fe7c5a97c4310c82ec75b6950bfb97a2ab134286823fda6497b20eacd21"}
+{"bands": {"alignment": "Warm", "balance": "Warm", "comfort": "Open", "communication": "Open", "consistency": "Warm", "creativity": "Warm", "drive": "Glow", "expansion": "Warm", "harmony": "Open", "heat": "Open"}, "bytes": 3329, "categories_count": 10, "config_id": "m10-relevance-centers-type-v2.0.0", "file": "L2.stdout", "json": true, "one_doc_one_lf": true, "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_equals_manifest_digest_at_T": true, "schema": "magic10_compat_result.v2", "schema_valid": true, "sha256": "3b577fe7c5a97c4310c82ec75b6950bfb97a2ab134286823fda6497b20eacd21"}
+{"bands": {"alignment": "Warm", "balance": "Warm", "comfort": "Open", "communication": "Open", "consistency": "Warm", "creativity": "Warm", "drive": "Glow", "expansion": "Warm", "harmony": "Open", "heat": "Open"}, "bytes": 3329, "categories_count": 10, "config_id": "m10-relevance-centers-type-v2.0.0", "file": "L3.stdout", "json": true, "one_doc_one_lf": true, "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_equals_manifest_digest_at_T": true, "schema": "magic10_compat_result.v2", "schema_valid": true, "sha256": "3b577fe7c5a97c4310c82ec75b6950bfb97a2ab134286823fda6497b20eacd21"}
+{"bands": {"alignment": "Cool", "balance": "Open", "comfort": "Cool", "communication": "Cool", "consistency": "Cool", "creativity": "Open", "drive": "Open", "expansion": "Cool", "harmony": "Open", "heat": "Cool"}, "bytes": 3317, "categories_count": 10, "config_id": "m10-relevance-centers-type-v2.0.0", "file": "L4.stdout", "json": true, "one_doc_one_lf": true, "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_equals_manifest_digest_at_T": true, "schema": "magic10_compat_result.v2", "schema_valid": true, "sha256": "1e80b84708229c0284cc6026ef778dcfbb9fc9f774a29a633a7477aee00399c3"}
+{"bands": {"alignment": "Cool", "balance": "Open", "comfort": "Cool", "communication": "Cool", "consistency": "Cool", "creativity": "Open", "drive": "Open", "expansion": "Cool", "harmony": "Open", "heat": "Cool"}, "bytes": 3317, "categories_count": 10, "config_id": "m10-relevance-centers-type-v2.0.0", "file": "L5.stdout", "json": true, "one_doc_one_lf": true, "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_equals_manifest_digest_at_T": true, "schema": "magic10_compat_result.v2", "schema_valid": true, "sha256": "1e80b84708229c0284cc6026ef778dcfbb9fc9f774a29a633a7477aee00399c3"}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 17 ---
+argv: ["cmp", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.stdout", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L2.stdout"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:21Z end: 2026-11-29T08:48:21Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 18 ---
+argv: ["cmp", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L4.stdout", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L5.stdout"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:21Z end: 2026-11-29T08:48:21Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 19 ---
+argv: ["cmp", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.stdout", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L3.stdout"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:21Z end: 2026-11-29T08:48:21Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 20 ---
+argv: ["python3", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "reader", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.reader.json", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L2.reader.json", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L3.reader.json", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L4.reader.json", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L5.reader.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:21Z end: 2026-11-29T08:48:21Z exit: 0
+stdout: 1355 bytes sha256 31583d398ca651579b79b68833a18a90fd41a8dc21527ded334dcd1668c47dcd
+{"bands": {"harmony": "Open"}, "bytes": 330, "categories_count": 1, "categories_keys_exactly_id_band": true, "file": "L1.reader.json", "number_under_categories": false, "reader_version": "v1", "sha256": "cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e"}
+{"bands": {"harmony": "Open"}, "bytes": 330, "categories_count": 1, "categories_keys_exactly_id_band": true, "file": "L2.reader.json", "number_under_categories": false, "reader_version": "v1", "sha256": "cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e"}
+{"bands": {"harmony": "Open"}, "bytes": 330, "categories_count": 1, "categories_keys_exactly_id_band": true, "file": "L3.reader.json", "number_under_categories": false, "reader_version": "v1", "sha256": "cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e"}
+{"bands": {"harmony": "Open"}, "bytes": 330, "categories_count": 1, "categories_keys_exactly_id_band": true, "file": "L4.reader.json", "number_under_categories": false, "reader_version": "v1", "sha256": "cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e"}
+{"bands": {"harmony": "Open"}, "bytes": 330, "categories_count": 1, "categories_keys_exactly_id_band": true, "file": "L5.reader.json", "number_under_categories": false, "reader_version": "v1", "sha256": "cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e"}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 21 ---
+argv: ["cmp", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.reader.json", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L2.reader.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:21Z end: 2026-11-29T08:48:21Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 22 ---
+argv: ["cmp", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.reader.json", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L3.reader.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:21Z end: 2026-11-29T08:48:21Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 23 ---
+argv: ["cmp", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L4.reader.json", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L5.reader.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:21Z end: 2026-11-29T08:48:21Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 24 ---
+argv: ["python3", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "nopair", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.stdout", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L4.stdout"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:21Z end: 2026-11-29T08:48:21Z exit: 0
+stdout: 24 bytes sha256 49cddb05b5ac4f3ec0bf0b050c0be9a4598e72bdde9f16aee41363dc3b5d5fce
+WITHOUT_PAIR_KEY=DIFFER
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 25 ---
+argv: ["python3", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "obs", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.stdout", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.reader.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:21Z end: 2026-11-29T08:48:21Z exit: 0
+stdout: 650 bytes sha256 1479ab8b8e6ae865f2acf8d57fdb043f2df596bcb09a73c79d009ba0df72285b
+OBS harmony deployed_v1=Open cli_reader_v1=Open equal=True
+OBS alignment deployed_v2=Warm cli_compat=Warm equal=True
+OBS balance deployed_v2=Warm cli_compat=Warm equal=True
+OBS comfort deployed_v2=Open cli_compat=Open equal=True
+OBS communication deployed_v2=Open cli_compat=Open equal=True
+OBS consistency deployed_v2=Warm cli_compat=Warm equal=True
+OBS creativity deployed_v2=Warm cli_compat=Warm equal=True
+OBS drive deployed_v2=Glow cli_compat=Glow equal=True
+OBS expansion deployed_v2=Warm cli_compat=Warm equal=True
+OBS harmony deployed_v2=Open cli_compat=Open equal=True
+OBS heat deployed_v2=Open cli_compat=Open equal=True
+OBS_ALL_EQUAL=True
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 26 ---
+argv: ["git", "status", "--porcelain"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:48:22Z end: 2026-11-29T08:48:22Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== PREDICATES ===
+Local vendor preflight held: step-local dev rails, two keys and one base configured, and database name absent. Closed-rails refusal exit 1 with empty stdout, command 10.
+Five live calls exited 0 with empty stderr, commands 11–15. Five valid canonical v2 docs with expected release and config, command 16.
+Both AB/BA comparisons and the repeated run are byte-identical for results and bands-only dumps, commands 17–23. Pair distinction holds, command 24.
+Production Reader and CLI bands all agree for the shared synthetic pair, command 25. Scan NO_HIT. Fourteen sidecars. E-L clean, command 26.
+=== NOTES ===
+sidecar vendor_run1.json: 3329 bytes sha256 3b577fe7c5a97c4310c82ec75b6950bfb97a2ab134286823fda6497b20eacd21
+sidecar vendor_run1.reader.json: 330 bytes sha256 cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e
+sidecar vendor_run2.json: 3329 bytes sha256 3b577fe7c5a97c4310c82ec75b6950bfb97a2ab134286823fda6497b20eacd21
+sidecar vendor_run2.reader.json: 330 bytes sha256 cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e
+sidecar vendor_run3.json: 3329 bytes sha256 3b577fe7c5a97c4310c82ec75b6950bfb97a2ab134286823fda6497b20eacd21
+sidecar vendor_run3.reader.json: 330 bytes sha256 cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e
+sidecar vendor_run4.json: 3317 bytes sha256 1e80b84708229c0284cc6026ef778dcfbb9fc9f774a29a633a7477aee00399c3
+sidecar vendor_run4.reader.json: 330 bytes sha256 cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e
+sidecar vendor_run5.json: 3317 bytes sha256 1e80b84708229c0284cc6026ef778dcfbb9fc9f774a29a633a7477aee00399c3
+sidecar vendor_run5.reader.json: 330 bytes sha256 cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e
+sidecar vendor_run1-vs-run2.diff: 98 bytes sha256 bd0afe71028734ec0d02361fbbfd24d22f623821e63cf09b06b2dbb9eea84ea8
+sidecar vendor_run1-vs-run3.diff: 98 bytes sha256 fe7e48fb27e1b8c28f0fb3a9962ceb9fdaf03fdb2adc645667534589b08e28c7
+sidecar vendor_run4-vs-run5.diff: 98 bytes sha256 bf44d401a7715c01fb5137c5fe105538c1ce15229f73ec0798eaccc98a70b3b0
+sidecar vendor_request.txt: 1332 bytes sha256 fdeb55f024f9242aae0cc62ebe45468b676a572bea6cefe404d82b3187f4a5c5

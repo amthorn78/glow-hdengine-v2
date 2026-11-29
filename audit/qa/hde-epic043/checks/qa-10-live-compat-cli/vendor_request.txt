@@ -1,0 +1,15 @@
+# HDE-EPIC043 qa-10-live-compat-cli vendor request description (Glow QA Guide section 3.5.7)
+
+command family: hdctl showcompat --source vendor, each invocation prefixed by env -u DATABASE_URL
+environment class: E-V (QA Plan v1.1 section 3.2); pins LC_ALL=C LANG=C TZ=UTC
+venue: Local Codex shell on the Product Owner workspace host
+rails: L0: SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev (closed-rails refusal; no request)
+rails: L1 to L5: SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev
+request limit: five vendor invocations (L1 to L5): at most ten vendor acquisitions and thirty vendor requests
+input: P1 (SYN-A's and SYN-B's birth data): --birthdate-a 1990-01-01 --birthtime-a 12:00 --location-a "Amsterdam, Netherlands" --birthdate-b 1985-07-15 --birthtime-b 08:30 --location-b "London, United Kingdom"
+input: P2: --birthdate-a 1990-01-01 --birthtime-a 07:41 --location-a "Amsterdam, NL" --birthdate-b 1991-02-02 --birthtime-b 13:00 --location-b "Berlin, DE"
+input: BA swaps the two parties' values between the -a and -b flags
+input: L0: P1 AB under the default rails; L1 P1 AB; L2 P1 BA; L3 P1 AB again; L4 P2 AB; L5 P2 BA
+vendor names: HD_API_KEY, GEO_API_KEY and one base URL, held by the environment, recorded SET or UNSET only
+no override flag; no --source db; no user id; no bg:resolve
+no real person, user or production data is used

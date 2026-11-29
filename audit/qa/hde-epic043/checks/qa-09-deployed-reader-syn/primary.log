@@ -1,0 +1,231 @@
+{"captured_env":{"ALLOW_NETWORK":"1","APP_ENV":"prod","LANG":"C","LC_ALL":"C","SAFE_MODE":"0","TZ":"UTC"},"check_id":"qa-09-deployed-reader-syn","check_name":"Production Reader on SYN-A and SYN-B, both versions, both orders","claimed_tokens":[],"command":[["curl","--version"],["python3","--version"],["python3","-I","-c","import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"],["python3","-I","-c","import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"],["git","-C","/tmp/hde-epic043-qa/clone","rev-parse","HEAD"],["curl","--http1.1","-sS","-X","POST","-H","Content-Type: application/json; charset=utf-8","--data-binary","{\"a_id\":\"9cff60ae-6eb6-5618-aec5-8acaa4f290d2\",\"b_id\":\"57f0c055-ff09-5fdb-aedb-def880437e6f\"}","-D","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r1.headers","-o","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r1.body","-w","%{http_code} %{http_version}\\n","https://glow-hdengine-v2-production.up.railway.app/api/reader?v=1"],["python3","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","http","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req","r1"],["curl","--http1.1","-sS","-X","POST","-H","Content-Type: application/json; charset=utf-8","--data-binary","{\"a_id\":\"57f0c055-ff09-5fdb-aedb-def880437e6f\",\"b_id\":\"9cff60ae-6eb6-5618-aec5-8acaa4f290d2\"}","-D","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r2.headers","-o","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r2.body","-w","%{http_code} %{http_version}\\n","https://glow-hdengine-v2-production.up.railway.app/api/reader?v=1"],["curl","--http1.1","-sS","-X","POST","-H","Content-Type: application/json; charset=utf-8","--data-binary","{\"a_id\":\"9cff60ae-6eb6-5618-aec5-8acaa4f290d2\",\"b_id\":\"57f0c055-ff09-5fdb-aedb-def880437e6f\"}","-D","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r3.headers","-o","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r3.body","-w","%{http_code} %{http_version}\\n","https://glow-hdengine-v2-production.up.railway.app/api/reader?v=2"],["curl","--http1.1","-sS","-X","POST","-H","Content-Type: application/json; charset=utf-8","--data-binary","{\"a_id\":\"57f0c055-ff09-5fdb-aedb-def880437e6f\",\"b_id\":\"9cff60ae-6eb6-5618-aec5-8acaa4f290d2\"}","-D","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r4.headers","-o","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r4.body","-w","%{http_code} %{http_version}\\n","https://glow-hdengine-v2-production.up.railway.app/api/reader?v=2"],["python3","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","http","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req","r1","r2","r3","r4"],["cmp","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r1.body","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r2.body"],["cmp","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r3.body","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r4.body"],["bash","-c","for f in r1 r2 r3 r4; do printf \"=== %s headers\\n\" \"$f\"; cat \"$1/$f.headers\"; printf \"=== %s body\\n\" \"$f\"; cat \"$1/$f.body\"; done","_","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req"],["python3","-I","-c","import json,sys; v=json.load(open(sys.argv[1]))['release_id']; [print(n, 'release_id_equals_qa07_R1=' + str(json.load(open(sys.argv[2] + '/' + n + '.body')).get('release_id') == v)) for n in ('r1','r2','r3','r4')]","/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r1.body","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req"],["python3","-I","/tmp/hde-epic043-qa/tool/qa_helper.py","obs","/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.stdout","/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.reader.json"]],"command_provenance":"QA Plan v1.1 CHECK 9; QA-90 task collection v1.0 task T09 attempt 1; normalizations: N-1, N-3, N-6, N-7, N-8","evidence_artifacts":["audit/qa/hde-epic043/checks/qa-09-deployed-reader-syn/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF05-Canon-HDE-CLI-API-Vendor-Ref","PF07-Canon-Glow-Infrastructure"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-11-29T08:48:31Z"}
+=== CONTEXT ===
+check: qa-09-deployed-reader-syn; task: T09; attempt: 1
+task collection: docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs), version 1.0
+plan: docs/ephemeral/HDE-EPIC043-QA-50-qa-plan-v1.1.md (blob 1e1ece5a6da1270f824804fbfb7740e1e1130a14); review: docs/ephemeral/HDE-EPIC043-QA-70-qa-plan-review-v1.1.md (blob 3cd6de88a67881cc59eee641c4e9e329f8aed96d); audit: docs/ephemeral/HDE-EPIC043-QA-50-qa-audit-v1.0.md (blob fe369c439cd98dd5472e7b7713f461d1e94b6efc)
+T: 18deeb4d30fc2a955da491de72b86bc691b31b44; tree: 427fbbc94a77d3c368b69d31f570c771b16ff105
+environment class: E-P; venue: Local Codex shell on the Product Owner workspace host; executor: Codex, directed by Nathan
+rails: SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod; pins: LC_ALL=C LANG=C TZ=UTC
+start: 2026-11-29T08:47:36Z
+Execution input successor: QA-90 task collection v1.1, §3.2, amthorn78/glow-docs bd4534e.
+Evidence class: Ops evidence under HDE Governance section 3.4, recorded under the QA root.
+Product Owner authorization reference: amthorn78/glow-docs docs/ephemeral/HDE-EPIC043-QA-90-qa-task-collection-v1.1.md §3.2 at bd4534e. Nathan, 2026-11-29: "I give all necesary authorizations". Attempt 1 limits per §3.3.
+end: 2026-11-29T08:48:31Z
+=== READINESS ===
+--- command 1 ---
+argv: ["curl", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:37Z end: 2026-11-29T08:47:37Z exit: 0
+stdout: 579 bytes sha256 4870e27617372477dc169f5899702e7181c831502810d4c9310ae350ed43a077
+curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.10
+Release-Date: 2026-01-07, security patched: 8.18.0-1ubuntu2.8
+Protocols: dict file ftp ftps gopher gophers http https imap imaps ipfs ipns ldap ldaps mqtt pop3 pop3s rtmp rtsp scp sftp smb smbs smtp smtps telnet tftp ws wss
+Features: alt-svc AsynchDNS brotli GSS-API HSTS HTTP2 HTTPS-proxy IDN IPv6 Kerberos Largefile libz NTLM PSL SPNEGO SSL threadsafe TLS-SRP UnixSockets zstd
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 2 ---
+argv: ["python3", "--version"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:37Z end: 2026-11-29T08:47:37Z exit: 0
+stdout: 14 bytes sha256 63990b3ee50c49ab28d70e29c0f967f0c71330e39243ffeb4d3a8d5878c8a978
+Python 3.14.4
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 3 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+('SET' if os.environ.get(k,'').strip() else 'UNSET') for k in ('HD_API_KEY','GEO_API_KEY','HD_API_BASE_URL','HDAPI_BASE_URL','DATABASE_URL')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:37Z end: 2026-11-29T08:47:37Z exit: 0
+stdout: 97 bytes sha256 eda73dd3757d35e942f53b0d6ccf2f8a82a9958543f733d41fdc3969bd357a63
+HD_API_KEY=UNSET GEO_API_KEY=UNSET HD_API_BASE_URL=UNSET HDAPI_BASE_URL=UNSET DATABASE_URL=UNSET
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 4 ---
+argv: ["python3", "-I", "-c", "import os; print(' '.join(k+'='+os.environ.get(k,'UNSET') for k in ('LC_ALL','LANG','TZ','SAFE_MODE','ALLOW_NETWORK','APP_ENV','PYTHONDONTWRITEBYTECODE')))"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:37Z end: 2026-11-29T08:47:37Z exit: 0
+stdout: 90 bytes sha256 c86a034954b3e45e0fb6f6d5ad7922c25c6cac67ec74fe7cfac32b25543788d3
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod PYTHONDONTWRITEBYTECODE=1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 5 ---
+argv: ["git", "-C", "/tmp/hde-epic043-qa/clone", "rev-parse", "HEAD"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:37Z end: 2026-11-29T08:47:37Z exit: 0
+stdout: 41 bytes sha256 b331d895fdffa086fbb8d998a3949581a203e5e6f8eb695f2d90dfeca320ee33
+18deeb4d30fc2a955da491de72b86bc691b31b44
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== COMMANDS ===
+--- command 6 ---
+argv: ["curl", "--http1.1", "-sS", "-X", "POST", "-H", "Content-Type: application/json; charset=utf-8", "--data-binary", "{\"a_id\":\"9cff60ae-6eb6-5618-aec5-8acaa4f290d2\",\"b_id\":\"57f0c055-ff09-5fdb-aedb-def880437e6f\"}", "-D", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r1.headers", "-o", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r1.body", "-w", "%{http_code} %{http_version}\\n", "https://glow-hdengine-v2-production.up.railway.app/api/reader?v=1"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:37Z end: 2026-11-29T08:47:38Z exit: 0
+stdout: 8 bytes sha256 d99568df78812c2bc675d59c9cd00160c1474a591f04a9de9665f35156dd798b
+200 1.1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 7 ---
+argv: ["python3", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "http", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req", "r1"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:38Z end: 2026-11-29T08:47:38Z exit: 0
+stdout: 793 bytes sha256 7ac4ddf1e2fcd369e18ca6164e677f76d33adcdd2a3d624615b96d6061ff580b
+{"bands": {"harmony": "Open"}, "body_bytes": 330, "body_equals_header_file": false, "body_sha256": "cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e", "cache_control": "private, max-age=0, must-revalidate", "categories_count": 1, "categories_keys_exactly_id_band": true, "content_length": "330", "content_type": "application/json; charset=utf-8", "eligible": true, "ends_with_one_lf": true, "etag_present": false, "json_object": true, "keys": ["categories", "eligible", "idempotence_hash", "meta", "reader_version", "release_id"], "last_modified_present": false, "name": "r1", "number_under_categories": false, "reader_version": "v1", "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_hex64": true, "status_line": "HTTP/1.1 200 OK"}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 8 ---
+argv: ["curl", "--http1.1", "-sS", "-X", "POST", "-H", "Content-Type: application/json; charset=utf-8", "--data-binary", "{\"a_id\":\"57f0c055-ff09-5fdb-aedb-def880437e6f\",\"b_id\":\"9cff60ae-6eb6-5618-aec5-8acaa4f290d2\"}", "-D", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r2.headers", "-o", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r2.body", "-w", "%{http_code} %{http_version}\\n", "https://glow-hdengine-v2-production.up.railway.app/api/reader?v=1"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:38Z end: 2026-11-29T08:47:39Z exit: 0
+stdout: 8 bytes sha256 d99568df78812c2bc675d59c9cd00160c1474a591f04a9de9665f35156dd798b
+200 1.1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 9 ---
+argv: ["curl", "--http1.1", "-sS", "-X", "POST", "-H", "Content-Type: application/json; charset=utf-8", "--data-binary", "{\"a_id\":\"9cff60ae-6eb6-5618-aec5-8acaa4f290d2\",\"b_id\":\"57f0c055-ff09-5fdb-aedb-def880437e6f\"}", "-D", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r3.headers", "-o", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r3.body", "-w", "%{http_code} %{http_version}\\n", "https://glow-hdengine-v2-production.up.railway.app/api/reader?v=2"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:39Z end: 2026-11-29T08:47:39Z exit: 0
+stdout: 8 bytes sha256 d99568df78812c2bc675d59c9cd00160c1474a591f04a9de9665f35156dd798b
+200 1.1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 10 ---
+argv: ["curl", "--http1.1", "-sS", "-X", "POST", "-H", "Content-Type: application/json; charset=utf-8", "--data-binary", "{\"a_id\":\"57f0c055-ff09-5fdb-aedb-def880437e6f\",\"b_id\":\"9cff60ae-6eb6-5618-aec5-8acaa4f290d2\"}", "-D", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r4.headers", "-o", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r4.body", "-w", "%{http_code} %{http_version}\\n", "https://glow-hdengine-v2-production.up.railway.app/api/reader?v=2"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:39Z end: 2026-11-29T08:47:40Z exit: 0
+stdout: 8 bytes sha256 d99568df78812c2bc675d59c9cd00160c1474a591f04a9de9665f35156dd798b
+200 1.1
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 11 ---
+argv: ["python3", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "http", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req", "r1", "r2", "r3", "r4"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:40Z end: 2026-11-29T08:47:40Z exit: 0
+stdout: 3540 bytes sha256 07aa9acbc062b5844d7780fafeaf46fa4717760f07b536f7df315194d9a7bcd0
+{"bands": {"harmony": "Open"}, "body_bytes": 330, "body_equals_header_file": false, "body_sha256": "cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e", "cache_control": "private, max-age=0, must-revalidate", "categories_count": 1, "categories_keys_exactly_id_band": true, "content_length": "330", "content_type": "application/json; charset=utf-8", "eligible": true, "ends_with_one_lf": true, "etag_present": false, "json_object": true, "keys": ["categories", "eligible", "idempotence_hash", "meta", "reader_version", "release_id"], "last_modified_present": false, "name": "r1", "number_under_categories": false, "reader_version": "v1", "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_hex64": true, "status_line": "HTTP/1.1 200 OK"}
+{"bands": {"harmony": "Open"}, "body_bytes": 330, "body_equals_header_file": false, "body_sha256": "cd898909e1f09ac4421a1f12203e5643ecc7eaeb6f64e6deea091bd55ac5d59e", "cache_control": "private, max-age=0, must-revalidate", "categories_count": 1, "categories_keys_exactly_id_band": true, "content_length": "330", "content_type": "application/json; charset=utf-8", "eligible": true, "ends_with_one_lf": true, "etag_present": false, "json_object": true, "keys": ["categories", "eligible", "idempotence_hash", "meta", "reader_version", "release_id"], "last_modified_present": false, "name": "r2", "number_under_categories": false, "reader_version": "v1", "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_hex64": true, "status_line": "HTTP/1.1 200 OK"}
+{"bands": {"alignment": "Warm", "balance": "Warm", "comfort": "Open", "communication": "Open", "consistency": "Warm", "creativity": "Warm", "drive": "Glow", "expansion": "Warm", "harmony": "Open", "heat": "Open"}, "body_bytes": 621, "body_equals_header_file": false, "body_sha256": "9b04af05385fdfe2ad25261089e7e9a847ca6f7c5d74051eae3a0fc14085f7a9", "cache_control": "private, max-age=0, must-revalidate", "categories_count": 10, "categories_keys_exactly_id_band": true, "content_length": "621", "content_type": "application/json; charset=utf-8", "eligible": true, "ends_with_one_lf": true, "etag_present": false, "json_object": true, "keys": ["categories", "eligible", "idempotence_hash", "meta", "reader_version", "release_id"], "last_modified_present": false, "name": "r3", "number_under_categories": false, "reader_version": "v2", "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_hex64": true, "status_line": "HTTP/1.1 200 OK"}
+{"bands": {"alignment": "Warm", "balance": "Warm", "comfort": "Open", "communication": "Open", "consistency": "Warm", "creativity": "Warm", "drive": "Glow", "expansion": "Warm", "harmony": "Open", "heat": "Open"}, "body_bytes": 621, "body_equals_header_file": false, "body_sha256": "9b04af05385fdfe2ad25261089e7e9a847ca6f7c5d74051eae3a0fc14085f7a9", "cache_control": "private, max-age=0, must-revalidate", "categories_count": 10, "categories_keys_exactly_id_band": true, "content_length": "621", "content_type": "application/json; charset=utf-8", "eligible": true, "ends_with_one_lf": true, "etag_present": false, "json_object": true, "keys": ["categories", "eligible", "idempotence_hash", "meta", "reader_version", "release_id"], "last_modified_present": false, "name": "r4", "number_under_categories": false, "reader_version": "v2", "release_id": "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0", "release_id_hex64": true, "status_line": "HTTP/1.1 200 OK"}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 12 ---
+argv: ["cmp", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r1.body", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r2.body"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:40Z end: 2026-11-29T08:47:40Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 13 ---
+argv: ["cmp", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r3.body", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req/r4.body"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:40Z end: 2026-11-29T08:47:40Z exit: 0
+stdout: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 14 ---
+argv: ["bash", "-c", "for f in r1 r2 r3 r4; do printf \"=== %s headers\\n\" \"$f\"; cat \"$1/$f.headers\"; printf \"=== %s body\\n\" \"$f\"; cat \"$1/$f.body\"; done", "_", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:40Z end: 2026-11-29T08:47:40Z exit: 0
+stdout: 3438 bytes sha256 825adebb9a2dfa8a4aaf58b4a09c61b0180fe2e52046a69a93e5f8b173283abf
+=== r1 headers
+HTTP/1.1 200 OK
+Cache-Control: private, max-age=0, must-revalidate
+Content-Type: application/json; charset=utf-8
+Date: Sun, 29 Nov 2026 08:47:38 GMT
+Server: railway-hikari
+vary: Authorization, Accept-Encoding
+x-railway-request-id: io9qeHPySACXomsnnbOCzg
+Content-Length: 330
+x-hikari-trace: yul1.dxc5
+x-railway-edge: yul1
+Connection: keep-alive
+
+=== r1 body
+{"categories":[{"band":"Open","id":"harmony"}],"eligible":true,"idempotence_hash":"2968447f2bfd4fd3df7d58a3298859f3baab5788815df9896f1dc27d1e942b5d","meta":{"engine_tag":"hdengine@prod","invocation_tag":"INV-f2ac55d77ce9aacc"},"reader_version":"v1","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0"}
+=== r2 headers
+HTTP/1.1 200 OK
+Cache-Control: private, max-age=0, must-revalidate
+Content-Type: application/json; charset=utf-8
+Date: Sun, 29 Nov 2026 08:47:39 GMT
+Server: railway-hikari
+vary: Authorization, Accept-Encoding
+x-railway-request-id: PlWp96dUS-GV51ClN8N_Fg
+Content-Length: 330
+x-hikari-trace: jfk1.57w5
+x-railway-edge: jfk1
+Connection: keep-alive
+
+=== r2 body
+{"categories":[{"band":"Open","id":"harmony"}],"eligible":true,"idempotence_hash":"2968447f2bfd4fd3df7d58a3298859f3baab5788815df9896f1dc27d1e942b5d","meta":{"engine_tag":"hdengine@prod","invocation_tag":"INV-f2ac55d77ce9aacc"},"reader_version":"v1","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0"}
+=== r3 headers
+HTTP/1.1 200 OK
+Cache-Control: private, max-age=0, must-revalidate
+Content-Type: application/json; charset=utf-8
+Date: Sun, 29 Nov 2026 08:47:39 GMT
+Server: railway-hikari
+vary: Authorization, Accept-Encoding
+x-railway-request-id: USUS563zTSaMebjrjUJq2g
+Content-Length: 621
+x-hikari-trace: jfk1.cv40
+x-railway-edge: jfk1
+Connection: keep-alive
+
+=== r3 body
+{"categories":[{"band":"Open","id":"harmony"},{"band":"Open","id":"heat"},{"band":"Open","id":"communication"},{"band":"Warm","id":"alignment"},{"band":"Open","id":"comfort"},{"band":"Warm","id":"consistency"},{"band":"Warm","id":"expansion"},{"band":"Warm","id":"creativity"},{"band":"Glow","id":"drive"},{"band":"Warm","id":"balance"}],"eligible":true,"idempotence_hash":"f79a3423b8586bf1674b9484241e98c8f395c67ae664b849865b3d425946e944","meta":{"engine_tag":"hdengine@prod","invocation_tag":"INV-f2ac55d77ce9aacc"},"reader_version":"v2","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0"}
+=== r4 headers
+HTTP/1.1 200 OK
+Cache-Control: private, max-age=0, must-revalidate
+Content-Type: application/json; charset=utf-8
+Date: Sun, 29 Nov 2026 08:47:40 GMT
+Server: railway-hikari
+vary: Authorization, Accept-Encoding
+x-railway-request-id: _cj3hRO3TxuubOBBw9P4nw
+Content-Length: 621
+x-hikari-trace: jfk1.57w5
+x-railway-edge: jfk1
+Connection: keep-alive
+
+=== r4 body
+{"categories":[{"band":"Open","id":"harmony"},{"band":"Open","id":"heat"},{"band":"Open","id":"communication"},{"band":"Warm","id":"alignment"},{"band":"Open","id":"comfort"},{"band":"Warm","id":"consistency"},{"band":"Warm","id":"expansion"},{"band":"Warm","id":"creativity"},{"band":"Glow","id":"drive"},{"band":"Warm","id":"balance"}],"eligible":true,"idempotence_hash":"f79a3423b8586bf1674b9484241e98c8f395c67ae664b849865b3d425946e944","meta":{"engine_tag":"hdengine@prod","invocation_tag":"INV-f2ac55d77ce9aacc"},"reader_version":"v2","release_id":"be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0"}
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 15 ---
+argv: ["python3", "-I", "-c", "import json,sys; v=json.load(open(sys.argv[1]))['release_id']; [print(n, 'release_id_equals_qa07_R1=' + str(json.load(open(sys.argv[2] + '/' + n + '.body')).get('release_id') == v)) for n in ('r1','r2','r3','r4')]", "/tmp/hde-epic043-qa/checks/qa-07-deployed-identity/req/r1.body", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:40Z end: 2026-11-29T08:47:40Z exit: 0
+stdout: 136 bytes sha256 bc725f33d225b3a0f2faf09f1555efa980d5cb8db07e480b912ba1bc0f0151c9
+r1 release_id_equals_qa07_R1=True
+r2 release_id_equals_qa07_R1=True
+r3 release_id_equals_qa07_R1=True
+r4 release_id_equals_qa07_R1=True
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+--- command 16 ---
+argv: ["python3", "-I", "/tmp/hde-epic043-qa/tool/qa_helper.py", "obs", "/tmp/hde-epic043-qa/checks/qa-09-deployed-reader-syn/req", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.stdout", "/tmp/hde-epic043-qa/checks/qa-10-live-compat-cli/req/L1.reader.json"]
+cwd: /tmp/hde-epic043-qa/clone
+start: 2026-11-29T08:47:40Z end: 2026-11-29T08:47:40Z exit: 0
+stdout: 79 bytes sha256 d67eb545af6c6d0ea382a237bbba8b365d5076d3856dbdc6157d9657fe03775a
+OBSERVATION_NOT_AVAILABLE qa09_r1=True qa09_r3=True l1_doc=False l1_dump=False
+--- end stdout ---
+stderr: 0 bytes sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- end stderr ---
+=== PREDICATES ===
+Readiness held. All four requests returned HTTP 200 and eligible JSON, commands 6–11.
+All category entries were bands-only. Reader v1 has harmony alone and v2 ten categories. Each AB/BA pair is byte-identical, commands 11–13.
+No raw header value hit. All four releases match T07, command 15. CLI overlay observation pending at command 16.
+=== NOTES ===
+normalization: CR bytes in command 14 stdout converted to LF for the LF-only primary; the raw SHA-256 above is of the bytes before conversion
