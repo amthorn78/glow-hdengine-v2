@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/qa_step_logs_manifest.json
+size_bytes: 1794
+sha256: 8a874dfe4da3b267c531667c7e7aea9d22c6d3a530d3cd307bd1acb7414575bc
+mtime_utc: 2026-11-29T08:57:12Z
+produced_at_utc: 2026-11-20T05:17:35Z

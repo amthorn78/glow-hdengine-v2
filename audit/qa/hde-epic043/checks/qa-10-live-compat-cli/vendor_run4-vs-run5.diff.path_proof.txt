@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4-vs-run5.diff
+size_bytes: 98
+sha256: bf44d401a7715c01fb5137c5fe105538c1ce15229f73ec0798eaccc98a70b3b0
+mtime_utc: 2026-11-29T08:49:14Z
+produced_at_utc: 2026-11-20T05:17:35Z

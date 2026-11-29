@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/checks/qa-08-deployed-commit/primary.log
+size_bytes: 14226
+sha256: bce08d78b6b3732f823200295d90b3cd7dc06c58fbc5cd87d9fb7ffb1e52106f
+mtime_utc: 2026-11-29T08:57:12Z
+produced_at_utc: 2026-11-20T05:17:35Z

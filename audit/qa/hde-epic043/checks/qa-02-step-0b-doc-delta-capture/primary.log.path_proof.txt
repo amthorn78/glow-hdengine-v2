@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/checks/qa-02-step-0b-doc-delta-capture/primary.log
+size_bytes: 19094
+sha256: 223df8f8ae0461be0a3f9dad6d10e6954ed1ad9babdc8ed9cee93d44588e050a
+mtime_utc: 2026-11-29T08:27:22Z
+produced_at_utc: 2026-11-20T05:17:35Z
