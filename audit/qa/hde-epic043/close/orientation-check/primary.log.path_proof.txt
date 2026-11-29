@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/close/orientation-check/primary.log
+size_bytes: 609
+sha256: fb46c0b8a45e4f77daf0b9f3c944556c9e610ea3c09a5933fc2941851675549a
+mtime_utc: 2026-11-29T10:52:04Z
+produced_at_utc: 2026-11-20T05:17:35Z

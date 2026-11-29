@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/close/mirror-schema/primary.log
+size_bytes: 576
+sha256: 67d146d576a49ddd11b1227c4e01e1bd88fd1fe82b4badac0720e3112b599755
+mtime_utc: 2026-11-29T10:52:04Z
+produced_at_utc: 2026-11-20T05:17:35Z

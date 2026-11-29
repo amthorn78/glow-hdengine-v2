@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/close/evidence-paths/primary.log
+size_bytes: 597
+sha256: cdd63a509383c25dd931b54ac54e87a0b6b4b893c17f235865cb63e380f686ee
+mtime_utc: 2026-11-29T10:52:04Z
+produced_at_utc: 2026-11-20T05:17:35Z

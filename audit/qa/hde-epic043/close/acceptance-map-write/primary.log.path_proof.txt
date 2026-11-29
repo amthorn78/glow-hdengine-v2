@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic043/close/acceptance-map-write/primary.log
+size_bytes: 883
+sha256: 067587dbe9b0a2a510a0853b1c95a42c08eb480efdb0859732d8ad6d96ffc872
+mtime_utc: 2026-11-29T10:52:04Z
+produced_at_utc: 2026-11-20T05:17:35Z
