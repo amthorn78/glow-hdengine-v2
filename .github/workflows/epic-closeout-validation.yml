@@ -5,7 +5,10 @@ name: epic-closeout-validation
 # request that changes the close tooling (this workflow, the writer or its
 # source schemas) re-validates every committed writer close pack, so a merged
 # close pack keeps a hosted check (HDE-CRD-0002 CL-05, B-6). The dispatch entry
-# re-validates one exact commit; no process step depends on it.
+# re-validates one exact commit; no process step depends on it. A pack the pull
+# request adds or changes, and a dispatched one, is checked against the current
+# tree (--current-tree); a committed pack selected only because the close
+# tooling changed is checked at the commit that wrote it (HDE-CRD-0004 S08).
 on:
   pull_request:
     paths:
@@ -131,7 +134,9 @@ jobs:
               "diff", "--name-only", "--no-renames", "--diff-filter=d", "-z", sys.argv[1], "HEAD", "--"
           ).decode("utf-8").split("\0")))
           manifests = set()
+          tooling_manifests = set()
           selected = set()
+          committed = set()
           for path in changed:
               if SOURCE_RE.fullmatch(path):
                   selected.add(path)
@@ -141,22 +146,33 @@ jobs:
                   manifests.add(f"audit/{match.group(1)}_MANIFEST.json")
           if any(TOOLING_RE.fullmatch(path) for path in changed):
               tracked = git("ls-tree", "-r", "--name-only", "-z", "HEAD", "--", "audit/")
-              manifests.update(
+              tooling_manifests.update(
                   path for path in tracked.decode("utf-8").split("\0") if MANIFEST_RE.fullmatch(path)
               )
-          for manifest_path in sorted(manifests):
+          # A pack the pull request adds or changes is the pack being written, checked against
+          # the current tree; a pack selected only by the tooling rule is a committed pack,
+          # checked at the commit that wrote it (HDE-CRD-0004 S08).
+          for manifest_path in sorted(manifests | tooling_manifests):
               source = bound_source(manifest_path)
-              if source is not None:
+              if source is None:
+                  continue
+              if manifest_path in manifests:
                   selected.add(source)
-          for source in sorted(selected):
-              print(source)
+              else:
+                  committed.add(source)
+          for source in sorted(selected | committed):
+              print(f"{'current-tree' if source in selected else 'committed'} {source}")
           SELECT_CLOSEOUT_CANDIDATES
           else
             [[ "$DISPATCHED_SOURCE" != *$'\n'* ]]
-            printf '%s\n' "$DISPATCHED_SOURCE" > "$candidates"
+            printf 'current-tree %s\n' "$DISPATCHED_SOURCE" > "$candidates"
           fi
-          mapfile -t sources < "$candidates"
-          for CANDIDATE_SOURCE in "${sources[@]}"; do
+          mapfile -t candidate_lines < "$candidates"
+          for candidate_line in "${candidate_lines[@]}"; do
+            CHECK_MODE="${candidate_line%% *}"
+            CANDIDATE_SOURCE="${candidate_line#* }"
+            [[ "$CHECK_MODE" == "current-tree" || "$CHECK_MODE" == "committed" ]]
+            [[ "$candidate_line" == "$CHECK_MODE $CANDIDATE_SOURCE" ]]
             (( ${#CANDIDATE_SOURCE} >= 1 && ${#CANDIDATE_SOURCE} <= 512 ))
             [[ "$CANDIDATE_SOURCE" =~ ^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$ ]]
             case "$CANDIDATE_SOURCE" in
@@ -167,9 +183,9 @@ jobs:
             test "$(git ls-files --error-unmatch -- "$CANDIDATE_SOURCE")" = "$CANDIDATE_SOURCE"
             test -f "$CANDIDATE_SOURCE"
             test ! -L "$CANDIDATE_SOURCE"
-            echo "Closeout candidate: $CANDIDATE_SOURCE"
+            echo "Closeout candidate ($CHECK_MODE): $CANDIDATE_SOURCE"
           done
-          if (( ${#sources[@]} == 0 )); then
+          if (( ${#candidate_lines[@]} == 0 )); then
             echo "No writer close pack changed; closeout validation does not apply."
             echo "applies=false" >> "$GITHUB_OUTPUT"
           else
@@ -191,9 +207,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t sources < "$RUNNER_TEMP/closeout_candidates.txt"
-          for CANDIDATE_SOURCE in "${sources[@]}"; do
-            python tools/qa/generate_epic_close_pack.py --source "$CANDIDATE_SOURCE" --check
+          mapfile -t candidate_lines < "$RUNNER_TEMP/closeout_candidates.txt"
+          for candidate_line in "${candidate_lines[@]}"; do
+            CHECK_MODE="${candidate_line%% *}"
+            CANDIDATE_SOURCE="${candidate_line#* }"
+            mode_args=()
+            if [[ "$CHECK_MODE" == "current-tree" ]]; then
+              mode_args=(--current-tree)
+            fi
+            python tools/qa/generate_epic_close_pack.py --source "$CANDIDATE_SOURCE" --check "${mode_args[@]}"
           done
 
       - name: Run retained read-only evidence checks

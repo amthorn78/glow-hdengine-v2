@@ -60,6 +60,17 @@ Amended on 2026-11-16 by HDE-EPIC042's close-tooling repair (CL-05, close-toolin
 
 The Product Owner's merge of the pull request that carries this amendment adopts it.
 
+Amended on 2026-12-01 by HDE-CRD-0004, requirement S08, under the adopted decision HDE-EPIC043-ADR-01 D-4 (post-closure engineering resolutions). A committed v2 close pack is a historical record of what closed, so its check reads the pack's bound inputs at the commit at which it was written. HDE-EPIC043's cut legitimately re-derived two HDE-EPIC042 evidence records, and HDE-EPIC042's pack had failed its check since (`ACCEPTANCE_MAP_STALE`).
+
+- Plain `--check` verifies a committed pack. Its write commit is the most recent commit on HEAD's first-parent chain whose manifest differs from its first parent's. The governance commit the manifest records must be an ancestor of it. It is usually the write commit's first parent, but not when `main` moved while the close pull request was open.
+- The source, the evidence inputs, the QA step-logs manifest and its primaries are read at the write commit, from the object store. The two governance documents are still read at the governance commit. The close report, the manifest and, when the source names it, the acceptance-map pair are the pack's own artifacts: each is rendered from those inputs and compared byte for byte with HEAD, so a change to any of them still fails.
+- `--check --current-tree` verifies the pack being written against the current tree, exactly as before this amendment. The closeout workflow passes it for each pack whose files the pull request adds or changes against its merge base, and its dispatch entry uses it. A pack selected only because the close tooling changed is checked at its write commit.
+- A write commit that cannot be established, including one whose recorded governance commit is not its ancestor, is refused (`WRITE_COMMIT_UNRESOLVED`). A shallow checkout is still refused (`GOVERNANCE_HISTORY_SHALLOW`).
+- Narrowed: the 2026-11-16 amendment's statement that "Every v2 write and check of a source that names the pair re-renders it from the same inputs and refuses bytes that differ (`ACCEPTANCE_MAP_STALE`)", and the 2026-11-09 S15 statement that "Every artifact the pack writes is still re-rendered from HEAD and compared byte for byte". Both now hold for a write and for `--current-tree`. A plain check re-renders from the write commit's inputs and compares with HEAD.
+- Unchanged: the v2 source schema, the v1 model, the write mode and its output bytes, the governance binding, every committed close pack's bytes, and the Index, Mirror and path proofs. No pack is re-recorded or exempted.
+
+The Product Owner's merge of the pull request that carries this amendment adopts it.
+
 ## Problem
 
 An ordinary Close Gate needs a close report and manifest that canon can accept, written from tracked inputs, plus same-run evidence of the close workflow. HDE-EPIC040 showed that neither existed (closure evidence record CLOSE01, findings B-1 and B-2):

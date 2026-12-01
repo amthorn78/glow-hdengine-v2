@@ -25,7 +25,7 @@ import struct
 import sys
 import zlib
 from collections import deque
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path, PurePosixPath
@@ -1733,8 +1733,8 @@ def _tree_entries_from_store(
     return _tree_entries_at(store, _head(context, store))
 
 
-def _tree_entries_at(store: _GitObjectStore, head: str) -> dict[str, GitTreeEntry]:
-    commit = store.read(head)
+def _commit_tree_id(store: _GitObjectStore, commit_id: str) -> str:
+    commit = store.read(commit_id)
     if commit.object_type != "commit":
         raise _fail("GIT_HEAD_UNAVAILABLE")
     first_line = commit.payload.split(b"\n", 1)[0]
@@ -1743,70 +1743,87 @@ def _tree_entries_at(store: _GitObjectStore, head: str) -> dict[str, GitTreeEntr
         tree_id = tree_id_bytes.decode("ascii")
     except (UnicodeDecodeError, ValueError) as exc:
         raise _fail("GIT_TREE_INVALID") from exc
-    if prefix != b"tree" or len(tree_id) != len(head):
+    if prefix != b"tree" or len(tree_id) != len(commit_id):
         raise _fail("GIT_TREE_INVALID")
+    return tree_id
 
+
+def _tree_object_entries(
+    store: _GitObjectStore, object_id: str, parsed_entries: list[int]
+) -> Iterator[tuple[str, str, str]]:
+    """Yield one tree object's entries as (name, mode, child id), validating each in order.
+
+    `parsed_entries` is the caller's running entry count, shared across every tree it reads.
+    """
+    value = store.read(object_id)
+    if value.object_type != "tree":
+        raise _fail("GIT_TREE_INVALID")
+    offset = 0
+    digest_size = hashlib.new(_object_algorithm(object_id)).digest_size
+    names: set[bytes] = set()
+    previous_sort_key: bytes | None = None
+    while offset < len(value.payload):
+        parsed_entries[0] += 1
+        if parsed_entries[0] > MAX_GIT_TREE_ENTRIES:
+            raise _fail("GIT_TREE_INVALID")
+        separator = value.payload.find(b" ", offset)
+        terminator = value.payload.find(b"\0", separator + 1)
+        if separator < 0 or terminator < 0 or terminator + 1 + digest_size > len(
+            value.payload
+        ):
+            raise _fail("GIT_TREE_INVALID")
+        try:
+            mode = value.payload[offset:separator].decode("ascii")
+            name_bytes = value.payload[separator + 1 : terminator]
+            name = os.fsdecode(name_bytes)
+        except UnicodeDecodeError as exc:
+            raise _fail("GIT_TREE_INVALID") from exc
+        child_id = value.payload[
+            terminator + 1 : terminator + 1 + digest_size
+        ].hex()
+        offset = terminator + 1 + digest_size
+        if (
+            not name
+            or "/" in name
+            or name in {".", ".."}
+            or name_bytes in names
+        ):
+            raise _fail("GIT_TREE_INVALID")
+        names.add(name_bytes)
+        is_tree = mode == "40000"
+        sort_key = name_bytes + (b"/" if is_tree else b"\0")
+        if previous_sort_key is not None and sort_key <= previous_sort_key:
+            raise _fail("GIT_TREE_INVALID")
+        previous_sort_key = sort_key
+        yield name, mode, child_id
+
+
+def _leaf_object_type(mode: str) -> str:
+    if mode in {"100644", "100755", "120000"}:
+        return "blob"
+    if mode == "160000":
+        return "commit"
+    raise _fail("GIT_TREE_INVALID")
+
+
+def _tree_entries_at(store: _GitObjectStore, head: str) -> dict[str, GitTreeEntry]:
+    tree_id = _commit_tree_id(store, head)
     entries: dict[str, GitTreeEntry] = {}
     visiting: set[str] = set()
-    parsed_entries = 0
+    parsed_entries = [0]
 
     def visit(object_id: str, parent: PurePosixPath, depth: int) -> None:
-        nonlocal parsed_entries
         if object_id in visiting or depth > MAX_GIT_TREE_DEPTH:
             raise _fail("GIT_TREE_INVALID")
         visiting.add(object_id)
-        value = store.read(object_id)
-        if value.object_type != "tree":
-            raise _fail("GIT_TREE_INVALID")
-        offset = 0
-        digest_size = hashlib.new(_object_algorithm(object_id)).digest_size
-        names: set[bytes] = set()
-        previous_sort_key: bytes | None = None
-        while offset < len(value.payload):
-            parsed_entries += 1
-            if parsed_entries > MAX_GIT_TREE_ENTRIES:
-                raise _fail("GIT_TREE_INVALID")
-            separator = value.payload.find(b" ", offset)
-            terminator = value.payload.find(b"\0", separator + 1)
-            if separator < 0 or terminator < 0 or terminator + 1 + digest_size > len(
-                value.payload
-            ):
-                raise _fail("GIT_TREE_INVALID")
-            try:
-                mode = value.payload[offset:separator].decode("ascii")
-                name_bytes = value.payload[separator + 1 : terminator]
-                name = os.fsdecode(name_bytes)
-            except UnicodeDecodeError as exc:
-                raise _fail("GIT_TREE_INVALID") from exc
-            child_id = value.payload[
-                terminator + 1 : terminator + 1 + digest_size
-            ].hex()
-            offset = terminator + 1 + digest_size
-            if (
-                not name
-                or "/" in name
-                or name in {".", ".."}
-                or name_bytes in names
-            ):
-                raise _fail("GIT_TREE_INVALID")
-            names.add(name_bytes)
-            is_tree = mode == "40000"
-            sort_key = name_bytes + (b"/" if is_tree else b"\0")
-            if previous_sort_key is not None and sort_key <= previous_sort_key:
-                raise _fail("GIT_TREE_INVALID")
-            previous_sort_key = sort_key
+        for name, mode, child_id in _tree_object_entries(store, object_id, parsed_entries):
             path = (parent / name).as_posix()
             if len(os.fsencode(path)) > 4096:
                 raise _fail("GIT_TREE_INVALID")
             if mode == "40000":
                 visit(child_id, PurePosixPath(path), depth + 1)
             else:
-                if mode in {"100644", "100755", "120000"}:
-                    object_type = "blob"
-                elif mode == "160000":
-                    object_type = "commit"
-                else:
-                    raise _fail("GIT_TREE_INVALID")
+                object_type = _leaf_object_type(mode)
                 if path in entries:
                     raise _fail("GIT_TREE_AMBIGUOUS")
                 entries[path] = GitTreeEntry(mode, object_type, child_id)
@@ -1814,6 +1831,36 @@ def _tree_entries_at(store: _GitObjectStore, head: str) -> dict[str, GitTreeEntr
 
     visit(tree_id, PurePosixPath(), 0)
     return entries
+
+
+def _tree_path_entry(store: _GitObjectStore, commit_id: str, rel: str) -> GitTreeEntry | None:
+    """The entry at one repository-relative path in a commit, reading only the trees on that path.
+
+    Each tree object on the path is read and validated in full, as `_tree_entries_at` reads it.
+    """
+    if len(os.fsencode(rel)) > 4096:
+        raise _fail("GIT_TREE_INVALID")
+    components = PurePosixPath(rel).parts
+    if len(components) > MAX_GIT_TREE_DEPTH + 1:
+        raise _fail("GIT_TREE_INVALID")
+    object_id = _commit_tree_id(store, commit_id)
+    parsed_entries = [0]
+    for index, component in enumerate(components):
+        found: tuple[str, str] | None = None
+        for name, mode, child_id in _tree_object_entries(store, object_id, parsed_entries):
+            if name == component:
+                found = (mode, child_id)
+        if found is None:
+            return None
+        mode, child_id = found
+        if index == len(components) - 1:
+            if mode == "40000":
+                return None
+            return GitTreeEntry(mode, _leaf_object_type(mode), child_id)
+        if mode != "40000":
+            return None
+        object_id = child_id
+    return None
 
 
 def _capture_input(
@@ -2001,6 +2048,7 @@ def _load_model(
     governance_commit: str | None = None,
     check: bool = False,
     pending_map_pair: bool = False,
+    current_tree: bool = False,
 ) -> tuple[CandidateModel, tuple[FileSnapshot, ...]]:
     store = _GitObjectStore(context)
     tree = _tree_entries(context, store)
@@ -2017,6 +2065,17 @@ def _load_model(
         governance = _governance_binding(context, store, head, governance_commit)
         if recorded is not None and recorded != _governance_manifest_block(governance):
             raise _fail("GOVERNANCE_BINDING_MISMATCH")
+        # A committed pack is checked against its inputs at its write commit; the pack
+        # being written (--current-tree) against the current tree (HDE-CRD-0004 S08).
+        committed_tree = None
+        if check and not current_tree:
+            change_id = _strict_json(
+                _capture_input(root, context, store, tree, source_rel).payload,
+                code="SOURCE_JSON_INVALID",
+            )["change_id"]
+            _, manifest_rel = _derived_paths_v2(str(change_id))
+            write_commit = _write_commit(context, store, head, manifest_rel, governance.commit)
+            committed_tree = _tree_entries_at(store, write_commit)
         return _load_model_v2(
             root,
             context,
@@ -2027,6 +2086,7 @@ def _load_model(
             verify_canon=verify_canon,
             governance=governance,
             pending_map_pair=pending_map_pair,
+            committed_tree=committed_tree,
         )
     if pending_map_pair:
         raise _fail("ACCEPTANCE_MAP_V2_ONLY")
@@ -2500,6 +2560,66 @@ def _committed_governance(
     ):
         raise _fail("GOVERNANCE_BINDING_ABSENT")
     return block["commit"], block
+
+
+def _write_commit(
+    context: GitContext,
+    store: _GitObjectStore,
+    head: str,
+    manifest_rel: str,
+    governance_commit: str,
+) -> str:
+    """The commit at which a committed close pack was written (HDE-CRD-0004 S08).
+
+    It is the most recent commit on HEAD's first-parent chain whose manifest entry differs
+    from its first parent's. The recorded governance commit must be an ancestor of it: the
+    base of the close pull request on `main`, usually its first parent, though not when
+    `main` moved while the close was open. Local objects only.
+    """
+    _require_full_history(context)
+    target = _tree_path_entry(store, head, manifest_rel)
+    if target is None:
+        raise _fail("OUTPUT_MISSING")
+    current = head
+    for _ in range(MAX_GIT_ANCESTRY_COMMITS):
+        try:
+            parents = _commit_parents(store, current)
+            if not parents:
+                raise _fail("WRITE_COMMIT_UNRESOLVED")
+            if _tree_path_entry(store, parents[0], manifest_rel) != target:
+                break
+        except ClosePackError as exc:
+            if str(exc) == "GIT_OBJECT_MISSING":
+                raise _fail("WRITE_COMMIT_UNRESOLVED") from exc
+            raise
+        current = parents[0]
+    else:
+        raise _fail("WRITE_COMMIT_UNRESOLVED")
+    try:
+        _require_governance_ancestor(context, store, current, governance_commit)
+    except ClosePackError as exc:
+        if str(exc) == "GOVERNANCE_COMMIT_NOT_ANCESTOR":
+            raise _fail("WRITE_COMMIT_UNRESOLVED") from exc
+        raise
+    return current
+
+
+def _capture_committed(
+    context: GitContext,
+    store: _GitObjectStore,
+    tree: Mapping[str, GitTreeEntry],
+    rel: str,
+    *,
+    max_bytes: int = MAX_WORKTREE_FILE_BYTES,
+) -> FileSnapshot:
+    """A tracked input read from a commit's tree through the object store, never the working tree."""
+    entry = _require_tracked_regular(tree, rel)
+    payload = _git_blob_payload(context, entry.object_id, store)
+    if not payload:
+        raise _fail("INPUT_EMPTY")
+    if len(payload) > max_bytes:
+        raise _fail("INPUT_TOO_LARGE")
+    return FileSnapshot(rel, entry.object_id, payload, (0, 0, 0, 0, 0, 0))
 
 
 def _derived_paths_v2(change_id: str) -> tuple[str, str]:
@@ -3265,15 +3385,24 @@ def _load_model_v2(
     verify_canon: bool,
     governance: GovernanceBinding,
     pending_map_pair: bool = False,
+    committed_tree: Mapping[str, GitTreeEntry] | None = None,
 ) -> tuple[CandidateModelV2, tuple[FileSnapshot, ...]]:
+    # With committed_tree, a committed pack's bound inputs are read from its write commit's
+    # tree through the object store, never the working tree (HDE-CRD-0004 S08).
+    if committed_tree is not None:
+        tree = committed_tree
+
+    def capture(rel: str, max_bytes: int) -> FileSnapshot:
+        if committed_tree is not None:
+            return _capture_committed(context, store, committed_tree, rel, max_bytes=max_bytes)
+        return _capture_input(root, context, store, tree, rel, max_bytes=max_bytes)
+
     remaining_input_bytes = MAX_CAUSAL_INPUT_BYTES
     _require_admitted_causal_input(source_rel)
     # The v2 schema is bound at the governance commit, never at HEAD (HDE-CRD-0003 S15).
     schema_input = governance.source_schema
     remaining_input_bytes -= len(schema_input.payload)
-    source_input = _capture_input(
-        root, context, store, tree, source_rel, max_bytes=remaining_input_bytes
-    )
+    source_input = capture(source_rel, remaining_input_bytes)
     remaining_input_bytes -= len(source_input.payload)
     schema = _validate_schema(
         _strict_json(schema_input.payload, code="SCHEMA_JSON_INVALID"),
@@ -3315,7 +3444,7 @@ def _load_model_v2(
         snapshot = (
             governance.decision_record
             if rel == GOVERNANCE_DECISION_RECORD_REL
-            else _capture_input(root, context, store, tree, rel, max_bytes=remaining_input_bytes)
+            else capture(rel, remaining_input_bytes)
         )
         remaining_input_bytes -= len(snapshot.payload)
         bindings[binding] = snapshot
@@ -3351,9 +3480,7 @@ def _load_model_v2(
         if primary_rel not in tree:
             raise _fail("QA_LEDGER_INVALID")
         _require_admitted_causal_input(primary_rel)
-        primary = _capture_input(
-            root, context, store, tree, primary_rel, max_bytes=remaining_input_bytes
-        )
+        primary = capture(primary_rel, remaining_input_bytes)
         remaining_input_bytes -= len(primary.payload)
         if _primary_identity(primary.payload, primary_rel, crd=crd) != (check_id, entry["status"]):
             raise _fail("QA_LEDGER_INVALID")
@@ -3389,6 +3516,9 @@ def _load_model_v2(
         governance=governance,
         acceptance_map=acceptance_map,
     )
+    if committed_tree is not None:
+        # Nothing was read from the working tree, so there is nothing to re-verify there.
+        return model, ()
     snapshots = (
         source_input,
         # Governance documents come from the governance commit, not the working tree.
@@ -5323,11 +5453,14 @@ def _run_check(
     git_control_before: Mapping[
         str, tuple[int, int, int, int, int, int, int, str] | None
     ],
+    current_tree: bool = False,
 ) -> tuple[str, str]:
     _require_clean(root, context)
     primary_error: BaseException | None = None
     try:
-        model, snapshots = _load_model(root, context, head, source_rel, check=True)
+        model, snapshots = _load_model(
+            root, context, head, source_rel, check=True, current_tree=current_tree
+        )
         outputs = _render_twice(model)
         _verify_snapshots(root, context, head, snapshots)
         store = _GitObjectStore(context)
@@ -5341,6 +5474,13 @@ def _run_check(
                 raise _fail("OUTPUT_MODE_MISMATCH")
             if _git_blob_payload(context, entry.object_id, store) != accepted[rel]:
                 raise _fail("OUTPUT_HEAD_MISMATCH")
+        # The acceptance-map pair is the pack's own output: HEAD must hold the rendered bytes,
+        # also when the pack's inputs were read at its write commit (HDE-CRD-0004 S08).
+        for rel, payload in getattr(model, "acceptance_map", ()):
+            entry = _require_tracked_regular(tree, rel)
+            on_disk, _ = _stable_read(root, rel, max_bytes=MAX_WORKTREE_FILE_BYTES)
+            if on_disk != payload or _git_blob_payload(context, entry.object_id, store) != payload:
+                raise _fail("ACCEPTANCE_MAP_STALE")
         _verify_snapshots(root, context, head, snapshots)
         _require_clean(root, context)
         if _head(context) != head:
@@ -5403,6 +5543,11 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         help="v2 --write only: the commit on main at which the pack binds its governance documents",
     )
     parser.add_argument(
+        "--current-tree",
+        action="store_true",
+        help="--check only: verify the pack being written against the current tree",
+    )
+    parser.add_argument(
         "--acceptance-map",
         action="store_true",
         help="v2 Epic --write only: write the acceptance map and its viability log the source names, not the pair",
@@ -5417,6 +5562,10 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         parser.error("--governance-commit applies to --write only")
     if "--acceptance-map" in arguments and "--check" in arguments:
         parser.error("--acceptance-map applies to --write only")
+    if "--current-tree" in arguments and "--write" in arguments:
+        parser.error("--current-tree applies to --check only")
+    if arguments.count("--current-tree") > 1:
+        parser.error("at most one --current-tree is allowed")
     if arguments.count("--acceptance-map") > 1:
         parser.error("at most one --acceptance-map is allowed")
     if sum(
@@ -5465,6 +5614,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 metadata_before,
                 git_control_paths,
                 git_control_before,
+                current_tree=args.current_tree,
             )
     except (ClosePackError, OSError, ValueError) as exc:
         code = str(exc) if isinstance(exc, ClosePackError) else "UNSAFE_STATE"
