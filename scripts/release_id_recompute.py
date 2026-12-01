@@ -430,7 +430,7 @@ def main(argv: Iterable[str] | None = None) -> int:  # pragma: no cover
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Fail non-zero on derived-output mismatches without writing",
+        help=argparse.SUPPRESS,
     )
     parser.add_argument(
         "--check-manifest-only",
@@ -453,16 +453,14 @@ def main(argv: Iterable[str] | None = None) -> int:  # pragma: no cover
         parser.error(
             "--refresh-manifest is retired; use scripts/cut_release_manifest.py"
         )
-    if not args.check and os.environ.get("HDE_ISOLATED_RELEASE_BUILD") != "1":
+    if args.check:
+        parser.error("--check is retired; use --check-manifest-only")
+    if os.environ.get("HDE_ISOLATED_RELEASE_BUILD") != "1":
         parser.error(
             "source-tree release evidence writes are retired; "
             "use tools/evidence/build_release_attestation.py"
         )
-    return recompute(
-        manifest_path=Path(args.manifest),
-        check=args.check,
-        refresh_manifest=args.refresh_manifest,
-    )
+    return recompute(manifest_path=Path(args.manifest))
 
 
 if __name__ == "__main__":  # pragma: no cover

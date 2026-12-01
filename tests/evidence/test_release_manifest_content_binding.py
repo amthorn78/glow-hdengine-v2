@@ -232,7 +232,7 @@ def test_closure_write_skips_current_producers(monkeypatch):
 
     assert calls == [
         ("scripts/release_id_recompute.py",),
-        ("scripts/release_id_recompute.py", "--check"),
+        ("-c", regenerate_identity_closure.RELEASE_RECOMPUTE_CHECK_PROGRAM),
     ]
 
 
@@ -249,3 +249,87 @@ def test_closure_never_refreshes_manifest_or_rewrites_identity_source(monkeypatc
     )
     assert "_CUT_TIME_IDENTITY" not in source
     assert "IDENTITY_SOURCE.write_text" not in source
+
+
+@pytest.mark.parametrize("isolated", [False, True], ids=["source-tree", "isolated-build"])
+def test_full_check_cli_is_retired_and_writes_nothing(monkeypatch, capsys, isolated):
+    if isolated:
+        monkeypatch.setenv("HDE_ISOLATED_RELEASE_BUILD", "1")
+    else:
+        monkeypatch.delenv("HDE_ISOLATED_RELEASE_BUILD", raising=False)
+    governed = {
+        path: Path(path).read_bytes()
+        for path in regenerate_identity_closure.RELEASE_RECOMPUTE_OUTPUTS
+    }
+
+    with pytest.raises(SystemExit) as exc:
+        release_id_recompute.main(["--check"])
+
+    assert exc.value.code == 2
+    err = capsys.readouterr().err
+    assert err.endswith(
+        "error: --check is retired; use --check-manifest-only\n"
+    )
+    assert {path: Path(path).read_bytes() for path in governed} == governed
+
+
+def test_full_check_is_not_offered_by_the_help(capsys):
+    with pytest.raises(SystemExit) as exc:
+        release_id_recompute.main(["--help"])
+
+    assert exc.value.code == 0
+    out = capsys.readouterr().out
+    assert "--check-manifest-only" in out
+    assert "--check " not in out
+    assert "[--check]" not in out
+    assert "derived-output" not in out
+
+
+def _release_recompute_root(tmp_path: Path) -> Path:
+    """A copy-shaped root: this module's file, real packages, synthetic release input."""
+
+    repository = Path(__file__).resolve().parents[2]
+    root = tmp_path / "copy"
+    (root / "scripts").mkdir(parents=True)
+    (root / "scripts" / "release_id_recompute.py").write_bytes(
+        (repository / "scripts" / "release_id_recompute.py").read_bytes()
+    )
+    for package in ("engine", "tools"):
+        (root / package).symlink_to(repository / package, target_is_directory=True)
+    (root / "payload.txt").write_bytes(b"stable\n")
+    (root / "catalog").mkdir()
+    (root / "catalog" / "manifest.json").write_bytes(
+        _manifest_bytes("payload.txt", b"stable\n")
+    )
+    return root
+
+
+def test_closure_release_recompute_check_fails_closed_on_a_stale_output(
+    tmp_path, monkeypatch, capfd
+):
+    root = _release_recompute_root(tmp_path)
+    monkeypatch.setattr(regenerate_identity_closure, "ROOT", root)
+    for key, value in regenerate_identity_closure.CLOSED_RAILS.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("HDE_ISOLATED_RELEASE_BUILD", "1")
+    monkeypatch.chdir(root)
+    assert release_id_recompute.main([]) == 0
+    outputs = [
+        root / path for path in regenerate_identity_closure.RELEASE_RECOMPUTE_OUTPUTS
+    ]
+    assert all(path.is_file() for path in outputs)
+
+    regenerate_identity_closure._check_release_recompute()
+
+    stale = root / "artifacts/math/release_id_recompute.log"
+    stale.write_bytes(b"stale\n")
+    before = {path: path.read_bytes() for path in outputs}
+    capfd.readouterr()
+    with pytest.raises(SystemExit) as exc:
+        regenerate_identity_closure._check_release_recompute()
+
+    assert str(exc.value) == (
+        "CLOSURE_STEP_FAILED:release_id_recompute.recompute(check=True):1"
+    )
+    assert "STALE:artifacts/math/release_id_recompute.log" in capfd.readouterr().err
+    assert {path: path.read_bytes() for path in outputs} == before
