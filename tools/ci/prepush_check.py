@@ -25,7 +25,8 @@ governed evidence.
 
 Children inherit only HOME, LOGNAME, PATH, SHELL, TERM and USER from the
 caller's environment, so no other variable of the caller's, secrets included,
-reaches them.  They are not sandboxed: ``sweep`` executes the candidate's
+reaches them.  The first entry of a child's PATH is a private directory that
+holds only entries starting the running interpreter.  They are not sandboxed: ``sweep`` executes the candidate's
 own tests with the caller's file-system and network access, and SAFE_MODE
 and ALLOW_NETWORK are application flags, not isolation.  Run them only on
 code you trust.
@@ -52,7 +53,7 @@ import time  # noqa: E402
 import xml.etree.ElementTree as ET  # noqa: E402
 from dataclasses import dataclass, field  # noqa: E402
 from pathlib import Path, PurePosixPath  # noqa: E402
-from typing import Iterable, Sequence  # noqa: E402
+from typing import Callable, Iterable, Sequence  # noqa: E402
 
 TOOL_PATH = Path(__file__).resolve()
 ROOT = TOOL_PATH.parents[2]
@@ -707,18 +708,132 @@ def classify_given_paths(root: str, paths: list[str], output: str, target_file: 
     except (OSError, RuntimeError, UnicodeError, ValueError) as exc:
         return {"error": f"CI_CHANGE_CLASSIFIER_ERROR:{exc}"}
     return {"reason": classification.reason, "path_count": classification.path_count,
-            "lanes": [lane for lane in classifier.LANES if classification.flags[lane]]}
+            "lanes": [lane for lane in classifier.LANES if classification.flags[lane]],
+            "paths": sorted({classifier._normalized_path(path) for path in paths})}
+
+
+def changed_paths(root: str, base: str, head: str, event: str) -> dict[str, object]:
+    """The paths the classifier compares for refs (merge base for pull_request), normalized; run by in_copy."""
+    classifier = load_classifier(Path(root))
+    try:
+        comparison = classifier._comparison_base(Path(root), base, head, event_name=event)
+        paths = classifier.git_changed_paths(Path(root), comparison, head)
+        return {"paths": sorted({classifier._normalized_path(path) for path in paths})}
+    except (OSError, RuntimeError, UnicodeError, ValueError) as exc:
+        return {"error": f"CI_CHANGE_CLASSIFIER_ERROR:{exc}"}
+
+
+# --------------------------------------------------------------------------
+# The workflow's own path filter (HDE-CRD-0004 S01).  Modelled on GitHub
+# Actions' "Workflow syntax" page, on.<push|pull_request>.paths and its filter
+# pattern cheat sheet: patterns are read in order, the last one that matches a
+# path decides, a leading "!" excludes, "**" matches any character and "*" any
+# character but "/".  The PR result for HDE-CRD-0004 WU-PR-03 records the page,
+# its retrieval date and the limits this model does not cover; any other form
+# is refused by name rather than guessed.
+# --------------------------------------------------------------------------
+
+_PATH_FILTER_KEYS = {"pull_request": frozenset({"paths"}), "push": frozenset({"branches", "paths"})}
+_UNMODELLED_PATTERN = re.compile(r"[?+\[\]\\]|\*\*\*|\*\*/")
+_UNMODELLED_BRANCH = re.compile(r"[*?+\[\]!\\]")
+
+
+def path_filter(workflow: dict[str, object], event: str) -> tuple[list[str], list[str]]:
+    """The ordered ``on.<event>.paths`` patterns and, for push, the literal ``branches``; other forms fail closed."""
+    triggers = workflow.get("on")
+    rules = triggers.get(event) if isinstance(triggers, dict) else None
+    allowed = _PATH_FILTER_KEYS[event]
+    if not isinstance(rules, dict) or not set(rules) <= allowed or "paths" not in rules:
+        raise ToolingError(f"PATH_FILTER_SHAPE_UNMODELLED:on.{event} is not a mapping of "
+                           + " and ".join(sorted(allowed)) + " only")
+    patterns = rules["paths"]
+    if not isinstance(patterns, list) or not patterns or not all(type(p) is str and p for p in patterns):
+        raise ToolingError(f"PATH_FILTER_SHAPE_UNMODELLED:on.{event}.paths is not a list of patterns")
+    if all(pattern.startswith("!") for pattern in patterns):
+        raise ToolingError(f"PATH_FILTER_SHAPE_UNMODELLED:on.{event}.paths has no pattern without '!'")
+    for pattern in patterns:
+        if pattern == "!" or _UNMODELLED_PATTERN.search(pattern):
+            raise ToolingError(f"PATH_FILTER_PATTERN_UNMODELLED:{pattern}")
+    branches: list[str] = []
+    if event == "push":
+        branches = rules.get("branches")  # type: ignore[assignment]
+        if not isinstance(branches, list) or not branches \
+                or not all(type(b) is str and b and not _UNMODELLED_BRANCH.search(b) for b in branches):
+            raise ToolingError("PATH_FILTER_SHAPE_UNMODELLED:on.push.branches is not a list of literal branch names")
+    return list(patterns), list(branches)
+
+
+def _pattern_regex(pattern: str) -> re.Pattern[str]:
+    parts = re.split(r"(\*\*|\*)", pattern)
+    return re.compile("".join(".*" if part == "**" else "[^/]*" if part == "*" else re.escape(part)
+                              for part in parts))
+
+
+def path_filter_includes(patterns: list[str], path: str) -> bool:
+    """Whether the ordered patterns include ``path``: the last pattern matching the whole path decides."""
+    included = False
+    for pattern in patterns:
+        negative = pattern.startswith("!")
+        if _pattern_regex(pattern[1:] if negative else pattern).fullmatch(path):
+            included = not negative
+    return included
+
+
+def path_filter_note(copy: Path, event: str, paths: list[str]) -> list[str]:
+    """The documentation_only note's lines, decided by the head's own workflow filter for these paths."""
+    try:
+        workflow = parse_workflow((copy / WORKFLOW_PATH).read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ToolingError) as exc:
+        raise ToolingError(f"PATH_FILTER_WORKFLOW_UNREADABLE:{exc}") from exc
+    patterns, branches = path_filter(workflow, event)
+    included = [path for path in paths if path_filter_includes(patterns, path)]
+    subject = "a pull request" if event == "pull_request" else "a push to " + " or ".join(branches)
+    outcome = "a hosted run, whose classification selects no lane" if included else "no hosted run"
+    lines = [f"note: reason=documentation_only; on.{event}.paths in {WORKFLOW_PATH} includes {len(included)} of "
+             f"{len(paths)} changed path(s), so {subject} starts {outcome}"]
+    lines += [f"note: the path filter includes {path}" for path in included]
+    return lines
 
 
 # --------------------------------------------------------------------------
 # Child environments (closed rails, no keys)
 # --------------------------------------------------------------------------
 
+# The names a child may start the running interpreter by (HDE-CRD-0004 S05).
+INTERPRETER_ENTRY_NAMES = ("python", "python3", f"python3.{sys.version_info.minor}")
+
+
+def interpreter_directory(temporary: Path) -> Path:
+    """A new directory under ``temporary`` holding only entries that start the running interpreter.
+
+    Each entry is a two-line /bin/sh script that execs ``sys.executable`` by
+    its absolute path, so an interpreter in a virtual environment keeps that
+    environment; a symbolic link placed outside the environment would start
+    the base interpreter instead.  Placed first on a child's PATH, it puts no
+    other executable ahead of the caller's own PATH, whatever else sits beside
+    the interpreter.  Entries are created exclusively and never follow a link.
+    """
+    executable = sys.executable
+    if not executable or not os.path.isabs(executable) or "\n" in executable or "\0" in executable:
+        raise ToolingError(f"CHILD_INTERPRETER_UNKNOWN:{executable!r}")
+    if os.path.islink(temporary) or not temporary.is_dir():
+        raise ToolingError(f"CHILD_PATH_DIRECTORY_REFUSED:{temporary} is not a directory the tool created")
+    directory = Path(tempfile.mkdtemp(prefix="interpreter-", dir=temporary))
+    body = f"#!/bin/sh\nexec {shlex.quote(executable)} \"$@\"\n".encode()
+    for name in INTERPRETER_ENTRY_NAMES:
+        try:
+            descriptor = os.open(directory / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o700)
+        except FileExistsError as exc:
+            raise ToolingError(f"CHILD_PATH_DIRECTORY_REFUSED:{directory / name} already exists") from exc
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(body)
+    return directory
+
+
 def child_environment(base: dict[str, str], temporary: Path, extra: dict[str, str] | None = None) -> dict[str, str]:
     env = {k: base[k] for k in CHILD_INHERITED_KEYS if k in base}
     env.update(CLOSED_RAILS)
-    interpreter_dir = str(Path(sys.executable).parent)
-    env["PATH"] = interpreter_dir + os.pathsep + base.get("PATH", os.defpath)
+    env["PATH"] = str(interpreter_directory(temporary)) + os.pathsep + base.get("PATH", os.defpath)
     for name in ("tmp", "xdg_state"):
         (temporary / name).mkdir(exist_ok=True)
     env["TMPDIR"] = str(temporary / "tmp")
@@ -770,13 +885,26 @@ def head_copy(context: Context, name: str) -> tuple[str, Path]:
 # lanes
 # --------------------------------------------------------------------------
 
+@dataclass
+class LanesOutcome:
+    """The classifier's outputs, and for a classified change the copy it ran in and a reader of its changed paths."""
+    outputs: dict[str, str] = field(default_factory=dict)
+    copy: Path | None = None
+    changed: Callable[[], list[str]] | None = None
+
+
 def report_lanes(context: Context, report: Report) -> None:
-    outputs = _lanes_for_given_paths(context, report) if context.paths else _lanes_for_refs(context, report)
-    if outputs.get("reason") == "documentation_only":
-        report.out("note: reason=documentation_only means the workflow's path filter starts no hosted run")
+    outcome = _lanes_for_given_paths(context, report) if context.paths else _lanes_for_refs(context, report)
+    if outcome.outputs.get("reason") != "documentation_only" or outcome.copy is None or outcome.changed is None:
+        return
+    try:
+        for line in path_filter_note(outcome.copy, context.event, outcome.changed()):
+            report.out(line)
+    except ToolingError as exc:
+        report.fail(str(exc), tooling=True)
 
 
-def _lanes_for_given_paths(context: Context, report: Report) -> dict[str, str]:
+def _lanes_for_given_paths(context: Context, report: Report) -> LanesOutcome:
     output = context.temporary / "lanes-paths-github-output.txt"
     target_file = context.temporary / "lanes-paths-changed-tests.txt"
     output.unlink(missing_ok=True)
@@ -790,22 +918,23 @@ def _lanes_for_given_paths(context: Context, report: Report) -> dict[str, str]:
                          str(output), str(target_file))
     except ToolingError as exc:
         report.fail(str(exc), tooling=True)
-        return {}
+        return LanesOutcome()
     if "error" in answer:
         report.fail(str(answer["error"]))
-        return {}
+        return LanesOutcome()
     enabled = ",".join(answer["lanes"]) or "none"  # type: ignore[arg-type]
     report.out(f"classification reason={answer['reason']};paths={answer['path_count']};lanes={enabled}")
-    return _print_outputs(report, output, target_file)
+    return LanesOutcome(_print_outputs(report, output, target_file), copy,
+                        lambda: [str(path) for path in answer["paths"]])  # type: ignore[union-attr]
 
 
-def _lanes_for_refs(context: Context, report: Report) -> dict[str, str]:
+def _lanes_for_refs(context: Context, report: Report) -> LanesOutcome:
     try:
         head = resolve_commit(context.repo, context.head_ref)
         base = head if context.full else resolve_commit(context.repo, context.base_ref)
     except ToolingError as exc:
         report.fail(str(exc), tooling=True)
-        return {}
+        return LanesOutcome()
     report.out(f"mode=refs event={context.event} base={context.base_ref}->{base} head={context.head_ref}->{head}"
                + (" (full validation: base set to head)" if context.full else ""))
     if context.event == "pull_request":
@@ -816,7 +945,7 @@ def _lanes_for_refs(context: Context, report: Report) -> dict[str, str]:
             raise ToolingError(f"base {base} is not available to the throwaway copy")
     except ToolingError as exc:
         report.fail(str(exc), tooling=True)
-        return {}
+        return LanesOutcome()
     report.out(f"note: classified in a throwaway copy at {head}")
     output = context.temporary / "lanes-refs-github-output.txt"
     target_file = context.temporary / "lanes-refs-changed-tests.txt"
@@ -831,8 +960,15 @@ def _lanes_for_refs(context: Context, report: Report) -> dict[str, str]:
         report.out(line)
     if result.returncode != 0:
         report.fail(f"classifier exit {result.returncode}: {result.stderr.strip()}")
-        return {}
-    return _print_outputs(report, output, target_file)
+        return LanesOutcome()
+
+    def changed() -> list[str]:
+        answer = in_copy(root, context.temporary, "changed_paths", str(root), base, head, context.event)
+        if "error" in answer:
+            raise ToolingError(str(answer["error"]))
+        return [str(path) for path in answer["paths"]]  # type: ignore[union-attr]
+
+    return LanesOutcome(_print_outputs(report, output, target_file), root, changed)
 
 
 def parse_github_output(data: bytes) -> tuple[dict[str, str], tuple[str, str] | None]:
