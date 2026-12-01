@@ -327,7 +327,11 @@ def _env(overrides: Mapping[str, str] | None = None) -> dict[str, str]:
     return env
 
 
-def _run(*args: str, env_overrides: Mapping[str, str] | None = None) -> None:
+def _run(
+    *args: str,
+    env_overrides: Mapping[str, str] | None = None,
+    label: str | None = None,
+) -> None:
     proc = subprocess.run(
         [sys.executable, *args],
         cwd=ROOT,
@@ -335,7 +339,8 @@ def _run(*args: str, env_overrides: Mapping[str, str] | None = None) -> None:
         check=False,
     )
     if proc.returncode != 0:
-        raise SystemExit(f"CLOSURE_STEP_FAILED:{' '.join(args)}:{proc.returncode}")
+        name = label if label is not None else " ".join(args)
+        raise SystemExit(f"CLOSURE_STEP_FAILED:{name}:{proc.returncode}")
 
 
 def _is_current(*args: str, env_overrides: Mapping[str, str] | None = None) -> bool:
@@ -357,18 +362,37 @@ def _ensure_step(step: ClosureStep) -> None:
     _run(*step.check)
 
 
+# The release recompute's derived outputs are verified by the recompute
+# module's own check function, loaded from this copy's file. The full
+# command-line check mode is retired (HDE-CRD-0004 S07); the module's source
+# check is --check-manifest-only.
+RELEASE_RECOMPUTE_CHECK_LABEL = "release_id_recompute.recompute(check=True)"
+RELEASE_RECOMPUTE_CHECK_PROGRAM = (
+    "import importlib.util, pathlib\n"
+    "path = pathlib.Path('scripts/release_id_recompute.py').resolve()\n"
+    "spec = importlib.util.spec_from_file_location('release_id_recompute', path)\n"
+    "module = importlib.util.module_from_spec(spec)\n"
+    "spec.loader.exec_module(module)\n"
+    "raise SystemExit(module.recompute(check=True))\n"
+)
+
+
+def _check_release_recompute() -> None:
+    _run("-c", RELEASE_RECOMPUTE_CHECK_PROGRAM, label=RELEASE_RECOMPUTE_CHECK_LABEL)
+
+
 def _write_closure() -> None:
     # A closure build may repair derived outputs in an isolated copy, but it
     # never edits the source manifest. A stale manifest is a release-cut input
     # error and fails before any downstream producer can legitimize it.
     _run("scripts/release_id_recompute.py")
-    _run("scripts/release_id_recompute.py", "--check")
+    _check_release_recompute()
     for step in CLOSURE_STEPS:
         _ensure_step(step)
 
 
 def _check_closure() -> None:
-    _run("scripts/release_id_recompute.py", "--check")
+    _check_release_recompute()
     for step in CLOSURE_STEPS:
         _run(*step.check)
     _run("tools/evidence/generate_open_rails_abba_proof.py", "--live", "--check")
