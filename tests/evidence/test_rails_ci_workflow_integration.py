@@ -301,6 +301,12 @@ def test_closeout_validation_is_isolated_read_only_and_exact_head() -> None:
     assert validation_step.count("python tools/qa/generate_epic_close_pack.py") == 1
     assert validation_step.count('--source "$CANDIDATE_SOURCE"') == 1
     assert validation_step.count("--check") == 1
+    # The pack being written keeps the current-tree check (HDE-CRD-0004 S08).
+    assert validation_step.count("--current-tree") == 1
+    assert "mode_args=(--current-tree)" in validation_step
+    assert text.count('[[ "$CHECK_MODE" == "current-tree" || "$CHECK_MODE" == "committed" ]]') == 1
+    assert text.count('[[ "$candidate_line" == "$CHECK_MODE $CANDIDATE_SOURCE" ]]') == 1
+    assert "printf 'current-tree %s\\n' \"$DISPATCHED_SOURCE\" > \"$candidates\"" in text
     assert "--write" not in text
     for command in (
         "python tools/evidence/update_evidence_index.py --check",
@@ -356,7 +362,7 @@ def _commit_all(repo: Path, message: str) -> str:
                 ),
             },
             (),
-            "audit/HDE-CRD-0003_close_candidate_source.json\n",
+            "current-tree audit/HDE-CRD-0003_close_candidate_source.json\n",
         ),
         (
             {
@@ -367,7 +373,7 @@ def _commit_all(repo: Path, message: str) -> str:
                 "audit/sources/epic041.json": "{}\n",
             },
             (),
-            "audit/sources/epic041.json\n",
+            "current-tree audit/sources/epic041.json\n",
         ),
         ({"audit/EPIC-027_MANIFEST.json": '{"epic":"EPIC-027","rev":2}\n'}, (), ""),
         ({"README.md": "changed\n"}, (), ""),
@@ -459,7 +465,11 @@ _COMMITTED_WRITER_PACKS = {
     "audit/sources/epic041.json": "{}\n",
     "audit/history/EPIC-009_MANIFEST.json": "{not json\n",
 }
-_EVERY_COMMITTED_SOURCE = "audit/HDE-CRD-0003_close_candidate_source.json\naudit/sources/epic041.json\n"
+# A committed pack selected only by the tooling rule is checked at the commit that wrote it
+# (HDE-CRD-0004 S08).
+_EVERY_COMMITTED_SOURCE = (
+    "committed audit/HDE-CRD-0003_close_candidate_source.json\ncommitted audit/sources/epic041.json\n"
+)
 
 
 @pytest.mark.parametrize(
@@ -537,6 +547,97 @@ def test_closeout_validation_revalidates_every_committed_writer_close_pack_on_a_
     else:
         assert result.returncode == 0, result.stderr
         assert result.stdout == expected
+
+
+@pytest.mark.parametrize(
+    ("changed_pack", "expected"),
+    [
+        (
+            "audit/HDE-CRD-0003_close_report.md",
+            "current-tree audit/HDE-CRD-0003_close_candidate_source.json\ncommitted audit/sources/epic041.json\n",
+        ),
+        (
+            "audit/HDE-CRD-0003_close_candidate_source.json",
+            "current-tree audit/HDE-CRD-0003_close_candidate_source.json\ncommitted audit/sources/epic041.json\n",
+        ),
+        (
+            "audit/EPIC-041_MANIFEST.json",
+            "committed audit/HDE-CRD-0003_close_candidate_source.json\ncurrent-tree audit/sources/epic041.json\n",
+        ),
+    ],
+    ids=["changed-report", "changed-source", "changed-manifest"],
+)
+def test_closeout_validation_checks_a_changed_pack_against_the_current_tree_beside_a_tooling_change(
+    tmp_path: Path, changed_pack: str, expected: str
+) -> None:
+    # The pack a pull request adds or changes is the pack being written and keeps the
+    # current-tree check; every other committed pack the tooling rule selects is checked at
+    # the commit that wrote it (HDE-CRD-0004 S08).
+    repo = tmp_path / "repo"
+    files = {"README.md": "base\n", "tools/qa/generate_epic_close_pack.py": "before\n", **_COMMITTED_WRITER_PACKS}
+    for relative, content in files.items():
+        (repo / relative).parent.mkdir(parents=True, exist_ok=True)
+        (repo / relative).write_text(content, encoding="utf-8")
+    _git(repo, "init", "-q")
+    base = _commit_all(repo, "base")
+    (repo / "tools/qa/generate_epic_close_pack.py").write_text("after\n", encoding="utf-8")
+    path = repo / changed_pack
+    path.write_text(path.read_text(encoding="utf-8").rstrip("\n") + " \n", encoding="utf-8")
+    _commit_all(repo, "change the writer and one pack")
+
+    result = subprocess.run(
+        [sys.executable, "-I", "-", base],
+        cwd=repo,
+        input=_closeout_selection_script(),
+        text=True,
+        capture_output=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == expected
+
+
+def _closeout_validation_step_script() -> str:
+    text = (ROOT / ".github/workflows/epic-closeout-validation.yml").read_text(encoding="utf-8")
+    step = text.split("      - name: Validate exact committed closeout candidate without writing\n", 1)[1]
+    step = step.split("      - name: Run retained read-only evidence checks\n", 1)[0]
+    body = step.split("        run: |\n", 1)[1]
+    return textwrap.dedent(body)
+
+
+def test_closeout_validation_passes_current_tree_exactly_for_the_pack_being_written(tmp_path: Path) -> None:
+    # The validation step runs the writer's plain --check for a committed pack and
+    # --check --current-tree for a pack being written (HDE-CRD-0004 S08). A stub records the
+    # arguments the step gives the writer.
+    runner_temp = tmp_path / "runner"
+    runner_temp.mkdir()
+    (runner_temp / "closeout_candidates.txt").write_text(
+        "current-tree audit/HDE-CRD-0004_close_candidate_source.json\n"
+        "committed audit/EPIC-042_close_candidate_source.json\n",
+        encoding="utf-8",
+    )
+    stub_dir = tmp_path / "bin"
+    stub_dir.mkdir()
+    calls = tmp_path / "calls.txt"
+    stub = stub_dir / "python"
+    stub.write_text(
+        f'#!/bin/sh\nprintf \'%s|\' "$@" >> "{calls}"\nprintf \'\\n\' >> "{calls}"\n', encoding="utf-8"
+    )
+    stub.chmod(0o755)
+
+    result = subprocess.run(
+        ["bash", "-c", _closeout_validation_step_script()],
+        cwd=tmp_path,
+        env={"PATH": f"{stub_dir}{os.pathsep}{os.environ['PATH']}", "RUNNER_TEMP": str(runner_temp)},
+        text=True,
+        capture_output=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert calls.read_text(encoding="utf-8").splitlines() == [
+        "tools/qa/generate_epic_close_pack.py|--source|audit/HDE-CRD-0004_close_candidate_source.json|--check|--current-tree|",
+        "tools/qa/generate_epic_close_pack.py|--source|audit/EPIC-042_close_candidate_source.json|--check|",
+    ]
 
 
 def test_closeout_validation_path_filter_admits_exactly_the_paths_its_selection_reads() -> None:

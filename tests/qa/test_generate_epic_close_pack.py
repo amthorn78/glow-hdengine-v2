@@ -6310,6 +6310,9 @@ def test_s15_a_shallow_checkout_fails_closed_in_both_modes(
     before = {rel: (shallow / rel).read_bytes() for rel in (CRD_REPORT_REL, CRD_MANIFEST_REL)}
     assert _run(shallow, monkeypatch, "--source", source_rel, "--check") == 1
     assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:GOVERNANCE_HISTORY_SHALLOW"
+    # Both check modes refuse it: the write-commit read and the current-tree read (HDE-CRD-0004 S08).
+    assert _run(shallow, monkeypatch, "--source", source_rel, "--check", "--current-tree") == 1
+    assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:GOVERNANCE_HISTORY_SHALLOW"
     head = _git(shallow, "rev-parse", "HEAD")
     assert _run(shallow, monkeypatch, "--source", source_rel, "--write", "--governance-commit", head) == 1
     assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:GOVERNANCE_HISTORY_SHALLOW"
@@ -6646,3 +6649,124 @@ def test_b1_042_acceptance_map_applies_to_write_only() -> None:
     with pytest.raises(SystemExit) as raised:
         close_pack._parse_args(["--source", "audit/x.json", "--check", "--acceptance-map"])
     assert raised.value.code == 2
+
+
+# HDE-CRD-0004 S08: a committed close pack is checked against its bound inputs at the commit
+# at which it was written; the pack being written keeps the current-tree check (--current-tree).
+
+
+def _s08_committed_pack(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> tuple[Path, str, str, str]:
+    """A committed v2 pack: a CRD pack, or an Epic pack that names the acceptance-map pair."""
+    if kind == "epic_with_map":
+        repo, source_rel = _init_epic_map_repo(tmp_path)
+        assert _run_map_write(repo, monkeypatch, source_rel) == 0
+        _commit_all(repo, "commit the acceptance-map pair")
+        change_id = "HDE-EPIC041"
+    else:
+        repo, source_rel = _init_v2_repo(tmp_path)
+        change_id = "HDE-CRD-0002"
+    assert _run_v2_write(repo, monkeypatch, source_rel) == 0
+    _commit_all(repo, "commit the close pack")
+    report_rel, manifest_rel = close_pack._derived_paths_v2(change_id)
+    return repo, source_rel, report_rel, manifest_rel
+
+
+def _s08_rederive_bound_evidence(repo: Path) -> None:
+    # The observed case: a later change re-derives an evidence record a closed pack binds
+    # (HDE-EPIC043's cut re-derived HDE-EPIC042 evidence; HDE-EPIC043-ADR-01 section 2 item 5).
+    report = repo / "evidence/qa_report.md"
+    report.write_text(report.read_text(encoding="utf-8") + "Re-derived by a later change.\n", encoding="utf-8")
+    _commit_all(repo, "a later change re-derives bound evidence")
+
+
+@pytest.mark.parametrize("kind", ["crd", "epic_with_map"])
+def test_s08_a_bound_input_rederived_after_the_write_commit_keeps_the_pack_checkable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], kind: str
+) -> None:
+    repo, source_rel, report_rel, manifest_rel = _s08_committed_pack(tmp_path, monkeypatch, kind)
+    _s08_rederive_bound_evidence(repo)
+    capsys.readouterr()
+    assert _run(repo, monkeypatch, "--source", source_rel, "--check") == 0
+    assert _git(repo, "status", "--porcelain=v1", "--untracked-files=all", "--ignored") == ""
+    capsys.readouterr()
+    drifted_head = _git(repo, "rev-parse", "HEAD")
+
+    # A change to one of the pack's own artifacts is still refused.
+    own_artifacts = {
+        report_rel: (b"## Key outputs\n", b"## Key outputs \n", "REPORT_HASH_MISMATCH"),
+        manifest_rel: (None, None, "MANIFEST_BINDING_MISMATCH"),
+    }
+    if kind == "epic_with_map":
+        own_artifacts[EPIC_VIABILITY_REL] = (b"summary:PASS", b"summary:FAIL", "ACCEPTANCE_MAP_STALE")
+    for rel, (old, new, expected) in own_artifacts.items():
+        _git(repo, "reset", "--quiet", "--hard", drifted_head)
+        path = repo / rel
+        if old is None:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+            manifest["nonclaims"] = manifest["nonclaims"][::-1]
+            _write_json(path, manifest)
+        else:
+            payload = path.read_bytes()
+            assert old in payload
+            path.write_bytes(payload.replace(old, new, 1))
+        _commit_all(repo, f"change {rel}")
+        assert _run(repo, monkeypatch, "--source", source_rel, "--check") == 1
+        assert _error(capsys) == f"EPIC_CLOSE_PACK_ERROR:{expected}"
+        assert _git(repo, "status", "--porcelain=v1", "--untracked-files=all", "--ignored") == ""
+
+
+@pytest.mark.parametrize("kind", ["crd", "epic_with_map"])
+def test_s08_current_tree_keeps_verifying_the_pack_being_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], kind: str
+) -> None:
+    repo, source_rel, _, _ = _s08_committed_pack(tmp_path, monkeypatch, kind)
+    capsys.readouterr()
+    assert _run(repo, monkeypatch, "--source", source_rel, "--check", "--current-tree") == 0
+    capsys.readouterr()
+    # The close pull request's input changes after its pack was written: the current-tree
+    # check refuses it, as the check did before HDE-CRD-0004.
+    _s08_rederive_bound_evidence(repo)
+    assert _run(repo, monkeypatch, "--source", source_rel, "--check", "--current-tree") == 1
+    assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:MANIFEST_BINDING_MISMATCH"
+    assert _git(repo, "status", "--porcelain=v1", "--untracked-files=all", "--ignored") == ""
+
+
+def test_s08_the_governance_commit_may_precede_the_write_commits_parent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # main moved while the close was open: the governance commit is the close pull request's
+    # base, and another merge lands before the pack's squash commit.
+    repo, source_rel = _init_v2_repo(tmp_path)
+    governance_commit = _git(repo, "rev-parse", "HEAD")
+    (repo / "another_merge.txt").write_text("Another pull request merged meanwhile.\n", encoding="utf-8")
+    _commit_all(repo, "another merge on main")
+    assert _run(repo, monkeypatch, "--source", source_rel, "--write", "--governance-commit", governance_commit) == 0
+    _commit_all(repo, "commit the close pack")
+    assert _git(repo, "rev-parse", "HEAD^") != governance_commit
+    capsys.readouterr()
+    assert _run(repo, monkeypatch, "--source", source_rel, "--check") == 0
+
+
+def test_s08_current_tree_applies_to_check_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    repo, source_rel = _init_v2_repo(tmp_path / "v2")
+    head = _git(repo, "rev-parse", "HEAD")
+    for arguments in (
+        ["--source", source_rel, "--write", "--governance-commit", head, "--current-tree"],
+        ["--source", source_rel, "--check", "--current-tree", "--current-tree"],
+    ):
+        with pytest.raises(SystemExit) as raised:
+            _run(repo, monkeypatch, *arguments)
+        assert raised.value.code == 2
+        assert "--current-tree" in capsys.readouterr().err
+    assert not (repo / CRD_MANIFEST_REL).exists() and not (repo / CRD_REPORT_REL).exists()
+
+    # A v1 source keeps its current-tree check, with or without the option.
+    v1_repo = _init_repo(tmp_path / "v1")
+    _generate_and_commit(v1_repo, monkeypatch)
+    capsys.readouterr()
+    assert _run(v1_repo, monkeypatch, "--source", SOURCE_REL, "--check", "--current-tree") == 0
+    assert _run(v1_repo, monkeypatch, "--source", SOURCE_REL, "--check") == 0
