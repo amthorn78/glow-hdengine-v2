@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -71,11 +72,11 @@ def _snapshot(root: Path) -> dict[str, tuple[object, ...]]:
 
 
 def _run(repo: Path, *args: str, extra_env: dict[str, str] | None = None,
-         tool_path: Path = TOOL) -> subprocess.CompletedProcess[str]:
+         tool_path: Path = TOOL, interpreter: str = sys.executable) -> subprocess.CompletedProcess[str]:
     """Run the tool against ``repo`` and assert the read-only rule around it."""
     env = {**os.environ, **DUMMY_KEYS, **(extra_env or {})}
     before = _snapshot(repo)
-    result = subprocess.run([sys.executable, str(tool_path), *args, "--repo-root", str(repo)],
+    result = subprocess.run([interpreter, str(tool_path), *args, "--repo-root", str(repo)],
                             env=env, capture_output=True, text=True, check=False, timeout=300)
     assert _snapshot(repo) == before, result.stdout + result.stderr
     assert not (repo / ".git/worktrees").exists()
@@ -475,6 +476,19 @@ def test_sweep_flags_runs_and_classifies_a_synthetic_uncovered_set(tmp_path: Pat
     assert no_ruby.returncode == tool.EXIT_REPORT_FAILED, no_ruby.stdout + no_ruby.stderr
     assert "sweep: TOOLING_FAILURE missing on PATH: ruby" in no_ruby.stdout and "uncovered=0" in no_ruby.stdout
 
+    # HDE-CRD-0004 S05: the same holds when the interpreter's own directory holds ruby, as in the agent
+    # container; only the caller's PATH can supply the sweep's tools.  The linked interpreter starts the
+    # base installation, which is enough here: the tool and its coverage child need only the standard
+    # library, and with no uncovered file no test runs.
+    beside_ruby = tmp_path / "interpreter-beside-ruby"
+    beside_ruby.mkdir()
+    (beside_ruby / "python3").symlink_to(sys.executable)
+    (beside_ruby / "ruby").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    (beside_ruby / "ruby").chmod(0o755)
+    shadowed = _run(repo, "sweep", extra_env={"PATH": str(bin_dir)}, interpreter=str(beside_ruby / "python3"))
+    assert shadowed.returncode == tool.EXIT_REPORT_FAILED, shadowed.stdout + shadowed.stderr
+    assert "sweep: TOOLING_FAILURE missing on PATH: ruby" in shadowed.stdout and "uncovered=0" in shadowed.stdout
+
 
 def test_repository_state_covers_ignored_files(tmp_path: Path) -> None:
     repo = _synthetic(tmp_path / "ignored", {".gitignore": "*.log\nbuild/\n", "data.txt": "tracked\n"})
@@ -865,7 +879,8 @@ def test_child_environment_is_closed_rails_without_keys(tmp_path: Path) -> None:
     env = tool.child_environment(base, tmp_path)
     assert not set(DUMMY_KEYS) & set(env)
     assert {k: env[k] for k in tool.CLOSED_RAILS} == tool.CLOSED_RAILS
-    assert env["PATH"].split(os.pathsep)[0] == str(Path(sys.executable).parent)
+    first, *rest = env["PATH"].split(os.pathsep)
+    assert Path(first).parent == tmp_path and Path(first).name.startswith("interpreter-") and rest == ["/usr/bin"]
     assert env["TMPDIR"].startswith(str(tmp_path)) and env["XDG_STATE_HOME"].startswith(str(tmp_path))
     # Only the allowlisted caller variables are inherited; everything else is the tool's own.
     assert set(env) == {"HOME", "PATH", "USER", "TMPDIR", "XDG_STATE_HOME", *tool.CLOSED_RAILS}
@@ -882,6 +897,176 @@ def test_tool_installs_no_hook_fetches_nothing_and_opens_no_network() -> None:
     assert not imported & {"socket", "ssl", "urllib", "http", "requests", "ftplib", "smtplib"}
     strings = {node.value for node in ast.walk(tree) if isinstance(node, ast.Constant) and isinstance(node.value, str)}
     assert not strings & {"fetch", "remote", "hooks", "core.hooksPath", "worktree"}
+
+
+# --------------------------------------------------------------------------
+# the documentation_only note, decided by the head workflow's own path filter (HDE-CRD-0004 S01)
+# --------------------------------------------------------------------------
+
+_NOTE = "note: reason=documentation_only; on.{event}.paths in .github/workflows/ci.yml includes {k} of {n} " \
+        "changed path(s), so {subject} starts {outcome}"
+_RUN = "a hosted run, whose classification selects no lane"
+_NO_RUN = "no hosted run"
+# The push of 9ca0259c changed exactly these and started hosted run 43676636514 (HDE-EPIC042 Reality Audit A-18).
+_OBSERVED_PUSH = ("AGENTS.md", "CHANGELOG.md", "README.md", "docs/INDEX.md")
+
+
+def _note_lines(stdout: str) -> list[str]:
+    return [line for line in _report_lines(stdout, "lanes")
+            if line.startswith(("note: reason=documentation_only", "note: the path filter includes "))]
+
+
+def _lanes_note(repo: Path, *args: str) -> list[str]:
+    result = _run(repo, "lanes", *args)
+    assert result.returncode == tool.EXIT_OK, result.stdout + result.stderr
+    assert "lanes: classification reason=documentation_only;" in result.stdout or "mode=refs" in result.stdout
+    return _note_lines(result.stdout)
+
+
+def _expected(event: str, included: list[str], count: int, subject: str) -> list[str]:
+    head = _NOTE.format(event=event, k=len(included), n=count, subject=subject,
+                        outcome=_RUN if included else _NO_RUN)
+    return [head, *(f"note: the path filter includes {path}" for path in included)]
+
+
+def test_the_note_states_whether_the_head_filter_starts_a_hosted_run(repo_clone: Path) -> None:
+    # Criterion 1: a document inside the excluded prefixes, and one outside them.
+    assert _lanes_note(repo_clone, "--path", "docs/plans/x.md") == \
+        _expected("pull_request", [], 1, "a pull request")
+    assert _lanes_note(repo_clone, "--path", "README.md") == \
+        _expected("pull_request", ["README.md"], 1, "a pull request")
+    # Criterion 5: the observed push, which started a hosted run.
+    observed = _lanes_note(repo_clone, "--event", "push", *(a for p in _OBSERVED_PUSH for a in ("--path", p)))
+    assert observed == _expected("push", sorted(_OBSERVED_PUSH), 4, "a push to main")
+    # A mixed set starts a run.
+    assert _lanes_note(repo_clone, "--path", "docs/plans/x.md", "--path", "README.md") == \
+        _expected("pull_request", ["README.md"], 2, "a pull request")
+
+
+def test_a_changed_workflow_filter_changes_the_note(tmp_path: Path) -> None:
+    # Criterion 2: the note follows the head's filter, not a copy of it.
+    repo = _clone(tmp_path / "clone")
+    (repo / "tests/__pycache__/sentinel.cpython-312.pyc").unlink()
+    text = WORKFLOW.read_text(encoding="utf-8")
+    changed = text.replace("      - '!docs/plans/**'\n", "      - '!README.md'\n")
+    assert changed.count("      - '!README.md'\n") == 2
+    (repo / tool.WORKFLOW_PATH).write_text(changed, encoding="utf-8")
+    _git(repo, "commit", "--quiet", "-am", "fixture: a different path filter")
+    assert _lanes_note(repo, "--path", "docs/plans/x.md") == \
+        _expected("pull_request", ["docs/plans/x.md"], 1, "a pull request")
+    assert _lanes_note(repo, "--path", "README.md") == _expected("pull_request", [], 1, "a pull request")
+
+    # A form the evaluator does not model is a named tooling failure, not a guess.
+    unmodelled = text.replace("      - '!docs/plans/**'\n", "      - '!docs/plan?/**'\n")
+    (repo / tool.WORKFLOW_PATH).write_text(unmodelled, encoding="utf-8")
+    _git(repo, "commit", "--quiet", "-am", "fixture: an unmodelled pattern")
+    refused = _run(repo, "lanes", "--path", "README.md")
+    assert refused.returncode == tool.EXIT_REPORT_FAILED, refused.stdout + refused.stderr
+    lines = _report_lines(refused.stdout, "lanes")
+    assert "classification reason=documentation_only;paths=1;lanes=none" in lines
+    assert "TOOLING_FAILURE PATH_FILTER_PATTERN_UNMODELLED:!docs/plan?/**" in lines
+    assert not _note_lines(refused.stdout)
+
+
+def test_refs_mode_evaluates_the_paths_of_the_compared_diff(tmp_path: Path) -> None:
+    repo = _clone(tmp_path / "clone")
+    (repo / "tests/__pycache__/sentinel.cpython-312.pyc").unlink()
+    base = _git(repo, "rev-parse", "HEAD")
+    for name in _OBSERVED_PUSH:
+        with (repo / name).open("a", encoding="utf-8") as stream:
+            stream.write("\nrefs-mode fixture\n")
+    _git(repo, "commit", "--quiet", "-am", "fixture: the observed push's paths")
+    observed = _git(repo, "rev-parse", "HEAD")
+    (repo / "docs/plans").mkdir(exist_ok=True)
+    (repo / "docs/plans/x.md").write_text("fixture\n", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "--quiet", "-m", "fixture: a plan document")
+    plan = _git(repo, "rev-parse", "HEAD")
+    for event, subject in (("push", "a push to main"), ("pull_request", "a pull request")):
+        assert _lanes_note(repo, "--base", base, "--head", observed, "--event", event) == \
+            _expected(event, sorted(_OBSERVED_PUSH), 4, subject)
+        assert _lanes_note(repo, "--base", observed, "--head", plan, "--event", event) == \
+            _expected(event, [], 1, subject)
+
+
+def test_the_head_filter_is_evaluated_in_order_with_the_last_match_deciding() -> None:
+    workflow = tool.parse_workflow(WORKFLOW.read_text(encoding="utf-8"))
+    for event in ("pull_request", "push"):
+        patterns, branches = tool.path_filter(workflow, event)
+        assert branches == (["main"] if event == "push" else [])
+        included = (lambda path: tool.path_filter_includes(patterns, path))
+        # Re-inclusion after an exclusion; another path in the same excluded prefix stays excluded.
+        assert included("docs/run/PROD_ENDPOINTS.json") and included("docs/run/EPIC011_TEST_IDENTITIES.md")
+        assert not included("docs/run/other.md")
+        assert included("docs/crd/a.path_proof.txt") and not included("docs/crd/a.md")
+        assert included("README.md") and included("docs/INDEX.md") and not included("docs/plans/x.md")
+        exclusions = [p[1:] for p in patterns if p.startswith("!")]
+        assert len(exclusions) == 8 and all(p.endswith("/**") for p in exclusions)
+        assert not any(included(p.removesuffix("**") + "x.md") for p in exclusions)
+    # The pin's cheat sheet: "*" does not match "/", "**" matches any character.
+    assert tool.path_filter_includes(["*"], "README.md") and not tool.path_filter_includes(["*"], "docs/a.md")
+    assert tool.path_filter_includes(["**"], "docs/a.md")
+
+
+@pytest.mark.parametrize(("rules", "refusal"), [
+    ({"push": {"paths": ["**"]}}, "PATH_FILTER_SHAPE_UNMODELLED:on.pull_request is not a mapping of paths only"),
+    ({"pull_request": {"paths-ignore": ["docs/**"]}},
+     "PATH_FILTER_SHAPE_UNMODELLED:on.pull_request is not a mapping of paths only"),
+    ({"pull_request": {"paths": ["**"], "types": ["opened"]}},
+     "PATH_FILTER_SHAPE_UNMODELLED:on.pull_request is not a mapping of paths only"),
+    ({"pull_request": {"paths": "**"}}, "PATH_FILTER_SHAPE_UNMODELLED:on.pull_request.paths is not a list of patterns"),
+    ({"pull_request": {"paths": ["!docs/**"]}},
+     "PATH_FILTER_SHAPE_UNMODELLED:on.pull_request.paths has no pattern without '!'"),
+    ({"pull_request": {"paths": ["**", "!docs/plan?/**"]}}, "PATH_FILTER_PATTERN_UNMODELLED:!docs/plan?/**"),
+    ({"pull_request": {"paths": ["**", "docs/[ab]/**"]}}, "PATH_FILTER_PATTERN_UNMODELLED:docs/[ab]/**"),
+    ({"pull_request": {"paths": ["**/README.md"]}}, "PATH_FILTER_PATTERN_UNMODELLED:**/README.md"),
+])
+def test_a_filter_form_the_evaluator_does_not_model_is_refused_by_name(rules: dict, refusal: str) -> None:
+    with pytest.raises(tool.ToolingError) as raised:
+        tool.path_filter({"on": rules}, "pull_request")
+    assert str(raised.value) == refusal
+
+
+def test_a_push_filter_needs_literal_branch_names() -> None:
+    with pytest.raises(tool.ToolingError, match="on.push.branches is not a list of literal branch names"):
+        tool.path_filter({"on": {"push": {"branches": ["release/*"], "paths": ["**"]}}}, "push")
+
+
+# --------------------------------------------------------------------------
+# the child's private interpreter directory (HDE-CRD-0004 S05)
+# --------------------------------------------------------------------------
+
+def test_the_child_path_starts_with_a_private_directory_of_interpreter_entries_only(tmp_path: Path) -> None:
+    env = tool.child_environment({"PATH": "/usr/bin"}, tmp_path)
+    first, *rest = env["PATH"].split(os.pathsep)
+    private = Path(first)
+    assert private.parent == tmp_path and private.name.startswith("interpreter-") and not private.is_symlink()
+    assert rest == ["/usr/bin"]
+    # The leak test: the listing holds the interpreter entries and nothing else.
+    names = sorted(entry.name for entry in private.iterdir())
+    assert names == sorted(("python", "python3", f"python3.{sys.version_info.minor}"))
+    body = f"#!/bin/sh\nexec {shlex.quote(sys.executable)} \"$@\"\n".encode()
+    for name in names:
+        entry = private / name
+        assert entry.is_file() and not entry.is_symlink()
+        assert entry.stat().st_mode & 0o777 == 0o700
+        assert entry.read_bytes() == body
+    assert all(shutil.which(other, path=first) is None for other in ("ruby", "bash", "curl", "git", "sh"))
+    # Each entry keeps the running interpreter's environment (a venv included).
+    for name in names:
+        prefix = subprocess.run([name, "-c", "import sys; print(sys.prefix)"], env=env, capture_output=True,
+                                text=True, check=True).stdout.strip()
+        assert prefix == sys.prefix, name
+    # Each child gets its own directory.
+    assert tool.child_environment({"PATH": "/usr/bin"}, tmp_path)["PATH"].split(os.pathsep)[0] != first
+
+
+def test_a_temporary_root_that_is_a_link_is_refused(tmp_path: Path) -> None:
+    (tmp_path / "real").mkdir()
+    (tmp_path / "link").symlink_to(tmp_path / "real")
+    with pytest.raises(tool.ToolingError, match="CHILD_PATH_DIRECTORY_REFUSED"):
+        tool.child_environment({"PATH": "/usr/bin"}, tmp_path / "link")
+    assert not any((tmp_path / "real").iterdir())
 
 
 # --------------------------------------------------------------------------
