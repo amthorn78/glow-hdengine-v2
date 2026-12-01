@@ -400,8 +400,19 @@ def test_the_tool_is_never_a_public_surface() -> None:
 # --- T-9: the classifier's tool block -------------------------------------------------
 
 def test_classifier_tool_block_fails_closed() -> None:
+    # HDE-CRD-0004 WU-PR-02 (S06): each tool file also selects the owner tests of the
+    # HDE-EPIC043 records that bind it (pr-12 integration evidence; pr-14 observation report).
+    pr12_owner = "tests/evidence/test_hde_epic043_v2_integration_evidence.py"
+    pr14_owner = "tests/evidence/test_hde_epic043_ferm009_observation_report.py"
+    record_owners = {
+        GENERATOR_PATH: (pr14_owner,),
+        OBSERVATION_PATH: (pr14_owner,),
+        "tools/score_distribution/reference_baseline_v1.json": (pr12_owner,),
+        "tools/score_distribution/reference_corpus_v1.json": (pr12_owner, pr14_owner),
+        TOOL_PATH: (pr12_owner, pr14_owner),
+    }
     for path in TOOL_FILES:
-        assert classifier.changed_test_targets(ROOT, (path,)) == (THIS_TEST,), path
+        assert classifier.changed_test_targets(ROOT, (path,)) == tuple(sorted((THIS_TEST, *record_owners[path]))), path
         assert classifier._lanes_for_path(path) == {"db", "product"}, path
     with pytest.raises(ValueError, match="CI_SCORE_DISTRIBUTION_OWNER_TEST_MISSING:tools/score_distribution/notes.txt"):
         classifier.changed_test_targets(ROOT, ("tools/score_distribution/notes.txt",))
