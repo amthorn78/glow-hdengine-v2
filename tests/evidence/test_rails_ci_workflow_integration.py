@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import re
 import subprocess
@@ -42,6 +44,34 @@ S16_TRIGGER_FILES = (
     "engine/bodygraph/gates.py",
     "catalog/magic10_seeds.json",
 )
+# HDE-CRD-0004 WU-PR-02 (S06; ADR-01 D-2): the five governed evidence records carrying
+# tested_inputs.count, each with its writer's owner test. A change to a record, or to any
+# input its own bound-input list names, selects that owner test.
+PR04_RECORD = "audit/qa/hde-epic042/pr-04/v2_contract_evidence.txt"
+PR11_RECORD = "audit/qa/hde-epic043/pr-11/v2_bundle_evidence.txt"
+PR12_RECORD = "audit/qa/hde-epic043/pr-12/v2_integration_evidence.txt"
+PR13_RECORD = "audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt"
+PR14_RECORD = "audit/qa/hde-epic043/pr-14/ferm009_observation_report.txt"
+PR04_OWNER = "tests/evidence/test_hde_epic042_v2_contract_evidence.py"
+PR11_OWNER = "tests/evidence/test_hde_epic043_v2_bundle_evidence.py"
+PR12_OWNER = "tests/evidence/test_hde_epic043_v2_integration_evidence.py"
+PR13_OWNER = "tests/evidence/test_hde_epic043_v2_proof_family_record.py"
+PR14_OWNER = "tests/evidence/test_hde_epic043_ferm009_observation_report.py"
+RECORD_WRITERS = {
+    PR04_RECORD: "tools/evidence/generate_hde_epic042_v2_contract_evidence.py",
+    PR11_RECORD: "tools/evidence/generate_hde_epic043_v2_bundle_evidence.py",
+    PR12_RECORD: "tools/evidence/generate_hde_epic043_v2_integration_evidence.py",
+    PR13_RECORD: "tools/evidence/generate_hde_epic043_v2_proof_family_record.py",
+    PR14_RECORD: "tools/evidence/generate_hde_epic043_ferm009_observation_report.py",
+}
+RECORD_OWNERS = {
+    PR04_RECORD: PR04_OWNER,
+    PR11_RECORD: PR11_OWNER,
+    PR12_RECORD: PR12_OWNER,
+    PR13_RECORD: PR13_OWNER,
+    PR14_RECORD: PR14_OWNER,
+}
+RECORD_BOUND_COUNTS = {PR04_RECORD: 23, PR11_RECORD: 8, PR12_RECORD: 22, PR13_RECORD: 39, PR14_RECORD: 12}
 DEFS = [
     ROOT / "ci/jobs/rails_closed_refusal.yml",
     ROOT / "ci/jobs/rails_open_conformance.yml",
@@ -880,6 +910,9 @@ def test_pr01_channel_sources_select_complete_catalog_and_gate_owners(source: st
             "tests/config/test_magic10_v2_loader.py",
             "tests/evidence/test_hde_epic042_v2_contract_evidence.py",
         )
+    if source == "schemas/channels_v1.schema.json":
+        # HDE-CRD-0004 WU-PR-02 (S06): the HDE-EPIC042 pr-04 record binds it.
+        owners += (PR04_OWNER,)
     if source in S16_TRIGGER_FILES:
         owners += (S16_OWNER_TEST,)
     assert classifier.changed_test_targets(ROOT, (source,)) == tuple(sorted(owners))
@@ -970,6 +1003,168 @@ def test_ferm009_observation_report_writer_selects_its_owner_test() -> None:
     )
 
 
+# --- HDE-CRD-0004 WU-PR-02 (S06; ADR-01 D-2; IF-6): record owners selected from bound inputs ---
+
+# Bound inputs whose single-path change already fails classification by its own refusal;
+# the record selection keeps each refusal (WU-PR-06 registers the six S04 tools, INV-7).
+BOUND_INPUTS_WITH_EXISTING_REFUSALS = {
+    "engine/runtime/determinism_env.py": "CI_PRODUCT_OWNER_TEST_MISSING",
+    "schemas/gates_v1.schema.json": "CI_PRODUCT_OWNER_TEST_MISSING",
+    "scripts/cli/canonical_harness.py": "CI_PRODUCT_OWNER_TEST_MISSING",
+    "scripts/hdctl.py": "CI_PRODUCT_OWNER_TEST_MISSING",
+    "scripts/validate/public_bytes_check.py": "CI_PRODUCT_OWNER_TEST_MISSING",
+    "scripts/validate/sidecar_check.py": "CI_PRODUCT_OWNER_TEST_MISSING",
+    "tests/conftest.py": "CI_TEST_SUPPORT_OWNER_MISSING",
+    "tools/cli/generate_showcompat_parity_artifacts.py": "CI_SOURCE_OWNER_TEST_MISSING",
+    "tools/evidence/run_showcompat_artifacts.py": "CI_EVIDENCE_HELPER_OWNER_MISSING",
+    "tools/presenter/generate_presenter_artifacts.py": "CI_SOURCE_OWNER_TEST_MISSING",
+}
+
+
+def _record_copy(tmp_path: Path, files: tuple[str, ...]) -> tuple[Path, str]:
+    """Commit the real bytes of ``files`` and their real Index entries in a new repository."""
+    repo = tmp_path / "repo"
+    for rel in files:
+        target = repo / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((ROOT / rel).read_bytes())
+    entries = [
+        entry
+        for entry in json.loads((ROOT / "docs/evidence/INDEX.json").read_text(encoding="utf-8"))
+        if entry["discovered_physical_path"] in files
+    ]
+    index = repo / "docs/evidence/INDEX.json"
+    index.parent.mkdir(parents=True, exist_ok=True)
+    index.write_text(json.dumps(entries) + "\n", encoding="utf-8")
+    _git(repo, "init")
+    _git(repo, "config", "user.email", "ci-classifier@example.invalid")
+    _git(repo, "config", "user.name", "CI classifier test")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "base")
+    return repo, _git(repo, "rev-parse", "HEAD")
+
+
+def _commit_head(repo: Path) -> str:
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "head")
+    return _git(repo, "rev-parse", "HEAD")
+
+
+def test_s06_discovery_finds_exactly_the_five_records_and_their_writers() -> None:
+    records = classifier._governed_evidence_records(ROOT)
+    assert {record: len(bound) for record, bound in records.items()} == RECORD_BOUND_COUNTS
+    writers = classifier._evidence_record_writers(ROOT)
+    assert {record: writers[record] for record in records} == {
+        record: frozenset({writer}) for record, writer in RECORD_WRITERS.items()
+    }
+    for record, writer in RECORD_WRITERS.items():
+        assert classifier._EVIDENCE_GENERATOR_TEST_OWNERS[writer] == (RECORD_OWNERS[record],)
+
+
+def test_s06_every_bound_input_selects_its_record_owner_and_keeps_existing_refusals() -> None:
+    records = classifier._governed_evidence_records(ROOT)
+    bound_paths = {path for bound in records.values() for path in bound}
+    assert set(BOUND_INPUTS_WITH_EXISTING_REFUSALS) <= bound_paths
+    for record, bound in records.items():
+        for path in sorted(bound):
+            if path in BOUND_INPUTS_WITH_EXISTING_REFUSALS:
+                code = BOUND_INPUTS_WITH_EXISTING_REFUSALS[path]
+                with pytest.raises(ValueError, match=f"^{code}:{re.escape(path)}$"):
+                    classifier.changed_test_targets(ROOT, (path,))
+                assert RECORD_OWNERS[record] in classifier._evidence_record_owner_targets(ROOT, (path,))
+            else:
+                assert RECORD_OWNERS[record] in classifier.changed_test_targets(ROOT, (path,)), path
+
+
+def test_s06_a_bound_input_change_selects_the_pr13_owner_in_a_copy(tmp_path: Path) -> None:
+    # Criterion 1. Real input: the updater changes of WU-PR-14 and QA step T12 (RA-20261127-35).
+    updater = "tools/evidence/update_evidence_index.py"
+    repo, base = _record_copy(tmp_path, (
+        PR13_RECORD, RECORD_WRITERS[PR13_RECORD], PR13_OWNER, updater,
+        *classifier._EVIDENCE_HELPER_TEST_OWNERS[updater],
+    ))
+    (repo / updater).write_bytes((repo / updater).read_bytes() + b"# changed\n")
+    head = _commit_head(repo)
+    result = classifier.classify_git_change(repo, base, head, event_name="push")
+    assert PR13_OWNER in result.test_targets
+
+
+@pytest.mark.parametrize("source", [
+    "tests/m10_v2/test_switch.py",  # WU-PR-05
+    "tools/evidence/update_evidence_index.py",  # CD-1's QA registration
+])
+def test_s06_planned_pr13_input_changes_select_its_owner(source: str) -> None:
+    # Criterion 1. Real inputs: the planned changes of WU-PR-05 and CD-1.
+    assert PR13_OWNER in classifier.changed_test_targets(ROOT, (source,))
+
+
+def test_s06_a_tested_input_record_owner_is_selected_by_the_manifest_in_a_copy(tmp_path: Path) -> None:
+    # Criterion 2. Real input: catalog/manifest.json, which WU-PR-08's cut changes.
+    manifest = "catalog/manifest.json"
+    repo, base = _record_copy(tmp_path, (
+        PR04_RECORD, RECORD_WRITERS[PR04_RECORD], PR04_OWNER, manifest,
+        *classifier._PRODUCT_TEST_OWNER_PATHS[manifest],
+    ))
+    body = (repo / manifest).read_bytes()
+    stamp = re.search(rb'"built_at_utc":"([^"]+)"', body).group(1)
+    later = b"2099-01-01T00:00:00Z" if stamp != b"2099-01-01T00:00:00Z" else b"2098-01-01T00:00:00Z"
+    (repo / manifest).write_bytes(body.replace(b'"built_at_utc":"' + stamp + b'"', b'"built_at_utc":"' + later + b'"'))
+    head = _commit_head(repo)
+    result = classifier.classify_git_change(repo, base, head, event_name="push")
+    assert result.test_targets == (PR04_OWNER,)
+    assert classifier.changed_test_targets(ROOT, (manifest,)) == tuple(sorted(RECORD_OWNERS.values()))
+
+
+@pytest.mark.parametrize("record", sorted(RECORD_OWNERS))
+def test_s06_a_record_change_selects_its_owner(record: str) -> None:
+    # Criterion 3. Real input: the re-derivations WU-PR-05, WU-PR-06 and WU-PR-08 commit.
+    assert classifier.changed_test_targets(ROOT, (record,)) == (RECORD_OWNERS[record],)
+
+
+def test_s06_a_record_change_selects_its_owner_in_a_copy(tmp_path: Path) -> None:
+    # Criterion 3, through the Git path.
+    repo, base = _record_copy(tmp_path, (PR13_RECORD, RECORD_WRITERS[PR13_RECORD], PR13_OWNER))
+    record = repo / PR13_RECORD
+    record.write_bytes(record.read_bytes().replace(b"run.actor: ", b"run.actor: re-derived "))
+    head = _commit_head(repo)
+    result = classifier.classify_git_change(repo, base, head, event_name="push")
+    assert result.test_targets == (PR13_OWNER,)
+
+
+def test_s06_a_record_whose_writer_has_no_owner_mapping_fails_closed_by_name(tmp_path: Path) -> None:
+    # Criterion 4. Real input: a new writer added without an owner test.
+    manifest = "catalog/manifest.json"
+    repo, base = _record_copy(tmp_path, (manifest,))
+    writer = "tools/evidence/generate_hde_crd0004_new_record.py"
+    record = "audit/qa/hde-crd-0004/new/new_record.txt"
+    (repo / writer).parent.mkdir(parents=True)
+    (repo / writer).write_text(f'OUT_REL = "{record}"\n', encoding="utf-8")
+    digest = hashlib.sha256((repo / manifest).read_bytes()).hexdigest()
+    (repo / record).parent.mkdir(parents=True)
+    (repo / record).write_text(
+        f"tested_inputs.count: 1\ninput.{manifest}.sha256: {digest}\n", encoding="utf-8"
+    )
+    index = repo / "docs/evidence/INDEX.json"
+    index.write_text(json.dumps([{"discovered_physical_path": record}]) + "\n", encoding="utf-8")
+    head = _commit_head(repo)
+    with pytest.raises(ValueError, match=f"^CI_EVIDENCE_RECORD_OWNER_MISSING:{re.escape(record)}$"):
+        classifier.classify_git_change(repo, base, head, event_name="push")
+
+
+def test_s06_a_deleted_bound_input_selects_its_record_owner(tmp_path: Path) -> None:
+    # Real input: WU-PR-06 deletes the six S04 tools the pr-12 record binds.
+    tool = "scripts/validate/sidecar_check.py"
+    repo, base = _record_copy(tmp_path, (PR12_RECORD, RECORD_WRITERS[PR12_RECORD], PR12_OWNER, tool))
+    (repo / tool).unlink()
+    head = _commit_head(repo)
+    paths = classifier.git_changed_paths(repo, base, head)
+    assert paths == (tool,)
+    assert classifier._evidence_record_owner_targets(repo, paths) == (PR12_OWNER,)
+    # The unregistered tool keeps its own refusal until WU-PR-06 registers it (INV-7).
+    with pytest.raises(ValueError, match=f"^CI_PRODUCT_OWNER_TEST_MISSING:{re.escape(tool)}$"):
+        classifier.changed_test_targets(repo, paths)
+
+
 def test_pr02_loader_gate_and_bundle_have_exact_behavioral_owners() -> None:
     assert classifier.changed_test_targets(ROOT, ("engine/bodygraph/gates.py",)) == (
         "tests/bodygraph/test_gates.py",
@@ -988,8 +1183,10 @@ def test_pr02_loader_gate_and_bundle_have_exact_behavioral_owners() -> None:
         "tests/m10_v2/test_switch.py",
         S16_OWNER_TEST,
     )
+    # HDE-CRD-0004 WU-PR-02 (S06): the HDE-EPIC043 pr-11 record binds it.
     assert classifier.changed_test_targets(ROOT, ("engine/config/bundles.py",)) == (
         "tests/config/test_typed_bundles.py",
+        PR11_OWNER,
     )
 
 
@@ -1023,9 +1220,16 @@ def test_archive_retirement_does_not_open_a_new_unclassified_namespace() -> None
     "tools/config/generate_bundles.py",
 ])
 def test_pr01_config_writers_select_publication_owners_and_lanes(source: str) -> None:
-    assert classifier.changed_test_targets(ROOT, (source,)) == (
+    # HDE-CRD-0004 WU-PR-02 (S06): the HDE-EPIC043 records that bind each writer.
+    record_owners = {
+        "tools/config/artifacts.py": (PR12_OWNER, PR13_OWNER),
+        "tools/config/generate_config_artifacts.py": (PR13_OWNER,),
+        "tools/config/generate_bundles.py": (),
+    }
+    assert classifier.changed_test_targets(ROOT, (source,)) == tuple(sorted((
         "tests/config/test_config_artifacts.py", "tests/config/test_typed_bundles.py",
-    )
+        *record_owners[source],
+    )))
     assert classifier._lanes_for_path(source) == {"evidence", "release"}
 
 
@@ -1046,8 +1250,10 @@ def test_pr01_report_arrays_and_updater_keep_their_real_owners() -> None:
         "tests/evidence/test_evidence_tool_ownership.py",
         "tests/config/test_config_artifacts.py",
     )
+    # HDE-CRD-0004 WU-PR-02 (S06): the HDE-EPIC043 pr-13 record binds it.
     assert classifier.changed_test_targets(ROOT, (updater,)) == (
         "tests/config/test_config_artifacts.py", "tests/evidence/test_evidence_tool_ownership.py",
+        PR13_OWNER,
     )
 
 
@@ -1088,6 +1294,8 @@ def test_pr01_support_mapping_is_exact_and_new_modules_join_full_validation(tmp_
         "tests/config/test_registry_report_determinism.py", "tests/config/test_registry_report_indexing.py",
         "tests/config/test_config_artifacts.py", "tests/config/test_typed_bundles.py",
         "tests/config/test_execution_coherence.py",
+        # HDE-CRD-0004 WU-PR-02 (S06): the HDE-EPIC043 pr-13 record binds it.
+        PR13_OWNER,
     }
     for unknown in ("tests/config/unowned_helper.py", "tools/config/unowned_writer.py", "catalog/unowned.json"):
         p = tmp_path / unknown
@@ -1480,9 +1688,10 @@ def test_behavioral_owner_examples_cover_router_and_epic037_generator(
     assert classifier.changed_test_targets(
         ROOT, ("engine/serializer/canon.py",)
     ) == ("tests/config/test_execution_coherence.py",)
+    # HDE-CRD-0004 WU-PR-02 (S06): all five governed records bind the manifest.
     assert classifier.changed_test_targets(
         ROOT, ("catalog/manifest.json",)
-    ) == ()
+    ) == tuple(sorted(RECORD_OWNERS.values()))
     assert all(
         classifier._FIXED_LANE_TEST_PROVIDERS[target] == "release"
         for target in classifier._PRODUCT_TEST_OWNER_PATHS["catalog/manifest.json"]

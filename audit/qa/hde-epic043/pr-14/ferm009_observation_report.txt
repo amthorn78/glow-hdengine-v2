@@ -3,8 +3,8 @@ epic_id: HDE-EPIC043
 task_id: HDE-FERM009
 requirement_id: R-17
 work_unit_id: WU-PR-14
-run.time_utc: 2026-11-27T03:54:35Z
-run.actor: HDE-EPIC043 WU-PR-14 PR-30 session (Claude Code)
+run.time_utc: 2026-12-01T06:12:18Z
+run.actor: HDE-CRD-0004 WU-PR-02 PR-30 session (Claude Code)
 run.python: 3.12.3
 input.catalog/manifest.json.sha256: be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
 input.catalog/manifest.json.size_bytes: 6803
@@ -16,8 +16,8 @@ input.tools/score_distribution/reference_corpus_v1.json.sha256: 740d1a3acc255783
 input.tools/score_distribution/reference_corpus_v1.json.size_bytes: 443169
 input.tools/score_distribution/generate_observation_population.py.sha256: 138b77d07e73687394021e4248dcc69f24ec00c63eaa2440ea9f2ac584a4f40d
 input.tools/score_distribution/generate_observation_population.py.size_bytes: 11037
-input.tests/tools/test_score_distribution.py.sha256: e7fbbaeecdbeaa911bd4f5d08cb1a015ac993403ac9079768fd6ae739a9fcd9e
-input.tests/tools/test_score_distribution.py.size_bytes: 43524
+input.tests/tools/test_score_distribution.py.sha256: 672aaa20ead6addf9968cde4b30184d98153ff828866c541cb504102c92f671a
+input.tests/tools/test_score_distribution.py.size_bytes: 44218
 input.engine/runtime/determinism_env.py.sha256: bae6745173e3c2ca49f874e8a123a6716fca88200b7c03b257d84de19ba780d0
 input.engine/runtime/determinism_env.py.size_bytes: 4904
 input.engine/db/__init__.py.sha256: 127241c97f845ba7bf48f379f0ee14d6f0d2ea79710dbf1472c61317eab7428d
@@ -31,7 +31,7 @@ input.tests/conftest.py.size_bytes: 201
 input.tools/evidence/generate_hde_epic043_ferm009_observation_report.py.sha256: 4112ddada493702dc9d5e8769362719809045c1a0687cb29175cf84cbff95cd4
 input.tools/evidence/generate_hde_epic043_ferm009_observation_report.py.size_bytes: 25395
 tested_inputs.count: 12
-tested_inputs.sha256: b767a749397eb3cbd79e0d413e4f02958c34fb5ca38f6baded956f1d86c24dbc
+tested_inputs.sha256: ddf4e3b636a63329b4d9afbca590f75fce98ba2a160b13f5f8390dd4cd29d795
 tested_state: the inputs above; this record carries no git state, and the PR result maps tested_inputs.sha256 to the tested head
 command: python tools/score_distribution/score_distribution.py observation
 command.working_directory: the repository root

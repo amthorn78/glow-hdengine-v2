@@ -914,6 +914,18 @@ _EVIDENCE_GENERATOR_TEST_OWNERS = {
         "tests/evidence/test_hde_epic043_ferm009_observation_report.py",
     ),
 }
+# HDE-CRD-0004 WU-PR-02 (S06; ADR-01 D-2; IF-6): a governed evidence record is a
+# Human Index primary carrying a "tested_inputs.count:" line. Its bound inputs are
+# parsed from its own "input.<path>.sha256:" and "tested_input.N: <path> <sha256>"
+# lines, and its writer is the evidence generator whose module-level OUT_REL names it.
+_EVIDENCE_RECORD_COUNT_PREFIX = b"tested_inputs.count: "
+_EVIDENCE_RECORD_COUNT_LINE = re.compile(r"tested_inputs\.count: (?P<count>0|[1-9][0-9]*)")
+_EVIDENCE_RECORD_INPUT_LINE = re.compile(r"input\.(?P<path>.+)\.sha256: [0-9a-f]{64}")
+_EVIDENCE_RECORD_TESTED_INPUT_LINE = re.compile(
+    r"tested_input\.[1-9][0-9]*: (?P<path>\S+) [0-9a-f]{64}"
+)
+_EVIDENCE_WRITER_DIRECTORY = "tools/evidence"
+_EVIDENCE_WRITER_GLOB = "generate_*.py"
 _EVIDENCE_HELPER_OWNERSHIP_TEST = (
     "tests/evidence/test_evidence_tool_ownership.py"
 )
@@ -1905,6 +1917,154 @@ def _http_reader_control_owner_targets(
     )
 
 
+# HDE-CRD-0004 WU-PR-02 (Specification S06; ADR-01 D-2; Plan IF-6).
+# ADR-01 D-2 rule 1: "Re-derivation in the same pull request. A pull request that
+# changes any input a committed evidence record binds re-derives that record in the
+# same pull request, with the record's own writer."
+# The rule is enforced by selection (D-2 rule 2): a change to a governed record, or to
+# any path its own bound-input list names, selects the record writer's owner test,
+# whose real --check refuses an un-re-derived record. Selection is derived from the
+# committed records and writers, never from a hand-kept map, and bindings are never
+# narrowed here (D-2 rule 3).
+def _evidence_record_bound_paths(repo_root: Path, record: str) -> frozenset[str]:
+    """Parse one governed record's bound-input paths from its own lines.
+
+    The record's ``tested_inputs.count`` value is compared only with this parse,
+    so an unknown line format is refused by name instead of selecting too little.
+    The writer's own ``--check`` validates the value against the inputs.
+    """
+    try:
+        text = (repo_root / record).read_bytes().decode("utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise ValueError(f"CI_EVIDENCE_RECORD_INVALID:{record}") from exc
+    bound: set[str] = set()
+    bound_lines = 0
+    counts: list[int] = []
+    for line in text.splitlines():
+        match = _EVIDENCE_RECORD_INPUT_LINE.fullmatch(
+            line
+        ) or _EVIDENCE_RECORD_TESTED_INPUT_LINE.fullmatch(line)
+        if match is not None:
+            try:
+                bound.add(_normalized_path(match.group("path")))
+            except ValueError as exc:
+                raise ValueError(f"CI_EVIDENCE_RECORD_INVALID:{record}") from exc
+            bound_lines += 1
+            continue
+        count = _EVIDENCE_RECORD_COUNT_LINE.fullmatch(line)
+        if count is not None:
+            counts.append(int(count.group("count")))
+    if len(counts) != 1 or counts[0] != bound_lines:
+        raise ValueError(f"CI_EVIDENCE_RECORD_BINDING_UNPARSED:{record}")
+    return frozenset(bound)
+
+
+def _governed_evidence_records(repo_root: Path) -> dict[str, frozenset[str]]:
+    """Return each governed evidence record with its bound-input paths.
+
+    A record is a Human Index primary carrying a ``tested_inputs.count`` line.
+    A symlinked primary is never read; a primary absent from the checkout is
+    left to the Index's own check.
+    """
+    records: dict[str, frozenset[str]] = {}
+    for primary in sorted(_load_governed_primary_paths(repo_root)):
+        candidate = repo_root / primary
+        if candidate.is_symlink() or not candidate.is_file():
+            continue
+        try:
+            body = candidate.read_bytes()
+        except OSError as exc:
+            raise ValueError(f"CI_EVIDENCE_RECORD_INVALID:{primary}") from exc
+        if not (
+            body.startswith(_EVIDENCE_RECORD_COUNT_PREFIX)
+            or b"\n" + _EVIDENCE_RECORD_COUNT_PREFIX in body
+        ):
+            continue
+        records[primary] = _evidence_record_bound_paths(repo_root, primary)
+    return records
+
+
+def _evidence_record_writers(repo_root: Path) -> dict[str, frozenset[str]]:
+    """Map each record path to the evidence generators whose OUT_REL names it.
+
+    The read is static: each generator is parsed, never imported.
+    """
+    claims: dict[str, set[str]] = {}
+    directory = repo_root / _EVIDENCE_WRITER_DIRECTORY
+    for writer in sorted(directory.glob(_EVIDENCE_WRITER_GLOB)):
+        rel = writer.relative_to(repo_root).as_posix()
+        if writer.is_symlink() or not writer.is_file():
+            raise ValueError(f"CI_EVIDENCE_RECORD_WRITER_INVALID:{rel}")
+        try:
+            body = writer.read_bytes()
+            if b"OUT_REL" not in body:
+                continue
+            module = ast.parse(body.decode("utf-8"))
+        except (OSError, UnicodeError, SyntaxError) as exc:
+            raise ValueError(f"CI_EVIDENCE_RECORD_WRITER_INVALID:{rel}") from exc
+        for node in module.body:
+            if isinstance(node, ast.Assign):
+                names, value = node.targets, node.value
+            elif isinstance(node, ast.AnnAssign):
+                names, value = [node.target], node.value
+            else:
+                continue
+            if not any(
+                isinstance(name, ast.Name) and name.id == "OUT_REL" for name in names
+            ):
+                continue
+            if not (
+                isinstance(value, ast.Constant) and isinstance(value.value, str)
+            ):
+                raise ValueError(f"CI_EVIDENCE_RECORD_WRITER_INVALID:{rel}")
+            try:
+                record = _normalized_path(value.value)
+            except ValueError as exc:
+                raise ValueError(f"CI_EVIDENCE_RECORD_WRITER_INVALID:{rel}") from exc
+            claims.setdefault(record, set()).add(rel)
+    return {record: frozenset(writers) for record, writers in claims.items()}
+
+
+def _evidence_record_owner_targets(
+    repo_root: Path, changed_paths: Iterable[str]
+) -> tuple[str, ...]:
+    """Select the owner tests of every record that a changed path touches.
+
+    A record is selected when the change touches the record itself or any path
+    its own bound-input list names, including a deleted path. Its owner tests
+    are those of its one writer in the generator owner mapping.
+    """
+    changed = set(changed_paths)
+    selected = sorted(
+        record
+        for record, bound in _governed_evidence_records(repo_root).items()
+        if record in changed or not bound.isdisjoint(changed)
+    )
+    if not selected:
+        return ()
+    claims = _evidence_record_writers(repo_root)
+    targets: set[str] = set()
+    for record in selected:
+        writers = claims.get(record, frozenset())
+        if not writers:
+            raise ValueError(f"CI_EVIDENCE_RECORD_WRITER_MISSING:{record}")
+        if len(writers) > 1:
+            raise ValueError(f"CI_EVIDENCE_RECORD_WRITER_AMBIGUOUS:{record}")
+        (writer,) = writers
+        owners = _EVIDENCE_GENERATOR_TEST_OWNERS.get(writer)
+        if owners is None:
+            raise ValueError(f"CI_EVIDENCE_RECORD_OWNER_MISSING:{record}")
+        targets.update(
+            _validated_owner_targets(
+                repo_root,
+                record,
+                owners,
+                error_code="CI_EVIDENCE_RECORD_OWNER_INVALID",
+            )
+        )
+    return tuple(sorted(targets))
+
+
 def changed_test_targets(repo_root: Path, paths: Iterable[str]) -> tuple[str, ...]:
     """Return exact changed tests plus repository-owned behavioral owners.
 
@@ -1913,10 +2073,15 @@ def changed_test_targets(repo_root: Path, paths: Iterable[str]) -> tuple[str, ..
     Ambiguous test support files use bounded, known-collectable owner suites;
     an unmapped source fails classification rather than reporting false green.
     Removed standalone test modules are not executable at the candidate head.
+    A change to a governed evidence record, or to any input its own bound-input
+    list names, selects the record's owner test (HDE-CRD-0004 S06).
     """
     targets: set[str] = set()
     normalized_paths = sorted({_normalized_path(raw) for raw in paths})
     changed_paths = set(normalized_paths)
+    # Once per change, before the per-path loop: several bound inputs are test
+    # modules or documents that the loop below skips early.
+    targets.update(_evidence_record_owner_targets(repo_root, changed_paths))
     for path in normalized_paths:
         rel = PurePosixPath(path)
         if (
