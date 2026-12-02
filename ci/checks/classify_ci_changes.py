@@ -833,6 +833,19 @@ _PRODUCT_TEST_OWNER_PREFIXES = (
         ("tests/evidence/test_hde_epic038_direct_db_selection.py",),
     ),
 )
+# HDE-CRD-0004 WU-PR-06 (S04): the six failing QA and validation tools, deleted and recorded in
+# tests/retired_tests.md (Q-02). Each deleted path selects the pr-12 owner test, which asserts it
+# absent and unbound. Tools 3 to 6 keep the lanes their paths had; tools 1 and 2 had none and take
+# the evidence lane, whose checks hold their registered outputs as frozen history.
+_RETIRED_TOOL_OWNER_TEST = "tests/evidence/test_hde_epic043_v2_integration_evidence.py"
+_RETIRED_TOOL_PATH_LANES = {
+    "tools/presenter/generate_presenter_artifacts.py": frozenset({"evidence"}),
+    "tools/cli/generate_showcompat_parity_artifacts.py": frozenset({"evidence"}),
+    "tools/evidence/run_showcompat_artifacts.py": frozenset({"evidence"}),
+    "scripts/cli/canonical_harness.py": frozenset({"compat", "product", "release"}),
+    "scripts/validate/public_bytes_check.py": frozenset({"product", "release"}),
+    "scripts/validate/sidecar_check.py": frozenset({"product", "release"}),
+}
 _EVIDENCE_GENERATOR_TEST_OWNERS = {
     "tools/evidence/generate_engine_core_evidence.py": (
         "tests/evidence/test_engine_core_evidence.py",
@@ -1021,7 +1034,6 @@ _EVIDENCE_HELPERS_REQUIRING_OWNER = {
     "tools/evidence/run_cli_guardrail.py",
     "tools/evidence/run_env_pins_gate.py",
     "tools/evidence/run_sampler_evidence.py",
-    "tools/evidence/run_showcompat_artifacts.py",
 }
 _QA_TEST_OWNERS = (
     "tests/qa/test_generic_qa_harness.py",
@@ -2103,6 +2115,16 @@ def changed_test_targets(repo_root: Path, paths: Iterable[str]) -> tuple[str, ..
             continue
         if _lanes_for_path(path) == set():
             continue
+        if path in _RETIRED_TOOL_PATH_LANES:
+            targets.update(
+                _validated_owner_targets(
+                    repo_root,
+                    path,
+                    (_RETIRED_TOOL_OWNER_TEST,),
+                    error_code="CI_RETIRED_TOOL_OWNER_TEST_INVALID",
+                )
+            )
+            continue
         targets.update(_full_validation_owner_targets(repo_root, path))
         targets.update(_close_stage_owner_targets(repo_root, path))
         if rel.parts and rel.parts[0] == "tests":
@@ -2243,6 +2265,10 @@ def _lanes_for_path(path: str) -> set[str] | None:
     """Return known lanes for one path, or ``None`` to fail classification."""
     if _is_full_validation_path(path):
         return set(LANES)
+
+    retired_tool_lanes = _RETIRED_TOOL_PATH_LANES.get(path)
+    if retired_tool_lanes is not None:
+        return set(retired_tool_lanes)
 
     if path.endswith(".REMOVED.md"):
         return set()

@@ -3,8 +3,8 @@ epic_id: HDE-EPIC043
 task_id: HDE-CONJ010
 subtask_ids: HDE-CONJ010.6
 work_unit_id: WU-PR-12
-run.time_utc: 2026-11-22T08:33:30Z
-run.actor: HDE-EPIC043 WU-PR-12 dedicated PR session (PR-30), https://claude.ai/code/session_01Q789u3mtrmhqMKMLc4gRD9
+run.time_utc: 2026-12-02T18:16:35Z
+run.actor: HDE-CRD-0004 WU-PR-06 PR-30 session (Claude Code)
 run.python: 3.12.3
 input.catalog/manifest.json.sha256: be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
 input.catalog/manifest.json.size_bytes: 6803
@@ -36,22 +36,10 @@ input.tools/config/artifacts.py.sha256: ec4448df69930123960b144604bfec2adea481a1
 input.tools/config/artifacts.py.size_bytes: 56062
 input.scripts/hdctl.py.sha256: 760a9e4e77e8926deeeca40b03a71b79a99c52d3c84bdcee243fb25129580316
 input.scripts/hdctl.py.size_bytes: 636
-input.tools/presenter/generate_presenter_artifacts.py.sha256: 1a9bd0aed6e211abcaf4312b7e2526f779cf0cb43cc71c8c435a7a938970a8cc
-input.tools/presenter/generate_presenter_artifacts.py.size_bytes: 5435
-input.tools/cli/generate_showcompat_parity_artifacts.py.sha256: 8853c92b67d63e3fec7299059de8683daf196e1ef09080a40606233a36bf9e2b
-input.tools/cli/generate_showcompat_parity_artifacts.py.size_bytes: 3711
-input.tools/evidence/run_showcompat_artifacts.py.sha256: 80ae8ffe7899d4fa7b045f718cc912c72a6bacbdca08fda760931aa387928170
-input.tools/evidence/run_showcompat_artifacts.py.size_bytes: 8095
-input.scripts/cli/canonical_harness.py.sha256: 65cd33f6ae473bc7c798c923b8812f27f499dd7148271948bf161659db31332e
-input.scripts/cli/canonical_harness.py.size_bytes: 4705
-input.scripts/validate/public_bytes_check.py.sha256: d3e790c343ad43ce248effb553c44e701052655f5f17b5d178fd2fb9815bd903
-input.scripts/validate/public_bytes_check.py.size_bytes: 966
-input.scripts/validate/sidecar_check.py.sha256: 2af4f97240d8dc35a7e0e26b1b253437045788c24fafd0d4765dc0a06c463f7f
-input.scripts/validate/sidecar_check.py.size_bytes: 3286
-input.tools/evidence/generate_hde_epic043_v2_integration_evidence.py.sha256: 850818e62cc9d53fd0db43034c4b088e5ca15fdab4ec25675f8ceb45170ac81f
-input.tools/evidence/generate_hde_epic043_v2_integration_evidence.py.size_bytes: 62606
-tested_inputs.count: 22
-tested_inputs.sha256: d0738f4db845303f597bc41b1aa9d208a0033b132a6826bc6c7405f3cf81ab8e
+input.tools/evidence/generate_hde_epic043_v2_integration_evidence.py.sha256: 6d496049f0e809a04f8625617127dcdcff40ebe224ae7af3b6a9f9f15087f61f
+input.tools/evidence/generate_hde_epic043_v2_integration_evidence.py.size_bytes: 59393
+tested_inputs.count: 16
+tested_inputs.sha256: f18522e8bc4d55e1920f3a7d9e3230b786730c3cb0eb48155b197d1aae4658f0
 tested_state: the inputs above; this record carries no git state, and the PR result maps tested_inputs.sha256 to the tested commit
 release.release_id: be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
 release.manifest_sha256_equals_release_id: true
@@ -226,39 +214,7 @@ goldens.M10-G006: match
 goldens.M10-G007: match
 goldens.M10-G008: match
 goldens.comparison: match
-baseline_failure.1.command: python tools/presenter/generate_presenter_artifacts.py --check
-baseline_failure.1.exit: 1
-baseline_failure.1.refusal: showcompat ab failed: rc=1, stderr=b'PROVIDER_REFUSED\n'
-baseline_failure.1.cause: it drives showcompat with birth arguments, which need a chart provider that closed rails refuse (Audit M-5)
-baseline_failure.1.observed: run by this writer under closed rails; exit and refusal as declared
-baseline_failure.2.command: python tools/cli/generate_showcompat_parity_artifacts.py --check
-baseline_failure.2.exit: 1
-baseline_failure.2.refusal: showcompat ab failed: rc=1, stderr=b'PROVIDER_REFUSED\n'
-baseline_failure.2.cause: it drives showcompat with birth arguments, which need a chart provider that closed rails refuse
-baseline_failure.2.observed: run by this writer under closed rails; exit and refusal as declared
-baseline_failure.3.command: python tools/evidence/run_showcompat_artifacts.py --check
-baseline_failure.3.exit: 1
-baseline_failure.3.refusal: showcompat failed (rc=1): ERR_M10_LEGACY_INPUT_UNSUPPORTED
-baseline_failure.3.cause: it sends birth-only stdin parties, which showcompat refuses as legacy input
-baseline_failure.3.observed: not run by this writer: it writes into the repository (its QA log and path proof, or its artifacts); measured by the WU-PR-12 PR-30 session in a throwaway worktree at the tested inputs
-baseline_failure.4.command: python scripts/cli/canonical_harness.py
-baseline_failure.4.exit: 1
-baseline_failure.4.refusal: showcompat failed during harness
-baseline_failure.4.cause: it sends birth-only stdin parties, which showcompat refuses as legacy input
-baseline_failure.4.observed: not run by this writer: it writes into the repository (its QA log and path proof, or its artifacts); measured by the WU-PR-12 PR-30 session in a throwaway worktree at the tested inputs
-baseline_failure.5.command: python scripts/validate/public_bytes_check.py
-baseline_failure.5.exit: 1
-baseline_failure.5.refusal: CalledProcessError
-baseline_failure.5.cause: it calls showcompat with flags hdctl no longer has (--birthdate --birthtime --place --tz ...), refused with exit 64
-baseline_failure.5.observed: run by this writer under closed rails; exit and refusal as declared
-baseline_failure.6.command: python scripts/validate/sidecar_check.py
-baseline_failure.6.exit: 2
-baseline_failure.6.refusal: unrecognized arguments
-baseline_failure.6.cause: it calls showcompat with flags hdctl no longer has (--birthdate ... --showmath --admin-out --admin)
-baseline_failure.6.observed: run by this writer under closed rails; exit and refusal as declared
-baseline_failure.count: 6
-baseline_failure.also_on_main: each fails identically at main 26158fcb (release 1.3.0)
-baseline_failure.fixed_here: none
+retired_tools: HDE-CRD-0004 S04 retired the six tools whose closed-rails failures this record disclosed (tests/retired_tests.md); none is bound, run or asserted here
 deferred.HDE-COAG003.8: live current-row Gate readiness: DEFERRED; not represented as achieved (C-09)
 deferred.HDE-COAG003.9: live DB Reader success: DEFERRED; not represented as achieved (C-09)
 command.writer: python tools/evidence/generate_hde_epic043_v2_integration_evidence.py --actor <run.actor>

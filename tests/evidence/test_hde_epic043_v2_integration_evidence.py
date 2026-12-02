@@ -4,9 +4,10 @@ One case runs the committed record's real ``--check`` in a second process (W-1).
 case runs the writer in process over a reduced set, writing only to a temporary record path:
 the first 30 corpus pairs (which carry every band of every category, so the surface set is the
 full run's), their own band counts in place of the frozen baseline, the real CLI code run in
-process instead of as a subprocess, the declared outcomes of the six disclosed tools, and the
-admitted root bundle for the default provider.  Negative controls break one v2 rule each and
-assert the writer's named refusal (addendum 2.6 R-3).
+process instead of as a subprocess, and the admitted root bundle for the default provider.
+Negative controls break one v2 rule each and assert the writer's named refusal (addendum 2.6
+R-3).  HDE-CRD-0004 S04 retired the six tools the record once disclosed; one case asserts them
+absent, unbound and not run.
 """
 from __future__ import annotations
 
@@ -93,13 +94,6 @@ def cli_in_process(arguments):
     return subprocess.CompletedProcess(list(arguments), code, out.getvalue(), err.getvalue().encode("utf-8"))
 
 
-def declared_tool(path, arguments):
-    for tool, _args, exit_code, refusal, _cause, _run_here in writer.BASELINE_FAILURES:
-        if tool == path:
-            return subprocess.CompletedProcess([path, *arguments], exit_code, b"", refusal.encode("utf-8"))
-    raise AssertionError(path)
-
-
 @pytest.fixture
 def reduced(tmp_path, monkeypatch, admitted, golden_comparison, reduced_corpus, reduced_counts):
     out = tmp_path / "v2_integration_evidence.txt"
@@ -109,7 +103,6 @@ def reduced(tmp_path, monkeypatch, admitted, golden_comparison, reduced_corpus, 
     monkeypatch.setattr(writer, "load_root_bundle", lambda: admitted)
     monkeypatch.setattr(writer, "compare_goldens_at_root", lambda: golden_comparison)
     monkeypatch.setattr(writer, "run_cli", cli_in_process)
-    monkeypatch.setattr(writer, "run_tool", declared_tool)
     monkeypatch.setattr(compute, "_BUNDLE_PROVIDER", lambda: admitted)
     return out
 
@@ -181,7 +174,7 @@ def test_every_passing_class_renders_pass_with_its_counts(reduced) -> None:
     assert record["status"] == "COMPLETE"
 
 
-def test_the_failure_token_class_and_the_tools_render_their_disclosures(reduced) -> None:
+def test_the_failure_token_class_renders_its_disclosure(reduced) -> None:
     writer.write(ACTOR)
     record = _record(reduced)
     assert record["class.failure_tokens.result"] == "BASELINE_FAILURE_DISCLOSED"
@@ -195,22 +188,39 @@ def test_the_failure_token_class_and_the_tools_render_their_disclosures(reduced)
         assert record[f"class.failure_tokens.{row}.result"] == "BASELINE_FAILURE_DISCLOSED"
         assert record[f"class.failure_tokens.{row}.governed"] == f"{governed} 422"
         assert record[f"class.failure_tokens.{row}.cause"] == writer.GATE_DATA_CAUSE
-    assert record["baseline_failure.count"] == "6"
-    assert record["baseline_failure.1.command"] == "python tools/presenter/generate_presenter_artifacts.py --check"
-    assert record["baseline_failure.3.observed"] == writer.NOT_RUN_OBSERVATION
-    assert record["baseline_failure.4.observed"] == writer.NOT_RUN_OBSERVATION
 
 
-def test_a_disclosed_tool_whose_outcome_changes_is_refused(reduced, monkeypatch) -> None:
-    def tool(path, arguments):
-        if path == "scripts/validate/sidecar_check.py":
-            return subprocess.CompletedProcess([path], 0, b"", b"")
-        return declared_tool(path, arguments)
+# HDE-CRD-0004 S04: the six retired tools. The CI change classifier maps each deleted path to this
+# file, so a change that restores one fails here.
+RETIRED_S04_TOOLS = (
+    "tools/presenter/generate_presenter_artifacts.py",
+    "tools/cli/generate_showcompat_parity_artifacts.py",
+    "tools/evidence/run_showcompat_artifacts.py",
+    "scripts/cli/canonical_harness.py",
+    "scripts/validate/public_bytes_check.py",
+    "scripts/validate/sidecar_check.py",
+)
 
-    monkeypatch.setattr(writer, "run_tool", tool)
-    with _refused(f"{writer.BASELINE_FAILURE_CHANGED}:scripts/validate/sidecar_check.py"):
-        writer.write(ACTOR)
-    assert not reduced.exists()
+
+def test_the_retired_s04_tools_are_absent_unbound_and_not_run(reduced, monkeypatch) -> None:
+    commands = []
+    real_run = subprocess.run
+
+    def recording_run(command, *args, **kwargs):
+        commands.append(" ".join(str(part) for part in command))
+        return real_run(command, *args, **kwargs)
+
+    monkeypatch.setattr(writer.subprocess, "run", recording_run)
+    writer.write(ACTOR)
+    record = _record(reduced)
+    for tool in RETIRED_S04_TOOLS:
+        assert not (writer.ROOT / tool).exists(), tool
+        assert tool not in writer.TESTED_INPUTS, tool
+        assert not any(key.startswith(f"input.{tool}.") for key in record), tool
+        assert not any(tool in command for command in commands), tool
+    assert record["tested_inputs.count"] == str(len(writer.TESTED_INPUTS)) == "16"
+    assert not any(key.startswith("baseline_failure.") for key in record)
+    assert record["retired_tools"] == writer.RETIRED_TOOLS_NOTE
 
 
 def test_the_deferred_lines_name_the_live_parts_and_nothing_else_is_deferred(reduced) -> None:
