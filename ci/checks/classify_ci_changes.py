@@ -465,9 +465,6 @@ _PRODUCT_TEST_OWNER_PATHS = {
     "catalog/magic10_caps.json": ("tests/config/test_magic10_v2_loader.py", "tests/evidence/test_hde_epic042_v2_contract_evidence.py", _SCORE_DISTRIBUTION_OWNER_TEST),
     "catalog/magic10_seeds.json": (_SCORE_DISTRIBUTION_OWNER_TEST,),
     "math/thresholds.json": (_SCORE_DISTRIBUTION_OWNER_TEST, _ATTESTATION_CONTRACT_TEST),
-    "engine/magic10/thresholds.py": (
-        _SCORE_DISTRIBUTION_OWNER_TEST,
-    ),
     "engine/bodygraph/gates.py": (
         "tests/bodygraph/test_gates.py",
         _SCORE_DISTRIBUTION_OWNER_TEST,
@@ -809,6 +806,10 @@ _PRODUCT_TEST_OWNER_PATHS = {
     "engine/compat/ts_v0.py": ("tests/m10_v2/test_no_legacy_scorers.py",),
     "engine/compat/type_strategy_v0.py": ("tests/m10_v2/test_no_legacy_scorers.py",),
     "scripts/hdctl.clean.py": ("tests/m10_v2/test_no_legacy_scorers.py",),
+    # HDE-CRD-0004 WU-PR-05 (S02): the two retired v1 threshold modules, deleted because both failed at
+    # import; the cutover guard's owner test asserts them absent.
+    "engine/compat/thresholds.py": ("tests/scripts/test_m10_cutover_guard.py",),
+    "engine/magic10/thresholds.py": ("tests/scripts/test_m10_cutover_guard.py",),
 }
 _PRODUCT_TEST_OWNER_PREFIXES = (
     ("catalog/narratives/", _NARRATIVE_TEST_OWNERS),

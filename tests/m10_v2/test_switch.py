@@ -407,6 +407,11 @@ def test_item_2_proof_fails_on_its_named_check_for_a_retired_import(tmp_path) ->
             target = copy / path.relative_to(ROOT)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
+    # HDE-CRD-0004 S02 deleted both retired threshold modules; the copy recreates them with the one import
+    # edge between them, so the injected import resolves as it would if they returned.
+    (copy / "engine" / "compat" / "thresholds.py").write_text("from engine.magic10.thresholds import BANDS\n",
+                                                             encoding="utf-8")
+    (copy / "engine" / "magic10" / "thresholds.py").write_text("", encoding="utf-8")
     compute_copy = copy / "engine" / "compat" / "compute.py"
     compute_copy.write_text(compute_copy.read_text(encoding="utf-8") + "\nimport engine.compat.thresholds\n",
                             encoding="utf-8")

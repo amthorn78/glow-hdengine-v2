@@ -3,9 +3,9 @@ epic_id: HDE-EPIC043
 task_id: HDE-DIST008
 subtask_ids: HDE-DIST008.1
 work_unit_id: WU-PR-13
-run.time_utc: 2026-11-29T09:09:08Z
-run.actor: Codex
-run.python: 3.12.15
+run.time_utc: 2026-12-02T05:37:00Z
+run.actor: HDE-CRD-0004 WU-PR-05 PR-30 session (Claude Code)
+run.python: 3.12.3
 input.catalog/manifest.json.sha256: be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
 input.catalog/manifest.json.size_bytes: 6803
 input.pytest.ini.sha256: b8ead10232e630746acca0e8b802e4c8f23da840ab90d5b14185c766850bd2e6
@@ -58,8 +58,8 @@ input.tests/m10_v2/test_signals_calculation_refusals.py.sha256: b96a00fe01cf6d48
 input.tests/m10_v2/test_signals_calculation_refusals.py.size_bytes: 13664
 input.tests/m10_v2/test_signals_calculation_static_guards.py.sha256: 327db3c2da788b21c47e33429662a279c36627dbbd17510e2fd4c6bcf9bbab01
 input.tests/m10_v2/test_signals_calculation_static_guards.py.size_bytes: 4021
-input.tests/m10_v2/test_switch.py.sha256: 0ddf74dbbbb367eaacf8ef4d9dbdfb3fdd59af6db0fadaa4573ea58d54f95645
-input.tests/m10_v2/test_switch.py.size_bytes: 28426
+input.tests/m10_v2/test_switch.py.sha256: ba8709c65a3add0e3886dcaefe2b1c77946573c6c94c3f69da120dac94e03c0c
+input.tests/m10_v2/test_switch.py.size_bytes: 28895
 input.tests/m10_v2/test_v2_unreachable_from_production.py.sha256: dc65be54114a9ae53ac840b17b9a0154edfb7d6ede2495971a81957d5a2acf30
 input.tests/m10_v2/test_v2_unreachable_from_production.py.size_bytes: 3581
 input.tests/config/test_config_artifacts.py.sha256: 5801d62f13e911a1f22247ff7434e3c55fd914a944c2b5ccf21c1447f5a575a1
@@ -85,7 +85,7 @@ input.tools/evidence/update_evidence_index.py.size_bytes: 290758
 input.tools/evidence/generate_hde_epic043_v2_proof_family_record.py.sha256: 42289a9c8519a8c008817cc8964184a4d2771f57ea45d8a2d307a3f0682d79b7
 input.tools/evidence/generate_hde_epic043_v2_proof_family_record.py.size_bytes: 32195
 tested_inputs.count: 39
-tested_inputs.sha256: 0eeb218d4f59a4297709eddc6fd84553b6a06236d51c5c56b2f69e430ffa847d
+tested_inputs.sha256: 3f9dd976fb445964aa74b69f4d02ee7f87ea524759712b7ea92a0a8ce4afde99
 tested_state: the inputs above; this record carries no git state, and the PR result maps tested_inputs.sha256 to the attested head
 release.release_id: be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
 release.manifest_sha256_equals_release_id: true

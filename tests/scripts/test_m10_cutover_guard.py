@@ -117,6 +117,9 @@ def prior_files() -> dict[str, bytes]:
         ),
         "engine/magic10/__init__.py": b"",
         "engine/magic10/composite.py": b"",
+        # The real prior release commit still tracks both retired threshold modules (HDE-CRD-0004 S02).
+        "engine/compat/thresholds.py": b"from engine.magic10.thresholds import BANDS\n",
+        "engine/magic10/thresholds.py": b"",
         V1: _json({"config_id": guard.V1_CONFIG_ID}),
         "math/thresholds.json": _json({"version": "1"}),
     })
@@ -228,6 +231,9 @@ def test_a_good_candidate_passes_all_four_proofs(tmp_path, capsysbinary, guard_t
     assert report["validation_pair"] == {"release_id_recompute": 0, "check_release_identity": 0}
     assert report["contract_test"] == 0
     assert report["admission_codes"] == {"candidate": None, "prior": None}
+    # HDE-CRD-0004 S02: the candidate holds neither retired threshold module; the prior holds both.
+    assert not set(guard.ABSENT_MODULE_PATHS) & set(_git(root, "ls-tree", "-r", "--name-only", candidate).splitlines())
+    assert set(guard.ABSENT_MODULE_PATHS) <= set(_git(root, "ls-tree", "-r", "--name-only", prior).splitlines())
     # S-12 control: the closure reaches the loader, which names v1 only inside a set display.
     closure, unreadable = guard.static_closure(root)
     assert "engine.config.magic10_v2_loader" in closure and unreadable == []
@@ -254,6 +260,17 @@ def test_a_reachable_retired_scorer_fails_p2(tmp_path, capsysbinary):
     assert code == 1
     assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_RETIRED_MODULE_REACHABLE"]}
     assert report["proofs"]["P2"]["subjects"] == ["engine.magic10.composite"]
+
+
+@pytest.mark.parametrize("path", guard.ABSENT_MODULE_PATHS)
+def test_a_tracked_retired_threshold_module_fails_p2(tmp_path, capsysbinary, path):
+    # HDE-CRD-0004 S02: absent, not merely unreachable. No entry point imports the module, so only the
+    # absence check finds it.
+    root, prior, _ = build(tmp_path, candidate={path: b""})
+    code, report, _ = run(capsysbinary, root, prior)
+    assert code == 1 and report["result"] == "FAIL"
+    assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_RETIRED_MODULE_TRACKED"]}
+    assert report["proofs"]["P2"]["subjects"] == [path]
 
 
 def test_a_reachable_v1_configuration_fails_p2(tmp_path, capsysbinary):
@@ -538,7 +555,8 @@ def test_real_trees(tmp_path, capsysbinary):
     independent of the guard, so the case holds at every stage: A while it admits and binds only the
     v1 configuration (Stage A); B while it does not admit (the switch head before the cut); C once it
     admits and binds only the v2 configuration (after the cut). P2 is asserted under A (both findings)
-    and under C (none: the cut re-targeted the config tool, the last closure module naming v1).
+    and under C (none: the cut re-targeted the config tool, the last closure module naming v1, and
+    HDE-CRD-0004 S02 deleted the two retired threshold modules, so neither is tracked).
     """
     candidate = tmp_path / "candidate"
     candidate.mkdir()
