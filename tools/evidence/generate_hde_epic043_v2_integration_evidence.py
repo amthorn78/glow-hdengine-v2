@@ -25,8 +25,9 @@ classes on the admitted v2 release at the head:
 8. internal parity: ``hdctl showcompat --pair-file``, the dev compat HTTP
    handler, ``evaluate_pair`` and the Reader projection agree byte for byte.
 
-It also discloses the baseline failures of six existing tools under closed
-rails, and names the live parts (HDE-COAG003.8 and .9) as deferred.
+It names the live parts (HDE-COAG003.8 and .9) as deferred.  HDE-CRD-0004 S04
+retired the six tools whose closed-rails failures it disclosed: one line says so,
+and the record binds, runs and asserts none of them.
 
 The record names its tested state by the SHA-256 and size of each tested input
 and one digest over them; it carries no git state, and the PR result maps that
@@ -104,49 +105,11 @@ READER_V2_INELIGIBLE_GOLDEN = "goldens/reader/v2/g01_ineligible.json"
 READER_GOLDEN_META = {"engine_tag": "Isis5", "invocation_tag": "INV-000000"}
 READER_GOLDEN_RELEASE_ID = "a" * 64
 
-# The six Audit P-10 tools that refuse under closed rails (identically on main
-# 26158fcb).  (path, arguments, declared exit, declared refusal, cause, run here)
-BASELINE_FAILURES = (
-    (
-        "tools/presenter/generate_presenter_artifacts.py", ("--check",), 1,
-        "showcompat ab failed: rc=1, stderr=b'PROVIDER_REFUSED\\n'",
-        "it drives showcompat with birth arguments, which need a chart provider that closed rails refuse (Audit M-5)",
-        True,
-    ),
-    (
-        "tools/cli/generate_showcompat_parity_artifacts.py", ("--check",), 1,
-        "showcompat ab failed: rc=1, stderr=b'PROVIDER_REFUSED\\n'",
-        "it drives showcompat with birth arguments, which need a chart provider that closed rails refuse",
-        True,
-    ),
-    (
-        "tools/evidence/run_showcompat_artifacts.py", ("--check",), 1,
-        "showcompat failed (rc=1): ERR_M10_LEGACY_INPUT_UNSUPPORTED",
-        "it sends birth-only stdin parties, which showcompat refuses as legacy input",
-        False,
-    ),
-    (
-        "scripts/cli/canonical_harness.py", (), 1,
-        "showcompat failed during harness",
-        "it sends birth-only stdin parties, which showcompat refuses as legacy input",
-        False,
-    ),
-    (
-        "scripts/validate/public_bytes_check.py", (), 1,
-        "CalledProcessError",
-        "it calls showcompat with flags hdctl no longer has (--birthdate --birthtime --place --tz ...), refused with exit 64",
-        True,
-    ),
-    (
-        "scripts/validate/sidecar_check.py", (), 2,
-        "unrecognized arguments",
-        "it calls showcompat with flags hdctl no longer has (--birthdate ... --showmath --admin-out --admin)",
-        True,
-    ),
-)
-NOT_RUN_OBSERVATION = (
-    "not run by this writer: it writes into the repository (its QA log and path proof, or its artifacts); "
-    "measured by the WU-PR-12 PR-30 session in a throwaway worktree at the tested inputs"
+# HDE-CRD-0004 S04 retired the six tools whose closed-rails failures this record disclosed
+# (tests/retired_tests.md); the record says so in one line and binds, runs and asserts none of them.
+RETIRED_TOOLS_NOTE = (
+    "HDE-CRD-0004 S04 retired the six tools whose closed-rails failures this record disclosed "
+    "(tests/retired_tests.md); none is bound, run or asserted here"
 )
 
 TESTED_INPUTS = (
@@ -161,7 +124,6 @@ TESTED_INPUTS = (
     "tools/score_distribution/score_distribution.py",
     "tools/config/artifacts.py",
     "scripts/hdctl.py",
-    *(row[0] for row in BASELINE_FAILURES),
     GENERATOR_REL,
 )
 
@@ -249,7 +211,6 @@ READER_GOLDEN_MISMATCH = _PREFIX + "READER_GOLDEN_MISMATCH"
 GOLDEN_MISMATCH = _PREFIX + "GOLDEN_MISMATCH"
 FAILURE_TOKEN_MISMATCH = _PREFIX + "FAILURE_TOKEN_MISMATCH"
 PARITY_MISMATCH = _PREFIX + "PARITY_MISMATCH"
-BASELINE_FAILURE_CHANGED = _PREFIX + "BASELINE_FAILURE_CHANGED"
 RECORD_INVALID = _PREFIX + "RECORD_INVALID"
 
 
@@ -401,11 +362,6 @@ def http_client():
     app = create_app()
     app.config.update(TESTING=True)
     return app.test_client()
-
-
-def run_tool(path: str, arguments: Sequence[str]) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, path, *arguments], cwd=ROOT, env=child_env(),
-                          capture_output=True, timeout=600)
 
 
 # --- preconditions and admission ------------------------------------------------------------------
@@ -962,35 +918,6 @@ def golden_comparison(bundle) -> tuple[list[tuple[str, str]], dict[str, Any]]:
     return lines, observed
 
 
-# --- disclosed baseline failures ------------------------------------------------------------------
-
-def baseline_failure_lines() -> list[tuple[str, str]]:
-    lines: list[tuple[str, str]] = []
-    for number, (path, arguments, exit_code, refusal, cause, run_here) in enumerate(BASELINE_FAILURES, start=1):
-        command = " ".join(("python", path, *arguments))
-        if run_here:
-            result = run_tool(path, arguments)
-            output = (result.stdout + result.stderr).decode("utf-8", "replace")
-            if result.returncode != exit_code or refusal not in output:
-                raise IntegrationEvidenceRefusal(f"{BASELINE_FAILURE_CHANGED}:{path}")
-            observation = "run by this writer under closed rails; exit and refusal as declared"
-        else:
-            observation = NOT_RUN_OBSERVATION
-        lines += [
-            (f"baseline_failure.{number}.command", command),
-            (f"baseline_failure.{number}.exit", str(exit_code)),
-            (f"baseline_failure.{number}.refusal", refusal),
-            (f"baseline_failure.{number}.cause", cause),
-            (f"baseline_failure.{number}.observed", observation),
-        ]
-    lines += [
-        ("baseline_failure.count", str(len(BASELINE_FAILURES))),
-        ("baseline_failure.also_on_main", "each fails identically at main 26158fcb (release 1.3.0)"),
-        ("baseline_failure.fixed_here", "none"),
-    ]
-    return lines
-
-
 # --- collection ---------------------------------------------------------------------------------
 
 def tested_input_lines() -> list[tuple[str, str]]:
@@ -1115,7 +1042,7 @@ def collect() -> list[tuple[str, str]]:
         ("class.internal_parity.reader_dump_equal", str(counts["reader_dump_equal"])),
         ("class.internal_parity.result", "PASS"),
         *golden_lines,
-        *baseline_failure_lines(),
+        ("retired_tools", RETIRED_TOOLS_NOTE),
         *((f"deferred.{subtask}", text) for subtask, text in DEFERRED),
         ("command.writer", f"python {GENERATOR_REL} --actor <run.actor>"),
         ("command.check", f"python {GENERATOR_REL} --check"),

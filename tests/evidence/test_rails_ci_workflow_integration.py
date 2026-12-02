@@ -70,7 +70,7 @@ RECORD_OWNERS = {
     PR13_RECORD: PR13_OWNER,
     PR14_RECORD: PR14_OWNER,
 }
-RECORD_BOUND_COUNTS = {PR04_RECORD: 23, PR11_RECORD: 8, PR12_RECORD: 22, PR13_RECORD: 39, PR14_RECORD: 12}
+RECORD_BOUND_COUNTS = {PR04_RECORD: 23, PR11_RECORD: 8, PR12_RECORD: 16, PR13_RECORD: 39, PR14_RECORD: 12}
 DEFS = [
     ROOT / "ci/jobs/rails_closed_refusal.yml",
     ROOT / "ci/jobs/rails_open_conformance.yml",
@@ -1005,28 +1005,26 @@ def test_ferm009_observation_report_writer_selects_its_owner_test() -> None:
 # --- HDE-CRD-0004 WU-PR-02 (S06; ADR-01 D-2; IF-6): record owners selected from bound inputs ---
 
 # Bound inputs whose single-path change already fails classification by its own refusal;
-# the record selection keeps each refusal (WU-PR-06 registers the six S04 tools, INV-7).
+# the record selection keeps each refusal.
 BOUND_INPUTS_WITH_EXISTING_REFUSALS = {
     "engine/runtime/determinism_env.py": "CI_PRODUCT_OWNER_TEST_MISSING",
     "schemas/gates_v1.schema.json": "CI_PRODUCT_OWNER_TEST_MISSING",
-    "scripts/cli/canonical_harness.py": "CI_PRODUCT_OWNER_TEST_MISSING",
     "scripts/hdctl.py": "CI_PRODUCT_OWNER_TEST_MISSING",
-    "scripts/validate/public_bytes_check.py": "CI_PRODUCT_OWNER_TEST_MISSING",
-    "scripts/validate/sidecar_check.py": "CI_PRODUCT_OWNER_TEST_MISSING",
     "tests/conftest.py": "CI_TEST_SUPPORT_OWNER_MISSING",
-    "tools/cli/generate_showcompat_parity_artifacts.py": "CI_SOURCE_OWNER_TEST_MISSING",
-    "tools/evidence/run_showcompat_artifacts.py": "CI_EVIDENCE_HELPER_OWNER_MISSING",
-    "tools/presenter/generate_presenter_artifacts.py": "CI_SOURCE_OWNER_TEST_MISSING",
 }
 
 
-def _record_copy(tmp_path: Path, files: tuple[str, ...]) -> tuple[Path, str]:
-    """Commit the real bytes of ``files`` and their real Index entries in a new repository."""
+def _record_copy(tmp_path: Path, files: tuple[str, ...], commit: str | None = None) -> tuple[Path, str]:
+    """Commit the real bytes of ``files``, at ``commit`` when given, and their real Index entries in a new repository."""
     repo = tmp_path / "repo"
     for rel in files:
         target = repo / rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((ROOT / rel).read_bytes())
+        if commit is None:
+            target.write_bytes((ROOT / rel).read_bytes())
+        else:
+            target.write_bytes(subprocess.run(["git", "cat-file", "blob", f"{commit}:{rel}"], cwd=ROOT,
+                                              check=True, capture_output=True).stdout)
     entries = [
         entry
         for entry in json.loads((ROOT / "docs/evidence/INDEX.json").read_text(encoding="utf-8"))
@@ -1150,18 +1148,22 @@ def test_s06_a_record_whose_writer_has_no_owner_mapping_fails_closed_by_name(tmp
         classifier.classify_git_change(repo, base, head, event_name="push")
 
 
+# WU-PR-05's merge on main: the last commit whose pr-12 record binds the six S04 tools that WU-PR-06 deletes.
+S04_TOOLS_BOUND_COMMIT = "0c0e1283e8992b0d4b69bf39a74deb7e2b8dd35f"
+
+
 def test_s06_a_deleted_bound_input_selects_its_record_owner(tmp_path: Path) -> None:
-    # Real input: WU-PR-06 deletes the six S04 tools the pr-12 record binds.
+    # Real input: WU-PR-06's deletion of the six S04 tools, reproduced from the last commit whose pr-12
+    # record binds them. The deleted path selects the record's owner, which also owns its retirement.
     tool = "scripts/validate/sidecar_check.py"
-    repo, base = _record_copy(tmp_path, (PR12_RECORD, RECORD_WRITERS[PR12_RECORD], PR12_OWNER, tool))
+    repo, base = _record_copy(tmp_path, (PR12_RECORD, RECORD_WRITERS[PR12_RECORD], PR12_OWNER, tool),
+                              commit=S04_TOOLS_BOUND_COMMIT)
     (repo / tool).unlink()
     head = _commit_head(repo)
     paths = classifier.git_changed_paths(repo, base, head)
     assert paths == (tool,)
     assert classifier._evidence_record_owner_targets(repo, paths) == (PR12_OWNER,)
-    # The unregistered tool keeps its own refusal until WU-PR-06 registers it (INV-7).
-    with pytest.raises(ValueError, match=f"^CI_PRODUCT_OWNER_TEST_MISSING:{re.escape(tool)}$"):
-        classifier.changed_test_targets(repo, paths)
+    assert classifier.changed_test_targets(repo, paths) == (PR12_OWNER,)
 
 
 def test_pr02_loader_gate_and_bundle_have_exact_behavioral_owners() -> None:
@@ -2810,6 +2812,25 @@ def test_s16_trigger_files_select_the_score_distribution_owner() -> None:
 def test_s02_deleted_threshold_modules_select_the_guard_owner(source: str) -> None:
     assert not (ROOT / source).exists()
     assert classifier.changed_test_targets(ROOT, (source,)) == ("tests/scripts/test_m10_cutover_guard.py",)
+
+
+# HDE-CRD-0004 WU-PR-06 (S04): the six deleted retired tools select the pr-12 owner test, which asserts
+# them absent and unbound. Tools 1 and 2, under tools/presenter/ and tools/cli/, had no lanes.
+S04_RETIRED_TOOL_LANES = {
+    "scripts/cli/canonical_harness.py": {"compat", "product", "release"},
+    "scripts/validate/public_bytes_check.py": {"product", "release"},
+    "scripts/validate/sidecar_check.py": {"product", "release"},
+    "tools/cli/generate_showcompat_parity_artifacts.py": {"evidence"},
+    "tools/evidence/run_showcompat_artifacts.py": {"evidence"},
+    "tools/presenter/generate_presenter_artifacts.py": {"evidence"},
+}
+
+
+@pytest.mark.parametrize(("source", "lanes"), sorted(S04_RETIRED_TOOL_LANES.items()))
+def test_s04_deleted_retired_tools_select_the_pr12_owner(source: str, lanes: set[str]) -> None:
+    assert not (ROOT / source).exists()
+    assert classifier._lanes_for_path(source) == lanes
+    assert classifier.changed_test_targets(ROOT, (source,)) == (PR12_OWNER,)
 
 
 def test_pr03_classifier_change_requires_all_seven_lanes():
