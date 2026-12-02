@@ -11,9 +11,10 @@ prior release's commit, resolved in the candidate's own repository. The guard pr
 * P1 ``one_active_configuration``: the candidate admits; its manifest binds exactly one mechanics
   configuration, ``catalog/magic10_mechanics_v2.json``; the admitted configuration is that file, and
   its ``config_id`` is ``m10-relevance-centers-type-v2.0.0``.
-* P2 ``no_reachable_v1_or_fallback``: the static import closure of the production entry points
-  reaches no retired v1 scorer, threshold module or Type-only scorer, and no closure module names the
-  v1 configuration outside a set display.
+* P2 ``no_reachable_v1_or_fallback``: neither retired v1 threshold module, ``engine/magic10/thresholds.py``
+  or ``engine/compat/thresholds.py``, is tracked at the candidate's ``HEAD``; the static import closure
+  of the production entry points reaches no retired v1 scorer, threshold module or Type-only scorer,
+  and no closure module names the v1 configuration outside a set display.
 * P3 ``release_identity``: the candidate's admitted ``release_id`` differs from the prior's; every
   declared and rebound v2 member is a manifest row, the rebound one with bytes different from the
   prior's row; the candidate's validation pair and attestation contract test pass.
@@ -35,6 +36,8 @@ Stated limits:
 * P2 is static. A dynamic import through a computed string, or a v1 path or selector built at
   runtime, is not seen. A string that is an element of a set display is read as a membership domain,
   not as a read.
+* P2's absence check reads the committed tree at the candidate's ``HEAD`` and covers exactly the two
+  threshold modules; every other retired module is checked unreachable, not absent.
 * The guard trusts the exit codes of the candidate's own validation pair and contract test; it does
   not interpret their output.
 * The candidate's code runs under this interpreter, which must have the candidate's dependencies.
@@ -85,6 +88,9 @@ RETIRED_MODULES = frozenset({
     "engine.magic10.signals",
     "engine.magic10.thresholds",
 })
+# HDE-CRD-0004 S02: the two retired v1 threshold modules, deleted because both failed at import. P2
+# checks them absent from the candidate's committed tree, not merely unreachable.
+ABSENT_MODULE_PATHS = ("engine/compat/thresholds.py", "engine/magic10/thresholds.py")
 
 MIGRATIONS_PATH = "migrations"
 READER_SCHEMAS = ("schemas/reader.v1.schema.json", "schemas/reader.v2.schema.json")
@@ -442,11 +448,19 @@ def _p1(root: Path, admission: dict, manifest: Mapping | None) -> tuple[dict, st
     return _proof(refusals, set(bound) if refusals else set()), admitted_config_id
 
 
-def _p2(closure: Mapping[str, ast.AST], unreadable: Sequence[str]) -> dict:
+def _p2(closure: Mapping[str, ast.AST], unreadable: Sequence[str], tracked: Mapping[str, str] | None) -> dict:
     refusals: set[str] = set()
     subjects: set[str] = set(unreadable)
     if unreadable:
         refusals.add("P2_SOURCE_UNREADABLE")
+    if tracked is None:
+        refusals.add("P2_SOURCE_UNREADABLE")
+        subjects.update(ABSENT_MODULE_PATHS)
+    else:
+        present = set(ABSENT_MODULE_PATHS) & tracked.keys()
+        if present:
+            refusals.add("P2_RETIRED_MODULE_TRACKED")
+            subjects.update(present)
     reached = RETIRED_MODULES & closure.keys()
     if reached:
         refusals.add("P2_RETIRED_MODULE_REACHABLE")
@@ -583,6 +597,7 @@ def run_guard(candidate_arg: str, prior_arg: str) -> dict:
         candidate_admission = _admission(root, child_tmp)
         constants = _v2_constants(root, child_tmp)
         closure, unreadable = static_closure(root)
+        tracked = _tree_entries(root, head, ABSENT_MODULE_PATHS)
         prior_root = work / "prior"
         extracted = _extract_prior(root, prior, prior_root)
         prior_admission = _admission(prior_root, child_tmp) if extracted else None
@@ -594,7 +609,7 @@ def run_guard(candidate_arg: str, prior_arg: str) -> dict:
         p1, admitted_config_id = _p1(root, candidate_admission, manifest)
         proofs = {
             "P1": p1,
-            "P2": _p2(closure, unreadable),
+            "P2": _p2(closure, unreadable, tracked),
             "P3": _p3(candidate_admission, prior_admission, constants, manifest, prior_manifest, pair, contract),
             "P4": _p4(root, head, prior, extracted, prior_admission, constants, prior_prefix),
         }

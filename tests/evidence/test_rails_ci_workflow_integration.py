@@ -35,7 +35,6 @@ S16_TRIGGER_FILES = (
     "engine/magic10/calculators.py",
     "engine/magic10/composite.py",
     "engine/magic10/signals.py",
-    "engine/magic10/thresholds.py",
     "engine/core/__init__.py",
     "engine/core/core.py",
     "engine/compat/compute.py",
@@ -2803,6 +2802,14 @@ def test_s16_trigger_files_select_the_score_distribution_owner() -> None:
     assert under_directories == {
         path for path in S16_TRIGGER_FILES if path.startswith(("engine/magic10/", "engine/core/"))
     }
+
+
+# HDE-CRD-0004 WU-PR-05 (S02): the two deleted retired threshold modules select the cutover guard's
+# owner test, which asserts them absent.
+@pytest.mark.parametrize("source", ["engine/compat/thresholds.py", "engine/magic10/thresholds.py"])
+def test_s02_deleted_threshold_modules_select_the_guard_owner(source: str) -> None:
+    assert not (ROOT / source).exists()
+    assert classifier.changed_test_targets(ROOT, (source,)) == ("tests/scripts/test_m10_cutover_guard.py",)
 
 
 def test_pr03_classifier_change_requires_all_seven_lanes():
