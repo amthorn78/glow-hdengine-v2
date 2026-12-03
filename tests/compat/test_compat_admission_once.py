@@ -2,8 +2,9 @@
 
 Owner tests on synthetic releases admitted through the unchanged admission path
 (``tests/config/helpers.py``), reached through the provider seam
-``compute._BUNDLE_PROVIDER``. Admissions are counted at the one admission call
-the held-bundle provider makes; validations are counted at each check's own
+``compute._BUNDLE_PROVIDER``, whose default, the admission owner's entry, is
+served by the held-bundle provider. Admissions are counted at the one admission
+call the held-bundle provider makes; validations are counted at each check's own
 function. Two synthetic releases differ in member bytes (the labelled fixture
 maxima, and the governed ones), so they are two release identities.
 
@@ -262,3 +263,16 @@ def test_the_held_provider_and_the_dormant_producer_give_equal_bytes(monkeypatch
         injected = emit_public(compute.evaluate_pair(*_parties(mask_a, mask_b)))
         dormant = magic10_v2_compat.evaluate_magic10_v2(mask_a, mask_b, bundle.magic10_v2, bundle.release_id).compat_bytes
         assert held == reversed_ == injected == dormant
+
+
+# --- 10. the default seam is the admission owner's entry, served by the holder ---------------
+
+def test_the_default_seam_is_the_admission_entry_served_once(monkeypatch, roots, admissions) -> None:
+    fixture, _ = roots
+    monkeypatch.setattr(compute, "_BUNDLE_PROVIDER", compute.load_active_mechanics_bundle)
+    monkeypatch.setattr(compute, "_admission_execution_provenance", lambda: (fixture, ()))
+    first = compute.admitted_bundle()
+    rows = [compute.evaluate_pair(*_parties(*MASKS[0])) for _ in range(2)]
+    assert admissions.calls == 1
+    assert compute.admitted_bundle() is first is compute._ADMITTED_RELEASE[1]
+    assert {row["release_id"] for row in rows} == {_release_id(fixture)}

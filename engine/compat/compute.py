@@ -95,9 +95,21 @@ def _admitted_release_bundle(root: Path | None = None) -> AdmittedMechanicsBundl
         return bundle
 
 
-# Default admitted-bundle provider; tests inject the synthetic complete release
-# by monkeypatching this module attribute, never by relaxing admission.
-_BUNDLE_PROVIDER: Callable[[], AdmittedMechanicsBundle] = _admitted_release_bundle
+# Default admitted-bundle provider: the admission owner's public entry. Tests
+# inject the synthetic complete release by monkeypatching this module attribute,
+# never by relaxing admission.
+_BUNDLE_PROVIDER: Callable[[], AdmittedMechanicsBundle] = load_active_mechanics_bundle
+
+
+def _provided_bundle(provider: Callable[[], AdmittedMechanicsBundle]) -> AdmittedMechanicsBundle:
+    """Return ``provider``'s bundle; the admission owner's entry is served by
+    ``_admitted_release_bundle``, once per process per ``release_id``
+    (HDE-CRD-0004 S03). Any other provider is called as it is, and nothing it
+    returns is held."""
+
+    if provider is load_active_mechanics_bundle:
+        return _admitted_release_bundle()
+    return provider()
 
 _SCHEMA_VALIDATORS: dict[str, Any] = {}
 
@@ -105,15 +117,15 @@ _SCHEMA_VALIDATORS: dict[str, Any] = {}
 def admitted_bundle() -> AdmittedMechanicsBundle:
     """Return the admitted mechanics bundle from the active provider seam.
 
-    The default provider admits the installed release through the admission
-    owner, as ``engine.config.registry_loader.load_active_mechanics_bundle``
-    does, once per process per ``release_id`` (HDE-CRD-0004 S03); its refusal
-    propagates unchanged.  Gate-level admission probes read this seam so a test
+    The default provider is the admission owner's public entry
+    ``engine.config.registry_loader.load_active_mechanics_bundle``, served once
+    per process per ``release_id`` (HDE-CRD-0004 S03); its refusal propagates
+    unchanged.  Gate-level admission probes read this seam so a test
     that injects the synthetic complete release observes one admission state for
     evaluation and probing alike.  Nothing here relaxes admission.
     """
 
-    return _BUNDLE_PROVIDER()
+    return _provided_bundle(_BUNDLE_PROVIDER)
 
 
 @dataclass(frozen=True)
@@ -359,7 +371,7 @@ def evaluate_pair(
         return ineligible_self_carrier()
     lo, hi = orient(a, b)
     provider = _BUNDLE_PROVIDER if bundle_provider is None else bundle_provider
-    bundle = provider()
+    bundle = _provided_bundle(provider)
     if type(bundle) is not AdmittedMechanicsBundle:
         raise CompatBoundaryError("admission_config", detail="provider")
     config_id = bundle.mechanics["config_id"]
