@@ -1,0 +1,15 @@
+2026-12-03T22:41:59Z
+a_config_unchanged_exit=0
+.                                                                        [100%]
+1 passed in 14.22s
+b_real_trees_exit=0
+admission 2.0.1 52 c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 m10-relevance-centers-type-v2.0.0 5d15061df05b7079da43e97efd3a07e7ec3f9603
+admission_exit=0
+binds_v2 True binds_v1 False
+c_recompute_exit=0
+c_cutter_check_exit=0
+c_check_release_identity_exit=0
+.......................                                                  [100%]
+23 passed in 2.61s
+c_contract_exit=0
+0

@@ -1,0 +1,16 @@
+2026-12-03T22:41:58Z
+c7f0b368f4763f3dcb6252838cd239c53cf87ad3
+false
+0
+origin_ok=yes
+cf960ec742527274a3890e474ccbb3915a34186b	refs/heads/main
+c7f0b368f4763f3dcb6252838cd239c53cf87ad3	refs/heads/release/hde-crd-0004-2.0.1
+d34a05e93a6d51f60de5a10df1772f8272459339
+d34a05e93a6d51f60de5a10df1772f8272459339
+diff_attested_frozen_exit=0
+build_commit_is_ancestor_exit=0
+members_equal_exit=0
+prior_is_ancestor_exit=0
+c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70  catalog/manifest.json
+be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0  -
+pytest 8.4.2

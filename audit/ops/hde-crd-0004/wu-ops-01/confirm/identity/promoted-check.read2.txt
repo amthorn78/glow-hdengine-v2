@@ -1,0 +1,16 @@
+read: 2
+at_utc: 2026-12-03T23:46:08Z
+mode: EXECUTION
+request: GET /internal/version; headers sent: Accept: application/json; no credential header
+status: 200
+transport_error: <none>
+header.Content-Type: application/json; charset=utf-8
+header.Cache-Control: no-store
+header.Content-Length: 380
+header.ETag: <absent>
+body_sha256: 7dbedb143797d2a08856783418c08182919a7a82e42d446ababbae4c0477b735
+served_release_id: c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+expected_release_id: c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+served_build_commit: 5d15061df05b7079da43e97efd3a07e7ec3f9603
+expected_build_commit: 5d15061df05b7079da43e97efd3a07e7ec3f9603
+classification: MATCH
