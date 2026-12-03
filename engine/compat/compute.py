@@ -1,5 +1,6 @@
 from __future__ import annotations
 import hashlib
+import threading
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,7 +21,13 @@ from engine.config.magic10_v2_loader import (
     MAGIC10_V2_INTRINSIC_CACHE_PREFIX,
     MAGIC10_V2_RESULT_SCHEMA,
 )
-from engine.config.registry_loader import AdmittedMechanicsBundle, SchemaValidationError, load_active_mechanics_bundle
+from engine.config.registry_loader import (
+    AdmittedMechanicsBundle,
+    SchemaValidationError,
+    _admission_execution_provenance,
+    _load_active_mechanics_bundle_from_root,
+    load_active_mechanics_bundle,
+)
 from engine.core.core import _chart_fingerprint, _digest, _validate_member, compute_core
 from engine.magic10_v2 import compat as magic10_v2_compat
 from engine.magic10_v2.calculation import CategoryResult, Magic10V2Result, assign_band
@@ -46,9 +53,63 @@ INTRINSIC_CACHE_PREFIX = MAGIC10_V2_INTRINSIC_CACHE_PREFIX
 INELIGIBLE_SELF = "ineligible_self"
 ELIGIBLE = "eligible"
 
-# Default admitted-bundle provider; tests inject the synthetic complete release
-# by monkeypatching this module attribute, never by relaxing admission.
+_MANIFEST_PATH = "catalog/manifest.json"
+# HDE-CRD-0004 S03: the one admitted bundle this process holds, with the
+# ``release_id`` it was admitted under. An immutable pair, replaced only whole.
+_ADMITTED_RELEASE: tuple[str, AdmittedMechanicsBundle] | None = None
+_ADMISSION_LOCK = threading.Lock()
+
+
+def _admitted_release_bundle(root: Path | None = None) -> AdmittedMechanicsBundle:
+    """Admit the release at ``root`` once per process per ``release_id``.
+
+    ``root`` defaults to admission's own verified execution root, the root
+    ``load_active_mechanics_bundle`` admits. The release identity is the SHA-256
+    of that root's manifest bytes, as admission computes it, so a new manifest
+    admits again. Admission runs unchanged and in full; a refusal propagates and
+    is never held. Concurrent first calls admit once: the lock serialises
+    admission, and a bundle is held only after admission returns it complete and
+    under the identity read. An unreadable manifest is left to admission's own
+    refusal. Stated limit: member bytes changed on disk after this process
+    admitted a release are not re-read until a new ``release_id`` or a restart.
+    """
+
+    global _ADMITTED_RELEASE
+    if root is None:
+        root, _ = _admission_execution_provenance()
+    root = Path(root)
+    try:
+        release_id = hashlib.sha256((root / _MANIFEST_PATH).read_bytes()).hexdigest()
+    except OSError:
+        return _load_active_mechanics_bundle_from_root(root)
+    held = _ADMITTED_RELEASE
+    if held is not None and held[0] == release_id:
+        return held[1]
+    with _ADMISSION_LOCK:
+        held = _ADMITTED_RELEASE
+        if held is not None and held[0] == release_id:
+            return held[1]
+        bundle = _load_active_mechanics_bundle_from_root(root)
+        if bundle.release_id == release_id:
+            _ADMITTED_RELEASE = (release_id, bundle)
+        return bundle
+
+
+# Default admitted-bundle provider: the admission owner's public entry. Tests
+# inject the synthetic complete release by monkeypatching this module attribute,
+# never by relaxing admission.
 _BUNDLE_PROVIDER: Callable[[], AdmittedMechanicsBundle] = load_active_mechanics_bundle
+
+
+def _provided_bundle(provider: Callable[[], AdmittedMechanicsBundle]) -> AdmittedMechanicsBundle:
+    """Return ``provider``'s bundle; the admission owner's entry is served by
+    ``_admitted_release_bundle``, once per process per ``release_id``
+    (HDE-CRD-0004 S03). Any other provider is called as it is, and nothing it
+    returns is held."""
+
+    if provider is load_active_mechanics_bundle:
+        return _admitted_release_bundle()
+    return provider()
 
 _SCHEMA_VALIDATORS: dict[str, Any] = {}
 
@@ -57,13 +118,14 @@ def admitted_bundle() -> AdmittedMechanicsBundle:
     """Return the admitted mechanics bundle from the active provider seam.
 
     The default provider is the admission owner's public entry
-    ``engine.config.registry_loader.load_active_mechanics_bundle``; its refusal
-    propagates unchanged.  Gate-level admission probes read this seam so a test
+    ``engine.config.registry_loader.load_active_mechanics_bundle``, served once
+    per process per ``release_id`` (HDE-CRD-0004 S03); its refusal propagates
+    unchanged.  Gate-level admission probes read this seam so a test
     that injects the synthetic complete release observes one admission state for
     evaluation and probing alike.  Nothing here relaxes admission.
     """
 
-    return _BUNDLE_PROVIDER()
+    return _provided_bundle(_BUNDLE_PROVIDER)
 
 
 @dataclass(frozen=True)
@@ -226,8 +288,11 @@ def _result_from_payload(payload: Mapping[str, Any]) -> Magic10V2Result:
 def _compat_value(pure: Magic10V2Result, bundle: AdmittedMechanicsBundle, router: Callable[..., Mapping[str, str]] | None) -> Dict[str, Any]:
     """The dormant layer's ``magic10_compat_result.v2`` value, with its refusals mapped (F-28)."""
 
+    identity = next((row for row in bundle.source_identities if row.path == _COMPAT_RESULT_SCHEMA_PATH), None)
+    if identity is None:
+        raise CompatBoundaryError("result_schema", detail="unbound_schema")
     try:
-        return magic10_v2_compat.compat_result_v2(pure, bundle.magic10_v2, router=router)
+        return magic10_v2_compat.compat_result_v2(pure, bundle.magic10_v2, router=router, schema_identity=identity)
     except SchemaValidationError as exc:
         if exc.code == magic10_v2_compat.NARRATIVE_KEY_INVALID:
             raise CompatBoundaryError("narrative_key", detail=str(exc.details.get("category_id"))) from None
@@ -296,8 +361,8 @@ def evaluate_pair(
     (refusal propagates unchanged); 4. intrinsic cache lookup only through an
     injected seam; 5. pure core (``magic10_result.v2``); 6. the dormant layer's
     ``magic10_compat_result.v2`` value, with router keys in both normalized
-    directions; 7. structural validation against the release-bound schema;
-    8. the canonical result mapping.
+    directions, validated once against the release-bound schema and the
+    release's identity (HDE-CRD-0004 S03); 7. the canonical result mapping.
     A valid self-pair returns the PF01 §4.7 carrier and touches no core, cache,
     router or ``pair_key``.
     """
@@ -306,7 +371,7 @@ def evaluate_pair(
         return ineligible_self_carrier()
     lo, hi = orient(a, b)
     provider = _BUNDLE_PROVIDER if bundle_provider is None else bundle_provider
-    bundle = provider()
+    bundle = _provided_bundle(provider)
     if type(bundle) is not AdmittedMechanicsBundle:
         raise CompatBoundaryError("admission_config", detail="provider")
     config_id = bundle.mechanics["config_id"]
@@ -360,9 +425,7 @@ def evaluate_pair(
                 "result_schema": PURE_RESULT_SCHEMA, "fingerprints": list(fingerprints),
                 "result": deepcopy(pure.as_payload()),
             })
-    value = _compat_value(pure, bundle, route_keys if router is None else router)
-    validate_compat_result(value, bundle, pair_key=pair_key)
-    return value
+    return _compat_value(pure, bundle, route_keys if router is None else router)
 
 
 def harmony_band(result: Mapping[str, Any]) -> str:

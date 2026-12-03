@@ -185,7 +185,10 @@ def assign_band(score: int, maxima: tuple[int, int, int, int]) -> str:
 
 
 def compute_category_components(
-    kernel: KernelResult, signals: tuple[SignalValue, ...], bundle: Magic10V2Bundle
+    kernel: KernelResult,
+    signals: tuple[SignalValue, ...],
+    bundle: Magic10V2Bundle,
+    _checked: _Inputs | None = None,
 ) -> tuple[CategoryComponents, ...]:
     """HDE Math Spec §5.2.11 steps 7 to 9 for every category, in the governed order.
 
@@ -196,7 +199,8 @@ def compute_category_components(
     """
     if type(kernel) is not KernelResult:
         raise SchemaValidationError(INPUT_INVALID, "components require a KernelResult", {"argument": "kernel"})
-    inputs = _check_bundle(bundle)
+    # HDE-CRD-0004 S03: compute_magic10_v2 passes the inputs it checked for this calculation.
+    inputs = _checked if type(_checked) is _Inputs else _check_bundle(bundle)
     if (
         type(signals) is not tuple
         or any(type(signal) is not SignalValue for signal in signals)
@@ -244,10 +248,10 @@ def compute_magic10_v2(mask_a: int, mask_b: int, bundle: Magic10V2Bundle, releas
             "release_id must be a lowercase 64-character hexadecimal digest",
             {"argument": "release_id"},
         )
-    _check_bundle(bundle)
+    inputs = _check_bundle(bundle)
     kernel = compute_kernel(mask_a, mask_b, bundle)  # steps 1 to 5
     signals = compute_signals(kernel, bundle)  # step 6
-    components = compute_category_components(kernel, signals, bundle)  # steps 7 to 9
+    components = compute_category_components(kernel, signals, bundle, inputs)  # steps 7 to 9
     configuration = bundle.configuration
     mask_lo, mask_hi = (mask_a, mask_b) if mask_a <= mask_b else (mask_b, mask_a)
     pair_key = _pair_key(mask_lo, mask_hi, configuration["config_id"], release_id, configuration["result_schema"])

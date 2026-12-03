@@ -603,6 +603,8 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/m10_v2/test_family_surface.py",
         # HDE-EPIC043 WU-PR-09: the switch (HDE-CONJ010.4, HDE-CONJ010.5).
         "tests/m10_v2/test_switch.py",
+        # HDE-CRD-0004 WU-PR-07 (S03): admission once per process, validation once per calculation.
+        "tests/compat/test_compat_admission_once.py",
     ),
     # HDE-EPIC043 WU-PR-09: the sampler fallback removal (HDE-CONJ010.5).
     "engine/sampler/core.py": (
@@ -788,6 +790,8 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/m10_v2/test_family_signals_calculation.py",
         "tests/m10_v2/test_family_identity_and_reader.py",
         "tests/m10_v2/test_family_goldens.py",
+        # HDE-CRD-0004 WU-PR-07 (S03): admission once per process, validation once per calculation.
+        "tests/compat/test_compat_admission_once.py",
     ),
     # HDE-EPIC043 WU-PR-03 (HDE-CONJ010.4): the Magic10 v2 dormant integration layer and its owner tests.
     "engine/magic10_v2/compat.py": (
@@ -800,6 +804,8 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/m10_v2/test_v2_unreachable_from_production.py",
         # HDE-EPIC043 WU-PR-04: the v2 proof family (HDE-DIST008.1).
         "tests/m10_v2/test_family_identity_and_reader.py",
+        # HDE-CRD-0004 WU-PR-07 (S03): admission once per process, validation once per calculation.
+        "tests/compat/test_compat_admission_once.py",
     ),
     # HDE-EPIC043 WU-PR-03 (HDE-CONJ010.5): the removed Type-only scorers and the legacy script that
     # imported one; their absence and the production no-import proof are owned by the no-legacy test.
