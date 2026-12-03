@@ -27,6 +27,7 @@ from engine.compat.compute import (
 from engine.compat.error_tokens import CompatBoundaryError
 from engine.config.registry_loader import SchemaValidationError
 from engine.core.core import _chart_fingerprint
+from engine.magic10_v2 import compat as magic10_v2_compat
 from engine.narratives import state as narrative_state
 from engine.narratives.constants import MISSING_NARRATIVE_KEY
 from engine.narratives.loader import load_pack
@@ -411,6 +412,9 @@ def test_result_schema_bytes_must_be_bound_to_the_admitted_release(monkeypatch, 
     (other_root / "schemas/magic10_compat_result_v2.schema.json").write_bytes(b'{"type":"object"}\n')
     monkeypatch.setattr(compute, "_ROOT", other_root)
     monkeypatch.setattr(compute, "_SCHEMA_VALIDATORS", {})
+    # HDE-CRD-0004 S03: the one result validation per calculation reads the bytes here.
+    monkeypatch.setattr(magic10_v2_compat, "_ROOT", other_root)
+    monkeypatch.setattr(magic10_v2_compat, "_VALIDATORS", {})
     with pytest.raises(CompatBoundaryError) as raised:
         evaluate_pair(_party(UUID_1, [1]), _party(UUID_2, [1]))
     assert raised.value.reason == "result_schema"

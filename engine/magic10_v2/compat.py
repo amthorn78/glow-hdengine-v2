@@ -22,10 +22,12 @@ masks, so (A, B) and (B, A) give the same value and bytes.
 
 Stated limits:
 
-* The compat v2 schema bytes are read from the repository root and cannot be
-  checked against the bundle, which carries no identity for the result schemas;
-  the release manifest binds them from the cut. The schema document stays the
-  guard, and no value is returned unvalidated.
+* The compat v2 schema bytes are read from the repository root. The bundle
+  carries no identity for the result schemas, so the caller passes the
+  release's bound identity as ``schema_identity`` (the switch passes the
+  admitted release's), and bytes that differ from it are refused
+  (HDE-CRD-0004 S03). A caller with no release passes none, and the schema
+  document stays the guard; no value is returned unvalidated.
 * The narrative router reads its pack relative to the working directory, as it
   does for v1.
 * Importing this module reads no file. The first Reader projection imports
@@ -50,7 +52,7 @@ from engine.config.magic10_v2_loader import (
     Magic10V2Bundle,
     magic10_v2_intrinsic_cache_key,
 )
-from engine.config.registry_loader import SchemaValidationError
+from engine.config.registry_loader import SchemaValidationError, SourceIdentity
 from engine.magic10_v2.calculation import Magic10V2Result, compute_magic10_v2
 from engine.narratives.constants import MISSING_NARRATIVE_KEY
 from engine.narratives.router import route_keys
@@ -111,13 +113,19 @@ def intrinsic_cache_key_v2(result: Magic10V2Result) -> str:
 
 
 def compat_result_v2(
-    result: Magic10V2Result, bundle: Magic10V2Bundle, *, router: Router | None = None
+    result: Magic10V2Result,
+    bundle: Magic10V2Bundle,
+    *,
+    router: Router | None = None,
+    schema_identity: SourceIdentity | None = None,
 ) -> dict[str, object]:
     """Return the validated ``magic10_compat_result.v2`` value of one v2 result.
 
     Each category's keys come from the router in the normalized lo→hi
     (``a_to_b``) and hi→lo (``b_to_a``) directions, which must agree on
     ``shared_key``. Scores, bands and signals are copied from the result.
+    ``schema_identity``, when given, binds the schema bytes to the release
+    (``validate_compat_result_v2``).
     """
     _require(result, Magic10V2Result, "result")
     _require(bundle, Magic10V2Bundle, "bundle")
@@ -149,21 +157,34 @@ def compat_result_v2(
         "signals": [{"signal_id": signal.signal_id, "q": signal.q} for signal in result.signals],
         "categories": rows,
     }
-    validate_compat_result_v2(value, bundle, release_id=result.release_id, pair_key=result.pair_key)
+    validate_compat_result_v2(
+        value, bundle, release_id=result.release_id, pair_key=result.pair_key, schema_identity=schema_identity
+    )
     return value
 
 
-def validate_compat_result_v2(value: object, bundle: Magic10V2Bundle, *, release_id: str, pair_key: str) -> None:
+def validate_compat_result_v2(
+    value: object,
+    bundle: Magic10V2Bundle,
+    *,
+    release_id: str,
+    pair_key: str,
+    schema_identity: SourceIdentity | None = None,
+) -> None:
     """Validate a compat v2 value against the schema document and the bundle's identity.
 
-    Checks, in order: the schema (strict integers: a ``bool`` is not an
-    integer), then ``release_id``, ``config_id``, ``pair_key``, the category
-    order and the signal order. A failure is ``M10V2_COMPAT_RESULT_INVALID``
-    with ``details["check"]`` naming the check.
+    Checks, in order: with ``schema_identity``, that the schema bytes are the
+    release's bound bytes (``schema_bytes``); the schema (strict integers: a
+    ``bool`` is not an integer), then ``release_id``, ``config_id``,
+    ``pair_key``, the category order and the signal order. A failure is
+    ``M10V2_COMPAT_RESULT_INVALID`` with ``details["check"]`` naming the check.
     """
     _require(bundle, Magic10V2Bundle, "bundle")
+    if schema_identity is not None:
+        _require(schema_identity, SourceIdentity, "schema_identity")
+    validator = _validator(schema_identity)
     try:
-        _validator().validate(value)
+        validator.validate(value)
     except jsonschema.ValidationError:
         raise _invalid("schema") from None
     registry = bundle.registry
@@ -209,9 +230,11 @@ def reader_projection_v2(result: Magic10V2Result, reader_version: str) -> tuple[
         ) from None
 
 
-def _validator():
+def _validator(schema_identity: SourceIdentity | None = None):
     raw = _ROOT.joinpath(COMPAT_RESULT_SCHEMA_PATH).read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
+    if schema_identity is not None and (digest != schema_identity.sha256 or len(raw) != schema_identity.size):
+        raise _invalid("schema_bytes")
     cached = _VALIDATORS.get(digest)
     if cached is None:
         schema = json.loads(raw.decode("utf-8"))
