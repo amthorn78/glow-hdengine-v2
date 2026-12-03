@@ -3,11 +3,11 @@ epic_id: HDE-EPIC043
 task_id: HDE-FERM009
 requirement_id: R-17
 work_unit_id: WU-PR-14
-run.time_utc: 2026-12-01T06:12:18Z
-run.actor: HDE-CRD-0004 WU-PR-02 PR-30 session (Claude Code)
+run.time_utc: 2026-12-03T09:18:42Z
+run.actor: HDE-CRD-0004 WU-PR-08 PR-30 session (Claude Code)
 run.python: 3.12.3
-input.catalog/manifest.json.sha256: be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
-input.catalog/manifest.json.size_bytes: 6803
+input.catalog/manifest.json.sha256: c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+input.catalog/manifest.json.size_bytes: 6945
 input.tools/score_distribution/score_distribution.py.sha256: 479d516be4cdb885674644c425ee52e0451b93965619eb23e48e463aee473ec0
 input.tools/score_distribution/score_distribution.py.size_bytes: 35222
 input.tools/score_distribution/observation_population_v1.json.sha256: e7d206a2c5a280992f2da1716236c961bf063b9649037605b8c9c4b55e004a85
@@ -16,7 +16,7 @@ input.tools/score_distribution/reference_corpus_v1.json.sha256: 740d1a3acc255783
 input.tools/score_distribution/reference_corpus_v1.json.size_bytes: 443169
 input.tools/score_distribution/generate_observation_population.py.sha256: 138b77d07e73687394021e4248dcc69f24ec00c63eaa2440ea9f2ac584a4f40d
 input.tools/score_distribution/generate_observation_population.py.size_bytes: 11037
-input.tests/tools/test_score_distribution.py.sha256: 672aaa20ead6addf9968cde4b30184d98153ff828866c541cb504102c92f671a
+input.tests/tools/test_score_distribution.py.sha256: b98342265110c6e0c8f0b462ff7dc17041e5e2f636946d49e7797db88acae011
 input.tests/tools/test_score_distribution.py.size_bytes: 44218
 input.engine/runtime/determinism_env.py.sha256: bae6745173e3c2ca49f874e8a123a6716fca88200b7c03b257d84de19ba780d0
 input.engine/runtime/determinism_env.py.size_bytes: 4904
@@ -31,7 +31,7 @@ input.tests/conftest.py.size_bytes: 201
 input.tools/evidence/generate_hde_epic043_ferm009_observation_report.py.sha256: 4112ddada493702dc9d5e8769362719809045c1a0687cb29175cf84cbff95cd4
 input.tools/evidence/generate_hde_epic043_ferm009_observation_report.py.size_bytes: 25395
 tested_inputs.count: 12
-tested_inputs.sha256: ddf4e3b636a63329b4d9afbca590f75fce98ba2a160b13f5f8390dd4cd29d795
+tested_inputs.sha256: f3d5db6cb0932e0f4868bbd0731752685a0611abccac0c01584d8a6d524a4452
 tested_state: the inputs above; this record carries no git state, and the PR result maps tested_inputs.sha256 to the tested head
 command: python tools/score_distribution/score_distribution.py observation
 command.working_directory: the repository root
@@ -39,14 +39,14 @@ command.environment: {"LC_ALL":"C","LANG":"C","TZ":"UTC","SAFE_MODE":"1","ALLOW_
 command.environment_passed: PATH, HOME, APP_ENV when set, by name only, with no value recorded
 command.environment_excluded: every other variable, including database URLs, tokens, proxies and PYTHONPATH
 command.exit_code: 0
-command.stdout_sha256: ec7823df817c881bd1a09734c7d46b6c1590539c1ea69a4e1faaca1941214b56
+command.stdout_sha256: 6e98d8b84256448e9a7ebfc5309edf2957e3660d59538cf4fa253f7b4a10058c
 command.stdout_size_bytes: 8659
 command.stderr_size_bytes: 0
 command.interpreter: run.python
-release.release_id: be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
-release.version: 2.0.0
+release.release_id: c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+release.version: 2.0.1
 release.config_id: m10-relevance-centers-type-v2.0.0
-release.manifest_sha256: be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
+release.manifest_sha256: c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
 invariant.report_shape: true
 invariant.release_id_equals_manifest_sha256: true
 invariant.population_path_pinned: true

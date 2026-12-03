@@ -3,11 +3,11 @@ epic_id: HDE-EPIC043
 task_id: HDE-DIST008
 subtask_ids: HDE-DIST008.1
 work_unit_id: WU-PR-13
-run.time_utc: 2026-12-02T05:37:00Z
-run.actor: HDE-CRD-0004 WU-PR-05 PR-30 session (Claude Code)
+run.time_utc: 2026-12-03T09:18:22Z
+run.actor: HDE-CRD-0004 WU-PR-08 PR-30 session (Claude Code)
 run.python: 3.12.3
-input.catalog/manifest.json.sha256: be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
-input.catalog/manifest.json.size_bytes: 6803
+input.catalog/manifest.json.sha256: c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+input.catalog/manifest.json.size_bytes: 6945
 input.pytest.ini.sha256: b8ead10232e630746acca0e8b802e4c8f23da840ab90d5b14185c766850bd2e6
 input.pytest.ini.size_bytes: 3973
 input.tests/conftest.py.sha256: 6786a96b69546b38f8978af7c946da28976874c848f0c7abd41e260239ec13b7
@@ -64,8 +64,8 @@ input.tests/m10_v2/test_v2_unreachable_from_production.py.sha256: dc65be54114a9a
 input.tests/m10_v2/test_v2_unreachable_from_production.py.size_bytes: 3581
 input.tests/config/test_config_artifacts.py.sha256: 5801d62f13e911a1f22247ff7434e3c55fd914a944c2b5ccf21c1447f5a575a1
 input.tests/config/test_config_artifacts.py.size_bytes: 100968
-input.tests/config/helpers.py.sha256: 32a2ad122a09211b8f14eeafb0b3e9e5a6fef30e33f103da7a35d32e0e1c1307
-input.tests/config/helpers.py.size_bytes: 10788
+input.tests/config/helpers.py.sha256: 9cea5190df5116339de6ce8184a58108dccccd8a0e489b667c7f0b7d6034a2dc
+input.tests/config/helpers.py.size_bytes: 11486
 input.tests/support/pr04_fixtures.py.sha256: c60fb6fc5ddea9b50b093275e31b8a6abbef33c59f1ffc86a6c344e07f65f8e6
 input.tests/support/pr04_fixtures.py.size_bytes: 4972
 input.tests/fixtures/magic10_v2/magic10_mechanics_v2.fixture.json.sha256: 8aaaa0c37d545fc267eb3816967b33547562b3f19c804fe963dabb2429c44d41
@@ -85,11 +85,11 @@ input.tools/evidence/update_evidence_index.py.size_bytes: 290758
 input.tools/evidence/generate_hde_epic043_v2_proof_family_record.py.sha256: 42289a9c8519a8c008817cc8964184a4d2771f57ea45d8a2d307a3f0682d79b7
 input.tools/evidence/generate_hde_epic043_v2_proof_family_record.py.size_bytes: 32195
 tested_inputs.count: 39
-tested_inputs.sha256: 3f9dd976fb445964aa74b69f4d02ee7f87ea524759712b7ea92a0a8ce4afde99
+tested_inputs.sha256: 816583e25594649b115e75668baf02c7564537fa6804ebfd6c60aec770cfa321
 tested_state: the inputs above; this record carries no git state, and the PR result maps tested_inputs.sha256 to the attested head
-release.release_id: be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
+release.release_id: c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
 release.manifest_sha256_equals_release_id: true
-release.version: 2.0.0
+release.version: 2.0.1
 release.member_count: 52
 release.config_id: m10-relevance-centers-type-v2.0.0
 release.result_schema: magic10_result.v2
@@ -183,7 +183,7 @@ item.F-05.result: PASS
 item.F-06.text: Band assignment from each category's own inclusive maxima at every edge
 item.F-06.basis: active release
 item.F-06.due: WU-PR-13
-item.F-06.ran_against: the admitted root: release_id be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0, config_id m10-relevance-centers-type-v2.0.0
+item.F-06.ran_against: the admitted root: release_id c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70, config_id m10-relevance-centers-type-v2.0.0
 item.F-06.passing.1: tests/m10_v2/test_family_signals_calculation.py::test_f06_band_at_every_edge_against_the_cut_maxima cases=1 passed=1
 item.F-06.passing.2: tests/m10_v2/test_family_signals_calculation.py::test_f06_band_at_every_edge_of_every_category cases=1 passed=1
 item.F-06.passing.3: tests/m10_v2/test_calculation_bands.py::test_band_at_every_edge_of_each_category cases=10 passed=10
@@ -205,7 +205,7 @@ item.F-07.result: PASS
 item.F-08.text: pair_key under the v2 config_id, the magic10:v2: cache key, the v2 release, result and compat schema closure, q 0..1000
 item.F-08.basis: active release
 item.F-08.due: WU-PR-13
-item.F-08.ran_against: the admitted root: release_id be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0, config_id m10-relevance-centers-type-v2.0.0
+item.F-08.ran_against: the admitted root: release_id c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70, config_id m10-relevance-centers-type-v2.0.0
 item.F-08.passing.1: tests/m10_v2/test_family_identity_and_reader.py::test_f08_identity_cache_key_and_schema_closure_on_the_admitted_release cases=1 passed=1
 item.F-08.passing.2: tests/m10_v2/test_family_identity_and_reader.py::test_f08_identity_cache_key_and_schema_closure cases=1 passed=1
 item.F-08.passing.3: tests/m10_v2/test_calculation_result.py::test_pair_key_is_the_v2_identity cases=1 passed=1
@@ -228,7 +228,7 @@ item.F-09.result: PASS
 item.F-10.text: The v2 goldens M10-G001 to M10-G008 in both pair orders at the cut maxima; M10-G001 is 0 in every category, Cool
 item.F-10.basis: active release
 item.F-10.due: WU-PR-10
-item.F-10.ran_against: the admitted root: release_id be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0, config_id m10-relevance-centers-type-v2.0.0
+item.F-10.ran_against: the admitted root: release_id c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70, config_id m10-relevance-centers-type-v2.0.0
 item.F-10.passing.1: tests/m10_v2/test_family_goldens.py::test_goldens_document_holds_m10_g001_to_m10_g008 cases=1 passed=1
 item.F-10.passing.2: tests/m10_v2/test_family_goldens.py::test_m10_g001_in_both_pair_orders cases=1 passed=1
 item.F-10.passing.3: tests/m10_v2/test_family_goldens.py::test_m10_g002_and_m10_g004_in_both_pair_orders cases=1 passed=1
@@ -335,28 +335,28 @@ item.F-21.result: PASS
 item.F-21b.text: Manifest and release-binding rejection, release-binding part (admission)
 item.F-21b.basis: active release
 item.F-21b.due: WU-PR-10
-item.F-21b.ran_against: the admitted root: release_id be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0, config_id m10-relevance-centers-type-v2.0.0
+item.F-21b.ran_against: the admitted root: release_id c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70, config_id m10-relevance-centers-type-v2.0.0
 item.F-21b.passing.1: tests/m10_v2/test_family_surface.py::test_f21b_release_binding_rejection cases=1 passed=1
 item.F-21b.mutation.1: tests/m10_v2/test_family_surface.py::test_f21b_mutation_unbound_member_admitted_is_refused cases=1 refused=1
 item.F-21b.result: PASS
 item.F-22.text: Valid identical self-pair short-circuit: no core, narrative, cache or pair_key
 item.F-22.basis: active release
 item.F-22.due: WU-PR-09
-item.F-22.ran_against: the admitted root: release_id be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0, config_id m10-relevance-centers-type-v2.0.0
+item.F-22.ran_against: the admitted root: release_id c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70, config_id m10-relevance-centers-type-v2.0.0
 item.F-22.passing.1: tests/m10_v2/test_family_surface.py::test_f22_self_pair_short_circuit cases=1 passed=1
 item.F-22.mutation.1: tests/m10_v2/test_family_surface.py::test_f22_mutation_self_pair_evaluated_is_refused cases=1 refused=1
 item.F-22.result: PASS
 item.F-23.text: Same canonical identity with unequal normalized projections rejected as ERR_READER_INVALID_CHART
 item.F-23.basis: active release
 item.F-23.due: WU-PR-09
-item.F-23.ran_against: the admitted root: release_id be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0, config_id m10-relevance-centers-type-v2.0.0
+item.F-23.ran_against: the admitted root: release_id c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70, config_id m10-relevance-centers-type-v2.0.0
 item.F-23.passing.1: tests/m10_v2/test_family_surface.py::test_f23_same_identity_unequal_projection_is_refused cases=1 passed=1
 item.F-23.mutation.1: tests/m10_v2/test_family_surface.py::test_f23_mutation_inconsistent_self_treated_as_self_is_refused cases=1 refused=1
 item.F-23.result: PASS
 item.F-24.text: Distinct-person equal-mask intrinsic identity: equal fingerprints and one identity-free pair_key
 item.F-24.basis: active release and fixture bundle
 item.F-24.due: WU-PR-09
-item.F-24.ran_against: the admitted root: release_id be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0, config_id m10-relevance-centers-type-v2.0.0; and the labelled fixture bundle: config_id m10-relevance-centers-type-v2.0.0, a synthetic release_id, the fixture maxima
+item.F-24.ran_against: the admitted root: release_id c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70, config_id m10-relevance-centers-type-v2.0.0; and the labelled fixture bundle: config_id m10-relevance-centers-type-v2.0.0, a synthetic release_id, the fixture maxima
 item.F-24.passing.1: tests/m10_v2/test_family_surface.py::test_f24_equal_masks_of_distinct_people_share_one_identity_free_pair_key cases=1 passed=1
 item.F-24.passing.2: tests/m10_v2/test_family_identity_and_reader.py::test_f24_equal_masks_give_one_identity_free_v2_pair_key cases=1 passed=1
 item.F-24.mutation.1: tests/m10_v2/test_family_surface.py::test_f24_mutation_identity_in_the_pair_preimage_is_refused cases=1 refused=1
@@ -365,28 +365,28 @@ item.F-24.result: PASS
 item.F-25.text: Equal-mask personal-key orientation by ASCII canonical UUID tie-break, with AB/BA byte identity
 item.F-25.basis: active release
 item.F-25.due: WU-PR-09
-item.F-25.ran_against: the admitted root: release_id be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0, config_id m10-relevance-centers-type-v2.0.0
+item.F-25.ran_against: the admitted root: release_id c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70, config_id m10-relevance-centers-type-v2.0.0
 item.F-25.passing.1: tests/m10_v2/test_family_surface.py::test_f25_equal_mask_orientation_by_uuid_tie_break cases=1 passed=1
 item.F-25.mutation.1: tests/m10_v2/test_family_surface.py::test_f25_mutation_request_order_kept_on_a_tie_is_refused cases=1 refused=1
 item.F-25.result: PASS
 item.F-26.text: Independent public Reader idempotence; a self-pair and an equal-mask pair never share bytes or idempotence_hash
 item.F-26.basis: active release
 item.F-26.due: WU-PR-09
-item.F-26.ran_against: the admitted root: release_id be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0, config_id m10-relevance-centers-type-v2.0.0
+item.F-26.ran_against: the admitted root: release_id c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70, config_id m10-relevance-centers-type-v2.0.0
 item.F-26.passing.1: tests/m10_v2/test_family_surface.py::test_f26_self_pair_and_equal_mask_pair_never_share_public_bytes cases=1 passed=1
 item.F-26.mutation.1: tests/m10_v2/test_family_surface.py::test_f26_mutation_eligibility_outside_the_preimage_is_refused cases=1 refused=1
 item.F-26.result: PASS
 item.F-27.text: CLI, internal HTTP, compat and Reader-projection parity
 item.F-27.basis: active release
 item.F-27.due: WU-PR-09
-item.F-27.ran_against: the admitted root: release_id be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0, config_id m10-relevance-centers-type-v2.0.0
+item.F-27.ran_against: the admitted root: release_id c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70, config_id m10-relevance-centers-type-v2.0.0
 item.F-27.passing.1: tests/m10_v2/test_family_surface.py::test_f27_cli_internal_http_compat_and_reader_parity cases=1 passed=1
 item.F-27.mutation.1: tests/m10_v2/test_family_surface.py::test_f27_mutation_one_surface_diverges_is_refused cases=1 refused=1
 item.F-27.result: PASS
 item.F-28.text: Exact PF05 error token and HTTP mapping for every fail-closed condition
 item.F-28.basis: active release
 item.F-28.due: WU-PR-09
-item.F-28.ran_against: the admitted root: release_id be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0, config_id m10-relevance-centers-type-v2.0.0
+item.F-28.ran_against: the admitted root: release_id c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70, config_id m10-relevance-centers-type-v2.0.0
 item.F-28.passing.1: tests/m10_v2/test_family_surface.py::test_f28_token_and_status_mapping_agree cases=1 passed=1
 item.F-28.passing.2: tests/m10_v2/test_family_surface.py::test_f28_surfaces_emit_the_mapped_token_and_status cases=1 passed=1
 item.F-28.mutation.1: tests/m10_v2/test_family_surface.py::test_f28_mutation_reader_status_out_of_mapping_is_refused cases=1 refused=1
@@ -394,7 +394,7 @@ item.F-28.mutation.2: tests/m10_v2/test_family_surface.py::test_f28_mutation_htt
 item.F-28.result: PASS
 goldens.collection: tests/fixtures/magic10/v2/goldens.json
 goldens.collection_sha256: 1f0a529eca6e678774955518f7d73e6e2765203f18f5b993334c9dda9dfac792
-goldens.candidate_release_id: be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
+goldens.candidate_release_id: c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
 goldens.config_id: m10-relevance-centers-type-v2.0.0
 goldens.orders: both pair orders, at the cut maxima, through tools/config/artifacts.py compare_goldens
 goldens.case.M10-G001: match
