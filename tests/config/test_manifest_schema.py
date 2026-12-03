@@ -12,7 +12,9 @@ from engine.config.registry_loader import (
     _parse_manifest,
     load_manifest,
 )
-from tests.config.helpers import write_canonical
+from tests.config.helpers import SYNTHETIC_BUILD_COMMIT, SYNTHETIC_EMITTER_SHA256, write_canonical
+
+_IDENTITY = {"build_commit": SYNTHETIC_BUILD_COMMIT, "emitter_sha256": SYNTHETIC_EMITTER_SHA256}
 
 
 def _write_manifest(tmp_path: Path, payload: dict) -> Path:
@@ -27,7 +29,7 @@ def test_manifest_requires_closed_keys_and_root(tmp_path: Path) -> None:
     payload = {
         "root": "catalog/",
         "version": "1.0.0",
-        "built_at_utc": "2025-01-01T00:00:00Z",
+        "built_at_utc": "2025-01-01T00:00:00Z", **_IDENTITY,
         "files": [],
     }
     root = _write_manifest(tmp_path, payload)
@@ -48,7 +50,7 @@ def test_manifest_requires_sorted_deduped_files(tmp_path: Path) -> None:
     payload = {
         "root": "catalog/",
         "version": "1.0.0",
-        "built_at_utc": "2025-01-01T00:00:00Z",
+        "built_at_utc": "2025-01-01T00:00:00Z", **_IDENTITY,
         "files": [
             {"path": "b.json", "sha256": "0" * 64, "size": 1},
             {"path": "a.json", "sha256": "0" * 64, "size": 1},
@@ -69,7 +71,7 @@ def test_manifest_forbids_self_listing(tmp_path: Path) -> None:
     payload = {
         "root": "catalog/",
         "version": "1.0.0",
-        "built_at_utc": "2025-01-01T00:00:00Z",
+        "built_at_utc": "2025-01-01T00:00:00Z", **_IDENTITY,
         "files": [{"path": "catalog/manifest.json", "sha256": "0" * 64, "size": 1}],
     }
     root = _write_manifest(tmp_path, payload)
@@ -79,7 +81,7 @@ def test_manifest_forbids_self_listing(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("size", [True, False, 1.0, "1", -1])
 def test_manifest_size_has_exact_integer_domain(tmp_path: Path, size: object) -> None:
-    payload = {"root": "catalog/", "version": "1.0.0", "built_at_utc": "2025-01-01T00:00:00Z",
+    payload = {"root": "catalog/", "version": "1.0.0", "built_at_utc": "2025-01-01T00:00:00Z", **_IDENTITY,
                "files": [{"path": "a.json", "sha256": "0" * 64, "size": size}]}
     with pytest.raises(SchemaValidationError, match="size"):
         load_manifest(_write_manifest(tmp_path, payload))
@@ -87,7 +89,7 @@ def test_manifest_size_has_exact_integer_domain(tmp_path: Path, size: object) ->
 
 @pytest.mark.parametrize("path", ["../a.json", "/a.json", "a/../b.json", "a//b.json", "a\\b.json"])
 def test_manifest_structure_refuses_unsafe_lexical_paths(tmp_path: Path, path: str) -> None:
-    payload = {"root": "catalog/", "version": "1.0.0", "built_at_utc": "2025-01-01T00:00:00Z",
+    payload = {"root": "catalog/", "version": "1.0.0", "built_at_utc": "2025-01-01T00:00:00Z", **_IDENTITY,
                "files": [{"path": path, "sha256": "0" * 64, "size": 1}]}
     with pytest.raises(SchemaValidationError) as error:
         load_manifest(_write_manifest(tmp_path, payload))
@@ -96,7 +98,7 @@ def test_manifest_structure_refuses_unsafe_lexical_paths(tmp_path: Path, path: s
 
 @pytest.mark.parametrize("version", [None, "", 1, True, []])
 def test_generic_manifest_version_is_a_nonempty_string(tmp_path: Path, version: object) -> None:
-    payload = {"root": "catalog/", "version": version, "built_at_utc": "2025-01-01T00:00:00Z", "files": []}
+    payload = {"root": "catalog/", "version": version, "built_at_utc": "2025-01-01T00:00:00Z", **_IDENTITY, "files": []}
     with pytest.raises(SchemaValidationError) as caught:
         load_manifest(_write_manifest(tmp_path, payload))
     assert caught.value.code == "INVALID_MANIFEST_VERSION"
@@ -107,7 +109,7 @@ def test_generic_manifest_version_is_a_nonempty_string(tmp_path: Path, version: 
     ["", "2025-01-01", "2025-01-01T00:00:00+00:00", "2025-02-29T00:00:00Z", 1],
 )
 def test_manifest_timestamp_is_an_exact_valid_utc_value(tmp_path: Path, timestamp: object) -> None:
-    payload = {"root": "catalog/", "version": "1.0.0", "built_at_utc": timestamp, "files": []}
+    payload = {"root": "catalog/", "version": "1.0.0", "built_at_utc": timestamp, **_IDENTITY, "files": []}
     with pytest.raises(SchemaValidationError) as caught:
         load_manifest(_write_manifest(tmp_path, payload))
     assert caught.value.code == "INVALID_MANIFEST_TIMESTAMP"
@@ -118,7 +120,7 @@ def test_manifest_digest_is_exact_lowercase_sha256(tmp_path: Path, sha: object) 
     payload = {
         "root": "catalog/",
         "version": "1.0.0",
-        "built_at_utc": "2025-01-01T00:00:00Z",
+        "built_at_utc": "2025-01-01T00:00:00Z", **_IDENTITY,
         "files": [{"path": "a.json", "sha256": sha, "size": 1}],
     }
     with pytest.raises(SchemaValidationError) as caught:
@@ -130,7 +132,7 @@ def test_manifest_entry_keys_are_closed(tmp_path: Path) -> None:
     payload = {
         "root": "catalog/",
         "version": "1.0.0",
-        "built_at_utc": "2025-01-01T00:00:00Z",
+        "built_at_utc": "2025-01-01T00:00:00Z", **_IDENTITY,
         "files": [{"path": "a.json", "sha256": "0" * 64, "size": 1, "extra": True}],
     }
     with pytest.raises(SchemaValidationError) as caught:
@@ -161,7 +163,7 @@ def _s19_manifest(path: str) -> dict:
     return {
         "root": "catalog/",
         "version": "1.3.0",
-        "built_at_utc": "2026-08-24T18:04:49Z",
+        "built_at_utc": "2026-08-24T18:04:49Z", **_IDENTITY,
         "files": [{"path": path, "sha256": "zz", "size": 0}],
     }
 
@@ -179,3 +181,33 @@ def test_s19_loader_still_names_a_printable_path_in_its_message():
         _parse_manifest(_s19_manifest("catalog/a b.json"))
     assert caught.value.code == "INVALID_MANIFEST"
     assert "catalog/a b.json" in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "code"),
+    [
+        ("build_commit", "9479d28", "INVALID_MANIFEST_BUILD_COMMIT"),
+        ("build_commit", "A" * 40, "INVALID_MANIFEST_BUILD_COMMIT"),
+        ("build_commit", 7, "INVALID_MANIFEST_BUILD_COMMIT"),
+        ("emitter_sha256", "c" * 63, "INVALID_MANIFEST_EMITTER_SHA256"),
+        ("emitter_sha256", "C" * 64, "INVALID_MANIFEST_EMITTER_SHA256"),
+    ],
+)
+def test_manifest_refuses_a_malformed_build_commit_or_emitter_digest(
+    tmp_path: Path, field: str, value: object, code: str
+) -> None:
+    # HDE-CRD-0004 S09 (IF-3): admission accepts the two identity fields only in their exact form.
+    payload = {
+        "root": "catalog/",
+        "version": "1.0.0",
+        "built_at_utc": "2025-01-01T00:00:00Z", **_IDENTITY,
+        "files": [],
+    }
+    with pytest.raises(SchemaValidationError) as refused:
+        load_manifest(_write_manifest(tmp_path, dict(payload, **{field: value})))
+    assert refused.value.code == code
+    for missing in ("build_commit", "emitter_sha256"):
+        partial = {key: item for key, item in payload.items() if key != missing}
+        with pytest.raises(SchemaValidationError) as refused:
+            load_manifest(_write_manifest(tmp_path, partial))
+        assert refused.value.code == "INVALID_MANIFEST_KEYS"

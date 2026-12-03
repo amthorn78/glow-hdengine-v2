@@ -1,5 +1,5 @@
 path: artifacts/proofs/success_304.txt
 size_bytes: 237
-sha256: e516e1dcf7cc5520c425f85a553195bdb0494fc48134ffab3ae8d099190815a1
-mtime_utc: 2026-11-19T18:47:48Z
-produced_at_utc: 2026-11-19T18:47:48Z
+sha256: bc47be67598647e356f048eb0c3be3a9a18c4bca17aefdde7a1852c26192bfaa
+mtime_utc: 2026-12-03T09:08:39Z
+produced_at_utc: 2026-12-03T09:08:39Z

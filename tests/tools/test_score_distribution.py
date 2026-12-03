@@ -141,7 +141,7 @@ def test_frozen_baseline_is_the_records_measured_mix(bundle) -> None:
     assert raw == sercanon(baseline)
     assert baseline["schema"] == tool.BASELINE_SCHEMA
     assert baseline["corpus_sha256"] == tool.REFERENCE_CORPUS_SHA256
-    assert baseline["release"] == {"version": "2.0.0", "config_id": "m10-relevance-centers-type-v2.0.0",
+    assert baseline["release"] == {"version": "2.0.1", "config_id": "m10-relevance-centers-type-v2.0.0",
                                    "release_id": bundle.release_id}
     counts = baseline["band_counts"]
     assert counts["overall"] == RECORD_COUNTS

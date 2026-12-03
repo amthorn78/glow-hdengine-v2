@@ -1,5 +1,5 @@
 path: docs/ENDPOINTS_CATALOG.json
 size_bytes: 5674
-sha256: 96838d412873b1a2dffa82c800562ead00b3b313d485c36bbb09cc8b8ed68a6e
-mtime_utc: 2026-11-19T18:47:48Z
-produced_at_utc: 2026-11-19T18:47:48Z
+sha256: 9767435906e74fc229bab4ab23fc4ffa984e0ff03e2eee5feae462e8f1c53c21
+mtime_utc: 2026-12-03T09:08:39Z
+produced_at_utc: 2026-12-03T09:08:39Z

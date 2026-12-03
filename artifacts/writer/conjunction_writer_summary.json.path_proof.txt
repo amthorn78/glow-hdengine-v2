@@ -1,5 +1,5 @@
 path: artifacts/writer/conjunction_writer_summary.json
 size_bytes: 936
-sha256: 5fa85b1ca559772157d01e00d51ac70dd540daacba4f624ace83ee4911869c7c
+sha256: 80a39f90ec7840a200f779756678f7f1670d5243e7db8a262ebae358bfdf6041
 mtime_utc: 2026-06-26T08:32:24Z
 produced_at_utc: 2026-07-05T15:38:47Z

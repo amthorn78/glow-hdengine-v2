@@ -17,6 +17,21 @@ _CLOSED_RAILS = {
 }
 
 
+# The identity fields a synthetic release manifest records (S09): fixture values of the right form.
+SYNTHETIC_BUILD_COMMIT = "c" * 40
+SYNTHETIC_EMITTER_SHA256 = "e" * 64
+
+
+def release_identity() -> dict[str, str]:
+    """The identity fields the committed release records (S09).
+
+    A synthetic copy of the admitted release records the same values, so a copy of
+    its member bytes has the committed manifest's bytes and ``release_id``.
+    """
+    manifest = json.loads((Path(__file__).resolve().parents[2] / "catalog/manifest.json").read_bytes())
+    return {key: manifest[key] for key in ("build_commit", "emitter_sha256")}
+
+
 def closed_rails_env() -> dict[str, str]:
     env = os.environ.copy()
     env.update(_CLOSED_RAILS)
@@ -99,6 +114,7 @@ def write_synthetic_release_manifest(root: Path) -> Path:
             "version": ADMITTED_RELEASE_VERSION,
             "built_at_utc": ADMITTED_RELEASE_BUILT_AT_UTC,
             "files": entries,
+            **release_identity(),
         },
     )
     return path
@@ -219,6 +235,7 @@ def write_release_manifest(root: Path, roster: tuple[str, ...]) -> Path:
             "version": ADMITTED_RELEASE_VERSION,
             "built_at_utc": ADMITTED_RELEASE_BUILT_AT_UTC,
             "files": entries,
+            **release_identity(),
         },
     )
     return path

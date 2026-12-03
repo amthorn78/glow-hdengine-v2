@@ -1,5 +1,5 @@
 path: artifacts/proofs/success_get.txt
 size_bytes: 310
-sha256: d32a10d97de462e091bc7a0d9f123ca272e8174ba23ad301ff4cefaf43b22b0f
-mtime_utc: 2026-11-19T18:47:48Z
-produced_at_utc: 2026-11-19T18:47:48Z
+sha256: 2b041b56a73af52e6e368fd30e925b6d9eecfdfaca11636c90f05d8632483681
+mtime_utc: 2026-12-03T09:08:39Z
+produced_at_utc: 2026-12-03T09:08:39Z

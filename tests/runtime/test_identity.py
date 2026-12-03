@@ -88,7 +88,7 @@ def test_runtime_manifest_identity_rejects_canonical_contract_mutations():
     with pytest.raises(ValueError, match="release_manifest_contract_invalid"):
         _manifest_release_id_from_bytes(canon.sercanon(payload, sort_keys=True))
 
-    raw = Path("catalog/manifest.json").read_bytes().replace(b'{"built', b'{ "built', 1)
+    raw = Path("catalog/manifest.json").read_bytes().replace(b'{"', b'{ "', 1)
     with pytest.raises(ValueError, match="release_manifest_not_canonical"):
         _manifest_release_id_from_bytes(raw)
 
@@ -145,3 +145,32 @@ def test_reader_injected_emitter_receives_identity_kwargs(tmp_path, monkeypatch)
     # isolated synthetic fixture release.
     assert seen["release_id"] == bundle.release_id
     assert seen["eligible"] is True and seen["harmony_band"] in {"Cool", "Open", "Warm", "Glow"}
+
+
+def test_build_commit_and_emitter_digest_are_the_packaged_manifests_and_malformed_values_refuse():
+    # HDE-CRD-0004 S09 (IF-2): both fields come from the packaged manifest, once at import.
+    raw = Path("catalog/manifest.json").read_bytes()
+    payload = json.loads(raw)
+    admin = identity_admin()
+    assert admin["build_commit"] == payload["build_commit"]
+    assert admin["emitter_sha256"] == payload["emitter_sha256"]
+    assert list(admin) == FIELDS
+    source = Path("engine/runtime/identity.py").read_text(encoding="utf-8")
+    assert "9479d28" not in source
+    assert "c828effe" not in source
+
+    for value in ("9479d28", "A" * 40, "g" * 40, "0" * 41, 7):
+        mutated = dict(payload, build_commit=value)
+        with pytest.raises(ValueError, match="release_manifest_build_commit_invalid"):
+            _manifest_release_id_from_bytes(canon.sercanon(mutated, sort_keys=True))
+    for value in ("c" * 63, "C" * 64, None):
+        mutated = dict(payload, emitter_sha256=value)
+        with pytest.raises(ValueError, match="release_manifest_emitter_sha256_invalid"):
+            _manifest_release_id_from_bytes(canon.sercanon(mutated, sort_keys=True))
+    for field in ("build_commit", "emitter_sha256"):
+        missing = {key: value for key, value in payload.items() if key != field}
+        with pytest.raises(ValueError, match="release_manifest_contract_invalid"):
+            _manifest_release_id_from_bytes(canon.sercanon(missing, sort_keys=True))
+
+    with pytest.raises(ValueError, match="identity_invalid_build_commit"):
+        _initialize_identity_for_tests(dict(admin, build_commit="9479d28"))

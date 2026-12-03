@@ -833,7 +833,9 @@ def _validate_pair_input(target: Target, obj: object) -> None:
 
 def _validate_release_manifest_snapshot(_target: Target, obj: object) -> None:
     payload = _require_exact_keys(
-        obj, {"root", "version", "built_at_utc", "files"}, "release_manifest"
+        obj,
+        {"root", "version", "built_at_utc", "files", "build_commit", "emitter_sha256"},
+        "release_manifest",
     )
     files = payload["files"]
     if not isinstance(files, list) or not files:

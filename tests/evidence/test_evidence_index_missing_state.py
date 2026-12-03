@@ -88,6 +88,17 @@ def _success(result: subprocess.CompletedProcess[str]) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def _commit_copy(repo: Path) -> None:
+    # HDE-CRD-0004 S09 (IF-4): a manifest write records HEAD of a clean
+    # checkout, so the copied tree is committed before the cut.
+    for args in (("init", "-q"), ("add", "-A"), ("commit", "-q", "-m", "copy")):
+        subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+             "-c", "commit.gpgsign=false", *args],
+            cwd=repo, env=ENV, capture_output=True, text=True, check=True,
+        )
+
+
 def _checks(repo: Path) -> None:
     for command, args in (
         ("tools/evidence/update_evidence_index.py", ("--check",)),
@@ -213,6 +224,7 @@ def test_manifest_only_release_cut_stays_outside_the_evidence_graph(
     manifest_before = manifest.read_bytes()
     proof_before = historical_proof.read_bytes()
     skeleton_before = _snapshot(repo)
+    _commit_copy(repo)
 
     _success(
         _run(

@@ -5,9 +5,9 @@ subtask_id: HDE-SEPA007.5
 evidences: HDE-SEPA007.1, HDE-SEPA007.2, HDE-SEPA007.3, HDE-SEPA007.4
 work_unit_id: WU-PR-04
 evidence_class: PR evidence, not QA evidence
-run.tested_commit: 01f3fc86c48b0a190b281d570b75df470a7d2780
-run.time_utc: 2026-11-19T19:17:44Z
-run.actor: HDE-EPIC043 WU-PR-10 dedicated PR session (PR-30), https://claude.ai/code/session_01Q789u1oYmXwHCSyizQkKg3
+run.tested_commit: b83b3502a8d4c33744ba651a3fed62f2f7e916a0
+run.time_utc: 2026-12-03T09:14:46Z
+run.actor: HDE-CRD-0004 WU-PR-08 PR-30 session (Claude Code)
 run.python: 3.12.3
 config.env: ALLOW_NETWORK=0 LANG=C LC_ALL=C SAFE_MODE=1 TZ=UTC
 config.jsonschema: 4.23.0
@@ -37,10 +37,10 @@ tested_input.3: catalog/gates_v1.json 2bbf28bb031859e3e20c1a932c57d54e4eae431375
 tested_input.4: catalog/magic10.json ef4ec8dd591294f15ca870f038678116b7932782023301fd8885b1a870b07e64
 tested_input.5: catalog/magic10_caps.json cfeab8efc1715b39cb8085999978ab3707bb9e5aad50fc01c5da70bf98a17dd9
 tested_input.6: catalog/magic10_seeds.json 3b8342c367b38ef7177559f8a30fdb2f26633db0cb39bd48fdd4d6f84d28a700
-tested_input.7: catalog/manifest.json be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
+tested_input.7: catalog/manifest.json c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
 tested_input.8: catalog/type_pairing_v1.json 033b39181dabeeed7a6e8869c752f594f064f585d0f7b63dd8919b20525d822d
 tested_input.9: engine/config/magic10_v2_loader.py c21fe26db7218f938554baf1ff20c52a9e7bb9cc446ef061ac259ad8915c80d5
-tested_input.10: engine/config/registry_loader.py 78cae24c78c6aed4e2c6744adb2ac61321833d1ec37c031a041c6de8c0331520
+tested_input.10: engine/config/registry_loader.py 030c094f863ba36f423a64714e8280f31c1cfed826ee425bee6fcdbedaf373ae
 tested_input.11: fixtures/charts/alice.json 9e4237b9cc406d2fc21d83789536a3dd892c808f68a18bb1a21ee569fa4a87ed
 tested_input.12: fixtures/charts/bob.json 18b5240c60fd631258c5fb90cd6b0cdcb81342d0e6f3480c280c3dcb424bd4c9
 tested_input.13: schemas/centers_v1.schema.json e947000e9791ef36cdd7cbd67969a8c523a1b0466fff8c1c4d44654da6065169
@@ -55,7 +55,7 @@ tested_input.21: tests/fixtures/magic10_v2/magic10_mechanics_v2.fixture.json 8aa
 tested_input.22: tests/fixtures/magic10_v2/thresholds_v2.fixture.json 058a0b11032180e40ccfeddda3228290af994d5e6d828a92a4a2ef2a27903576
 tested_input.23: tools/evidence/generate_hde_epic042_v2_contract_evidence.py 449b8e5a6ab4cb6b101ff1d00a60ae646dfd3930f733376e368e860583b89abe
 tested_inputs.count: 23
-tested_inputs.sha256: 3ae6ce32c57297a9ce32de9b2b07df1889c113db800d37190d84bf295e3c14dc
+tested_inputs.sha256: d894983f79caa2d48719cfbac33d1af7c0a27276c75a1ba7cec8be13f59ef806
 command.1: in-process load_magic10_v2_bundle_from_root(<temporary root>, (ManifestEntry(catalog/magic10_mechanics_v2.json, <sha256 of the root's bytes>, <size>),)), once per row's root
 command.2: in-process evaluate_pair(fixtures/charts/alice.json, fixtures/charts/bob.json, cache=<recording cache>), resolved with source_policy local
 command.3: in-process strict Draft 2020-12 validation of each result instance against the admitted root's result schema
@@ -466,7 +466,7 @@ ac08.membership.110: not-member tools/qa/generate_epic_close_pack.py
 ac08.membership: pass
 ac08.determinism_gate_check: pass
 ac08.pr01_generator_check: pass
-ac08.active_release_id: be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0
+ac08.active_release_id: c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
 ac08.active_config_id: m10-relevance-centers-type-v2.0.0
 ac08.prior_release_id: 2d5a4ec485fde5dd51004e0286fff1cb1211e4ee79fa71bc62b2a5ecd0b6c129
 ac08.active_identity: pass

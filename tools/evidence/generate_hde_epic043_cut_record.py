@@ -36,6 +36,7 @@ It runs only under the closed determinism rails and from the repository root.
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import os
@@ -78,6 +79,11 @@ PRIOR_COMMIT = "26158fcbc3c79eec311e9a802e5740076f7f57d9"
 # Q-02 (HDE-EPIC043 Product Owner decision v1.0): the v2 release version and timestamp.
 Q02_VERSION = "2.0.0"
 Q02_BUILT_AT_UTC = "2026-11-19T05:48:28Z"
+# The commit that wrote the record (HDE-EPIC043 WU-PR-10, #870).  Once the admitted release is
+# no longer Q-02's, the record is history: --check reads its bound inputs at this commit through
+# git, and a write is refused, so the record is never relabelled as a later release's.
+RECORD_COMMIT = "8a1af43a462a5360eefc82d8762a93730dfc9723"
+LOADER_REL = "engine/config/registry_loader.py"
 
 CUT_BASIS = (
     "tools/score_distribution/score_distribution.py run_cut (HDE Math Spec 5.3.7 maxima cut "
@@ -104,6 +110,9 @@ MIX_BEYOND_TOLERANCE = "CUT_RECORD_MIX_BEYOND_TOLERANCE"
 PASS1_ROOT_INVALID = "CUT_RECORD_PASS1_ROOT_INVALID"
 PASS1_MISMATCH = "CUT_RECORD_PASS1_MISMATCH"
 RECORD_INVALID = "CUT_RECORD_RECORD_INVALID"
+RELEASE_SUPERSEDED = "CUT_RECORD_RELEASE_SUPERSEDED"
+RECORD_COMMIT_UNAVAILABLE = "CUT_RECORD_RECORD_COMMIT_UNAVAILABLE"
+HISTORICAL_MISMATCH = "CUT_RECORD_HISTORICAL_MISMATCH"
 
 
 class CutRecordRefusal(RuntimeError):
@@ -449,11 +458,91 @@ def first_difference(stored: bytes, expected: bytes) -> str:
     return "layout"
 
 
+# --- the record as history -------------------------------------------------------------------
+
+def release_superseded() -> bool:
+    """True once the admitted release is no longer the Q-02 release this record cut."""
+
+    return registry_loader.ADMITTED_RELEASE_VERSION != Q02_VERSION
+
+
+def read_at_record_commit(rel: str) -> bytes:
+    proc = subprocess.run(
+        ["git", "show", "--no-textconv", f"{RECORD_COMMIT}:{rel}"],
+        cwd=REPOSITORY, env=child_env(), capture_output=True,
+    )
+    if proc.returncode or not proc.stdout:
+        raise CutRecordRefusal(RECORD_COMMIT_UNAVAILABLE)
+    return proc.stdout
+
+
+def _string_constant(source: bytes, name: str) -> str | None:
+    for node in ast.parse(source).body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name) and node.targets[0].id == name
+                and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)):
+            return node.value.value
+    return None
+
+
+def historical_results(stored: bytes) -> list[tuple[str, bool]]:
+    """The committed record's bindings, each read at the record's own commit."""
+
+    written = read_at_record_commit(OUT_REL)
+    manifest_bytes = read_at_record_commit(MANIFEST_REL)
+    loader = read_at_record_commit(LOADER_REL)
+    try:
+        fields = dict(line.split(": ", 1) for line in stored.decode("utf-8").split("\n")[:-1])
+        manifest = json.loads(manifest_bytes)
+    except (UnicodeDecodeError, ValueError):
+        raise CutRecordRefusal(RECORD_INVALID) from None
+    release_id = sha256_hex(manifest_bytes)
+    return [
+        ("record_unchanged_since_written", stored == written),
+        ("release_id_is_the_record_commit_manifest",
+         fields.get("release.release_id") == fields.get("release.manifest_sha256") == release_id),
+        ("q02_version_at_record_commit",
+         fields.get("q02.version") == Q02_VERSION == manifest.get("version") == fields.get("release.version")
+         == fields.get("q02.admitted_release_version") == _string_constant(loader, "ADMITTED_RELEASE_VERSION")),
+        ("q02_built_at_utc_at_record_commit",
+         fields.get("q02.built_at_utc") == Q02_BUILT_AT_UTC == manifest.get("built_at_utc")
+         == fields.get("release.built_at_utc")
+         == fields.get("q02.admitted_release_built_at_utc")
+         == _string_constant(loader, "ADMITTED_RELEASE_BUILT_AT_UTC")),
+        ("prior_release_bound",
+         fields.get("release.prior_commit") == PRIOR_COMMIT
+         and fields.get("release.prior_release_id") == sha256_hex(read_prior_manifest())),
+        ("record_passed", fields.get("status") == "PASS"),
+    ]
+
+
+def check_historical() -> int:
+    try:
+        ensure_determinism_env()
+    except DeterminismEnvError:
+        raise SystemExit(RAILS_NOT_CLOSED) from None
+    out = out_path()
+    if not out.is_file():
+        raise SystemExit(f"DRIFT:{OUT_REL}:missing")
+    try:
+        failing = [key for key, passed in historical_results(out.read_bytes()) if not passed]
+    except CutRecordRefusal as exc:
+        raise SystemExit(exc.code) from None
+    if failing:
+        raise SystemExit(f"{HISTORICAL_MISMATCH}:{failing[0]}")
+    print("v2 cut record check ok (history: the admitted release is no longer Q-02's)")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--check", action="store_true",
                         help="re-render the record and compare it with the stored bytes; write nothing")
     args = parser.parse_args(argv)
+    if release_superseded():
+        if not args.check:
+            raise SystemExit(RELEASE_SUPERSEDED)
+        return check_historical()
     try:
         failing, record = build()
     except CutRecordRefusal as exc:

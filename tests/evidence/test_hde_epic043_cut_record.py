@@ -119,10 +119,18 @@ def _build_synthetic_head(base: Path, thresholds: dict) -> Path:
     return head
 
 
+def _as_the_record_release(patcher) -> None:
+    """The synthetic head stands for the release the record cut: admission at the Q-02 values."""
+
+    patcher.setattr(registry_loader, "ADMITTED_RELEASE_VERSION", g.Q02_VERSION)
+    patcher.setattr(registry_loader, "ADMITTED_RELEASE_BUILT_AT_UTC", g.Q02_BUILT_AT_UTC)
+
+
 def _apply(patcher, state) -> None:
     for name, value in CLOSED_RAILS.items():
         patcher.setenv(name, value)
     patcher.chdir(ROOT)
+    _as_the_record_release(patcher)
     patcher.setattr(tool, "load_corpus", lambda *a, **k: state.small)
     patcher.setattr(tool, "load_active_mechanics_bundle",
                     lambda: _load_active_mechanics_bundle_from_root(state.head))
@@ -136,6 +144,7 @@ def state(tmp_path_factory):
             patcher.setenv(name, value)
         patcher.chdir(ROOT)
         bundle = load_active_mechanics_bundle()
+        _as_the_record_release(patcher)
         digest, people, pairs = tool.load_corpus()
         small = (digest, people, pairs[:SMALL_PAIRS])
         parties = [tool.reference_party(person) for person in people]
@@ -338,8 +347,10 @@ def _prior_release_equal(ctx, monkeypatch):
 
 
 def _q02_version_differs(ctx, monkeypatch):
-    monkeypatch.setattr(g, "Q02_VERSION", "2.0.1")
-    return ctx.fresh()
+    # The head's version, not the pin: a changed pin is a superseded release (history).
+    facts = ctx.fresh()
+    facts["head"]["admitted_version"] = "2.0.99"
+    return facts
 
 
 def _q02_built_at_differs(ctx, monkeypatch):
@@ -470,8 +481,8 @@ def test_a_working_directory_other_than_the_repository_root_refuses(ctx, monkeyp
 
 def test_a_head_that_does_not_admit_refuses_with_the_admission_code(ctx, monkeypatch):
     _no_scoring(monkeypatch)
-    monkeypatch.setattr(registry_loader, "ADMITTED_RELEASE_VERSION", "2.0.1")
-    _refused([], f"{g.TOOL_REFUSED}:{tool.RELEASE_NOT_ADMITTED}:RELEASE_VERSION_MISMATCH")
+    monkeypatch.setattr(registry_loader, "ADMITTED_RELEASE_BUILT_AT_UTC", "2026-11-19T05:48:29Z")
+    _refused([], f"{g.TOOL_REFUSED}:{tool.RELEASE_NOT_ADMITTED}:RELEASE_TIMESTAMP_MISMATCH")
     assert not (ctx.head / "audit").exists()
 
 
@@ -550,8 +561,17 @@ def test_the_classifier_owns_the_writer_test_and_record():
 
 # --- the committed record at the repository head ------------------------------------------------
 
-def test_the_committed_record_binds_the_repository_head(monkeypatch):
-    """A fast currency check of the stored record; ``--check`` recomputes it in full."""
+def _blob(commit: str, rel: str) -> bytes:
+    return subprocess.run(["git", "cat-file", "blob", f"{commit}:{rel}"], cwd=ROOT,
+                          capture_output=True, check=True).stdout
+
+
+def test_the_committed_record_binds_the_release_it_cut(monkeypatch):
+    """A fast currency check of the stored record; ``--check`` recomputes or re-reads it in full.
+
+    While Q-02's release is admitted, the record binds the head; once it is superseded, the
+    record binds its own commit's release.
+    """
 
     for name, value in CLOSED_RAILS.items():
         monkeypatch.setenv(name, value)
@@ -562,12 +582,20 @@ def test_the_committed_record_binds_the_repository_head(monkeypatch):
     bundle = load_active_mechanics_bundle()
     categories = list(bundle.registry.magic10_order)
     assert _keys(record) == _expected_keys(categories)
-    manifest_bytes = (ROOT / "catalog/manifest.json").read_bytes()
-    assert fields["release.release_id"] == bundle.release_id == _sha(manifest_bytes)
+    if g.release_superseded():
+        manifest_bytes = _blob(g.RECORD_COMMIT, "catalog/manifest.json")
+        thresholds_bytes = _blob(g.RECORD_COMMIT, "math/thresholds.json")
+        assert record == _blob(g.RECORD_COMMIT, g.OUT_REL)
+        assert fields["release.release_id"] == _sha(manifest_bytes) != bundle.release_id
+        assert fields["q02.version"] == json.loads(manifest_bytes)["version"] == g.Q02_VERSION
+        assert fields["q02.built_at_utc"] == json.loads(manifest_bytes)["built_at_utc"] == g.Q02_BUILT_AT_UTC
+    else:
+        manifest_bytes = (ROOT / "catalog/manifest.json").read_bytes()
+        thresholds_bytes = (ROOT / "math/thresholds.json").read_bytes()
+        assert fields["release.release_id"] == bundle.release_id == _sha(manifest_bytes)
+        assert fields["q02.version"] == registry_loader.ADMITTED_RELEASE_VERSION == g.Q02_VERSION
+        assert fields["q02.built_at_utc"] == registry_loader.ADMITTED_RELEASE_BUILT_AT_UTC == g.Q02_BUILT_AT_UTC
     assert fields["release.prior_release_id"] == _prior_release_id()
-    assert fields["q02.version"] == registry_loader.ADMITTED_RELEASE_VERSION == g.Q02_VERSION
-    assert fields["q02.built_at_utc"] == registry_loader.ADMITTED_RELEASE_BUILT_AT_UTC == g.Q02_BUILT_AT_UTC
-    thresholds_bytes = (ROOT / "math/thresholds.json").read_bytes()
     assert fields["thresholds.sha256"] == fields["cut.thresholds_sha256"] == _sha(thresholds_bytes)
     for row in json.loads(thresholds_bytes)["categories"]:
         assert fields[f"cut.{row['category_id']}.maxima"] == json.dumps(row["maxima"], separators=(",", ":"))
@@ -575,3 +603,54 @@ def test_the_committed_record_binds_the_repository_head(monkeypatch):
     assert fields["mix.categories_beyond_tolerance"] == "[]"
     assert all(fields[f"check.{key}"] == "true" for key in CHECK_KEYS)
     assert fields["status"] == "PASS"
+
+
+# --- the record as history at a head whose admitted release is not Q-02's ----------------------
+
+@pytest.fixture
+def real_head(monkeypatch):
+    for name, value in CLOSED_RAILS.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.chdir(ROOT)
+    if not g.release_superseded():
+        pytest.skip("the admitted release is still Q-02's")
+
+
+def test_history_check_reads_the_record_commit_and_writes_nothing(real_head, capsys):
+    out = ROOT / g.OUT_REL
+    before = out.read_bytes()
+    assert g.main(["--check"]) == 0
+    assert out.read_bytes() == before
+    assert capsys.readouterr().out == "v2 cut record check ok (history: the admitted release is no longer Q-02's)\n"
+    fields = _parse(before)
+    manifest = subprocess.run(["git", "cat-file", "blob", f"{g.RECORD_COMMIT}:catalog/manifest.json"], cwd=ROOT,
+                              capture_output=True, check=True).stdout
+    assert fields["release.release_id"] == _sha(manifest) != _sha((ROOT / "catalog/manifest.json").read_bytes())
+    assert fields["q02.version"] == g.Q02_VERSION == json.loads(manifest)["version"] != registry_loader.ADMITTED_RELEASE_VERSION
+
+
+def test_a_write_is_refused_once_the_release_is_superseded(real_head):
+    out = ROOT / g.OUT_REL
+    before = out.read_bytes()
+    _refused([], g.RELEASE_SUPERSEDED)
+    assert out.read_bytes() == before
+
+
+def test_history_check_names_a_changed_record(real_head, monkeypatch, tmp_path):
+    changed = tmp_path / "v2_cut_record.txt"
+    monkeypatch.setattr(g, "out_path", lambda: changed)
+    stored = (ROOT / g.OUT_REL).read_bytes()
+    changed.write_bytes(stored.replace(b"\nstatus: PASS\n", b"\nstatus: FAIL\n"))
+    _refused(["--check"], f"{g.HISTORICAL_MISMATCH}:record_unchanged_since_written")
+    changed.unlink()
+    _refused(["--check"], f"DRIFT:{g.OUT_REL}:missing")
+
+
+def test_history_check_refuses_an_unreachable_record_commit(real_head, monkeypatch):
+    monkeypatch.setattr(g, "RECORD_COMMIT", "0" * 40)
+    _refused(["--check"], g.RECORD_COMMIT_UNAVAILABLE)
+
+
+def test_history_check_refuses_open_rails(real_head, monkeypatch):
+    monkeypatch.setenv("ALLOW_NETWORK", "1")
+    _refused(["--check"], g.RAILS_NOT_CLOSED)
