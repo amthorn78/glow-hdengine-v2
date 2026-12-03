@@ -140,10 +140,13 @@ def test_internal_version_invariants_and_artifacts(monkeypatch):
     manifest_obj = json.loads(manifest_bytes.decode("utf-8"))
     canonical_manifest_bytes = canon.sercanon(manifest_obj, sort_keys=True)
     expected_release_id = hashlib.sha256(canonical_manifest_bytes).hexdigest()
-    emitter_sha256 = Path("artifacts/identity/emitter_sha256.txt").read_text(encoding="utf-8").strip()
+    # HDE-CRD-0004 S09: the release's own record of its build commit and emitter
+    # digest is the packaged manifest; the frozen identity captures are history.
+    build_commit = manifest_obj["build_commit"]
+    emitter_sha256 = manifest_obj["emitter_sha256"]
 
     assert payload1["engine_tag"] == service_identity.get("engine_tag")
-    assert payload1["build_commit"] == service_identity.get("build_commit")
+    assert payload1["build_commit"] == build_commit
     assert payload1["invocation_tag"] == invocation.get("tag")
     assert payload1["invocation_sha256"] == invocation.get("sha256")
     assert payload1["emitter_sha256"] == emitter_sha256
@@ -189,10 +192,10 @@ def test_internal_version_invariants_and_artifacts(monkeypatch):
         payload=payload1,
         coupling_sources={
             "engine_tag": ("artifacts/identity/service_identity.json", service_identity.get("engine_tag", "")),
-            "build_commit": ("artifacts/identity/service_identity.json", service_identity.get("build_commit", "")),
+            "build_commit": ("catalog/manifest.json", build_commit),
             "invocation_tag": ("artifacts/invocation.json", invocation.get("tag", "")),
             "invocation_sha256": ("artifacts/invocation.json", invocation.get("sha256", "")),
-            "emitter_sha256": ("artifacts/identity/emitter_sha256.txt", emitter_sha256),
+            "emitter_sha256": ("catalog/manifest.json", emitter_sha256),
             "release_id": ("catalog/manifest.json", expected_release_id),
         },
         release_id_manifest=("catalog/manifest.json", expected_release_id),

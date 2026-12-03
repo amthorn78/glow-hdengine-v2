@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Callable, Sequence
@@ -26,7 +27,15 @@ _VERSION = re.compile(
     r"(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$"
 )
 _BUILT_AT = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
-_TOP_LEVEL_KEYS = {"root", "version", "built_at_utc", "files"}
+_TOP_LEVEL_KEYS = {"root", "version", "built_at_utc", "files", "build_commit", "emitter_sha256"}
+# HDE-CRD-0004 S09: a manifest cut before build_commit existed (release 2.0.0 and
+# earlier) is accepted only as the input of a write; it is never valid output.
+_PRE_IDENTITY_KEYS = {"root", "version", "built_at_utc", "files"}
+_BUILD_COMMIT = re.compile(r"^[0-9a-f]{40}$")
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+# HDE-CRD-0004 EC-10: the release members that define the CLI's canonical
+# emitter symbols (tools/cli/emitter_symbol_proof.py CANONICAL_EMITTERS).
+EMITTER_SOURCE_PATHS = ("engine/presenter/emitter.py", "engine/runtime/public.py")
 _ENTRY_KEYS = {"path", "sha256", "size"}
 # HDE-EPIC043 WU-PR-10: the closed, ASCII-sorted list of rows the v2 cut
 # retires from the admitted release.  A release selects exactly one mechanics
@@ -115,11 +124,43 @@ def _validate_retired(retired, manifest_rel: str) -> frozenset[str]:
     return frozenset(members)
 
 
+def emitter_sha256_from_sources(repo_root: Path) -> str:
+    """EC-10: SHA-256 over the LF-terminated lines ``<path> <sha256>``, sorted by path."""
+
+    lines = []
+    for name in sorted(EMITTER_SOURCE_PATHS):
+        source = repo_root / name
+        if source.is_symlink() or not source.is_file():
+            raise ValueError("release_manifest_emitter_source_missing")
+        lines.append(f"{name} {hashlib.sha256(source.read_bytes()).hexdigest()}\n")
+    return hashlib.sha256("".join(lines).encode("ascii")).hexdigest()
+
+
+def clean_head_commit(repo_root: Path) -> str:
+    """Return ``git rev-parse HEAD`` of a clean tree, or refuse."""
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(repo_root), *args], capture_output=True, check=False)
+
+    status = git("status", "--porcelain=v1", "--untracked-files=all")
+    if status.returncode != 0:
+        raise ValueError("release_cut_head_unavailable")
+    if status.stdout.strip():
+        raise ValueError("release_cut_tree_dirty")
+    head = git("rev-parse", "--verify", "HEAD^{commit}")
+    commit = head.stdout.decode("ascii", "replace").strip()
+    if head.returncode != 0 or _BUILD_COMMIT.fullmatch(commit) is None:
+        raise ValueError("release_cut_head_unavailable")
+    return commit
+
+
 def cut_manifest(
     manifest_path: Path,
     *,
     version: str,
     built_at_utc: str,
+    build_commit: str | None = None,
+    emitter_sha256: str | None = None,
     check: bool = False,
     roster: Sequence[str] | None = None,
     retired: frozenset[str] | Sequence[str] = frozenset(),
@@ -144,7 +185,9 @@ def cut_manifest(
     _validate_inputs(version, built_at_utc)
     original = manifest_path.read_bytes()
     payload = json.loads(original.decode("utf-8"))
-    if not isinstance(payload, dict) or set(payload) != _TOP_LEVEL_KEYS:
+    if not isinstance(payload, dict) or not (
+        set(payload) == _TOP_LEVEL_KEYS or set(payload) == _PRE_IDENTITY_KEYS
+    ):
         raise ValueError("release_manifest_shape_invalid")
     if original != canon.sercanon(payload, sort_keys=True):
         raise ValueError("release_manifest_not_canonical")
@@ -152,6 +195,14 @@ def cut_manifest(
         raise ValueError("release_manifest_root_invalid")
     payload["version"] = version
     payload["built_at_utc"] = built_at_utc
+    commit = payload.get("build_commit") if build_commit is None else build_commit
+    if not isinstance(commit, str) or _BUILD_COMMIT.fullmatch(commit) is None:
+        raise ValueError("release_manifest_build_commit_invalid")
+    payload["build_commit"] = commit
+    emitter = payload.get("emitter_sha256") if emitter_sha256 is None else emitter_sha256
+    if not isinstance(emitter, str) or _SHA256.fullmatch(emitter) is None:
+        raise ValueError("release_manifest_emitter_sha256_invalid")
+    payload["emitter_sha256"] = emitter
     entries = payload.get("files")
     if not isinstance(entries, list) or not entries:
         raise ValueError("release_manifest_files_invalid")
@@ -232,10 +283,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     roster = _admission.ADMITTED_RELEASE_ROSTER if args.roster_from_admission else None
     retired = RETIRED_RELEASE_MEMBERS if args.roster_from_admission else ()
     try:
+        repo_root = args.manifest.resolve().parent.parent
+        # A write records the clean tree's HEAD; --check carries the recorded
+        # commit and verifies its form, so it never needs git.
+        commit = None if args.check else clean_head_commit(repo_root)
         return cut_manifest(
             args.manifest,
             version=args.version,
             built_at_utc=args.built_at_utc,
+            build_commit=commit,
+            emitter_sha256=emitter_sha256_from_sources(repo_root),
             check=args.check,
             roster=roster,
             retired=retired,

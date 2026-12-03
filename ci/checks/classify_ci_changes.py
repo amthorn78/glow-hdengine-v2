@@ -644,6 +644,12 @@ _PRODUCT_TEST_OWNER_PATHS = {
         # HDE-EPIC043 WU-PR-04: the v2 proof family (HDE-DIST008.1).
         "tests/m10_v2/test_family_surface.py",
     ),
+    # HDE-CRD-0004 WU-PR-08 (S09): the runtime identity read from the release manifest.
+    "engine/runtime/identity.py": (
+        "tests/runtime/test_identity.py",
+        "tests/transport/test_internal_version_contract.py",
+        "tests/evidence/test_identity_provenance.py",
+    ),
     "engine/emit_public.py": ("tests/runtime/test_emit_public_legacy_helper.py",),
     "engine/config/__init__.py": (
         "tests/config/test_typed_bundles.py",
@@ -912,6 +918,10 @@ _EVIDENCE_GENERATOR_TEST_OWNERS = {
     # HDE-EPIC042 WU-PR-04: Separation v2 contract evidence (HDE-SEPA007.5).
     "tools/evidence/generate_hde_epic042_v2_contract_evidence.py": (
         "tests/evidence/test_hde_epic042_v2_contract_evidence.py",
+    ),
+    # HDE-CRD-0004 WU-PR-08 (S09): identity provenance against the release manifest.
+    "tools/evidence/generate_identity_provenance.py": (
+        "tests/evidence/test_identity_provenance.py",
     ),
     # HDE-EPIC043 WU-PR-10: the Magic-10 v2 cut record (HDE-DIST008.2).
     "tools/evidence/generate_hde_epic043_cut_record.py": (

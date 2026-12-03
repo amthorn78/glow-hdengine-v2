@@ -25,7 +25,7 @@ python ci/checks/check_release_identity.sh
 
 `ci/checks/check_release_identity.sh` is a Python file: run it with `python`, not `bash`.
 
-A new manifest is cut only in a pull request, after the admission constants in `engine/config/registry_loader.py` name the new release, and only with the cutter; check the cut with `--check`:
+A new manifest is cut only in a pull request, after the admission constants in `engine/config/registry_loader.py` name the new release, and only with the cutter, on a clean committed tree whose `HEAD` it records as `build_commit`; check the cut with `--check`, which needs no git:
 
 ```bash
 python scripts/cut_release_manifest.py --version <version> --built-at-utc <UTC timestamp>

@@ -11,12 +11,15 @@ from scripts import release_id_recompute
 from tools.evidence import generate_epic032_pr01_router_evidence
 from tools.evidence import generate_narrative_registry_diff
 from tools.evidence import regenerate_identity_closure
+from tests.config.helpers import SYNTHETIC_BUILD_COMMIT, SYNTHETIC_EMITTER_SHA256
 
 
 def _manifest_bytes(path: str, body: bytes) -> bytes:
     return canon.sercanon(
         {
+            "build_commit": SYNTHETIC_BUILD_COMMIT,
             "built_at_utc": "2025-12-26T00:00:00Z",
+            "emitter_sha256": SYNTHETIC_EMITTER_SHA256,
             "files": [
                 {
                     "path": path,

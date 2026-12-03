@@ -19,6 +19,7 @@ from engine.serializer import canon
 from scripts import cut_release_manifest as cutter
 from scripts import m10_cutover_guard
 from tests.config.helpers import (
+    release_identity,
     synthetic_complete_release_root,
     synthetic_v2_candidate_root,
     v2_candidate_roster,
@@ -45,7 +46,19 @@ _PRE_PR06_MEMBERS = (
     "math/thresholds.json",
     "migrations/005_identity.sql",
 )
-_CUT = {"version": ADMITTED_RELEASE_VERSION, "built_at_utc": ADMITTED_RELEASE_BUILT_AT_UTC}
+# The two identity fields a cut records (S09; INV-9; EC-10): fixture values of the right form.
+_IDENTITY = release_identity()
+_BUILD_COMMIT = _IDENTITY["build_commit"]
+_EMITTER_SHA256 = _IDENTITY["emitter_sha256"]
+_CUT = {"version": ADMITTED_RELEASE_VERSION, "built_at_utc": ADMITTED_RELEASE_BUILT_AT_UTC, **_IDENTITY}
+
+
+@pytest.fixture
+def cli_identity(monkeypatch):
+    """The CLI's git and EC-10 reads, stubbed for a fixture root that is not a checkout."""
+
+    monkeypatch.setattr(cutter, "clean_head_commit", lambda _root: _BUILD_COMMIT)
+    monkeypatch.setattr(cutter, "emitter_sha256_from_sources", lambda _root: _EMITTER_SHA256)
 
 
 def _closed(monkeypatch) -> None:
@@ -113,10 +126,10 @@ def test_release_cut_updates_only_manifest_and_reaches_read_only_fixed_point(
     assert cutter.cut_manifest(
         manifest,
         version="1.1.0",
-        built_at_utc="2026-07-23T00:00:00Z",
+        built_at_utc="2026-07-23T00:00:00Z", **_IDENTITY,
     ) == 0
     payload = json.loads(manifest.read_bytes())
-    assert set(payload) == {"root", "version", "built_at_utc", "files"}
+    assert set(payload) == {"root", "version", "built_at_utc", "files", "build_commit", "emitter_sha256"}
     assert payload["version"] == "1.1.0"
     assert payload["built_at_utc"] == "2026-07-23T00:00:00Z"
     assert payload["files"] == [
@@ -130,7 +143,7 @@ def test_release_cut_updates_only_manifest_and_reaches_read_only_fixed_point(
     assert cutter.cut_manifest(
         manifest,
         version="1.1.0",
-        built_at_utc="2026-07-23T00:00:00Z",
+        built_at_utc="2026-07-23T00:00:00Z", **_IDENTITY,
         check=True,
     ) == 0
     assert {path.name for path in tmp_path.rglob("*") if path.is_file()} == before
@@ -177,13 +190,13 @@ def test_release_cut_accepts_full_semver_and_rejects_leading_zero(
     assert cutter.cut_manifest(
         manifest,
         version="1.2.3-rc.1+build.5",
-        built_at_utc="2026-07-23T00:00:00Z",
+        built_at_utc="2026-07-23T00:00:00Z", **_IDENTITY,
     ) == 0
     with pytest.raises(ValueError, match="release_version_invalid"):
         cutter.cut_manifest(
             manifest,
             version="01.2.3",
-            built_at_utc="2026-07-23T00:00:00Z",
+            built_at_utc="2026-07-23T00:00:00Z", **_IDENTITY,
         )
 
 
@@ -238,7 +251,7 @@ def test_release_cut_rejects_manifest_roster_mutations(
         cutter.cut_manifest(
             manifest,
             version="1.0.1",
-            built_at_utc="2026-07-23T00:00:00Z",
+            built_at_utc="2026-07-23T00:00:00Z", **_IDENTITY,
         )
 
 
@@ -269,7 +282,7 @@ def test_release_cut_rejects_noncanonical_input(tmp_path, monkeypatch):
         cutter.cut_manifest(
             manifest,
             version="1.0.1",
-            built_at_utc="2026-07-23T00:00:00Z",
+            built_at_utc="2026-07-23T00:00:00Z", **_IDENTITY,
         )
 
 
@@ -300,7 +313,7 @@ def test_release_cut_rejects_symlinked_source(tmp_path, monkeypatch):
         cutter.cut_manifest(
             manifest,
             version="1.0.1",
-            built_at_utc="2026-07-23T00:00:00Z",
+            built_at_utc="2026-07-23T00:00:00Z", **_IDENTITY,
         )
 
 
@@ -321,7 +334,7 @@ def test_release_cut_private_publisher_receives_validated_bytes_and_check_never_
     def publisher(path, content):
         publications.append((path, content))
 
-    inputs = {"version": "1.0.1", "built_at_utc": "2026-07-23T00:00:00Z", "_publish": publisher}
+    inputs = {"version": "1.0.1", "built_at_utc": "2026-07-23T00:00:00Z", **_IDENTITY, "_publish": publisher}
     assert cutter.cut_manifest(manifest, check=True, **inputs) == 1
     assert not publications
     assert (manifest.read_bytes(), manifest.stat().st_mtime_ns) == before
@@ -361,7 +374,7 @@ def test_refresh_cut_validates_member_format_without_a_roster(tmp_path, monkeypa
         ValueError,
         match="release_manifest_member_format_invalid:payload.txt:UNSUPPORTED_MEMBER_FORMAT",
     ):
-        cutter.cut_manifest(manifest, version="1.0.1", built_at_utc="2026-07-23T00:00:00Z")
+        cutter.cut_manifest(manifest, version="1.0.1", built_at_utc="2026-07-23T00:00:00Z", **_IDENTITY)
     assert manifest.read_bytes() == original
 
 
@@ -380,7 +393,7 @@ def test_roster_cut_constructs_exactly_the_admitted_roster(tmp_path, monkeypatch
 
     raw = manifest.read_bytes()
     payload = json.loads(raw)
-    assert set(payload) == {"root", "version", "built_at_utc", "files"}
+    assert set(payload) == {"root", "version", "built_at_utc", "files", "build_commit", "emitter_sha256"}
     assert payload["root"] == "catalog/"
     assert payload["version"] == ADMITTED_RELEASE_VERSION
     assert payload["built_at_utc"] == ADMITTED_RELEASE_BUILT_AT_UTC
@@ -554,7 +567,7 @@ def test_roster_check_mode_never_writes_and_publisher_receives_the_constructed_m
 
 
 def test_cli_roster_flag_cuts_the_admission_roster_and_reports_failures_on_stderr(
-    complete_root: Path, capsys
+    complete_root: Path, capsys, cli_identity
 ) -> None:
     manifest = _baseline_manifest(complete_root)
     argv = [
@@ -596,7 +609,7 @@ def test_s19_cutter_refuses_a_row_with_a_control_character_without_echoing_it(pa
     manifest.write_bytes(canon.sercanon(_s19_manifest(path), sort_keys=True))
     assert cutter._path_unsafe(path, "catalog/manifest.json") is True
     with pytest.raises(ValueError) as caught:
-        cutter.cut_manifest(manifest, version="1.3.0", built_at_utc="2026-08-24T18:04:49Z", check=True, roster=["catalog/b.json"])
+        cutter.cut_manifest(manifest, version="1.3.0", built_at_utc="2026-08-24T18:04:49Z", **_IDENTITY, check=True, roster=["catalog/b.json"])
     assert str(caught.value) == "release_manifest_entry_path_unsafe"
 
 
@@ -715,7 +728,7 @@ def test_cutter_retirement_list_is_closed_and_disjoint_from_the_admitted_roster(
     assert not m10_cutover_guard._names_v1_configuration(ast.parse(Path(cutter.__file__).read_text(encoding="utf-8")))
 
 
-def test_cli_applies_the_retirement_list_only_with_the_roster_flag(complete_root: Path) -> None:
+def test_cli_applies_the_retirement_list_only_with_the_roster_flag(complete_root: Path, cli_identity) -> None:
     # The real closed list, over synthetic bytes in its seven paths of the prior release.
     for name in cutter.RETIRED_RELEASE_MEMBERS:
         member = complete_root / name
@@ -733,3 +746,103 @@ def test_cli_applies_the_retirement_list_only_with_the_roster_flag(complete_root
         (complete_root / name).unlink()
     assert cutter.main([*argv, "--check", "--roster-from-admission"]) == 0
     assert cutter.main([*argv, "--check"]) == 0
+
+
+def _git(root: Path, *args: str) -> str:
+    import subprocess
+
+    return subprocess.run(
+        ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+        capture_output=True,
+        check=True,
+        text=True,
+    ).stdout.strip()
+
+
+def _single_member_manifest(root: Path) -> Path:
+    (root / "payload.sql").write_bytes(b"new release bytes\n")
+    manifest = root / "catalog/manifest.json"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_bytes(
+        canon.sercanon(
+            {
+                "root": "catalog/",
+                "version": "1.0.0",
+                "built_at_utc": "2025-12-26T00:00:00Z",
+                "files": [{"path": "payload.sql", "sha256": "0" * 64, "size": 0}],
+            },
+            sort_keys=True,
+        )
+    )
+    return manifest
+
+
+def test_cut_records_the_clean_head_and_refuses_a_dirty_or_missing_checkout(tmp_path, monkeypatch):
+    # HDE-CRD-0004 S09 (IF-4): a write records `git rev-parse HEAD` of a clean tree.
+    _closed(monkeypatch)
+    with pytest.raises(ValueError, match="release_cut_head_unavailable"):
+        cutter.clean_head_commit(tmp_path)
+    _single_member_manifest(tmp_path)
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "c_b")
+    head = _git(tmp_path, "rev-parse", "HEAD")
+    assert re.fullmatch(r"[0-9a-f]{40}", head)
+    assert cutter.clean_head_commit(tmp_path) == head
+
+    (tmp_path / "payload.sql").write_bytes(b"changed\n")
+    with pytest.raises(ValueError, match="release_cut_tree_dirty"):
+        cutter.clean_head_commit(tmp_path)
+    _git(tmp_path, "checkout", "-q", "--", "payload.sql")
+    (tmp_path / "untracked.txt").write_bytes(b"x\n")
+    with pytest.raises(ValueError, match="release_cut_tree_dirty"):
+        cutter.clean_head_commit(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "code"),
+    [
+        ("build_commit", "9479d28", "release_manifest_build_commit_invalid"),
+        ("build_commit", "A" * 40, "release_manifest_build_commit_invalid"),
+        ("build_commit", "0" * 41, "release_manifest_build_commit_invalid"),
+        ("emitter_sha256", "c" * 63, "release_manifest_emitter_sha256_invalid"),
+        ("emitter_sha256", "C" * 64, "release_manifest_emitter_sha256_invalid"),
+    ],
+)
+def test_cut_refuses_a_malformed_build_commit_or_emitter_digest(tmp_path, monkeypatch, field, value, code):
+    _closed(monkeypatch)
+    manifest = _single_member_manifest(tmp_path)
+    before = manifest.read_bytes()
+    with pytest.raises(ValueError, match=code):
+        cutter.cut_manifest(manifest, version="1.1.0", built_at_utc="2026-07-23T00:00:00Z", **dict(_IDENTITY, **{field: value}))
+    assert manifest.read_bytes() == before
+
+
+def test_check_verifies_the_recorded_identity_without_git(tmp_path, monkeypatch):
+    # The canonical-JSON gate calls check mode in a copied root with no repository.
+    _closed(monkeypatch)
+    manifest = _single_member_manifest(tmp_path)
+    assert cutter.cut_manifest(manifest, version="1.1.0", built_at_utc="2026-07-23T00:00:00Z", **_IDENTITY) == 0
+    written = manifest.read_bytes()
+    assert not (tmp_path / ".git").exists()
+    assert cutter.cut_manifest(
+        manifest, version="1.1.0", built_at_utc="2026-07-23T00:00:00Z",
+        emitter_sha256=_EMITTER_SHA256, check=True,
+    ) == 0
+    assert cutter.cut_manifest(
+        manifest, version="1.1.0", built_at_utc="2026-07-23T00:00:00Z",
+        emitter_sha256="f" * 64, check=True,
+    ) == 1
+    assert manifest.read_bytes() == written
+
+
+def test_emitter_digest_is_the_ec10_derivation_of_the_emitter_members(tmp_path):
+    root = Path(__file__).resolve().parents[2]
+    lines = "".join(
+        f"{name} {hashlib.sha256((root / name).read_bytes()).hexdigest()}\n"
+        for name in sorted(("engine/presenter/emitter.py", "engine/runtime/public.py"))
+    )
+    expected = hashlib.sha256(lines.encode("ascii")).hexdigest()
+    assert cutter.emitter_sha256_from_sources(root) == expected == _EMITTER_SHA256
+    with pytest.raises(ValueError, match="release_manifest_emitter_source_missing"):
+        cutter.emitter_sha256_from_sources(tmp_path)

@@ -25,7 +25,11 @@ def test_identity_provenance_check_and_outputs_nonwriting():
     service = json.loads(before[paths[0]])
     frozen_release = json.loads(before[paths[1]])
     assert list(service) == sorted(current)
-    for field in sorted(set(current) - {"release_id"}):
+    # HDE-CRD-0004 S09: the build commit and the emitter digest are the packaged
+    # manifest's; the frozen capture keeps its cut-time values as history.
+    for field in ("build_commit", "emitter_sha256"):
+        assert current[field] == manifest[field]
+    for field in sorted(set(current) - {"release_id", "build_commit", "emitter_sha256"}):
         assert service[field] == current[field]
     assert service["release_id"] == frozen_release["release_id"]
     assert frozen_release["manifest_sha256"] == frozen_release["release_id"]

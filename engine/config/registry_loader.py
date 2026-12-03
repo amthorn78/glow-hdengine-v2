@@ -258,6 +258,8 @@ class Manifest:
     version: str
     built_at_utc: str
     files: tuple[ManifestEntry, ...]
+    build_commit: str
+    emitter_sha256: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -415,8 +417,8 @@ _LOCAL_SCHEMAS = frozenset({
 # The Magic-10 v2 release, cut by HDE-EPIC043 WU-PR-10 (HDE-DIST008.2) with the
 # Product Owner's version and timestamp.  The active loader accepts this exact
 # sorted union only; catalog/manifest.json itself is never a member.
-ADMITTED_RELEASE_VERSION = "2.0.0"
-ADMITTED_RELEASE_BUILT_AT_UTC = "2026-11-19T05:48:28Z"
+ADMITTED_RELEASE_VERSION = "2.0.1"
+ADMITTED_RELEASE_BUILT_AT_UTC = "2026-12-03T09:06:29Z"
 ADMITTED_RELEASE_ROSTER = tuple(sorted({
     "adapter/http_reader.py",
     "adapter/schemas/error_v1.schema.json",
@@ -1059,11 +1061,21 @@ def _load_magic10(capture: _LocalCapture) -> tuple[tuple[str, ...], dict[str, Ma
 def _parse_manifest(raw: object) -> Manifest:
     if not isinstance(raw, dict):
         raise SchemaValidationError("INVALID_MANIFEST", "manifest.json must be an object")
-    expected_keys = {"root", "version", "built_at_utc", "files"}
+    expected_keys = {"root", "version", "built_at_utc", "files", "build_commit", "emitter_sha256"}
     if set(raw.keys()) != expected_keys:
         raise SchemaValidationError(
             "INVALID_MANIFEST_KEYS",
-            "manifest.json must contain exactly root, version, built_at_utc, files",
+            "manifest.json must contain exactly root, version, built_at_utc, files, build_commit, emitter_sha256",
+        )
+    build_commit = raw.get("build_commit")
+    if not isinstance(build_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", build_commit):
+        raise SchemaValidationError(
+            "INVALID_MANIFEST_BUILD_COMMIT", "build_commit must be 40 lowercase hexadecimal characters"
+        )
+    emitter_sha256 = raw.get("emitter_sha256")
+    if not isinstance(emitter_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", emitter_sha256):
+        raise SchemaValidationError(
+            "INVALID_MANIFEST_EMITTER_SHA256", "emitter_sha256 must be 64 lowercase hexadecimal characters"
         )
 
     root = raw.get("root")
@@ -1124,6 +1136,8 @@ def _parse_manifest(raw: object) -> Manifest:
         version=str(version),
         built_at_utc=str(built_at_utc),
         files=tuple(manifest_entries),
+        build_commit=build_commit,
+        emitter_sha256=emitter_sha256,
     )
 
 
@@ -1410,6 +1424,8 @@ def _freeze_manifest(manifest: Manifest) -> Manifest:
         version=manifest.version,
         built_at_utc=manifest.built_at_utc,
         files=tuple(ManifestEntry(row.path, row.sha256, row.size) for row in manifest.files),
+        build_commit=manifest.build_commit,
+        emitter_sha256=manifest.emitter_sha256,
     )
 
 

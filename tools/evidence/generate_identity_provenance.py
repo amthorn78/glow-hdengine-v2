@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
 from engine.runtime.identity import identity_admin
 from engine.serializer import canon
 from scripts.release_id_recompute import _evaluate_state
+from scripts.cut_release_manifest import emitter_sha256_from_sources
 
 def require_closed_rails():
     import os
@@ -84,8 +85,12 @@ def _expected() -> dict[Path, bytes]:
     if identity["release_id"] != ev.expected_release_id:
         raise SystemExit("IDENTITY_RELEASE_ID_MISMATCH")
     invocation = _load_validated_invocation(identity)
-    emitter_txt = (ROOT / "artifacts/identity/emitter_sha256.txt").read_text(encoding="utf-8").strip()
-    if emitter_txt != identity["emitter_sha256"]:
+    # HDE-CRD-0004 S09 (EC-10): the cut records the emitter digest in the
+    # packaged manifest, the release's build-time capture; it must equal the
+    # digest of the emitter members' bytes.
+    manifest = json.loads((ROOT / "catalog/manifest.json").read_bytes())
+    if not (identity["emitter_sha256"] == manifest.get("emitter_sha256")
+            == emitter_sha256_from_sources(ROOT)):
         raise SystemExit("EMITTER_IDENTITY_MISMATCH")
     release_payload = {
         "manifest_path": "catalog/manifest.json",
@@ -100,7 +105,7 @@ def _expected() -> dict[Path, bytes]:
         "status=PASS",
         "",
     ]).encode("utf-8")
-    emitter_payload = {"emitter_sha256": identity["emitter_sha256"], "source": "artifacts/identity/emitter_sha256.txt"}
+    emitter_payload = {"emitter_sha256": identity["emitter_sha256"], "source": "catalog/manifest.json"}
     invocation_payload = {"invocation_sha256": identity["invocation_sha256"], "invocation_tag": identity["invocation_tag"], "source": "artifacts/invocation.json"}
     two_run = "\n".join([
         "two_run_identity",
