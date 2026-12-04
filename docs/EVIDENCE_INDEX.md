@@ -301,7 +301,7 @@ The direction-native narrative pack has 360 keys in `catalog/narratives/keys.jso
 ## Registry and evidence ledger
 * `artifacts/registry/registry_report.json`
 * `artifacts/evidence_index.jsonl` (machine mirror self-record)
-* `topology.orientation_demo` under `artifacts/gates/` (path-proof exemplar)
+* `topology.orientation_demo` at `audit/gates/topology/orientation_demo.txt` (path-proof exemplar; proof companion `audit/gates/topology/orientation_demo.txt.path_proof.txt`)
 
 ---
 
