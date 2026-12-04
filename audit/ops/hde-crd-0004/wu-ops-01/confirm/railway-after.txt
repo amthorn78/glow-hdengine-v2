@@ -1,0 +1,12 @@
+observed_at_utc: 2026-12-03T23:47:32Z
+observer: Codex (Product Owner delegation)
+observation_method: railway CLI
+railway_project: ample-illumination
+railway_environment: production
+railway_service: glow-hdengine-v2
+source_repository_and_branch: amthorn78/glow-hdengine-v2 / main
+automatic_deploys_from_main: ON
+active_deployment_commit: c7f0b368f4763f3dcb6252838cd239c53cf87ad3
+active_deployment_status: SUCCESS
+build_command: none set
+start_command: python -m pip install --no-cache-dir -r requirements.txt && python -m gunicorn 'adapter.factory:create_app()' --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30

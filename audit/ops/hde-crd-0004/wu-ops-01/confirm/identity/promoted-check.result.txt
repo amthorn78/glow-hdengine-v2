@@ -1,0 +1,11 @@
+label: promoted-check
+mode: EXECUTION
+base_url: https://glow-hdengine-v2-production.up.railway.app
+expected_release_id: c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+expected_build_commit: 5d15061df05b7079da43e97efd3a07e7ec3f9603
+reads_allowed: 15
+interval_seconds: 60
+reads_used: 2
+result: MATCH
+script_sha256: 9ed7ab74e4da66d1d4d476866b92ed2baee14ac5633701f36e232d90e81fc6bc
+nonclaims: no QA verdict; no acceptance; no PF09 status movement; not an INTVER evidence family artifact
