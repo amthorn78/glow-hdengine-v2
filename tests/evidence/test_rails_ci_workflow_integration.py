@@ -71,6 +71,44 @@ RECORD_OWNERS = {
     PR14_RECORD: PR14_OWNER,
 }
 RECORD_BOUND_COUNTS = {PR04_RECORD: 23, PR11_RECORD: 8, PR12_RECORD: 16, PR13_RECORD: 39, PR14_RECORD: 12}
+# HDE-CRD-0004 WU-REM-01 (S06; IF-6 as overlaid, PF10 2.18 R-1): the four engine-core
+# records bind their inputs in a top-level JSON source_sha256 map, and their writer names
+# them in its module-level CORE_ARTIFACTS dict literal.
+CORE_RECORDS = (
+    "artifacts/core/abba/ab_ba_parity.json",
+    "artifacts/core/json_compare/core_result_json_compare.json",
+    "artifacts/core/purity/purity_report.json",
+    "artifacts/core/two_run/identity.json",
+)
+CORE_WRITER = "tools/evidence/generate_engine_core_evidence.py"
+CORE_OWNER = "tests/evidence/test_engine_core_evidence.py"
+CORE_BOUND_INPUTS = (
+    "catalog/magic10_mechanics_v2.json",
+    "engine/bodygraph/gates.py",
+    "engine/config/magic10_v2_loader.py",
+    "engine/config/registry_loader.py",
+    "engine/core/__init__.py",
+    "engine/core/core.py",
+    "engine/magic10_v2/__init__.py",
+    "engine/magic10_v2/calculation.py",
+    "engine/magic10_v2/kernel.py",
+    "engine/magic10_v2/signals.py",
+    "engine/serializer/canon.py",
+    "engine/stable/sercanon.py",
+    "math/thresholds.json",
+    "schemas/magic10_result_v2.schema.json",
+)
+# Governed JSON primaries that carry "source_sha256" only nested: not records.
+NESTED_SOURCE_SHA256_PRIMARIES = (
+    "artifacts/vendor/hdapi_v2/contract_map.json",
+    "docs/schemas/core/engine_core_abba_logs.schema.json",
+    "docs/schemas/core/engine_core_json_compare_logs.schema.json",
+    "docs/schemas/core/engine_core_purity_report.schema.json",
+    "docs/schemas/core/engine_core_two_run_logs.schema.json",
+)
+S06_RECORD_WRITERS = {**RECORD_WRITERS, **{record: CORE_WRITER for record in CORE_RECORDS}}
+S06_RECORD_OWNERS = {**RECORD_OWNERS, **{record: CORE_OWNER for record in CORE_RECORDS}}
+S06_RECORD_BOUND_COUNTS = {**RECORD_BOUND_COUNTS, **{record: 14 for record in CORE_RECORDS}}
 DEFS = [
     ROOT / "ci/jobs/rails_closed_refusal.yml",
     ROOT / "ci/jobs/rails_open_conformance.yml",
@@ -948,6 +986,7 @@ def test_v2_configuration_has_its_contract_loader_evidence_config_and_s16_owners
         "tests/config/test_config_artifacts.py",
         "tests/config/test_magic10_v2_contracts.py",
         "tests/config/test_magic10_v2_loader.py",
+        CORE_OWNER,
         "tests/evidence/test_hde_epic042_v2_contract_evidence.py",
         S16_OWNER_TEST,
     )
@@ -1047,15 +1086,15 @@ def _commit_head(repo: Path) -> str:
     return _git(repo, "rev-parse", "HEAD")
 
 
-def test_s06_discovery_finds_exactly_the_five_records_and_their_writers() -> None:
+def test_s06_discovery_finds_exactly_the_nine_records_and_their_writers() -> None:
     records = classifier._governed_evidence_records(ROOT)
-    assert {record: len(bound) for record, bound in records.items()} == RECORD_BOUND_COUNTS
+    assert {record: len(bound) for record, bound in records.items()} == S06_RECORD_BOUND_COUNTS
     writers = classifier._evidence_record_writers(ROOT)
     assert {record: writers[record] for record in records} == {
-        record: frozenset({writer}) for record, writer in RECORD_WRITERS.items()
+        record: frozenset({writer}) for record, writer in S06_RECORD_WRITERS.items()
     }
-    for record, writer in RECORD_WRITERS.items():
-        assert classifier._EVIDENCE_GENERATOR_TEST_OWNERS[writer] == (RECORD_OWNERS[record],)
+    for record, writer in S06_RECORD_WRITERS.items():
+        assert classifier._EVIDENCE_GENERATOR_TEST_OWNERS[writer] == (S06_RECORD_OWNERS[record],)
 
 
 def test_s06_every_bound_input_selects_its_record_owner_and_keeps_existing_refusals() -> None:
@@ -1068,9 +1107,9 @@ def test_s06_every_bound_input_selects_its_record_owner_and_keeps_existing_refus
                 code = BOUND_INPUTS_WITH_EXISTING_REFUSALS[path]
                 with pytest.raises(ValueError, match=f"^{code}:{re.escape(path)}$"):
                     classifier.changed_test_targets(ROOT, (path,))
-                assert RECORD_OWNERS[record] in classifier._evidence_record_owner_targets(ROOT, (path,))
+                assert S06_RECORD_OWNERS[record] in classifier._evidence_record_owner_targets(ROOT, (path,))
             else:
-                assert RECORD_OWNERS[record] in classifier.changed_test_targets(ROOT, (path,)), path
+                assert S06_RECORD_OWNERS[record] in classifier.changed_test_targets(ROOT, (path,)), path
 
 
 def test_s06_a_bound_input_change_selects_the_pr13_owner_in_a_copy(tmp_path: Path) -> None:
@@ -1166,9 +1205,185 @@ def test_s06_a_deleted_bound_input_selects_its_record_owner(tmp_path: Path) -> N
     assert classifier.changed_test_targets(repo, paths) == (PR12_OWNER,)
 
 
+# --- HDE-CRD-0004 WU-REM-01 (S06; IF-6 as overlaid, PF10 2.18 R-1): JSON source_sha256 records ---
+
+
+def test_s06_json_records_are_exactly_the_four_engine_core_records() -> None:
+    # Criteria 2 and 4. Real inputs: every governed primary on the checkout.
+    records = classifier._governed_evidence_records(ROOT)
+    for record in CORE_RECORDS:
+        payload = json.loads((ROOT / record).read_text(encoding="utf-8"))
+        assert records[record] == frozenset(payload["source_sha256"]) == frozenset(CORE_BOUND_INPUTS)
+    governed = classifier._load_governed_primary_paths(ROOT)
+    for primary in NESTED_SOURCE_SHA256_PRIMARIES:
+        assert primary in governed
+        assert b'"source_sha256"' in (ROOT / primary).read_bytes()
+        assert primary not in records
+
+
+@pytest.mark.parametrize("source", CORE_BOUND_INPUTS)
+def test_s06_each_engine_core_bound_input_selects_its_owner_in_a_copy(tmp_path: Path, source: str) -> None:
+    # Criterion 1 (selection). Real inputs: each of the 14 paths the four records bind.
+    repo, base = _record_copy(tmp_path, (
+        *CORE_RECORDS, CORE_WRITER, CORE_OWNER, source,
+        *classifier.changed_test_targets(ROOT, (source,)),
+        *classifier._PRODUCT_TEST_OWNER_PATHS.get(source, ()),
+    ))
+    (repo / source).write_bytes((repo / source).read_bytes() + b"\n")
+    head = _commit_head(repo)
+    result = classifier.classify_git_change(repo, base, head, event_name="push")
+    assert CORE_OWNER in result.test_targets
+
+
+@pytest.mark.parametrize("record", CORE_RECORDS)
+def test_s06_an_engine_core_record_change_selects_its_owner(record: str) -> None:
+    # Criterion 1. Real input: the writer's re-derivation of a record.
+    assert classifier.changed_test_targets(ROOT, (record,)) == (CORE_OWNER,)
+
+
+@pytest.fixture(scope="module")
+def core_owner_copy(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A temporary copy of the tracked files the engine-core owner test reads."""
+    copy = tmp_path_factory.mktemp("core_owner_copy")
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", "--", "engine", "tools", "tests", "artifacts/core", "catalog",
+         "math", "schemas", "docs/schemas", "errors", "pytest.ini"],
+        cwd=ROOT, check=True, capture_output=True,
+    ).stdout.split(b"\0")
+    for raw in filter(None, listed):
+        rel = raw.decode("utf-8")
+        source = ROOT / rel
+        if source.is_symlink() or not source.is_file():
+            continue
+        target = copy / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+    return copy
+
+
+CORE_OWNER_DIGEST_TEST = f"{CORE_OWNER}::test_current_proofs_bind_actual_sources_and_behavior"
+
+
+def _run_core_owner(copy: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", CORE_OWNER_DIGEST_TEST],
+        cwd=copy, env={**os.environ, "PYTHONPATH": str(copy)}, capture_output=True, text=True, check=False,
+    )
+
+
+# The review's T-10 pair: a release member and a non-member.
+@pytest.mark.parametrize("source", ["engine/magic10_v2/calculation.py", "engine/core/__init__.py"])
+def test_s06_un_rederived_engine_core_records_fail_their_owner_in_a_copy(core_owner_copy: Path, source: str) -> None:
+    # Criterion 1 (failure). The owner test passes on the copy, fails after a one-byte change
+    # to a bound input without re-derivation, and passes again once the byte is restored.
+    target = core_owner_copy / source
+    original = target.read_bytes()
+    assert _run_core_owner(core_owner_copy).returncode == 0
+    target.write_bytes(original + b"\n")
+    try:
+        failed = _run_core_owner(core_owner_copy)
+    finally:
+        target.write_bytes(original)
+    assert failed.returncode == 1, failed.stdout
+    assert "1 failed" in failed.stdout
+    assert _run_core_owner(core_owner_copy).returncode == 0
+
+
+def _json_record_copy(tmp_path: Path, member: object) -> tuple[Path, str]:
+    record = CORE_RECORDS[2]
+    repo, _ = _record_copy(tmp_path, (record,))
+    payload = json.loads((repo / record).read_text(encoding="utf-8"))
+    payload["source_sha256"] = member
+    (repo / record).write_text(json.dumps(payload) + "\n", encoding="utf-8")
+    return repo, record
+
+
+_DIGEST = "0" * 64
+
+
+@pytest.mark.parametrize("member", [
+    {},
+    [["engine/core/core.py", _DIGEST]],
+    "engine/core/core.py",
+    {"engine/core/core.py": _DIGEST.upper().replace("0", "A")},
+    {"engine/core/core.py": _DIGEST[:63]},
+    {"engine/core/core.py": 0},
+    {"/engine/core/core.py": _DIGEST},
+    {"../engine/core/core.py": _DIGEST},
+], ids=["empty", "list", "string", "uppercase", "short", "number", "absolute", "parent"])
+def test_s06_a_malformed_top_level_source_sha256_fails_closed_by_name(tmp_path: Path, member: object) -> None:
+    # Criterion 2.
+    repo, record = _json_record_copy(tmp_path, member)
+    with pytest.raises(ValueError, match=f"^CI_EVIDENCE_RECORD_BINDING_UNPARSED:{re.escape(record)}$"):
+        classifier._governed_evidence_records(repo)
+
+
+def test_s06_an_unparseable_json_record_fails_closed_by_name(tmp_path: Path) -> None:
+    # Criterion 2. Real input: a record truncated by an interrupted write.
+    record = CORE_RECORDS[2]
+    repo, _ = _record_copy(tmp_path, (record,))
+    body = (repo / record).read_bytes()
+    (repo / record).write_bytes(body[: len(body) // 2])
+    with pytest.raises(ValueError, match=f"^CI_EVIDENCE_RECORD_INVALID:{re.escape(record)}$"):
+        classifier._governed_evidence_records(repo)
+
+
+def test_s06_dict_literal_values_claim_only_governed_records() -> None:
+    # RR-2. Real inputs: the 26 module-level dict literals of string constants under
+    # tools/evidence/generate_*.py, among them the sampler writer's, whose values are governed
+    # primaries but not records, and strings such as "UTC".
+    records = classifier._governed_evidence_records(ROOT)
+    writers = classifier._evidence_record_writers(ROOT)
+    for record in CORE_RECORDS:
+        assert writers[record] == frozenset({CORE_WRITER})
+    assert not any("tools/evidence/generate_sampler_evidence.py" in claim for claim in writers.values())
+    dict_only = {
+        record for record, claim in writers.items() if CORE_WRITER in claim
+    }
+    assert dict_only == set(CORE_RECORDS) <= set(records)
+    assert not {"C", "UTC", "0", "1"} & set(writers)
+
+
+def _second_writer_copy(tmp_path: Path, record: str, *files: str) -> Path:
+    repo, _ = _record_copy(tmp_path, (record, *files))
+    second = repo / "tools/evidence/generate_hde_crd0004_second_writer.py"
+    second.parent.mkdir(parents=True, exist_ok=True)
+    second.write_text(f'RECORDS = {{"record": "{record}"}}\n', encoding="utf-8")
+    return repo
+
+
+def test_s06_a_second_dict_literal_writer_of_a_json_record_fails_closed_by_name(tmp_path: Path) -> None:
+    record = CORE_RECORDS[2]
+    repo = _second_writer_copy(tmp_path, record, CORE_WRITER, CORE_OWNER)
+    with pytest.raises(ValueError, match=f"^CI_EVIDENCE_RECORD_WRITER_AMBIGUOUS:{re.escape(record)}$"):
+        classifier._evidence_record_owner_targets(repo, (record,))
+
+
+def test_s06_a_dict_literal_never_joins_an_out_rel_claim(tmp_path: Path) -> None:
+    # RR-2: another writer's dict naming an OUT_REL record leaves that record's one writer.
+    repo = _second_writer_copy(tmp_path, PR13_RECORD, RECORD_WRITERS[PR13_RECORD], PR13_OWNER)
+    assert classifier._evidence_record_writers(repo)[PR13_RECORD] == frozenset({RECORD_WRITERS[PR13_RECORD]})
+    assert classifier._evidence_record_owner_targets(repo, (PR13_RECORD,)) == (PR13_OWNER,)
+
+
+def test_s06_a_json_record_without_a_writer_fails_closed_by_name(tmp_path: Path) -> None:
+    record = CORE_RECORDS[2]
+    repo, _ = _record_copy(tmp_path, (record,))
+    with pytest.raises(ValueError, match=f"^CI_EVIDENCE_RECORD_WRITER_MISSING:{re.escape(record)}$"):
+        classifier._evidence_record_owner_targets(repo, (record,))
+
+
+def test_s06_a_dict_literal_writer_without_an_owner_mapping_fails_closed_by_name(tmp_path: Path) -> None:
+    record = CORE_RECORDS[2]
+    repo = _second_writer_copy(tmp_path, record)
+    with pytest.raises(ValueError, match=f"^CI_EVIDENCE_RECORD_OWNER_MISSING:{re.escape(record)}$"):
+        classifier._evidence_record_owner_targets(repo, (record,))
+
+
 def test_pr02_loader_gate_and_bundle_have_exact_behavioral_owners() -> None:
     assert classifier.changed_test_targets(ROOT, ("engine/bodygraph/gates.py",)) == (
         "tests/bodygraph/test_gates.py",
+        CORE_OWNER,
         S16_OWNER_TEST,
     )
     assert classifier.changed_test_targets(ROOT, ("engine/config/registry_loader.py",)) == (
@@ -1180,6 +1395,7 @@ def test_pr02_loader_gate_and_bundle_have_exact_behavioral_owners() -> None:
         "tests/config/test_production_admission.py",
         "tests/config/test_registry_catalog_contract.py",
         "tests/config/test_typed_bundles.py",
+        CORE_OWNER,
         "tests/evidence/test_hde_epic042_v2_contract_evidence.py",
         "tests/m10_v2/test_switch.py",
         S16_OWNER_TEST,
@@ -1338,6 +1554,7 @@ def test_pr02_changed_paths_keep_all_lanes_and_exact_new_test_targets() -> None:
         "tests/config/test_production_admission.py",
         "tests/config/test_registry_catalog_contract.py",
         "tests/config/test_typed_bundles.py",
+        CORE_OWNER,
         "tests/evidence/test_hde_epic042_v2_contract_evidence.py",
         "tests/m10_v2/test_switch.py",
         S16_OWNER_TEST,
@@ -1688,7 +1905,7 @@ def test_behavioral_owner_examples_cover_router_and_epic037_generator(
     ) == ("tests/ops/test_http_logging.py",)
     assert classifier.changed_test_targets(
         ROOT, ("engine/serializer/canon.py",)
-    ) == ("tests/config/test_execution_coherence.py",)
+    ) == ("tests/config/test_execution_coherence.py", CORE_OWNER)
     # HDE-CRD-0004 WU-PR-02 (S06): all five governed records bind the manifest.
     assert classifier.changed_test_targets(
         ROOT, ("catalog/manifest.json",)
@@ -2779,8 +2996,8 @@ def test_open_rails_producer_check_mode_has_no_repo_residue(capsys: pytest.Captu
 
 
 @pytest.mark.parametrize('source,expected', [
-    ('engine/core/core.py', {'tests/core/test_engine_core_purity.py', 'tests/core/test_engine_core_abba.py', 'tests/core/test_engine_core_determinism.py', S16_OWNER_TEST, 'tests/m10_v2/test_switch.py'}),
-    ('engine/core/__init__.py', {'tests/core/test_engine_core_purity.py', S16_OWNER_TEST}),
+    ('engine/core/core.py', {'tests/core/test_engine_core_purity.py', 'tests/core/test_engine_core_abba.py', 'tests/core/test_engine_core_determinism.py', S16_OWNER_TEST, 'tests/m10_v2/test_switch.py', CORE_OWNER}),
+    ('engine/core/__init__.py', {'tests/core/test_engine_core_purity.py', S16_OWNER_TEST, CORE_OWNER}),
     ('engine/magic10/composite.py', {'tests/core/test_engine_core_purity.py', 'tests/core/test_engine_core_abba.py', 'tests/core/test_engine_core_determinism.py', S16_OWNER_TEST}),
     ('engine/magic10/signals.py', {'tests/core/test_engine_core_purity.py', 'tests/core/test_engine_core_determinism.py', S16_OWNER_TEST}),
     ('engine/magic10/calculators.py', {'tests/core/test_engine_core_purity.py', 'tests/core/test_engine_core_determinism.py', 'tests/m10/test_thresholds_rounding.py', S16_OWNER_TEST}),
