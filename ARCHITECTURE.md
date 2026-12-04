@@ -4,7 +4,7 @@
 
 ## Single homes (authoritative)
 - **engine/** — engine library
-  - Compat: `engine/compat/{compute.py,ordering.py,thresholds.py,constants.py}`
+  - Compat: `engine/compat/{compute.py,ordering.py}`
   - Validation: `engine/validation/viewer_prefs.py`
   - Emission: `engine/presenter/emitter.py::emit_public(envelope, *, sort_keys=True) -> bytes`; `emit_compact_json(envelope, *, sort_keys=True) -> tuple[bytes, dict]` is a compatibility alias of `emit_public_with_envelope`
   - Serialization: `engine/serializer/canon.py::sercanon(obj, *, sort_keys=True) -> bytes` (UTF-8, sorted keys by default, compact, exactly one trailing LF); `dumps` is a compatibility alias
