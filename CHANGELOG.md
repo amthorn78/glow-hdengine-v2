@@ -1,5 +1,22 @@
 # CHANGELOG
 
+Unreleased — HDE-CRD-0004: Post-HDE-EPIC043 repair: carried defects, pre-push note, close-pack verification and release build identity (final repository documentation, WU-DOC-01 and WU-REM-02)
+
+### Added
+- Release `2.0.1` (S09; WU-PR-08; #887): 52 members, `release_id` `c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70`, `build_commit` `5d15061df05b7079da43e97efd3a07e7ec3f9603`, cut with the same configuration (`config_id` `m10-relevance-centers-type-v2.0.0`). The manifest records `build_commit` and `emitter_sha256`, and runtime identity reads both from it instead of literals. HDE-CRD-0004 WU-OPS-01 promoted it to `main` and production on 2026-12-03, where production served its `release_id` and `build_commit`; its Ops evidence is under `audit/ops/hde-crd-0004/wu-ops-01/` (#888). Release `2.0.0` is no longer admitted.
+
+### Changed / Fixed
+- The pre-push check's `documentation_only` note is derived from the CI workflow's own path filter, not restated (S01; WU-PR-03; #882).
+- The two retired v1 threshold modules that failed at import, `engine/magic10/thresholds.py` and `engine/compat/thresholds.py`, are deleted, and the cutover guard checks both absent (S02; WU-PR-05; #884).
+- Compat calculation admits the release once per process, keyed by `release_id`, and validates the admitted bundle and the compat v2 result once each per calculation (S03; WU-PR-07; #886).
+- The six failing QA and validation tools are retired, each with its reason in `tests/retired_tests.md`; their committed outputs stay as frozen history (S04; WU-PR-06; #885).
+- The pre-push check's child process has a private directory holding the running interpreter first on its `PATH` (S05; WU-PR-03; #882).
+- CI selects a governed evidence record's owner test whenever the record or any input it binds changes, derived from the record's own bound-input list (S06; WU-PR-02; #881). WU-REM-01 (#890) extended the record class to JSON records with a top-level `source_sha256` map, whose writers are found through `OUT_REL` or a module-level dict literal naming a governed record, so a change to any engine-core bound input selects `tests/evidence/test_engine_core_evidence.py`.
+- `python scripts/release_id_recompute.py --check-manifest-only` is the only source check; the full `--check` mode is retired and refuses with a message naming it (S07; WU-PR-04; #883).
+- Close-pack check mode verifies a committed close pack against its bound inputs at the commit that wrote it, read from the git object store; the pack being written is still checked against the current tree (S08; WU-PR-01; #880).
+- These documentation passes change `AGENTS.md`, `README.md` and `docs/EVIDENCE_INDEX.md` (WU-DOC-01; #889), and `docs/EVIDENCE_INDEX.md`, `docs/INDEX.md`, `ARCHITECTURE.md`, `tests/retired_tests.md` and `CHANGELOG.md` (WU-REM-02).
+- Nonclaims: no Reader shape changed. No QA verdict, acceptance, PF09 movement, canon drainage or closure is claimed.
+
 Unreleased — HDE-EPIC043: Magic10 v2 cutover, deployment and final repository documentation (WU-DOC-01)
 
 ### Added
