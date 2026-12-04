@@ -293,7 +293,7 @@ The direction-native narrative pack has 360 keys in `catalog/narratives/keys.jso
 
 ## Canonical compatibility & ordering
 * `artifacts/cli/summary.json`, `artifacts/cli/ab.json`, `artifacts/cli/ba.json`
-* `artifacts/cli/reader_cli_parity.json` (parity harness)
+* `artifacts/cli/reader_cli_parity.bytes` (parity harness)
 * `artifacts/cli/preimage_recompute.log`
 * `artifacts/engine/order/props_total_order.log` (deterministic ordering)
 * `artifacts/engine/order/abba_identity.bytes`
