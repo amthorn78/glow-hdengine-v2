@@ -954,6 +954,14 @@ _EVIDENCE_RECORD_INPUT_LINE = re.compile(r"input\.(?P<path>.+)\.sha256: [0-9a-f]
 _EVIDENCE_RECORD_TESTED_INPUT_LINE = re.compile(
     r"tested_input\.[1-9][0-9]*: (?P<path>\S+) [0-9a-f]{64}"
 )
+# HDE-CRD-0004 WU-REM-01 (S06; Plan IF-6 as overlaid, PF10 2.18 R-1): a governed
+# evidence record may instead be a JSON primary whose top-level object has a
+# "source_sha256" member: a non-empty object mapping repository paths to lowercase
+# 64-hex SHA-256, whose keys are the record's bound inputs. A JSON file without a
+# top-level member is not a record; a nested member never makes one.
+_EVIDENCE_RECORD_JSON_MEMBER = "source_sha256"
+_EVIDENCE_RECORD_JSON_TOKEN = b'"source_sha256"'
+_EVIDENCE_RECORD_SHA256 = re.compile(r"[0-9a-f]{64}")
 _EVIDENCE_WRITER_DIRECTORY = "tools/evidence"
 _EVIDENCE_WRITER_GLOB = "generate_*.py"
 _EVIDENCE_HELPER_OWNERSHIP_TEST = (
@@ -1991,7 +1999,8 @@ def _evidence_record_bound_paths(repo_root: Path, record: str) -> frozenset[str]
 def _governed_evidence_records(repo_root: Path) -> dict[str, frozenset[str]]:
     """Return each governed evidence record with its bound-input paths.
 
-    A record is a Human Index primary carrying a ``tested_inputs.count`` line.
+    A record is a Human Index primary carrying a ``tested_inputs.count`` line,
+    or a JSON primary whose top-level object has a ``source_sha256`` member.
     A symlinked primary is never read; a primary absent from the checkout is
     left to the Index's own check.
     """
@@ -2004,21 +2013,64 @@ def _governed_evidence_records(repo_root: Path) -> dict[str, frozenset[str]]:
             body = candidate.read_bytes()
         except OSError as exc:
             raise ValueError(f"CI_EVIDENCE_RECORD_INVALID:{primary}") from exc
-        if not (
+        if (
             body.startswith(_EVIDENCE_RECORD_COUNT_PREFIX)
             or b"\n" + _EVIDENCE_RECORD_COUNT_PREFIX in body
         ):
-            continue
-        records[primary] = _evidence_record_bound_paths(repo_root, primary)
+            records[primary] = _evidence_record_bound_paths(repo_root, primary)
+        elif primary.endswith(".json") and _EVIDENCE_RECORD_JSON_TOKEN in body:
+            bound = _evidence_record_json_bound_paths(primary, body)
+            if bound is not None:
+                records[primary] = bound
     return records
 
 
-def _evidence_record_writers(repo_root: Path) -> dict[str, frozenset[str]]:
-    """Map each record path to the evidence generators whose OUT_REL names it.
+def _evidence_record_json_bound_paths(record: str, body: bytes) -> frozenset[str] | None:
+    """Parse a JSON primary's top-level ``source_sha256`` map, or return None.
 
+    None means the primary has no top-level member and is not a record. A
+    present member that is not a non-empty map of repository paths to lowercase
+    64-hex SHA-256 is refused by name instead of selecting too little.
+    """
+    try:
+        payload = json.loads(body.decode("utf-8"))
+    except (UnicodeError, ValueError) as exc:
+        raise ValueError(f"CI_EVIDENCE_RECORD_INVALID:{record}") from exc
+    if not isinstance(payload, dict) or _EVIDENCE_RECORD_JSON_MEMBER not in payload:
+        return None
+    member = payload[_EVIDENCE_RECORD_JSON_MEMBER]
+    if not isinstance(member, dict) or not member:
+        raise ValueError(f"CI_EVIDENCE_RECORD_BINDING_UNPARSED:{record}")
+    bound: set[str] = set()
+    for path, digest in member.items():
+        if not isinstance(digest, str) or _EVIDENCE_RECORD_SHA256.fullmatch(digest) is None:
+            raise ValueError(f"CI_EVIDENCE_RECORD_BINDING_UNPARSED:{record}")
+        try:
+            bound.add(_normalized_path(path))
+        except ValueError as exc:
+            raise ValueError(f"CI_EVIDENCE_RECORD_BINDING_UNPARSED:{record}") from exc
+    return frozenset(bound)
+
+
+def _evidence_record_writers(
+    repo_root: Path, records: Iterable[str] | None = None
+) -> dict[str, frozenset[str]]:
+    """Map each record path to the evidence generators that name it.
+
+    A generator names a record through its module-level OUT_REL, or (WU-REM-01)
+    through a module-level dict literal of string constants with a value equal
+    to a governed record path. A dict value claims nothing unless it is such a
+    record, so other strings never become claims, and a dict claim never joins a
+    record that an OUT_REL already names. Two claims of one kind on one record
+    stay ambiguous and are refused by name at selection.
     The read is static: each generator is parsed, never imported.
     """
+    governed = frozenset(
+        _governed_evidence_records(repo_root) if records is None else records
+    )
+    markers = tuple(record.encode("utf-8") for record in sorted(governed))
     claims: dict[str, set[str]] = {}
+    dict_claims: dict[str, set[str]] = {}
     directory = repo_root / _EVIDENCE_WRITER_DIRECTORY
     for writer in sorted(directory.glob(_EVIDENCE_WRITER_GLOB)):
         rel = writer.relative_to(repo_root).as_posix()
@@ -2026,7 +2078,7 @@ def _evidence_record_writers(repo_root: Path) -> dict[str, frozenset[str]]:
             raise ValueError(f"CI_EVIDENCE_RECORD_WRITER_INVALID:{rel}")
         try:
             body = writer.read_bytes()
-            if b"OUT_REL" not in body:
+            if b"OUT_REL" not in body and not any(m in body for m in markers):
                 continue
             module = ast.parse(body.decode("utf-8"))
         except (OSError, UnicodeError, SyntaxError) as exc:
@@ -2041,6 +2093,18 @@ def _evidence_record_writers(repo_root: Path) -> dict[str, frozenset[str]]:
             if not any(
                 isinstance(name, ast.Name) and name.id == "OUT_REL" for name in names
             ):
+                if (
+                    isinstance(value, ast.Dict)
+                    and value.values
+                    and all(key is not None for key in value.keys)
+                    and all(
+                        isinstance(item, ast.Constant) and isinstance(item.value, str)
+                        for item in value.values
+                    )
+                ):
+                    for item in value.values:
+                        if item.value in governed:
+                            dict_claims.setdefault(item.value, set()).add(rel)
                 continue
             if not (
                 isinstance(value, ast.Constant) and isinstance(value.value, str)
@@ -2051,6 +2115,8 @@ def _evidence_record_writers(repo_root: Path) -> dict[str, frozenset[str]]:
             except ValueError as exc:
                 raise ValueError(f"CI_EVIDENCE_RECORD_WRITER_INVALID:{rel}") from exc
             claims.setdefault(record, set()).add(rel)
+    for record, writers in dict_claims.items():
+        claims.setdefault(record, writers)
     return {record: frozenset(writers) for record, writers in claims.items()}
 
 
@@ -2064,14 +2130,15 @@ def _evidence_record_owner_targets(
     are those of its one writer in the generator owner mapping.
     """
     changed = set(changed_paths)
+    records = _governed_evidence_records(repo_root)
     selected = sorted(
         record
-        for record, bound in _governed_evidence_records(repo_root).items()
+        for record, bound in records.items()
         if record in changed or not bound.isdisjoint(changed)
     )
     if not selected:
         return ()
-    claims = _evidence_record_writers(repo_root)
+    claims = _evidence_record_writers(repo_root, records)
     targets: set[str] = set()
     for record in selected:
         writers = claims.get(record, frozenset())
