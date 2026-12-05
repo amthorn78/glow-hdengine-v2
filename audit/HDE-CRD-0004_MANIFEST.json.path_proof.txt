@@ -1,0 +1,5 @@
+path: audit/HDE-CRD-0004_MANIFEST.json
+size_bytes: 6966
+sha256: e47338dc92201da7064f4c8857a26afaafe0a6d25cccff414243a239bbb51f51
+mtime_utc: 2026-12-05T05:09:20Z
+produced_at_utc: 2026-11-20T05:17:35Z
