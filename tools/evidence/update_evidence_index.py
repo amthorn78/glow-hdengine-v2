@@ -53,6 +53,7 @@ ADMITTED_CRD_QA: Mapping[str, tuple[str, str]] = {
     "HDE-CRD-0001": ("audit/qa/hde-crd-0001", "audit.qa.hde_crd_0001"),
     "HDE-CRD-0002": ("audit/qa/hde-crd-0002", "audit.qa.hde_crd_0002"),
     "HDE-CRD-0003": ("audit/qa/hde-crd-0003", "audit.qa.hde_crd_0003"),
+    "HDE-CRD-0004": ("audit/qa/hde-crd-0004", "audit.qa.hde_crd_0004"),
 }
 
 # Epic close admission by identity (HDE-CRD-0003 S13; HDE Build Notes 2.8 R-1, R-2),
