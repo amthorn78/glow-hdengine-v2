@@ -1000,6 +1000,7 @@ def test_admitted_crd_table_is_explicit_and_matches_the_harness_roots():
         "HDE-CRD-0001": ("audit/qa/hde-crd-0001", "audit.qa.hde_crd_0001"),
         "HDE-CRD-0002": ("audit/qa/hde-crd-0002", "audit.qa.hde_crd_0002"),
         "HDE-CRD-0003": ("audit/qa/hde-crd-0003", "audit.qa.hde_crd_0003"),
+        "HDE-CRD-0004": ("audit/qa/hde-crd-0004", "audit.qa.hde_crd_0004"),
     }
     for crd_id, (root_rel, _key) in writer.ADMITTED_CRD_QA.items():
         assert qa.HarnessConfig(crd_id=crd_id, repo_root=writer.ROOT).qa_root == writer.ROOT / root_rel
