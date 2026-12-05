@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0004/close/close-pack-check/primary.log
+size_bytes: 763
+sha256: 8f52d00d1735320c17bb07d6395f0b477cfec4a9186e97a50d80be7825e42b72
+mtime_utc: 2026-12-05T05:09:41Z
+produced_at_utc: 2026-11-20T05:17:35Z

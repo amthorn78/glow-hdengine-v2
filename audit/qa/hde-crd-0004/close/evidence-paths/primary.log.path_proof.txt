@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0004/close/evidence-paths/primary.log
+size_bytes: 599
+sha256: 259680ee2bcfbe58d5430d59ba1da58113631bff44a24179ef932764c997e46e
+mtime_utc: 2026-12-05T05:09:41Z
+produced_at_utc: 2026-11-20T05:17:35Z

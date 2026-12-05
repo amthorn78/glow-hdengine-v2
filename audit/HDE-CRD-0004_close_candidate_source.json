@@ -1,0 +1,810 @@
+{
+  "acceptance": [
+    {
+      "criterion_id": "S01",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03"
+      ],
+      "limitation": "S01-a rests on the bound hosted coverage of the merged units that check 3 confirms applies at the tested tree; no local re-execution of the note's owner cases is claimed.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S02",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03",
+        "qa_check_05"
+      ],
+      "limitation": "S02 is met against its measure as Specification delta 01 amends it: the import of every tracked module under engine and adapter finds no failure naming either deleted module. The two failures outside S02, adapter.gunicorn.conf and engine.presets.loader, are not judged here and stay with candidate K-1.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S03",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03",
+        "qa_check_11",
+        "qa_check_12"
+      ],
+      "limitation": "S03-a and S03-b rest on bound hosted coverage; S03-c is live, on the CLI and the deployed service. S03-d, the before and after timing pair, is bound to the WU-PR-08 lineage review section 6 and decided by no check. No production timing and no user-visible effect is claimed.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S04",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03"
+      ],
+      "limitation": "Tools 1 to 4 are retired, not migrated, under the Product Owner's Q-02 decision (HDE Build Notes 2.7); their committed outputs stay as frozen history. S04-a rests on bound hosted coverage and the WU-PR-06 lineage review.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S05",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_04"
+      ],
+      "limitation": "A venue-specific claim: check 4 ran the sweep and leak tests with ruby beside the interpreter, and its listing of the interpreter directory is the venue evidence. The agent container's other contents are not claimed.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S06",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03",
+        "qa_check_08"
+      ],
+      "limitation": "Delta 02's bounded exception applied only at WU-PR-07's head and expired at WU-PR-08's head, where S06 held in full. WU-REM-01 extended the record class to the engine-core records (A-09; HDE Build Notes 2.18). Check 8 records the rule on the real admission pull request, #893.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S07",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03",
+        "qa_check_07"
+      ],
+      "limitation": "S07-a rests on the bound release lane; S07-b is a static search at the tested tree, every hit classified, with no active citation of the retired full mode.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S08",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_06"
+      ],
+      "limitation": "Five committed close packs passed their check at their write commit in a clean clone; 935 owner cases passed across two invocations, two of them on a relatime scratch mount after a venue skip (deviation D-2).",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S09",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_01",
+        "qa_check_03",
+        "qa_check_09"
+      ],
+      "limitation": "The 2.0.1 manifest holds a 40-hex build_commit that is an ancestor of the tested tree with member bytes equal. The deployed read matched at 02:22Z on 2026-12-05; whether production still served that commit after #894's merge was not read (QA110-O02).",
+      "result": "MET"
+    }
+  ],
+  "adr_block": {
+    "decisions": [
+      {
+        "bounding_canon": [
+          "HDE Schemas and Artifacts",
+          "Change Process Guide"
+        ],
+        "decision_point": "HDE-EPIC042's committed pack failed its check after HDE-EPIC043's cut legitimately re-derived evidence it binds (T-1), blocking every later close-tooling pull request.",
+        "doc_delta_targets": [
+          "HDE Schemas and Artifacts"
+        ],
+        "final_decision": "Adopted by HDE-EPIC043-ADR-01 D-4, delivered as S08 by WU-PR-01, with the close-pack ADR amended on 2026-12-01.",
+        "label": "Closed close packs verified at their write commit",
+        "options_considered": [],
+        "scope": "canonical",
+        "statement": "Plain check mode reads a committed pack's bound inputs at the commit that wrote it, from the object store; the pack being written is checked against the current tree."
+      },
+      {
+        "bounding_canon": [
+          "HDE Build Notes",
+          "Change Process Guide"
+        ],
+        "decision_point": "The HDE-EPIC043 pr-13 record drifted twice after updater edits, and the classifier selected its owner test only when its writer changed.",
+        "doc_delta_targets": [],
+        "final_decision": "Adopted by HDE-EPIC043-ADR-01 D-2, delivered as S06 by WU-PR-02 and extended to the engine-core records by WU-REM-01 under HDE Build Notes 2.18.",
+        "label": "Records bound to tool bytes re-derived in the changing pull request",
+        "options_considered": [],
+        "scope": "canonical",
+        "statement": "A pull request that changes any input a committed evidence record binds re-derives the record with its own writer, and CI selects the record's owner test from the record's bound-input list."
+      },
+      {
+        "bounding_canon": [
+          "HDE CLI API Vendor Ref",
+          "HDE Mechanics Guide"
+        ],
+        "decision_point": "The deployed version endpoint reported a static short value from a literal that identified no commit (CC-1 against HDE Mechanics Guide 13.1).",
+        "doc_delta_targets": [
+          "HDE Mechanics Guide",
+          "HDE Schemas and Artifacts",
+          "HDE Build Checklist Distillation",
+          "HDE Build Checklist Coagulation"
+        ],
+        "final_decision": "Adopted by HDE-EPIC043-ADR-01 D-3, delivered as S09 by WU-PR-08 in release 2.0.1, promoted by WU-OPS-01; CC-1 approved for drainage (D-4).",
+        "label": "build_commit recorded at the cut",
+        "options_considered": [],
+        "scope": "canonical",
+        "statement": "The release cut records the full 40-hex commit of the clean tree it cuts from as build_commit in catalog/manifest.json, and runtime identity derives it from the packaged manifest."
+      },
+      {
+        "bounding_canon": [
+          "HDE Build Notes"
+        ],
+        "decision_point": "The full mode failed on main with a STALE result that carried no information while the manifest-only form passed.",
+        "doc_delta_targets": [],
+        "final_decision": "Adopted by HDE-EPIC043-ADR-01 D-5, delivered as S07 by WU-PR-04, with the release decision record under docs/adr/hde amended in the repository.",
+        "label": "Full release recompute check retired",
+        "options_considered": [],
+        "scope": "canonical",
+        "statement": "The script's --check-manifest-only mode is the only source check; its full --check mode refuses with a message naming it."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance",
+          "HDE Build Notes"
+        ],
+        "decision_point": "The base measure asked that no tracked module anywhere fail, which could not hold within S02's scope (Q-01).",
+        "doc_delta_targets": [],
+        "final_decision": "Specification delta 01, a factual correction approved by Thoth (HDE Build Notes 2.4).",
+        "label": "S02 measure bounded to S02's own modules",
+        "options_considered": [
+          "A: factual correction to the two paths plus no importer",
+          "B: bounded roots with recorded exclusions",
+          "C: a delta bringing engine/presets/loader.py into scope"
+        ],
+        "scope": "change_specific",
+        "statement": "S02's measure imports every tracked module under engine and adapter in a fresh process and requires that no failure names either deleted module."
+      },
+      {
+        "bounding_canon": [
+          "HDE Build Notes",
+          "Change Process Guide"
+        ],
+        "decision_point": "Writers of the engine-core records and the architecture snapshot entry could not run before the cut (Q-03, Q-04).",
+        "doc_delta_targets": [],
+        "final_decision": "Q-03 and Q-03a (HDE Build Notes 2.8, 2.10) and Specification delta 02 (2.11); both expired at WU-PR-08's head, which was fully green.",
+        "label": "Scoped CI direction and S06 exception at WU-PR-07's head",
+        "options_considered": [
+          "A: a scoped CI direction expiring at WU-PR-08's head",
+          "B: a Specification correction letting one Coagulation unit carry S03 with the cut"
+        ],
+        "scope": "change_specific",
+        "statement": "At WU-PR-07's head on the release candidate branch, two named record families were re-derived at the release cut, and the admission-dependent failures were directed and recorded."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance",
+          "HDE Schemas and Artifacts"
+        ],
+        "decision_point": "All six failing tools were historical; whether to retire or migrate tools 1 to 4 was the Product Owner's (Q-02).",
+        "doc_delta_targets": [
+          "HDE Governance",
+          "Change Process Guide",
+          "HDE Schemas and Artifacts",
+          "HDE Mechanics Guide",
+          "HDE Build Checklist Separation",
+          "Reality Audits"
+        ],
+        "final_decision": "The Product Owner retired them (Q-02; HDE Build Notes 2.7); CC-2 is approved for drainage (D-4).",
+        "label": "S04 tools retired, not migrated",
+        "options_considered": [
+          "A: retire",
+          "B: migrate"
+        ],
+        "scope": "change_specific",
+        "statement": "Tools 1 to 4 of S04, whose outputs are governed, are retired with their reasons and their outputs kept as frozen history."
+      },
+      {
+        "bounding_canon": [
+          "Plan Templates",
+          "HDE Build Notes"
+        ],
+        "decision_point": "The cutover guard's scope did not fit a same-configuration release (Q-05).",
+        "doc_delta_targets": [],
+        "final_decision": "Implementation Plan delta 01, approved at IA-30 (HDE Build Notes 2.13).",
+        "label": "Same-configuration release preflight",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "WU-PR-08 and WU-OPS-01 ran the same-configuration preflight checks instead of the cutover guard, which applies only to a release that changes the active configuration."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance",
+          "Plan Templates"
+        ],
+        "decision_point": "None of the nine carried an observed incident, and a member part would need a new cut and deployment (P-1).",
+        "doc_delta_targets": [],
+        "final_decision": "Decided under the Product Owner's delegation as D-1 (HDE Build Notes 2.17); C-04, C-05, C-08 and C-09 are carried as candidates K-1 to K-3.",
+        "label": "Conditional parts retired",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "Conditional parts C-01 to C-09 are retired, each with its recorded reason; none entered this change."
+      },
+      {
+        "bounding_canon": [
+          "Glow QA Guide",
+          "HDE Governance"
+        ],
+        "decision_point": "Canon scopes the live compat test to Epics; whether this CRD runs it was the Product Owner's (P-2).",
+        "doc_delta_targets": [],
+        "final_decision": "The Product Owner decided to run it on 2026-12-04; it ran in checks 9 to 12 and Live test is RAN.",
+        "label": "Live compat test for this CRD",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "HDE-CRD-0004's QA ran the live compat test: the deployed identity, commit and Reader checks and the live vendor compat CLI."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance"
+        ],
+        "decision_point": "Production installs dependencies from range pins at every start (CC-4).",
+        "doc_delta_targets": [],
+        "final_decision": "Decided as D-5 under the Product Owner's delegation (HDE Build Notes 2.17); reproducible deployment is candidate K-4, priority high.",
+        "label": "Production dependency posture",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "HDE Governance 5.2's build-once, promote-by-digest standard stands, and 2.0.1's fast-forward promotion is accepted as executed."
+      },
+      {
+        "bounding_canon": [
+          "Glow QA Guide"
+        ],
+        "decision_point": "Canon names no CRD form for Glow QA Guide 3.5.7's vendor files, and the CRD index admits only the manifest and primaries (CCR-C4-01).",
+        "doc_delta_targets": [
+          "Glow QA Guide"
+        ],
+        "final_decision": "Approved by Isis at QA-70 review v1.0 as alternative A; check 12 used it.",
+        "label": "Vendor evidence carried in the CRD primary",
+        "options_considered": [],
+        "scope": "canonical",
+        "statement": "The vendor request description, outputs, digests and diffs are carried inside the vendor check's indexed primary.log under a CRD QA root."
+      },
+      {
+        "bounding_canon": [
+          "HDE Build Notes",
+          "HDE Governance"
+        ],
+        "decision_point": "QA-10 found two objective shortfalls, A-09 and A-25, and the Product Owner's decisions added four documentation corrections (D-7).",
+        "doc_delta_targets": [],
+        "final_decision": "ESC-40 approved the remediation as changed (HDE Build Notes 2.18); WU-REM-01 and WU-REM-02 delivered it.",
+        "label": "Remediation of A-09 and A-25",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "S06's record class covers the engine-core records, and the stale documentation lines about the retired tools and this change's own outcomes are corrected."
+      },
+      {
+        "bounding_canon": [
+          "HDE Schemas and Artifacts",
+          "Change Process Guide"
+        ],
+        "decision_point": "The identity-admitted registration route, Task HDE-COAG008, is excluded from this change (CD-1).",
+        "doc_delta_targets": [],
+        "final_decision": "The QA Plan's pub-01 step landed the row in #893, with the pr-13 record re-derived in the same pull request.",
+        "label": "QA evidence admitted by an explicit table row",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "HDE-CRD-0004's QA root and close run are admitted by its own row in ADMITTED_CRD_QA, landed as a planned QA publication step."
+      }
+    ]
+  },
+  "allocation": [
+    {
+      "deliverable": "S08: check mode verifies a committed close pack against its bound inputs at the commit that wrote it; the pack being written is still checked against the current tree.",
+      "slice": "WU-PR-01"
+    },
+    {
+      "deliverable": "S06: CI selects a governed evidence record's owner test from the record's own bound-input list, and a pull request that changes a bound input re-derives the record with its own writer; extended to the engine-core JSON records.",
+      "slice": "WU-PR-02"
+    },
+    {
+      "deliverable": "S06: CI selects a governed evidence record's owner test from the record's own bound-input list, and a pull request that changes a bound input re-derives the record with its own writer; extended to the engine-core JSON records.",
+      "slice": "WU-REM-01"
+    },
+    {
+      "deliverable": "S01 and S05: the pre-push documentation_only note derived from the workflow's path filter, and a private interpreter directory first on the child's PATH.",
+      "slice": "WU-PR-03"
+    },
+    {
+      "deliverable": "S07: the release recompute script's full check mode retired, refusing with a message naming --check-manifest-only, and the documents citing it corrected.",
+      "slice": "WU-PR-04"
+    },
+    {
+      "deliverable": "S02: the two retired v1 threshold modules that failed at import deleted, and the cutover guard checks both absent.",
+      "slice": "WU-PR-05"
+    },
+    {
+      "deliverable": "S04: the six failing QA and validation tools retired with their reasons in tests/retired_tests.md, their outputs kept as frozen history.",
+      "slice": "WU-PR-06"
+    },
+    {
+      "deliverable": "S03: compat admission once per process keyed by the release digest, and validation once per calculation, with goldens byte-equal and the timing pair recorded.",
+      "slice": "WU-PR-07"
+    },
+    {
+      "deliverable": "S03: compat admission once per process keyed by the release digest, and validation once per calculation, with goldens byte-equal and the timing pair recorded.",
+      "slice": "WU-PR-08"
+    },
+    {
+      "deliverable": "S09: release 2.0.1 cut with a 40-hex build_commit in catalog/manifest.json, and runtime identity derived from the packaged manifest.",
+      "slice": "WU-PR-08"
+    },
+    {
+      "deliverable": "Release 2.0.1 promoted to main by fast-forward and deployed, its identity confirmed on the deployed service.",
+      "slice": "WU-OPS-01"
+    },
+    {
+      "deliverable": "Final repository documentation, and the A-25 correction with the four D-7 corrections and the G-1 and G-2 lines.",
+      "slice": "WU-DOC-01"
+    },
+    {
+      "deliverable": "Final repository documentation, and the A-25 correction with the four D-7 corrections and the G-1 and G-2 lines.",
+      "slice": "WU-REM-02"
+    },
+    {
+      "deliverable": "CD-1: HDE-CRD-0004 admitted by its own row in ADMITTED_CRD_QA, with the HDE-EPIC043 pr-13 record re-derived in the same pull request.",
+      "slice": "#893"
+    }
+  ],
+  "change_id": "HDE-CRD-0004",
+  "closure_decision": {
+    "decision": "SATISFIED",
+    "posture": "review_trace_only"
+  },
+  "deferrals": [
+    {
+      "adr_status": "Candidate for the cycle gap scan, normal priority, Product Owner",
+      "id": "K-1",
+      "rationale": "Repository hygiene and tooling robustness: scripts/scratch.py (C-08), engine/presets/loader.py (A-15), the rest of the v1 package (C-09), the TMPDIR fragility (A-19), the close-pack DIRTY_TREE refusal on ignored files, the stale expected-failure reasons (DELTA-007) and QA50-F17."
+    },
+    {
+      "adr_status": "Candidate for the cycle gap scan, low priority, Product Owner",
+      "id": "K-2",
+      "rationale": "Member-code text and dead code (C-04, A-11, A-12), to ride the next release cut that changes those members."
+    },
+    {
+      "adr_status": "Candidate for the cycle gap scan, low priority, Product Owner",
+      "id": "K-3",
+      "rationale": "Cutover-guard coverage (C-05), for the next configuration-changing release with its own business case."
+    },
+    {
+      "adr_status": "Candidate for the cycle gap scan, high priority, Product Owner",
+      "id": "K-4",
+      "rationale": "Reproducible deployment: locked hashed dependencies installed at build, build-once and promote-by-digest, one authoritative start command (CC-4; D-5, D-6)."
+    },
+    {
+      "adr_status": "Approved for drainage at closure; Product Owner, through canon maintenance",
+      "id": "CC-1",
+      "rationale": "HDE Mechanics Guide 13.1 states build_commit as the full 40-hex commit recorded at the cut (D-4)."
+    },
+    {
+      "adr_status": "Approved for drainage at closure; Product Owner, through canon maintenance",
+      "id": "CC-2",
+      "rationale": "Canon passages naming the six retired S04 tools state their retirement by WU-PR-06 (D-4)."
+    },
+    {
+      "adr_status": "Approved for drainage at closure; Product Owner, through canon maintenance",
+      "id": "CC-3",
+      "rationale": "Canon passages on the two v1 threshold modules state their deletion by WU-PR-05 (D-4)."
+    },
+    {
+      "adr_status": "Approved; drainage pending with the Product Owner",
+      "id": "CCR-C4-01",
+      "rationale": "Glow QA Guide 3.5.7 gains a CRD sentence for vendor evidence carried in the check's primary."
+    },
+    {
+      "adr_status": "Deferred to the Product Owner, as Glow Infrastructure owner",
+      "id": "D-6",
+      "rationale": "Railway's identifiers and the observed start command drain into Glow Infrastructure 2.2 and 10.1 (DELTA-004, DELTA-005; QA50-F08)."
+    },
+    {
+      "adr_status": "Drainage pending with the Product Owner, through the implementing change's doc deltas",
+      "id": "HDE-EPIC043-ADR-01",
+      "rationale": "ADR-01's drain targets restricted to this change: HDE Schemas and Artifacts, the PF09 notes of HDE-DIST006.1 and HDE-COAG001.4; the registration route targets stay with HDE-COAG008."
+    },
+    {
+      "adr_status": "Open at the Product Owner's choice",
+      "id": "QA110-O02",
+      "rationale": "Production probably redeployed after #894's merge; runtime roots are byte-equal to the tested tree, and no fresh read was authorized."
+    },
+    {
+      "adr_status": "Deferred to the next release Plan's owner",
+      "id": "RR-1",
+      "rationale": "A release-member change to an engine-core input before a cut fails CI by design since WU-REM-01."
+    },
+    {
+      "adr_status": "Deferred to the GCFPE-MGMT-10 maintenance owner",
+      "id": "RC-1",
+      "rationale": "Part c: the QA harness cannot distinguish a mis-stated predicate from a product failure; a prompt-ecosystem gap, no prompt edited."
+    }
+  ],
+  "deliverables": [
+    "S08: check mode verifies a committed close pack against its bound inputs at the commit that wrote it; the pack being written is still checked against the current tree.",
+    "S06: CI selects a governed evidence record's owner test from the record's own bound-input list, and a pull request that changes a bound input re-derives the record with its own writer; extended to the engine-core JSON records.",
+    "S01 and S05: the pre-push documentation_only note derived from the workflow's path filter, and a private interpreter directory first on the child's PATH.",
+    "S07: the release recompute script's full check mode retired, refusing with a message naming --check-manifest-only, and the documents citing it corrected.",
+    "S02: the two retired v1 threshold modules that failed at import deleted, and the cutover guard checks both absent.",
+    "S04: the six failing QA and validation tools retired with their reasons in tests/retired_tests.md, their outputs kept as frozen history.",
+    "S03: compat admission once per process keyed by the release digest, and validation once per calculation, with goldens byte-equal and the timing pair recorded.",
+    "S09: release 2.0.1 cut with a 40-hex build_commit in catalog/manifest.json, and runtime identity derived from the packaged manifest.",
+    "Release 2.0.1 promoted to main by fast-forward and deployed, its identity confirmed on the deployed service.",
+    "Final repository documentation, and the A-25 correction with the four D-7 corrections and the G-1 and G-2 lines.",
+    "CD-1: HDE-CRD-0004 admitted by its own row in ADMITTED_CRD_QA, with the HDE-EPIC043 pr-13 record re-derived in the same pull request."
+  ],
+  "evidence_inputs": [
+    {
+      "binding": "doc_deltas",
+      "path": "audit/docdeltas/hde-crd-0004_doc_deltas.md"
+    },
+    {
+      "binding": "drain_targets",
+      "path": "audit/docdeltas/hde-crd-0004_drain_targets.md"
+    },
+    {
+      "binding": "qa_manifest",
+      "path": "audit/qa/hde-crd-0004/qa_step_logs_manifest.json"
+    },
+    {
+      "binding": "qa_check_01",
+      "path": "audit/qa/hde-crd-0004/checks/qa-01-preflight/primary.log"
+    },
+    {
+      "binding": "qa_check_02",
+      "path": "audit/qa/hde-crd-0004/checks/qa-02-doc-delta-capture/primary.log"
+    },
+    {
+      "binding": "qa_check_03",
+      "path": "audit/qa/hde-crd-0004/checks/qa-03-bound-ci-coverage/primary.log"
+    },
+    {
+      "binding": "qa_check_04",
+      "path": "audit/qa/hde-crd-0004/checks/qa-04-s05-interpreter-venue/primary.log"
+    },
+    {
+      "binding": "qa_check_05",
+      "path": "audit/qa/hde-crd-0004/checks/qa-05-s02-import-and-absence/primary.log"
+    },
+    {
+      "binding": "qa_check_06",
+      "path": "audit/qa/hde-crd-0004/checks/qa-06-s08-close-packs/primary.log"
+    },
+    {
+      "binding": "qa_check_07",
+      "path": "audit/qa/hde-crd-0004/checks/qa-07-s07-document-citations/primary.log"
+    },
+    {
+      "binding": "qa_check_08",
+      "path": "audit/qa/hde-crd-0004/checks/qa-08-s06-live-instance/primary.log"
+    },
+    {
+      "binding": "qa_check_09",
+      "path": "audit/qa/hde-crd-0004/checks/qa-09-deployed-identity/primary.log"
+    },
+    {
+      "binding": "qa_check_10",
+      "path": "audit/qa/hde-crd-0004/checks/qa-10-deployed-commit/primary.log"
+    },
+    {
+      "binding": "qa_check_11",
+      "path": "audit/qa/hde-crd-0004/checks/qa-11-deployed-reader-syn/primary.log"
+    },
+    {
+      "binding": "qa_check_12",
+      "path": "audit/qa/hde-crd-0004/checks/qa-12-live-compat-cli/primary.log"
+    }
+  ],
+  "follow_ups": [],
+  "key_outputs": {
+    "close_manifest": "audit/HDE-CRD-0004_MANIFEST.json",
+    "close_report": "audit/HDE-CRD-0004_close_report.md",
+    "doc_deltas": "audit/docdeltas/hde-crd-0004_doc_deltas.md",
+    "drain_targets": "audit/docdeltas/hde-crd-0004_drain_targets.md",
+    "qa_step_logs_manifest": "audit/qa/hde-crd-0004/qa_step_logs_manifest.json"
+  },
+  "later_drain_statements": [
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Mechanics Guide"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "States build_commit as a short value and optional (CC-1)",
+      "evidence_bindings": [
+        "qa_check_01",
+        "qa_check_09"
+      ],
+      "locators": [
+        "13.1"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Governance",
+        "Change Process Guide",
+        "HDE Schemas and Artifacts",
+        "HDE Mechanics Guide",
+        "HDE Build Checklist Separation",
+        "Reality Audits"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Names the six S04 tools as current tools (CC-2)",
+      "evidence_bindings": [
+        "qa_check_02",
+        "qa_check_03"
+      ],
+      "locators": [
+        "The passages naming the six retired S04 tools, as DELTA-002 lists them"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Architecture",
+        "HDE Mechanics Guide",
+        "HDE Build Checklist Dissolution"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "States the two v1 threshold modules as tracked (CC-3)",
+      "evidence_bindings": [
+        "qa_check_05"
+      ],
+      "locators": [
+        "The passages stating that the two v1 threshold modules remain tracked or fail at import"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "Glow Infrastructure"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Records the production service identifiers as TBD and its live start setting as not verified (D-6)",
+      "evidence_bindings": [
+        "qa_check_10"
+      ],
+      "evidence_records": [
+        "HDE-CRD-0004 WU-OPS-01 Ops Task Record and its OPS-30 review v1.0, section 6"
+      ],
+      "locators": [
+        "2.2",
+        "10.1"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "Glow QA Guide"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Names the vendor evidence files for an Epic QA root only (CCR-C4-01)",
+      "evidence_bindings": [
+        "qa_check_12"
+      ],
+      "locators": [
+        "3.5.7"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Schemas and Artifacts"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Does not state the write-commit check of a committed close pack or build_commit as a cut-time manifest field",
+      "evidence_bindings": [
+        "qa_check_01",
+        "qa_check_06"
+      ],
+      "locators": [
+        "Close-pack artifacts (deterministic path-of-record; baseline artifacts)",
+        "The manifest field set of catalog/manifest.json"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Build Checklist Distillation",
+        "HDE Build Checklist Coagulation"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Records build_commit without the cut recording it",
+      "evidence_bindings": [
+        "qa_check_01",
+        "qa_check_09"
+      ],
+      "locators": [
+        "HDE-DIST006.1",
+        "HDE-COAG001.4"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "Change Process Guide",
+        "Plan Templates",
+        "Glow QA Guide"
+      ],
+      "close_expectation": "after an additional PR or OPS slice",
+      "current_posture": "ADR-01 names these for the identity-admitted registration route, which this change excludes",
+      "evidence_bindings": [],
+      "evidence_records": [
+        "HDE-EPIC043-ADR-01 section 6; HDE-CRD-0004 Specification v1.1, Exclusions and CD-1"
+      ],
+      "locators": [
+        "0.7",
+        "3.5.2.8",
+        "The VCS mutation boundary clause",
+        "PF09 task accountability for task-like items",
+        "3.4.9"
+      ],
+      "readiness": "Not yet supportable from repo evidence"
+    }
+  ],
+  "nonclaims": [
+    "no_canon_drainage_or_register_movement",
+    "no_execution_by_writer",
+    "no_hosted_feedback_inputs",
+    "no_unbound_claim"
+  ],
+  "planning_records": {
+    "implementation_plan": "HDE-CRD-0004 Implementation Plan v1.1 (approved by review v1.1; SHA-256 cb45a49c0f7eb81ef14c41f015ce809177472e3c6568583cc5d98f9cf0b2716c), unchanged, with approved Plan Delta 01 v1.0 (SHA-256 9e4c2b0161621bc57d1486e0968667a7af92fa65d7fbb639bc9142a67a8ca269) and the remediation overlay of review A-09 and A-25 v1.0 (SHA-256 a9c1f328527ad4e311fd8d834b94b2574f17dc2ba8c5d95038b640403f07d87c)",
+    "qa_plan": "HDE-CRD-0004 QA Plan v1.1 (HDE-CRD-0004-QA-50-QA-PLAN, approved at QA-70 review v1.1; SHA-256 8d47fdbd3af06bf09f5a8fb5d7b106771629ec7212adaadaac8cbddde5fd06c0)",
+    "qa_report": "HDE-CRD-0004 final QA Report v1.0 (HDE-CRD-0004-QA-120-QA-REPORT, verdict PASS, Live test RAN; SHA-256 88f8b7ea6a8a3fed4e5e658717b1ca0648936c7a3c972b0a86488e4e0be02db4)",
+    "specification": "HDE-CRD-0004 Specification v1.1 (HDE-CRD-0004-SPECIFICATION, approved; SHA-256 69ca20b5ca3ab4e13acf5dda9eed3ffb2b200da4379b41119f92819764b90ce9) with Specification Delta 01 v1.0 (SHA-256 6a52d6ed5fd22a84f5605d9f16c4e93a0dec6b971d6610245b98f4c91d252535) and Delta 02 v1.0 (SHA-256 250abae849ccb0a0c5f05f49ebc5270ed05d286522e5ed85361fa661fcf58d6b), both approved"
+  },
+  "pointers": [
+    "audit/qa/hde-crd-0004/qa_step_logs_manifest.json",
+    "audit/docdeltas/hde-crd-0004_doc_deltas.md",
+    "audit/docdeltas/hde-crd-0004_drain_targets.md",
+    "audit/qa/hde-crd-0004/close/"
+  ],
+  "qa_checks": [
+    {
+      "check_id": "qa-01-preflight",
+      "criteria": [
+        "S09"
+      ]
+    },
+    {
+      "check_id": "qa-02-doc-delta-capture",
+      "criteria": []
+    },
+    {
+      "check_id": "qa-03-bound-ci-coverage",
+      "criteria": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S06",
+        "S07",
+        "S09"
+      ]
+    },
+    {
+      "check_id": "qa-04-s05-interpreter-venue",
+      "criteria": [
+        "S05"
+      ]
+    },
+    {
+      "check_id": "qa-05-s02-import-and-absence",
+      "criteria": [
+        "S02"
+      ]
+    },
+    {
+      "check_id": "qa-06-s08-close-packs",
+      "criteria": [
+        "S08"
+      ]
+    },
+    {
+      "check_id": "qa-07-s07-document-citations",
+      "criteria": [
+        "S07"
+      ]
+    },
+    {
+      "check_id": "qa-08-s06-live-instance",
+      "criteria": [
+        "S06"
+      ]
+    },
+    {
+      "check_id": "qa-09-deployed-identity",
+      "criteria": [
+        "S09"
+      ]
+    },
+    {
+      "check_id": "qa-10-deployed-commit",
+      "criteria": []
+    },
+    {
+      "check_id": "qa-11-deployed-reader-syn",
+      "criteria": [
+        "S03"
+      ]
+    },
+    {
+      "check_id": "qa-12-live-compat-cli",
+      "criteria": [
+        "S03"
+      ]
+    }
+  ],
+  "qa_rca": {
+    "summary_lines": [
+      "QA RCA of record: HDE-CRD-0004 QA RCA v1.0 (HDE-CRD-0004-QA-120-QA-RCA, verdict analyzed PASS; SHA-256 1ee4b00a5bf6a82e2121aa5c401a3bf1513c955e698c555e735d3406643d9e36), summarized here with the final QA Report v1.0.",
+      "What ran: the twelve checks of approved QA Plan v1.1 and four publication steps, sixteen tasks T01 to T16, each at attempt 1, at the tested tree f1abd78d, with the evidence landed by #894.",
+      "Outcome meaning: all twelve current statuses are PASS; no FAIL_BEHAVIOR, FAIL_TOOLING or TOOLING_BLOCKED status stands; QA-110 accepted all sixteen tasks.",
+      "Live test: RAN, in checks 9 to 12: deployed identity matched, the deployed commit equalled the tested tree, the deployed Reader answered both synthetic people in both orders, and the live vendor compat CLI was schema-valid and order-independent.",
+      "Coverage in plan order: checks 1 to 12 are each PASS and fully evidenced by their own primary under the QA root; S03-d and the documentation units are bound to named records, not run.",
+      "Original and accepted evidence for check 1: its first published status was FAIL_BEHAVIOR because the plan's comparison included the generated manifest; the corrected status PASS, over the 52 members alone at the same tree, is the accepted basis, and the original signature is kept in the primary.",
+      "Deviation D-1 (T01): a setup restart after a umask 077 failure and one assertion line corrected through #893 after hosted CI failed, by the Product Owner's direction; no criterion changed.",
+      "Deviation D-2 (check 6): two venue-skipped owner cases ran on a relatime scratch mount, accepted under Glow QA Guide 3.4.8; the first skip is kept; S08-b's target is unchanged.",
+      "Deviation D-3 (check 7): the QA-created classifier was corrected to the plan's own placement list, a PASS-only Moon Loop under Plan Templates; the same 18 hits were classified.",
+      "Deviation D-4 (check 8): owner-file selection came from the classifier replay that the plan's step 4 prescribes, because the hosted log prints no target names.",
+      "Deviations D-5 to D-7: one re-render before the evidence commit, a bounded Moon Loop for check 1 directed by the Product Owner, and collection normalizations; none changes an acceptance target or a check's closeout impact (QA-110).",
+      "RC-1: a planning defect, not a product failure; the path set was written by hand and included the file the cut writes. RC-2: the local test selection omitted a second reader of the admitted table. RC-3: an executor umask. RC-4: venue and harness corrections.",
+      "No product defect was found; the residual risks are S03's unestablished user-visible effect, production dependency installation at start (K-4), Reader v1 proving only the harmony band, and the deployed commit after #894's merge.",
+      "Doc deltas: the Step-0B capture in check 2 recorded no blockers and seven caveats, DELTA-001 to DELTA-007, carried in the doc-deltas ledger; later drift since the capture is accepted and changes no delta row.",
+      "Source-of-truth posture: the QA Report and RCA v1.0 are the primary execution sources; HDE Build Notes 2.1 to 2.24 record the change's decisions; Glow QA Guide, Change Process Guide and HDE Governance govern interpretation; the QA Plan v1.1 frames intended QA only.",
+      "Proof-class separation: implementation support, QA result, close-pack packaging, canon drainage, formal closeout and deferred work are distinct; this summary is limited to repo-supported completion.",
+      "Canon drainage, formal close-pack completion, merge provenance and board state are not claimed; Isis's closure decision of CLOSE is the closure authority, recorded outside this pack.",
+      "Closeout-readiness recommendation: Ready, distinct from the close report's SATISFIED decision."
+    ]
+  },
+  "qa_verdict": "PASS",
+  "requirement_ids": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09"
+  ],
+  "reuse_boundary": [
+    "The v2 close-pack writer, the canonical evidence updater, the QA harness and the CRD close-run family are reused as HDE-CRD-0002 delivered them, with HDE-CRD-0003's amendments and this change's S08 check-mode amendment; this close adds no tool.",
+    "Release 2.0.0 and its 52 members are the inherited baseline that the 2.0.1 cut replaced; 2.0.0's manifest is unchanged in history.",
+    "Check 3 binds the hosted CI coverage of the merged units at their merge on main instead of re-running 4,845 tests, and applies it to the tested tree by classifier replay and scope comparison."
+  ],
+  "schema_version": "close_candidate_source.v2",
+  "superseded": [
+    {
+      "evidence_change": "Superseded by QA Readiness v1.1, READY_FOR_QA, after WU-REM-01 and WU-REM-02 closed A-09, A-25 and the D-7 corrections (HDE Build Notes 2.18).",
+      "record": "HDE-CRD-0004 QA Readiness v1.0 (NOT_READY; SHA-256 df05478c5ba95a8cd34d94fde05beb3ff48e35a1ba725d80198c906df4b585b7)"
+    },
+    {
+      "evidence_change": "Superseded by v1.1, COMPLETE, after #892 corrected the G-1 and G-2 lines.",
+      "record": "HDE-CRD-0004 WU-REM-02 Documentation Completion v1.0 (INCOMPLETE; SHA-256 eae4f65798013bcd171fc127efd3e723e019aadcdd3d415889d0274feffdb7c3)"
+    },
+    {
+      "evidence_change": "Superseded inside attempt 1 by the corrected PASS over the 52 members alone, after a Product Owner-directed bounded Moon Loop; the original signature is kept in the primary.",
+      "record": "HDE-CRD-0004 check 1, first published status FAIL_BEHAVIOR at f635af29"
+    }
+  ],
+  "tracked_issues": []
+}
