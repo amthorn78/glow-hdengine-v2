@@ -1,4 +1,4 @@
-{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-01-preflight","check_name":"D0, T, the release identity at T","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","--version"],["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-m","pytest","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","import engine; print(engine.__file__)"],["git","log","-1","--format=%H %P %s","f1abd78d695452f641f4f80eead6e5a38cc66247"],["test","-f","ci/checks/classify_ci_changes.py"],["test","-f","tools/ci/prepush_check.py"],["test","-f","tools/qa/generate_epic_close_pack.py"],["test","-f","scripts/release_id_recompute.py"],["test","-f","tools/evidence/update_evidence_index.py"],["test","-f","tools/evidence/generate_hde_epic043_v2_proof_family_record.py"],["test","-f","tools/config/generate_config_artifacts.py"],["test","-f","tools/qa/qa_harness.py"],["test","-f","schemas/magic10_compat_result_v2.schema.json"],["test","-f","docs/ENDPOINTS_CATALOG.json"],["test","-f","tests/tools/test_prepush_check.py"],["test","-f","tests/scripts/test_m10_cutover_guard.py"],["test","-f","tests/compat/test_compat_admission_once.py"],["test","-f","tests/m10_v2/test_family_goldens.py"],["test","-f","tests/config/test_config_artifacts.py"],["test","-f","tests/evidence/test_hde_epic043_v2_integration_evidence.py"],["test","-f","tests/evidence/test_rails_ci_workflow_integration.py"],["test","-f","tests/evidence/test_engine_core_evidence.py"],["test","-f","tests/evidence/test_hde_epic043_v2_proof_family_record.py"],["test","-f","tests/evidence/test_release_manifest_content_binding.py"],["test","-f","tests/runtime/test_identity.py"],["test","-f","tests/transport/test_internal_version_contract.py"],["test","-f","tests/qa/test_generate_epic_close_pack.py"],["test","-f","tests/adapter/test_jsonschema.py"],["test","-f","tests/evidence/test_evidence_index_missing_state.py"],["test","-f","tests/evidence/test_evidence_tool_ownership.py"],["hdctl","showcompat","--help"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","import runpy; print(runpy.run_path('ci/checks/classify_ci_changes.py')['_DOCUMENTATION_PREFIXES'])"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","from tools.evidence.update_evidence_index import ADMITTED_CRD_QA as a; print(a)"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","from tools.qa.qa_harness import HarnessConfig as H; c=H(crd_id='HDE-CRD-0004'); print(c.qa_root.relative_to(c.repo_root))"],["sha256sum","catalog/manifest.json"],["python3","-I","-c","import json; p=json.load(open('catalog/manifest.json')); print(json.dumps(dict(version=p['version'], files=len(p['files']), build_commit=p.get('build_commit'), built_at_utc=p['built_at_utc'], emitter_sha256=p['emitter_sha256'])))"],["python3","-I","-c","import json; print(' '.join(f['path'] for f in json.load(open('catalog/manifest.json'))['files']))"],["git","cat-file","-t","5d15061df05b7079da43e97efd3a07e7ec3f9603"],["git","merge-base","--is-ancestor","5d15061df05b7079da43e97efd3a07e7ec3f9603","f1abd78d695452f641f4f80eead6e5a38cc66247"],["git","diff","--quiet","5d15061df05b7079da43e97efd3a07e7ec3f9603","f1abd78d695452f641f4f80eead6e5a38cc66247","--","catalog/manifest.json","adapter/http_reader.py","adapter/schemas/error_v1.schema.json","catalog/centers_v1.json","catalog/channels_v1.json","catalog/gates_v1.json","catalog/magic10.json","catalog/magic10_caps.json","catalog/magic10_mechanics_v2.json","catalog/magic10_seeds.json","catalog/narratives/keys.json","catalog/narratives/manifest.json","catalog/narratives/palettes.json","catalog/narratives/suppression_map.json","catalog/narratives/templates.json","catalog/type_pairing_v1.json","engine/bodygraph/gates.py","engine/bodygraph/mapped_cache.py","engine/bodygraph/projection.py","engine/bodygraph/resolver.py","engine/bodygraph/v2_adapter.py","engine/categories/registry.py","engine/cli/main.py","engine/compat/compute.py","engine/compat/error_tokens.py","engine/config/magic10_v2_loader.py","engine/config/registry_loader.py","engine/core/core.py","engine/http/compat_handler.py","engine/magic10_v2/calculation.py","engine/magic10_v2/compat.py","engine/magic10_v2/kernel.py","engine/magic10_v2/signals.py","engine/narratives/router.py","engine/presenter/emitter.py","engine/runtime/public.py","engine/serializer/canon.py","engine/stable/sercanon.py","errors/token_map/token_map.json","math/thresholds.json","migrations/005_identity.sql","presenter/reader_v1/emitter.py","schemas/centers_v1.schema.json","schemas/channels_v1.schema.json","schemas/gates_v1.schema.json","schemas/magic10_compat_result_v2.schema.json","schemas/magic10_mechanics_v2.schema.json","schemas/magic10_result_v2.schema.json","schemas/reader.v1.schema.json","schemas/reader.v2.schema.json","schemas/thresholds_v2.schema.json","schemas/type_pairing_v1.schema.json","tools/bodygraph/check_magic10_gate_readiness.py"],["git","diff","--name-status","5d15061df05b7079da43e97efd3a07e7ec3f9603","f1abd78d695452f641f4f80eead6e5a38cc66247","--","catalog/manifest.json","adapter/http_reader.py","adapter/schemas/error_v1.schema.json","catalog/centers_v1.json","catalog/channels_v1.json","catalog/gates_v1.json","catalog/magic10.json","catalog/magic10_caps.json","catalog/magic10_mechanics_v2.json","catalog/magic10_seeds.json","catalog/narratives/keys.json","catalog/narratives/manifest.json","catalog/narratives/palettes.json","catalog/narratives/suppression_map.json","catalog/narratives/templates.json","catalog/type_pairing_v1.json","engine/bodygraph/gates.py","engine/bodygraph/mapped_cache.py","engine/bodygraph/projection.py","engine/bodygraph/resolver.py","engine/bodygraph/v2_adapter.py","engine/categories/registry.py","engine/cli/main.py","engine/compat/compute.py","engine/compat/error_tokens.py","engine/config/magic10_v2_loader.py","engine/config/registry_loader.py","engine/core/core.py","engine/http/compat_handler.py","engine/magic10_v2/calculation.py","engine/magic10_v2/compat.py","engine/magic10_v2/kernel.py","engine/magic10_v2/signals.py","engine/narratives/router.py","engine/presenter/emitter.py","engine/runtime/public.py","engine/serializer/canon.py","engine/stable/sercanon.py","errors/token_map/token_map.json","math/thresholds.json","migrations/005_identity.sql","presenter/reader_v1/emitter.py","schemas/centers_v1.schema.json","schemas/channels_v1.schema.json","schemas/gates_v1.schema.json","schemas/magic10_compat_result_v2.schema.json","schemas/magic10_mechanics_v2.schema.json","schemas/magic10_result_v2.schema.json","schemas/reader.v1.schema.json","schemas/reader.v2.schema.json","schemas/thresholds_v2.schema.json","schemas/type_pairing_v1.schema.json","tools/bodygraph/check_magic10_gate_readiness.py"],["git","diff","--name-status","c7f0b368f4763f3dcb6252838cd239c53cf87ad3","f1abd78d695452f641f4f80eead6e5a38cc66247"],["printf","%s\n","promoted-cut-to-T changed paths=35"],["git","status","--porcelain"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1, QA-90 task T02, attempt 1; see the transcript for exact normalizations","evidence_artifacts":["audit/qa/hde-crd-0004/checks/qa-01-preflight/primary.log"],"exit_code":1,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF27-Canon-Plan-Templates"],"schema_version":"pf27.step_log_header.v2","status":"FAIL_BEHAVIOR","status_reason":"S09-a: the approved comparison returned 1 because catalog/manifest.json differs from build_commit","timestamp_utc":"2026-12-05T02:22:56Z"}
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-01-preflight","check_name":"D0, T, the release identity at T","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","--version"],["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-m","pytest","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","import engine; print(engine.__file__)"],["git","log","-1","--format=%H %P %s","f1abd78d695452f641f4f80eead6e5a38cc66247"],["test","-f","ci/checks/classify_ci_changes.py"],["test","-f","tools/ci/prepush_check.py"],["test","-f","tools/qa/generate_epic_close_pack.py"],["test","-f","scripts/release_id_recompute.py"],["test","-f","tools/evidence/update_evidence_index.py"],["test","-f","tools/evidence/generate_hde_epic043_v2_proof_family_record.py"],["test","-f","tools/config/generate_config_artifacts.py"],["test","-f","tools/qa/qa_harness.py"],["test","-f","schemas/magic10_compat_result_v2.schema.json"],["test","-f","docs/ENDPOINTS_CATALOG.json"],["test","-f","tests/tools/test_prepush_check.py"],["test","-f","tests/scripts/test_m10_cutover_guard.py"],["test","-f","tests/compat/test_compat_admission_once.py"],["test","-f","tests/m10_v2/test_family_goldens.py"],["test","-f","tests/config/test_config_artifacts.py"],["test","-f","tests/evidence/test_hde_epic043_v2_integration_evidence.py"],["test","-f","tests/evidence/test_rails_ci_workflow_integration.py"],["test","-f","tests/evidence/test_engine_core_evidence.py"],["test","-f","tests/evidence/test_hde_epic043_v2_proof_family_record.py"],["test","-f","tests/evidence/test_release_manifest_content_binding.py"],["test","-f","tests/runtime/test_identity.py"],["test","-f","tests/transport/test_internal_version_contract.py"],["test","-f","tests/qa/test_generate_epic_close_pack.py"],["test","-f","tests/adapter/test_jsonschema.py"],["test","-f","tests/evidence/test_evidence_index_missing_state.py"],["test","-f","tests/evidence/test_evidence_tool_ownership.py"],["hdctl","showcompat","--help"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","import runpy; print(runpy.run_path('ci/checks/classify_ci_changes.py')['_DOCUMENTATION_PREFIXES'])"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","from tools.evidence.update_evidence_index import ADMITTED_CRD_QA as a; print(a)"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","from tools.qa.qa_harness import HarnessConfig as H; c=H(crd_id='HDE-CRD-0004'); print(c.qa_root.relative_to(c.repo_root))"],["sha256sum","catalog/manifest.json"],["python3","-I","-c","import json; p=json.load(open('catalog/manifest.json')); print(json.dumps(dict(version=p['version'], files=len(p['files']), build_commit=p.get('build_commit'), built_at_utc=p['built_at_utc'], emitter_sha256=p['emitter_sha256'])))"],["python3","-I","-c","import json; print(' '.join(f['path'] for f in json.load(open('catalog/manifest.json'))['files']))"],["git","cat-file","-t","5d15061df05b7079da43e97efd3a07e7ec3f9603"],["git","merge-base","--is-ancestor","5d15061df05b7079da43e97efd3a07e7ec3f9603","f1abd78d695452f641f4f80eead6e5a38cc66247"],["git","diff","--quiet","5d15061df05b7079da43e97efd3a07e7ec3f9603","f1abd78d695452f641f4f80eead6e5a38cc66247","--","catalog/manifest.json","adapter/http_reader.py","adapter/schemas/error_v1.schema.json","catalog/centers_v1.json","catalog/channels_v1.json","catalog/gates_v1.json","catalog/magic10.json","catalog/magic10_caps.json","catalog/magic10_mechanics_v2.json","catalog/magic10_seeds.json","catalog/narratives/keys.json","catalog/narratives/manifest.json","catalog/narratives/palettes.json","catalog/narratives/suppression_map.json","catalog/narratives/templates.json","catalog/type_pairing_v1.json","engine/bodygraph/gates.py","engine/bodygraph/mapped_cache.py","engine/bodygraph/projection.py","engine/bodygraph/resolver.py","engine/bodygraph/v2_adapter.py","engine/categories/registry.py","engine/cli/main.py","engine/compat/compute.py","engine/compat/error_tokens.py","engine/config/magic10_v2_loader.py","engine/config/registry_loader.py","engine/core/core.py","engine/http/compat_handler.py","engine/magic10_v2/calculation.py","engine/magic10_v2/compat.py","engine/magic10_v2/kernel.py","engine/magic10_v2/signals.py","engine/narratives/router.py","engine/presenter/emitter.py","engine/runtime/public.py","engine/serializer/canon.py","engine/stable/sercanon.py","errors/token_map/token_map.json","math/thresholds.json","migrations/005_identity.sql","presenter/reader_v1/emitter.py","schemas/centers_v1.schema.json","schemas/channels_v1.schema.json","schemas/gates_v1.schema.json","schemas/magic10_compat_result_v2.schema.json","schemas/magic10_mechanics_v2.schema.json","schemas/magic10_result_v2.schema.json","schemas/reader.v1.schema.json","schemas/reader.v2.schema.json","schemas/thresholds_v2.schema.json","schemas/type_pairing_v1.schema.json","tools/bodygraph/check_magic10_gate_readiness.py"],["git","diff","--name-status","5d15061df05b7079da43e97efd3a07e7ec3f9603","f1abd78d695452f641f4f80eead6e5a38cc66247","--","catalog/manifest.json","adapter/http_reader.py","adapter/schemas/error_v1.schema.json","catalog/centers_v1.json","catalog/channels_v1.json","catalog/gates_v1.json","catalog/magic10.json","catalog/magic10_caps.json","catalog/magic10_mechanics_v2.json","catalog/magic10_seeds.json","catalog/narratives/keys.json","catalog/narratives/manifest.json","catalog/narratives/palettes.json","catalog/narratives/suppression_map.json","catalog/narratives/templates.json","catalog/type_pairing_v1.json","engine/bodygraph/gates.py","engine/bodygraph/mapped_cache.py","engine/bodygraph/projection.py","engine/bodygraph/resolver.py","engine/bodygraph/v2_adapter.py","engine/categories/registry.py","engine/cli/main.py","engine/compat/compute.py","engine/compat/error_tokens.py","engine/config/magic10_v2_loader.py","engine/config/registry_loader.py","engine/core/core.py","engine/http/compat_handler.py","engine/magic10_v2/calculation.py","engine/magic10_v2/compat.py","engine/magic10_v2/kernel.py","engine/magic10_v2/signals.py","engine/narratives/router.py","engine/presenter/emitter.py","engine/runtime/public.py","engine/serializer/canon.py","engine/stable/sercanon.py","errors/token_map/token_map.json","math/thresholds.json","migrations/005_identity.sql","presenter/reader_v1/emitter.py","schemas/centers_v1.schema.json","schemas/channels_v1.schema.json","schemas/gates_v1.schema.json","schemas/magic10_compat_result_v2.schema.json","schemas/magic10_mechanics_v2.schema.json","schemas/magic10_result_v2.schema.json","schemas/reader.v1.schema.json","schemas/reader.v2.schema.json","schemas/thresholds_v2.schema.json","schemas/type_pairing_v1.schema.json","tools/bodygraph/check_magic10_gate_readiness.py"],["git","diff","--name-status","c7f0b368f4763f3dcb6252838cd239c53cf87ad3","f1abd78d695452f641f4f80eead6e5a38cc66247"],["printf","%s\n","promoted-cut-to-T changed paths=35"],["git","status","--porcelain"],["git","status","--porcelain"],["git","show","f635af29e3b3f43dbea3dfa6b21f5b1ba41d6611:audit/qa/hde-crd-0004/checks/qa-01-preflight/primary.log"],["git","rev-parse","HEAD"],["git","rev-parse","HEAD"],["git","status","--porcelain"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["git","rev-parse","--is-shallow-repository"],["git","cat-file","-t","5d15061df05b7079da43e97efd3a07e7ec3f9603"],["git","merge-base","--is-ancestor","5d15061df05b7079da43e97efd3a07e7ec3f9603","f1abd78d695452f641f4f80eead6e5a38cc66247"],["git","diff","--quiet","5d15061df05b7079da43e97efd3a07e7ec3f9603","f1abd78d695452f641f4f80eead6e5a38cc66247","--","adapter/http_reader.py","adapter/schemas/error_v1.schema.json","catalog/centers_v1.json","catalog/channels_v1.json","catalog/gates_v1.json","catalog/magic10.json","catalog/magic10_caps.json","catalog/magic10_mechanics_v2.json","catalog/magic10_seeds.json","catalog/narratives/keys.json","catalog/narratives/manifest.json","catalog/narratives/palettes.json","catalog/narratives/suppression_map.json","catalog/narratives/templates.json","catalog/type_pairing_v1.json","engine/bodygraph/gates.py","engine/bodygraph/mapped_cache.py","engine/bodygraph/projection.py","engine/bodygraph/resolver.py","engine/bodygraph/v2_adapter.py","engine/categories/registry.py","engine/cli/main.py","engine/compat/compute.py","engine/compat/error_tokens.py","engine/config/magic10_v2_loader.py","engine/config/registry_loader.py","engine/core/core.py","engine/http/compat_handler.py","engine/magic10_v2/calculation.py","engine/magic10_v2/compat.py","engine/magic10_v2/kernel.py","engine/magic10_v2/signals.py","engine/narratives/router.py","engine/presenter/emitter.py","engine/runtime/public.py","engine/serializer/canon.py","engine/stable/sercanon.py","errors/token_map/token_map.json","math/thresholds.json","migrations/005_identity.sql","presenter/reader_v1/emitter.py","schemas/centers_v1.schema.json","schemas/channels_v1.schema.json","schemas/gates_v1.schema.json","schemas/magic10_compat_result_v2.schema.json","schemas/magic10_mechanics_v2.schema.json","schemas/magic10_result_v2.schema.json","schemas/reader.v1.schema.json","schemas/reader.v2.schema.json","schemas/thresholds_v2.schema.json","schemas/type_pairing_v1.schema.json","tools/bodygraph/check_magic10_gate_readiness.py"],["git","rev-parse","e013ac27dbbe38c4d59f4acad39b0ee30fb5e0ab^"],["git","diff","--exit-code","e013ac27dbbe38c4d59f4acad39b0ee30fb5e0ab","f1abd78d695452f641f4f80eead6e5a38cc66247","--","catalog/manifest.json"],["git","status","--porcelain"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1, QA-90 T02 attempt 1; original capture and Product Owner-directed bounded Moon Loop normalization of S09-a","evidence_artifacts":["audit/qa/hde-crd-0004/checks/qa-01-preflight/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF27-Canon-Plan-Templates"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-05T03:20:54Z"}
 === CONTEXT ===
 Change HDE-CRD-0004 · T02 qa-01-preflight · attempt 1
 QA Plan v1.1, QA-90 collection v1.0, main at T f1abd78d695452f641f4f80eead6e5a38cc66247
@@ -7,6 +7,10 @@ Started 2026-12-05T02:01:37Z; finalized 2026-12-05T02:01:38Z; glowenv profile cl
 Decisive child rails: LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev
 Console presence only: HD_API_KEY=SET GEO_API_KEY=SET HD_API_BASE_URL=SET HDAPI_BASE_URL=UNSET DATABASE_URL=SET GH_TOKEN=UNSET GITHUB_TOKEN=UNSET. Closed child permits none of these names.
 Authority reference EI-1, task collection §3.2; check-specific gates in its task block.
+Moon Loop historical signature: the original Step 5 path expansion included catalog/manifest.json; git diff --quiet exited 1 and the original result was recorded as FAIL_BEHAVIOR.
+Historical primary: amthorn78/glow-hdengine-v2 at f635af29e3b3f43dbea3dfa6b21f5b1ba41d6611, audit/qa/hde-crd-0004/checks/qa-01-preflight/primary.log; 28099 bytes; SHA-256 52c21b5c025a97bab4dd7ec119303d8d333d5028534fd2e4338f7917bbdaf349. The original receipt remains retrievable.
+Root cause: the QA comparison included the generated manifest itself, outside the approved 52-member byte comparison. The stored name-status output shows exactly that one path; the generated manifest remains the authority for the roster, build_commit and digest.
+Bounded Moon Loop direction, Product Owner, 2026-12-05: "ok, I don't want anything with fail behavior if it is moon loop eligible".
 === READINESS ===
 2026-12-05T02:01:37Z cwd=/tmp/hde-crd-0004-qa/clone
 $ git rev-parse HEAD
@@ -480,6 +484,116 @@ stdout:
 
 stderr:
 
+=== MOON LOOP CONFIRMATION — CLOSED RAILS ===
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse HEAD
+exit=0
+stdout:
+f1abd78d695452f641f4f80eead6e5a38cc66247
+
+stderr:
+
+
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ git rev-parse HEAD
+exit=0
+stdout:
+f1abd78d695452f641f4f80eead6e5a38cc66247
+
+stderr:
+
+
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse --is-shallow-repository
+exit=0
+stdout:
+false
+
+stderr:
+
+
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ git rev-parse --is-shallow-repository
+exit=0
+stdout:
+false
+
+stderr:
+
+
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git cat-file -t 5d15061df05b7079da43e97efd3a07e7ec3f9603
+exit=0
+stdout:
+commit
+
+stderr:
+
+
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git merge-base --is-ancestor 5d15061df05b7079da43e97efd3a07e7ec3f9603 f1abd78d695452f641f4f80eead6e5a38cc66247
+exit=0
+stdout:
+
+stderr:
+
+
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git diff --quiet 5d15061df05b7079da43e97efd3a07e7ec3f9603 f1abd78d695452f641f4f80eead6e5a38cc66247 -- adapter/http_reader.py adapter/schemas/error_v1.schema.json catalog/centers_v1.json catalog/channels_v1.json catalog/gates_v1.json catalog/magic10.json catalog/magic10_caps.json catalog/magic10_mechanics_v2.json catalog/magic10_seeds.json catalog/narratives/keys.json catalog/narratives/manifest.json catalog/narratives/palettes.json catalog/narratives/suppression_map.json catalog/narratives/templates.json catalog/type_pairing_v1.json engine/bodygraph/gates.py engine/bodygraph/mapped_cache.py engine/bodygraph/projection.py engine/bodygraph/resolver.py engine/bodygraph/v2_adapter.py engine/categories/registry.py engine/cli/main.py engine/compat/compute.py engine/compat/error_tokens.py engine/config/magic10_v2_loader.py engine/config/registry_loader.py engine/core/core.py engine/http/compat_handler.py engine/magic10_v2/calculation.py engine/magic10_v2/compat.py engine/magic10_v2/kernel.py engine/magic10_v2/signals.py engine/narratives/router.py engine/presenter/emitter.py engine/runtime/public.py engine/serializer/canon.py engine/stable/sercanon.py errors/token_map/token_map.json math/thresholds.json migrations/005_identity.sql presenter/reader_v1/emitter.py schemas/centers_v1.schema.json schemas/channels_v1.schema.json schemas/gates_v1.schema.json schemas/magic10_compat_result_v2.schema.json schemas/magic10_mechanics_v2.schema.json schemas/magic10_result_v2.schema.json schemas/reader.v1.schema.json schemas/reader.v2.schema.json schemas/thresholds_v2.schema.json schemas/type_pairing_v1.schema.json tools/bodygraph/check_magic10_gate_readiness.py
+exit=0
+stdout:
+
+stderr:
+
+
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse 'e013ac27dbbe38c4d59f4acad39b0ee30fb5e0ab^'
+exit=0
+stdout:
+5d15061df05b7079da43e97efd3a07e7ec3f9603
+
+stderr:
+
+
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git diff --exit-code e013ac27dbbe38c4d59f4acad39b0ee30fb5e0ab f1abd78d695452f641f4f80eead6e5a38cc66247 -- catalog/manifest.json
+exit=0
+stdout:
+
+stderr:
+
+
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+
+2026-12-05T03:20:54Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
 === PREDICATES ===
 Rule A: MET — clean full-history execution source, Python and engine locus
 D0: MET — all authorized entry points and test files exist
@@ -491,16 +605,18 @@ manifest membership: MET — command exits 0
 S09-a: MET — 40-hex build_commit
 S09-a: MET — build_commit resolves to commit object
 S09-a: MET — build_commit is an ancestor of T
-S09-a: FAIL_BEHAVIOR — manifest and declared release-member comparison exits 0
+S09-a: MET — the exact 52 paths named by the manifest are equal from build_commit to T; the corrected member-only diff exits 0.
 promotion-to-T attribution: MET — command exits 0
 Tree integrity: MET — /tmp/hde-crd-0004-qa/clone status is empty
 Tree integrity: MET — /tmp/hde-crd-0004-qa/close-c status is empty
 === NOTES ===
 Evidence assembly removed an incidental trailing space from unlabeled transcript timestamps. Captured command output and its digests were preserved.
-Comparison detail: the complete name-status output contains only catalog/manifest.json. The 52 declared member paths have no delta. The release cut e013ac27dbbe38c4d59f4acad39b0ee30fb5e0ab wrote the manifest from parent 5d15061df05b7079da43e97efd3a07e7ec3f9603. D0 source readiness and the declared member comparison remain observable. The status follows Plan v1.1 CHECK 1.
+Comparison detail: the original complete name-status output contains only catalog/manifest.json. The cut e013ac27dbbe38c4d59f4acad39b0ee30fb5e0ab created the manifest from parent 5d15061df05b7079da43e97efd3a07e7ec3f9603 and the cut-to-T manifest diff exits 0.
+Remediation: use the actual release roster as the Git comparison path set, as CHECK 1's explicit member-equality predicate, Implementation Plan v1.1 INV-9 and HDE Build Notes §2.14 R-2 specify. The initial result was a QA procedure false positive. This is a bounded normalization of the T02 proof in the same attempt, using identical tested source, rails and evidence path. The canonical writer updates this primary and its existing integrity bindings.
+Canon relied on: PF19 Glow QA Guide §§3.4.7–3.4.9, 9.2.15.8 and 10.6; PF27 Plan Templates “Exact status predicates” and “Moon Loop allowed (bounded)”; PF04 HDE Governance §9.8.2 “Execution detail precedence and step-log rules”; PF06 Change Process Guide “Live QA Moon Loop”; PF10 HDE Build Notes v14.8.7 §2.14 R-2. CHECK 2 retains its original capture time.
 N-1 pytest form where applicable; N-3 causal status precedence where applicable.
 CRLF normalized to LF only in the body rendering. Per-file byte digests describe the original captures.
 publish_checks.py SHA-256 25a98c370ab73a3ac372aeaa9635d81eb3eb28d82ce33dbf84ffe4bba40d2677
 secret_scan.py SHA-256 40bad205ee6e77c1fc3b7503dc78dd4b8d760aeb43a7fb6ba20a719879b8770d
-STATUS FAIL_BEHAVIOR — S09-a: the approved comparison returned 1 because catalog/manifest.json differs from build_commit
+STATUS PASS
 Secret scan: NO_HIT

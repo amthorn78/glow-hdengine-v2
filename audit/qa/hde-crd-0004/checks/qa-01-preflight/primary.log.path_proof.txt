@@ -1,5 +1,5 @@
 path: audit/qa/hde-crd-0004/checks/qa-01-preflight/primary.log
-size_bytes: 28099
-sha256: 52c21b5c025a97bab4dd7ec119303d8d333d5028534fd2e4338f7917bbdaf349
+size_bytes: 35576
+sha256: e5c9ec1b5bec86f7a6256cc2e758e46159cb43feea7b0b55d9eea68ff2abdd29
 mtime_utc: 2026-12-05T02:23:24Z
 produced_at_utc: 2026-11-20T05:17:35Z
