@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0004/checks/qa-07-s07-document-citations/primary.log
+size_bytes: 20708
+sha256: 4c90498296f6685de6665054eddfcee7e0e6a5f95c1c7bcb834923cd634ba066
+mtime_utc: 2026-12-05T02:23:24Z
+produced_at_utc: 2026-11-20T05:17:35Z

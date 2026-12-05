@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0004/checks/qa-05-s02-import-and-absence/primary.log
+size_bytes: 5612
+sha256: 4be3ab9b45bd77263e7155e1beceb32d4025cc3fc34bf223f9980adb056a52c6
+mtime_utc: 2026-12-05T02:23:24Z
+produced_at_utc: 2026-11-20T05:17:35Z

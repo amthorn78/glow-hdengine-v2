@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0004/checks/qa-10-deployed-commit/primary.log
+size_bytes: 5849
+sha256: d18be1c5b17335f27e19aa1fb374b641a84f942285d2e78c1e7b2b31f8f06423
+mtime_utc: 2026-12-05T02:23:24Z
+produced_at_utc: 2026-11-20T05:17:35Z

@@ -1,0 +1,111 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-05-s02-import-and-absence","check_name":"S02's import measure and absence at T","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","import engine; print(engine.__file__)"],["/tmp/hde-crd-0004-qa/venv/bin/python","/tmp/hde-crd-0004-qa/m1.py"],["bash","-c","tracked=$(git ls-files -- \"$@\") || exit 2\nprintf \"TRACKED=%s\\n\" \"$tracked\"\nbad=0\nif [[ -n \"$tracked\" ]]; then bad=1; fi\nfor file in \"$@\"; do if test -e \"$file\"; then printf \"PRESENT %s\\n\" \"$file\"; bad=1; else printf \"ABSENT %s\\n\" \"$file\"; fi; done\nexit \"$bad\"","qa","engine/magic10/thresholds.py","engine/compat/thresholds.py"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1, QA-90 task T06, attempt 1; see the transcript for exact normalizations","evidence_artifacts":["audit/qa/hde-crd-0004/checks/qa-05-s02-import-and-absence/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-05T02:22:56Z"}
+=== CONTEXT ===
+Change HDE-CRD-0004 · T06 qa-05-s02-import-and-absence · attempt 1
+QA Plan v1.1, QA-90 collection v1.0, main at T f1abd78d695452f641f4f80eead6e5a38cc66247
+Executor Codex · E-L · operator console vps3662684
+Started 2026-12-05T02:17:32Z; finalized 2026-12-05T02:17:43Z; glowenv profile closed
+Decisive child rails: LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev
+Console presence only: HD_API_KEY=SET GEO_API_KEY=SET HD_API_BASE_URL=SET HDAPI_BASE_URL=UNSET DATABASE_URL=SET GH_TOKEN=UNSET GITHUB_TOKEN=UNSET. Closed child permits none of these names.
+Authority reference EI-1, task collection §3.2; check-specific gates in its task block.
+=== READINESS ===
+2026-12-05T02:17:32Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse HEAD
+exit=0
+stdout:
+f1abd78d695452f641f4f80eead6e5a38cc66247
+
+stderr:
+
+2026-12-05T02:17:32Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse --is-shallow-repository
+exit=0
+stdout:
+false
+
+stderr:
+
+2026-12-05T02:17:32Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:17:32Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python --version
+exit=0
+stdout:
+Python 3.12.15
+
+stderr:
+
+2026-12-05T02:17:32Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -c 'import engine; print(engine.__file__)'
+exit=0
+stdout:
+/tmp/hde-crd-0004-qa/clone/engine/__init__.py
+
+stderr:
+
+=== COMMANDS ===
+m1.py: bytes=789 sha256=a922535e029ba818ad9346adfb4b911039fd9186d886cbd335bed36c1cd29ae7
+import subprocess, sys
+files = subprocess.run(["git", "ls-files", "--", "engine", "adapter"], capture_output=True, text=True, check=True).stdout.split()
+mods = [f[:-3].replace("/", ".").removesuffix(".__init__") for f in files if f.endswith(".py")]
+names = ("engine.magic10.thresholds", "engine.compat.thresholds", "engine/magic10/thresholds", "engine/compat/thresholds")
+fail = []
+for m in mods:
+    p = subprocess.run([sys.executable, "-c", f"import {m}"], capture_output=True, text=True)
+    if p.returncode != 0:
+        fail.append((m, (p.stderr.strip().splitlines() or [""])[-1], p.stderr))
+s02 = [m for m, _, err in fail if any(n in err for n in names)]
+print(f"files={len(mods)};failures={len(fail)};s02_naming={len(s02)}")
+for m, last, _ in fail:
+    print("FAIL", m, "::", last)
+
+2026-12-05T02:17:32Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python /tmp/hde-crd-0004-qa/m1.py
+exit=0
+stdout:
+files=113;failures=2;s02_naming=0
+FAIL adapter.gunicorn.conf :: ModuleNotFoundError: No module named 'adapter.gunicorn'
+FAIL engine.presets.loader :: ImportError: cannot import name 'validate_preset' from 'engine.presets.validator' (/tmp/hde-crd-0004-qa/clone/engine/presets/validator.py). Did you mean: 'validate_all_presets'?
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/clone
+$ bash -c 'tracked=$(git ls-files -- "$@") || exit 2
+printf "TRACKED=%s\n" "$tracked"
+bad=0
+if [[ -n "$tracked" ]]; then bad=1; fi
+for file in "$@"; do if test -e "$file"; then printf "PRESENT %s\n" "$file"; bad=1; else printf "ABSENT %s\n" "$file"; fi; done
+exit "$bad"' qa engine/magic10/thresholds.py engine/compat/thresholds.py
+exit=0
+stdout:
+TRACKED=
+ABSENT engine/magic10/thresholds.py
+ABSENT engine/compat/thresholds.py
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+=== PREDICATES ===
+Rule A: MET — clean full-history execution source, Python and engine locus
+S02-b: MET — repository-wide fresh-import probe completed
+S02-b: MET — 113 imports, 2 failures, 0 naming either S02 module
+S02-c: MET — neither retired module is tracked or present
+Tree integrity: MET — /tmp/hde-crd-0004-qa/clone status is empty
+=== NOTES ===
+Evidence assembly removed an incidental trailing space from unlabeled transcript timestamps. Captured command output and its digests were preserved.
+N-1 pytest form where applicable; N-3 causal status precedence where applicable.
+CRLF normalized to LF only in the body rendering. Per-file byte digests describe the original captures.
+publish_checks.py SHA-256 25a98c370ab73a3ac372aeaa9635d81eb3eb28d82ce33dbf84ffe4bba40d2677
+secret_scan.py SHA-256 40bad205ee6e77c1fc3b7503dc78dd4b8d760aeb43a7fb6ba20a719879b8770d
+STATUS PASS
+Secret scan: NO_HIT

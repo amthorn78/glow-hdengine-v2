@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0004/checks/qa-02-doc-delta-capture/primary.log
+size_bytes: 21068
+sha256: 17a9fa8932d67ced2c23e407da6cfe5541375268f01dd89a5ffb4b34814dc36f
+mtime_utc: 2026-12-05T02:23:24Z
+produced_at_utc: 2026-11-20T05:17:35Z

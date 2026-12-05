@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0004/checks/qa-11-deployed-reader-syn/primary.log
+size_bytes: 15976
+sha256: 6b63f94985b4836e71ecc389750549040ea84ad27661bd1e6717d468b72e1508
+mtime_utc: 2026-12-05T02:23:24Z
+produced_at_utc: 2026-11-20T05:17:35Z

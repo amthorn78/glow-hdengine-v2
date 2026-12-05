@@ -1,0 +1,455 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-08-s06-live-instance","check_name":"S06 on pub-01's real pull request","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-m","pytest","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","import engine; print(engine.__file__)"],["git","rev-parse","f1abd78d695452f641f4f80eead6e5a38cc66247^"],["git","diff","--name-only","85b20b9d9b83027333d8ac1b1eca7964f48acf1a","f1abd78d695452f641f4f80eead6e5a38cc66247"],["git","worktree","add","--detach","/tmp/hde-crd-0004-qa/wt-p","85b20b9d9b83027333d8ac1b1eca7964f48acf1a"],["git","diff","85b20b9d9b83027333d8ac1b1eca7964f48acf1a","f1abd78d695452f641f4f80eead6e5a38cc66247","--","tools/evidence/update_evidence_index.py","tests/evidence/test_evidence_index_missing_state.py"],["git","apply","-"],["git","add","--","tools/evidence/update_evidence_index.py","tests/evidence/test_evidence_index_missing_state.py"],["git","-c","user.name=qa","-c","user.email=qa@invalid","commit","-q","-m","replay"],["git","rev-parse","HEAD"],["/tmp/hde-crd-0004-qa/venv/bin/python","ci/checks/classify_ci_changes.py","--base","85b20b9d9b83027333d8ac1b1eca7964f48acf1a","--head","dc94582fea55f9edeb0058791bcf89755404f522","--event-name","pull_request","--github-output","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/lanes-s06.txt","--changed-tests-output","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/targets-s06.txt"],["cat","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/lanes-s06.txt"],["wc","-l","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/targets-s06.txt"],["bash","-c","/tmp/hde-crd-0004-qa/venv/bin/python -m pytest -q -rfEsx -p no:cacheprovider --basetemp=/tmp/hde-crd-0004-qa/tmp/qa-08-s06-live-instance-pre tests/evidence/test_hde_epic043_v2_proof_family_record.py\nrc=$?\nprintf \"OWNER_PYTEST_EXIT=%s\\n\" \"$rc\"\ntest \"$rc\" -eq 1"],["git","worktree","remove","--force","/tmp/hde-crd-0004-qa/wt-p"],["/tmp/hde-crd-0004-qa/venv/bin/python","tools/evidence/generate_hde_epic043_v2_proof_family_record.py","--check"],["/tmp/hde-crd-0004-qa/venv/bin/python","-m","pytest","-q","-rfEsx","-p","no:cacheprovider","--basetemp=/tmp/hde-crd-0004-qa/tmp/qa-08-s06-live-instance-post","tests/evidence/test_hde_epic043_v2_proof_family_record.py"],["git","diff","-U0","85b20b9d9b83027333d8ac1b1eca7964f48acf1a","f1abd78d695452f641f4f80eead6e5a38cc66247","--","audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt"],["printf","%s\n","input.tools/evidence/update_evidence_index.py.sha256","input.tools/evidence/update_evidence_index.py.size_bytes","run.actor","run.python","run.time_utc","tested_inputs.sha256"],["gh","api","repos/amthorn78/glow-hdengine-v2/actions/runs?head_sha=1733ee43fb4a5f343d6a880a3399b94e25b391d0&event=pull_request","--jq",".workflow_runs[] | {id,name,head_sha,head_branch,event,status,conclusion}"],["gh","api","repos/amthorn78/glow-hdengine-v2/actions/runs/47463024885/jobs","--jq",".jobs[] | {id,name,conclusion,steps:[.steps[]|{number,name,conclusion}]}"],["gh","api","repos/amthorn78/glow-hdengine-v2/actions/jobs/145492912007/logs"],["wc","-l","-c","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/admission-job.log"],["sha256sum","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/admission-job.log"],["grep","-c","##\\[error\\]","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/admission-job.log"],["grep","-n","-E","CI_CHANGE_CLASSIFICATION:| passed|CI_APPLICABILITY_AND_EXACT_HEAD_OK$","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/admission-job.log"],["grep","-n","-F","tests/evidence/test_hde_epic043_v2_proof_family_record.py","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/admission-job.log"],["git","diff","--quiet","1733ee43fb4a5f343d6a880a3399b94e25b391d0","f1abd78d695452f641f4f80eead6e5a38cc66247"],["/tmp/hde-crd-0004-qa/venv/bin/python","ci/checks/classify_ci_changes.py","--base","85b20b9d9b83027333d8ac1b1eca7964f48acf1a","--head","1733ee43fb4a5f343d6a880a3399b94e25b391d0","--event-name","pull_request","--github-output","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/lanes-hosted-exact-head.txt","--changed-tests-output","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/targets-hosted-exact-head.txt"],["cat","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/lanes-hosted-exact-head.txt"],["wc","-l","/tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/targets-hosted-exact-head.txt"],["printf","%s\n","exact admission PR target tests/config/test_config_artifacts.py","exact admission PR target tests/evidence/test_evidence_tool_ownership.py","exact admission PR target tests/evidence/test_hde_epic043_v2_proof_family_record.py"],["/tmp/hde-crd-0004-qa/venv/bin/python","-m","pytest","--collect-only","-q","-p","no:cacheprovider","tests/config/test_config_artifacts.py","tests/evidence/test_evidence_tool_ownership.py","tests/evidence/test_hde_epic043_v2_proof_family_record.py"],["printf","%s\n","245 tests collected in 0.61s"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1, QA-90 task T09, attempt 1; see the transcript for exact normalizations","evidence_artifacts":["audit/qa/hde-crd-0004/checks/qa-08-s06-live-instance/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF27-Canon-Plan-Templates"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-05T02:22:56Z"}
+=== CONTEXT ===
+Change HDE-CRD-0004 · T09 qa-08-s06-live-instance · attempt 1
+QA Plan v1.1, QA-90 collection v1.0, main at T f1abd78d695452f641f4f80eead6e5a38cc66247
+Executor Codex · E-L, E-G · operator console vps3662684
+Started 2026-12-05T02:19:24Z; finalized 2026-12-05T02:20:33Z; glowenv profile closed
+Decisive child rails: LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev
+Console presence only: HD_API_KEY=SET GEO_API_KEY=SET HD_API_BASE_URL=SET HDAPI_BASE_URL=UNSET DATABASE_URL=SET GH_TOKEN=UNSET GITHUB_TOKEN=UNSET. Closed child permits none of these names.
+Authority reference EI-1, task collection §3.2; check-specific gates in its task block.
+=== READINESS ===
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse HEAD
+exit=0
+stdout:
+f1abd78d695452f641f4f80eead6e5a38cc66247
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse --is-shallow-repository
+exit=0
+stdout:
+false
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python --version
+exit=0
+stdout:
+Python 3.12.15
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -m pytest --version
+exit=0
+stdout:
+pytest 8.4.2
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -c 'import engine; print(engine.__file__)'
+exit=0
+stdout:
+/tmp/hde-crd-0004-qa/clone/engine/__init__.py
+
+stderr:
+
+=== COMMANDS ===
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse 'f1abd78d695452f641f4f80eead6e5a38cc66247^'
+exit=0
+stdout:
+85b20b9d9b83027333d8ac1b1eca7964f48acf1a
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git diff --name-only 85b20b9d9b83027333d8ac1b1eca7964f48acf1a f1abd78d695452f641f4f80eead6e5a38cc66247
+exit=0
+stdout:
+artifacts/evidence_index.jsonl
+artifacts/evidence_index.jsonl.path_proof.txt
+artifacts/evidence_index.jsonl.sha256
+artifacts/evidence_index.jsonl.sha256.path_proof.txt
+audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt
+audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt.path_proof.txt
+tests/evidence/test_evidence_index_missing_state.py
+tools/evidence/update_evidence_index.py
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git worktree add --detach /tmp/hde-crd-0004-qa/wt-p 85b20b9d9b83027333d8ac1b1eca7964f48acf1a
+exit=0
+stdout:
+HEAD is now at 85b20b9d Merge pull request #892 from amthorn78/claude/blissful-lamport-hlvkf8
+
+stderr:
+Preparing worktree (detached HEAD 85b20b9d)
+
+2026-12-05T02:19:25Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git diff 85b20b9d9b83027333d8ac1b1eca7964f48acf1a f1abd78d695452f641f4f80eead6e5a38cc66247 -- tools/evidence/update_evidence_index.py tests/evidence/test_evidence_index_missing_state.py
+exit=0
+stdout:
+diff --git a/tests/evidence/test_evidence_index_missing_state.py b/tests/evidence/test_evidence_index_missing_state.py
+index 69a218ac..a939a777 100644
+--- a/tests/evidence/test_evidence_index_missing_state.py
++++ b/tests/evidence/test_evidence_index_missing_state.py
+@@ -1000,6 +1000,7 @@ def test_admitted_crd_table_is_explicit_and_matches_the_harness_roots():
+         "HDE-CRD-0001": ("audit/qa/hde-crd-0001", "audit.qa.hde_crd_0001"),
+         "HDE-CRD-0002": ("audit/qa/hde-crd-0002", "audit.qa.hde_crd_0002"),
+         "HDE-CRD-0003": ("audit/qa/hde-crd-0003", "audit.qa.hde_crd_0003"),
++        "HDE-CRD-0004": ("audit/qa/hde-crd-0004", "audit.qa.hde_crd_0004"),
+     }
+     for crd_id, (root_rel, _key) in writer.ADMITTED_CRD_QA.items():
+         assert qa.HarnessConfig(crd_id=crd_id, repo_root=writer.ROOT).qa_root == writer.ROOT / root_rel
+@@ -1057,7 +1058,7 @@ def test_crd_publication_refuses_an_unadmitted_id_by_name(crd_repo):
+         "writer.publish_crd_check_family(qa.HarnessConfig(crd_id='HDE-CRD-9999', repo_root=writer.ROOT), (observed(),))\n"
+     ))
+     assert result.returncode != 0
+-    assert "admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003; refused HDE-CRD-9999" in result.stderr
++    assert "admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004; refused HDE-CRD-9999" in result.stderr
+     assert _whole_tree_state(crd_repo, metadata=True) == before
+ 
+ 
+diff --git a/tools/evidence/update_evidence_index.py b/tools/evidence/update_evidence_index.py
+index 212e8d05..1fdf1d88 100644
+--- a/tools/evidence/update_evidence_index.py
++++ b/tools/evidence/update_evidence_index.py
+@@ -53,6 +53,7 @@ ADMITTED_CRD_QA: Mapping[str, tuple[str, str]] = {
+     "HDE-CRD-0001": ("audit/qa/hde-crd-0001", "audit.qa.hde_crd_0001"),
+     "HDE-CRD-0002": ("audit/qa/hde-crd-0002", "audit.qa.hde_crd_0002"),
+     "HDE-CRD-0003": ("audit/qa/hde-crd-0003", "audit.qa.hde_crd_0003"),
++    "HDE-CRD-0004": ("audit/qa/hde-crd-0004", "audit.qa.hde_crd_0004"),
+ }
+ 
+ # Epic close admission by identity (HDE-CRD-0003 S13; HDE Build Notes 2.8 R-1, R-2),
+
+stderr:
+
+2026-12-05T02:19:25Z cwd=/tmp/hde-crd-0004-qa/wt-p
+$ git apply -
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:19:25Z cwd=/tmp/hde-crd-0004-qa/wt-p
+$ git add -- tools/evidence/update_evidence_index.py tests/evidence/test_evidence_index_missing_state.py
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:19:25Z cwd=/tmp/hde-crd-0004-qa/wt-p
+$ git -c user.name=qa -c user.email=qa@invalid commit -q -m replay
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:19:25Z cwd=/tmp/hde-crd-0004-qa/wt-p
+$ git rev-parse HEAD
+exit=0
+stdout:
+dc94582fea55f9edeb0058791bcf89755404f522
+
+stderr:
+
+2026-12-05T02:19:25Z cwd=/tmp/hde-crd-0004-qa/wt-p
+$ /tmp/hde-crd-0004-qa/venv/bin/python ci/checks/classify_ci_changes.py --base 85b20b9d9b83027333d8ac1b1eca7964f48acf1a --head dc94582fea55f9edeb0058791bcf89755404f522 --event-name pull_request --github-output /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/lanes-s06.txt --changed-tests-output /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/targets-s06.txt
+exit=0
+stdout:
+CI_CHANGE_CLASSIFICATION:event=pull_request;reason=selected_lanes;paths=2;lanes=evidence,release
+
+stderr:
+
+2026-12-05T02:19:26Z cwd=/tmp/hde-crd-0004-qa/clone
+$ cat /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/lanes-s06.txt
+exit=0
+stdout:
+product=false
+compat=false
+db=false
+rails=false
+evidence=true
+qa=false
+release=true
+needs_python=true
+changed_tests=true
+reason=selected_lanes
+path_count=2
+
+stderr:
+
+2026-12-05T02:19:26Z cwd=/tmp/hde-crd-0004-qa/clone
+$ wc -l /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/targets-s06.txt
+exit=0
+stdout:
+3 /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/targets-s06.txt
+
+stderr:
+
+2026-12-05T02:19:26Z cwd=/tmp/hde-crd-0004-qa/wt-p
+$ bash -c '/tmp/hde-crd-0004-qa/venv/bin/python -m pytest -q -rfEsx -p no:cacheprovider --basetemp=/tmp/hde-crd-0004-qa/tmp/qa-08-s06-live-instance-pre tests/evidence/test_hde_epic043_v2_proof_family_record.py
+rc=$?
+printf "OWNER_PYTEST_EXIT=%s\n" "$rc"
+test "$rc" -eq 1'
+exit=0
+stdout:
+F.............................                                           [100%]
+=================================== FAILURES ===================================
+_____ test_the_committed_record_passes_the_real_check_in_a_second_process ______
+
+    def test_the_committed_record_passes_the_real_check_in_a_second_process() -> None:
+        env = {**os.environ, **DETERMINISM_ENV_PINS, "APP_ENV": "dev"}
+        result = subprocess.run([sys.executable, writer.GENERATOR_REL, "--check"], cwd=writer.ROOT, env=env,
+                                capture_output=True, timeout=REAL_CHECK_TIMEOUT_SECONDS)
+>       assert result.returncode == 0, result.stderr.decode("utf-8", "replace")[-2000:]
+E       AssertionError: DRIFT:audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt:input.tools/evidence/update_evidence_index.py.sha256
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/tmp/hde-crd-0004-qa/venv/bin/python', 'tools/evidence/generate_hde_epic043_v2_proof_family_re...=b'DRIFT:audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt:input.tools/evidence/update_evidence_index.py.sha256\n').returncode
+
+tests/evidence/test_hde_epic043_v2_proof_family_record.py:130: AssertionError
+=========================== short test summary info ============================
+FAILED tests/evidence/test_hde_epic043_v2_proof_family_record.py::test_the_committed_record_passes_the_real_check_in_a_second_process
+1 failed, 29 passed in 2.18s
+OWNER_PYTEST_EXIT=1
+
+stderr:
+
+2026-12-05T02:19:28Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git worktree remove --force /tmp/hde-crd-0004-qa/wt-p
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:19:28Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python tools/evidence/generate_hde_epic043_v2_proof_family_record.py --check
+exit=0
+stdout:
+v2 proof family record check ok
+
+stderr:
+
+2026-12-05T02:19:58Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -m pytest -q -rfEsx -p no:cacheprovider --basetemp=/tmp/hde-crd-0004-qa/tmp/qa-08-s06-live-instance-post tests/evidence/test_hde_epic043_v2_proof_family_record.py
+exit=0
+stdout:
+..............................                                           [100%]
+30 passed in 31.80s
+
+stderr:
+
+2026-12-05T02:20:30Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git diff -U0 85b20b9d9b83027333d8ac1b1eca7964f48acf1a f1abd78d695452f641f4f80eead6e5a38cc66247 -- audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt
+exit=0
+stdout:
+diff --git a/audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt b/audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt
+index 9ded32c9..6b9802cb 100644
+--- a/audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt
++++ b/audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt
+@@ -6,3 +6,3 @@ work_unit_id: WU-PR-13
+-run.time_utc: 2026-12-03T09:18:22Z
+-run.actor: HDE-CRD-0004 WU-PR-08 PR-30 session (Claude Code)
+-run.python: 3.12.3
++run.time_utc: 2026-12-05T00:32:33Z
++run.actor: HDE-CRD-0004 QA-100 T01 (Codex)
++run.python: 3.12.15
+@@ -83,2 +83,2 @@ input.tools/config/generate_config_artifacts.py.size_bytes: 22564
+-input.tools/evidence/update_evidence_index.py.sha256: 8eac89e3d555760b1f237ae4b101bf81e92749298ad592bb2f5f0c9fa09a60e7
+-input.tools/evidence/update_evidence_index.py.size_bytes: 290758
++input.tools/evidence/update_evidence_index.py.sha256: b26c7033bd1054f3aac9359fffafc7bd749766dd6f16f06c28402cb929800de6
++input.tools/evidence/update_evidence_index.py.size_bytes: 290830
+@@ -88 +88 @@ tested_inputs.count: 39
+-tested_inputs.sha256: 816583e25594649b115e75668baf02c7564537fa6804ebfd6c60aec770cfa321
++tested_inputs.sha256: cc729e20555c4bede1722847d81eb470f882c8bef610837c95fb2421d11abb7c
+
+stderr:
+
+2026-12-05T02:20:30Z cwd=/tmp/hde-crd-0004-qa/clone
+$ printf '%s
+' input.tools/evidence/update_evidence_index.py.sha256 input.tools/evidence/update_evidence_index.py.size_bytes run.actor run.python run.time_utc tested_inputs.sha256
+exit=0
+stdout:
+input.tools/evidence/update_evidence_index.py.sha256
+input.tools/evidence/update_evidence_index.py.size_bytes
+run.actor
+run.python
+run.time_utc
+tested_inputs.sha256
+
+stderr:
+
+2026-12-05T02:20:30Z cwd=/tmp/hde-crd-0004-qa/clone
+$ gh api 'repos/amthorn78/glow-hdengine-v2/actions/runs?head_sha=1733ee43fb4a5f343d6a880a3399b94e25b391d0&event=pull_request' --jq '.workflow_runs[] | {id,name,head_sha,head_branch,event,status,conclusion}'
+exit=0
+stdout:
+{"conclusion":"success","event":"pull_request","head_branch":"qa/hde-crd-0004-crd-admission","head_sha":"1733ee43fb4a5f343d6a880a3399b94e25b391d0","id":47463024885,"name":"ci","status":"completed"}
+
+stderr:
+
+2026-12-05T02:20:30Z cwd=/tmp/hde-crd-0004-qa/clone
+$ gh api repos/amthorn78/glow-hdengine-v2/actions/runs/47463024885/jobs --jq '.jobs[] | {id,name,conclusion,steps:[.steps[]|{number,name,conclusion}]}'
+exit=0
+stdout:
+{"conclusion":"success","id":145492912007,"name":"test","steps":[{"conclusion":"success","name":"Set up job","number":1},{"conclusion":"success","name":"Check out exact candidate head","number":2},{"conclusion":"success","name":"Classify affected CI lanes","number":3},{"conclusion":"success","name":"Check AGENTS.md cites no project documents","number":4},{"conclusion":"success","name":"Set up Python 3.12","number":5},{"conclusion":"success","name":"Install applicable validation dependencies","number":6},{"conclusion":"success","name":"Verify pytest readiness","number":7},{"conclusion":"success","name":"Verify closed deterministic environment","number":8},{"conclusion":"success","name":"Run affected behavioral tests in isolation","number":9},{"conclusion":"skipped","name":"Run product mechanics and ordering lane","number":10},{"conclusion":"skipped","name":"Run CLI and compatibility lane","number":11},{"conclusion":"skipped","name":"Run database and runtime-contract lane","number":12},{"conclusion":"skipped","name":"Run rails policy and secret-safety lane","number":13},{"conclusion":"success","name":"Run governed evidence integrity lane","number":14},{"conclusion":"skipped","name":"Run approved generic QA subsystem lane in isolation","number":15},{"conclusion":"success","name":"Build and verify exact-source release attestation","number":16},{"conclusion":"success","name":"Verify truthful applicability and clean candidate tree","number":17},{"conclusion":"success","name":"Post Set up Python 3.12","number":33},{"conclusion":"success","name":"Post Check out exact candidate head","number":34},{"conclusion":"success","name":"Complete job","number":35}]}
+
+stderr:
+
+2026-12-05T02:20:30Z cwd=/tmp/hde-crd-0004-qa/clone
+$ gh api repos/amthorn78/glow-hdengine-v2/actions/jobs/145492912007/logs
+exit=0
+stdout: bytes=52292 sha256=950b5918f23193d8a5b1afcd1b1a8adf7ee0afbe1026b9cfe480c0963e7cdd4b
+stderr:
+
+2026-12-05T02:20:31Z cwd=/tmp/hde-crd-0004-qa/clone
+$ wc -l -c /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/admission-job.log
+exit=0
+stdout:
+  655 52292 /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/admission-job.log
+
+stderr:
+
+2026-12-05T02:20:31Z cwd=/tmp/hde-crd-0004-qa/clone
+$ sha256sum /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/admission-job.log
+exit=0
+stdout:
+950b5918f23193d8a5b1afcd1b1a8adf7ee0afbe1026b9cfe480c0963e7cdd4b  /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/admission-job.log
+
+stderr:
+
+2026-12-05T02:20:31Z cwd=/tmp/hde-crd-0004-qa/clone
+$ grep -c '##\[error\]' /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/admission-job.log
+exit=1
+stdout:
+0
+
+stderr:
+
+2026-12-05T02:20:31Z cwd=/tmp/hde-crd-0004-qa/clone
+$ grep -n -E 'CI_CHANGE_CLASSIFICATION:| passed|CI_APPLICABILITY_AND_EXACT_HEAD_OK$' /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/admission-job.log
+exit=0
+stdout:
+173:2026-12-05T01:42:13.1619912Z CI_CHANGE_CLASSIFICATION:event=pull_request;reason=selected_lanes;paths=8;lanes=evidence,release
+422:2026-12-05T01:43:13.7476135Z 245 passed in 52.31s
+460:2026-12-05T01:50:42.9353736Z 158 passed in 445.04s (0:07:25)
+548:2026-12-05T01:50:47.1249230Z 103 passed in 3.36s
+638:2026-12-05T01:51:43.1242845Z CI_APPLICABILITY_AND_EXACT_HEAD_OK
+
+stderr:
+
+2026-12-05T02:20:31Z cwd=/tmp/hde-crd-0004-qa/clone
+$ grep -n -F tests/evidence/test_hde_epic043_v2_proof_family_record.py /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/admission-job.log
+exit=1
+stdout:
+
+stderr:
+
+2026-12-05T02:20:31Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git diff --quiet 1733ee43fb4a5f343d6a880a3399b94e25b391d0 f1abd78d695452f641f4f80eead6e5a38cc66247
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:20:31Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python ci/checks/classify_ci_changes.py --base 85b20b9d9b83027333d8ac1b1eca7964f48acf1a --head 1733ee43fb4a5f343d6a880a3399b94e25b391d0 --event-name pull_request --github-output /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/lanes-hosted-exact-head.txt --changed-tests-output /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/targets-hosted-exact-head.txt
+exit=0
+stdout:
+CI_CHANGE_CLASSIFICATION:event=pull_request;reason=selected_lanes;paths=8;lanes=evidence,release
+
+stderr:
+
+2026-12-05T02:20:31Z cwd=/tmp/hde-crd-0004-qa/clone
+$ cat /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/lanes-hosted-exact-head.txt
+exit=0
+stdout:
+product=false
+compat=false
+db=false
+rails=false
+evidence=true
+qa=false
+release=true
+needs_python=true
+changed_tests=true
+reason=selected_lanes
+path_count=8
+
+stderr:
+
+2026-12-05T02:20:31Z cwd=/tmp/hde-crd-0004-qa/clone
+$ wc -l /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/targets-hosted-exact-head.txt
+exit=0
+stdout:
+3 /tmp/hde-crd-0004-qa/checks/qa-08-s06-live-instance/targets-hosted-exact-head.txt
+
+stderr:
+
+2026-12-05T02:20:31Z cwd=/tmp/hde-crd-0004-qa/clone
+$ printf '%s
+' 'exact admission PR target tests/config/test_config_artifacts.py' 'exact admission PR target tests/evidence/test_evidence_tool_ownership.py' 'exact admission PR target tests/evidence/test_hde_epic043_v2_proof_family_record.py'
+exit=0
+stdout:
+exact admission PR target tests/config/test_config_artifacts.py
+exact admission PR target tests/evidence/test_evidence_tool_ownership.py
+exact admission PR target tests/evidence/test_hde_epic043_v2_proof_family_record.py
+
+stderr:
+
+2026-12-05T02:20:31Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -m pytest --collect-only -q -p no:cacheprovider tests/config/test_config_artifacts.py tests/evidence/test_evidence_tool_ownership.py tests/evidence/test_hde_epic043_v2_proof_family_record.py
+exit=0
+stdout: bytes=26033 sha256=25fe6c1c52ace27b060ec94c15c47ddd9a52579dbb1648b71c4cd186dd58df2f
+stderr:
+
+2026-12-05T02:20:32Z cwd=/tmp/hde-crd-0004-qa/clone
+$ printf '%s
+' '245 tests collected in 0.61s'
+exit=0
+stdout:
+245 tests collected in 0.61s
+
+stderr:
+
+2026-12-05T02:20:32Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+=== PREDICATES ===
+Rule A: MET — clean full-history execution source, Python and engine locus
+T01 scope: MET — merge delta contains exactly the eight admission paths
+S06-b replay: MET — pre-merge scratch worktree available
+S06-b replay: MET — only the two source edits apply
+scratch replay commit: MET — command exits 0
+classifier s06: MET — command exits 0
+CI classification: MET — one classification marker for s06
+S06-b: MET — input-only replay selects the pr-13 owner file
+S06-b: MET — the selected owner detects the unre-derived updater digest
+scratch replay cleanup: MET — own scratch worktree removed
+S06-b: MET — record's canonical check at T passes
+S06-b: MET — pr-13 owner file at T passes with no skips
+S06-b: MET — changed record fields stay within the planned list
+GitHub: MET — actions/runs?head_sha=1733ee43fb4a5f343d6a880a3399b94e25b391d0&event=pull_request readable
+GitHub: MET — actions/runs/47463024885/jobs readable
+GitHub: MET — job 145492912007 log readable
+classifier hosted-exact-head: MET — command exits 0
+CI classification: MET — one classification marker for hosted-exact-head
+S06-b: MET — exact-head hosted run consumed the classifier selection containing the owner file
+Tree integrity: MET — /tmp/hde-crd-0004-qa/clone status is empty
+=== NOTES ===
+Evidence assembly removed an incidental trailing space from unlabeled transcript timestamps. Captured command output and its digests were preserved.
+The hosted workflow logs the classifier inputs, manifest consumption and test count. It omits individual manifest filenames. The exact PR base/head classifier replay and matching affected-test count bind the owner selection to that same hosted invocation.
+N-1 pytest form where applicable; N-3 causal status precedence where applicable.
+CRLF normalized to LF only in the body rendering. Per-file byte digests describe the original captures.
+publish_checks.py SHA-256 25a98c370ab73a3ac372aeaa9635d81eb3eb28d82ce33dbf84ffe4bba40d2677
+secret_scan.py SHA-256 40bad205ee6e77c1fc3b7503dc78dd4b8d760aeb43a7fb6ba20a719879b8770d
+STATUS PASS
+Secret scan: NO_HIT

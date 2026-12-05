@@ -1,0 +1,236 @@
+{"captured_env":{"ALLOW_NETWORK":"1","APP_ENV":"prod","LANG":"C","LC_ALL":"C","SAFE_MODE":"0","TZ":"UTC"},"check_id":"qa-11-deployed-reader-syn","check_name":"The production Reader scores SYN-A and SYN-B, both versions, both orders","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","import engine; print(engine.__file__)"],["curl","--http1.1","-sS","-X","POST","--data","{\"a_id\":\"9cff60ae-6eb6-5618-aec5-8acaa4f290d2\",\"b_id\":\"57f0c055-ff09-5fdb-aedb-def880437e6f\"}","-H","Content-Type: application/json; charset=utf-8","-D","/tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r1.headers","-o","/tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r1.body","-w","%{http_code} %{http_version}\n","https://glow-hdengine-v2-production.up.railway.app/api/reader?v=1"],["curl","--http1.1","-sS","-X","POST","--data","{\"a_id\":\"57f0c055-ff09-5fdb-aedb-def880437e6f\",\"b_id\":\"9cff60ae-6eb6-5618-aec5-8acaa4f290d2\"}","-H","Content-Type: application/json; charset=utf-8","-D","/tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r2.headers","-o","/tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r2.body","-w","%{http_code} %{http_version}\n","https://glow-hdengine-v2-production.up.railway.app/api/reader?v=1"],["curl","--http1.1","-sS","-X","POST","--data","{\"a_id\":\"9cff60ae-6eb6-5618-aec5-8acaa4f290d2\",\"b_id\":\"57f0c055-ff09-5fdb-aedb-def880437e6f\"}","-H","Content-Type: application/json; charset=utf-8","-D","/tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r3.headers","-o","/tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r3.body","-w","%{http_code} %{http_version}\n","https://glow-hdengine-v2-production.up.railway.app/api/reader?v=2"],["curl","--http1.1","-sS","-X","POST","--data","{\"a_id\":\"57f0c055-ff09-5fdb-aedb-def880437e6f\",\"b_id\":\"9cff60ae-6eb6-5618-aec5-8acaa4f290d2\"}","-H","Content-Type: application/json; charset=utf-8","-D","/tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r4.headers","-o","/tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r4.body","-w","%{http_code} %{http_version}\n","https://glow-hdengine-v2-production.up.railway.app/api/reader?v=2"],["cmp","/tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r1.body","/tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r2.body"],["printf","%s\n","NO_DIFF r1.body r2.body"],["cmp","/tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r3.body","/tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r4.body"],["printf","%s\n","NO_DIFF r3.body r4.body"],["printf","%s\n","R1 release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 equals_T12=True","R2 release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 equals_T12=True","R3 release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 equals_T12=True","R4 release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 equals_T12=True"],["printf","%s\n","{\"cli_v1\": {\"harmony\": \"Open\"}, \"cli_v2\": {\"alignment\": \"Warm\", \"balance\": \"Warm\", \"comfort\": \"Open\", \"communication\": \"Open\", \"consistency\": \"Warm\", \"creativity\": \"Warm\", \"drive\": \"Glow\", \"expansion\": \"Warm\", \"harmony\": \"Open\", \"heat\": \"Open\"}, \"deployed_v1\": {\"harmony\": \"Open\"}, \"deployed_v2\": {\"alignment\": \"Warm\", \"balance\": \"Warm\", \"comfort\": \"Open\", \"communication\": \"Open\", \"consistency\": \"Warm\", \"creativity\": \"Warm\", \"drive\": \"Glow\", \"expansion\": \"Warm\", \"harmony\": \"Open\", \"heat\": \"Open\"}, \"reader_v1_matches_cli\": true, \"reader_v2_matches_cli\": true}"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1, QA-90 task T13, attempt 1; see the transcript for exact normalizations","evidence_artifacts":["audit/qa/hde-crd-0004/checks/qa-11-deployed-reader-syn/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-05T02:22:56Z"}
+=== CONTEXT ===
+Change HDE-CRD-0004 · T13 qa-11-deployed-reader-syn · attempt 1
+QA Plan v1.1, QA-90 collection v1.0, main at T f1abd78d695452f641f4f80eead6e5a38cc66247
+Executor Codex · E-P · operator console vps3662684
+Started 2026-12-05T02:22:55Z; finalized 2026-12-05T02:22:56Z; glowenv profile open
+Decisive child rails: LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod
+Console presence only: HD_API_KEY=SET GEO_API_KEY=SET HD_API_BASE_URL=SET HDAPI_BASE_URL=UNSET DATABASE_URL=SET GH_TOKEN=UNSET GITHUB_TOKEN=UNSET. Closed child permits none of these names.
+Authority reference EI-1, task collection §3.2; check-specific gates in its task block.
+EI-3 confirmation recorded 2026-12-05T02:01:37Z.
+=== READINESS ===
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse HEAD
+exit=0
+stdout:
+f1abd78d695452f641f4f80eead6e5a38cc66247
+
+stderr:
+
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse --is-shallow-repository
+exit=0
+stdout:
+false
+
+stderr:
+
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python --version
+exit=0
+stdout:
+Python 3.12.15
+
+stderr:
+
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -c 'import engine; print(engine.__file__)'
+exit=0
+stdout:
+/tmp/hde-crd-0004-qa/clone/engine/__init__.py
+
+stderr:
+
+=== COMMANDS ===
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone R1 (one request)
+$ curl --http1.1 -sS -X POST --data '{"a_id":"9cff60ae-6eb6-5618-aec5-8acaa4f290d2","b_id":"57f0c055-ff09-5fdb-aedb-def880437e6f"}' -H 'Content-Type: application/json; charset=utf-8' -D /tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r1.headers -o /tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r1.body -w '%{http_code} %{http_version}
+' 'https://glow-hdengine-v2-production.up.railway.app/api/reader?v=1'
+exit=0
+stdout:
+200 1.1
+
+stderr:
+
+r1.headers: bytes=357 sha256=db51090fe80fa5c5d94b5c8390e5315a0d022de36fadb19a320d8423a8a3deb8
+HTTP/1.1 200 OK
+Cache-Control: private, max-age=0, must-revalidate
+Content-Type: application/json; charset=utf-8
+Date: Sat, 05 Dec 2026 02:22:55 GMT
+Server: railway-hikari
+vary: Authorization, Accept-Encoding
+x-railway-request-id: mE-G1NzrS8qvFY-4YqdHTg
+Content-Length: 330
+x-hikari-trace: yul1.dxc5
+x-railway-edge: yul1
+Connection: keep-alive
+
+
+r1.body: bytes=330 sha256=45ca6fb58434385739a959b8e1e96ef039fcfbb4071648471b097bd0e9ea35f0
+{"categories":[{"band":"Open","id":"harmony"}],"eligible":true,"idempotence_hash":"d60dbbe4865a2d94619ab46a142660947b369bbbcb4bdb309c7977e4048075f3","meta":{"engine_tag":"hdengine@prod","invocation_tag":"INV-f2ac55d77ce9aacc"},"reader_version":"v1","release_id":"c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70"}
+
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone R2 (one request)
+$ curl --http1.1 -sS -X POST --data '{"a_id":"57f0c055-ff09-5fdb-aedb-def880437e6f","b_id":"9cff60ae-6eb6-5618-aec5-8acaa4f290d2"}' -H 'Content-Type: application/json; charset=utf-8' -D /tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r2.headers -o /tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r2.body -w '%{http_code} %{http_version}
+' 'https://glow-hdengine-v2-production.up.railway.app/api/reader?v=1'
+exit=0
+stdout:
+200 1.1
+
+stderr:
+
+r2.headers: bytes=357 sha256=6e30ad36dc43f18eaf5f7a7732e16450ebb9294ca7c9930f79141caf7fdbda92
+HTTP/1.1 200 OK
+Cache-Control: private, max-age=0, must-revalidate
+Content-Type: application/json; charset=utf-8
+Date: Sat, 05 Dec 2026 02:22:56 GMT
+Server: railway-hikari
+vary: Authorization, Accept-Encoding
+x-railway-request-id: qFHw7uCzRZuXTEjj5nX1uw
+Content-Length: 330
+x-hikari-trace: yul1.dxc5
+x-railway-edge: yul1
+Connection: keep-alive
+
+
+r2.body: bytes=330 sha256=45ca6fb58434385739a959b8e1e96ef039fcfbb4071648471b097bd0e9ea35f0
+{"categories":[{"band":"Open","id":"harmony"}],"eligible":true,"idempotence_hash":"d60dbbe4865a2d94619ab46a142660947b369bbbcb4bdb309c7977e4048075f3","meta":{"engine_tag":"hdengine@prod","invocation_tag":"INV-f2ac55d77ce9aacc"},"reader_version":"v1","release_id":"c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70"}
+
+2026-12-05T02:22:56Z cwd=/tmp/hde-crd-0004-qa/clone R3 (one request)
+$ curl --http1.1 -sS -X POST --data '{"a_id":"9cff60ae-6eb6-5618-aec5-8acaa4f290d2","b_id":"57f0c055-ff09-5fdb-aedb-def880437e6f"}' -H 'Content-Type: application/json; charset=utf-8' -D /tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r3.headers -o /tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r3.body -w '%{http_code} %{http_version}
+' 'https://glow-hdengine-v2-production.up.railway.app/api/reader?v=2'
+exit=0
+stdout:
+200 1.1
+
+stderr:
+
+r3.headers: bytes=357 sha256=ec7abe7d3985a7dc45f0afd4d519cc5ea4797c741ea85ba3e95a739067d51b25
+HTTP/1.1 200 OK
+Cache-Control: private, max-age=0, must-revalidate
+Content-Type: application/json; charset=utf-8
+Date: Sat, 05 Dec 2026 02:22:56 GMT
+Server: railway-hikari
+vary: Authorization, Accept-Encoding
+x-railway-request-id: 7VwysHdRTmW8xM9E0-QtfA
+Content-Length: 621
+x-hikari-trace: jfk1.48ys
+x-railway-edge: jfk1
+Connection: keep-alive
+
+
+r3.body: bytes=621 sha256=6b5eff7cdc86945ec2811c0ebf66295f2accb094d6a129955e49ac2d56704135
+{"categories":[{"band":"Open","id":"harmony"},{"band":"Open","id":"heat"},{"band":"Open","id":"communication"},{"band":"Warm","id":"alignment"},{"band":"Open","id":"comfort"},{"band":"Warm","id":"consistency"},{"band":"Warm","id":"expansion"},{"band":"Warm","id":"creativity"},{"band":"Glow","id":"drive"},{"band":"Warm","id":"balance"}],"eligible":true,"idempotence_hash":"f9477426090ad58e584a54d49adfc0a68aed89a490a3573acdab4bf13432b2b9","meta":{"engine_tag":"hdengine@prod","invocation_tag":"INV-f2ac55d77ce9aacc"},"reader_version":"v2","release_id":"c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70"}
+
+2026-12-05T02:22:56Z cwd=/tmp/hde-crd-0004-qa/clone R4 (one request)
+$ curl --http1.1 -sS -X POST --data '{"a_id":"57f0c055-ff09-5fdb-aedb-def880437e6f","b_id":"9cff60ae-6eb6-5618-aec5-8acaa4f290d2"}' -H 'Content-Type: application/json; charset=utf-8' -D /tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r4.headers -o /tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r4.body -w '%{http_code} %{http_version}
+' 'https://glow-hdengine-v2-production.up.railway.app/api/reader?v=2'
+exit=0
+stdout:
+200 1.1
+
+stderr:
+
+r4.headers: bytes=357 sha256=eba9e39d645b280a124bbe6f44c0702876b15b9063728173abfef6db4bd5769b
+HTTP/1.1 200 OK
+Cache-Control: private, max-age=0, must-revalidate
+Content-Type: application/json; charset=utf-8
+Date: Sat, 05 Dec 2026 02:22:56 GMT
+Server: railway-hikari
+vary: Authorization, Accept-Encoding
+x-railway-request-id: utPE_lzMSBey8tFQYqdHTg
+Content-Length: 621
+x-hikari-trace: yul1.12cz
+x-railway-edge: yul1
+Connection: keep-alive
+
+
+r4.body: bytes=621 sha256=6b5eff7cdc86945ec2811c0ebf66295f2accb094d6a129955e49ac2d56704135
+{"categories":[{"band":"Open","id":"harmony"},{"band":"Open","id":"heat"},{"band":"Open","id":"communication"},{"band":"Warm","id":"alignment"},{"band":"Open","id":"comfort"},{"band":"Warm","id":"consistency"},{"band":"Warm","id":"expansion"},{"band":"Warm","id":"creativity"},{"band":"Glow","id":"drive"},{"band":"Warm","id":"balance"}],"eligible":true,"idempotence_hash":"f9477426090ad58e584a54d49adfc0a68aed89a490a3573acdab4bf13432b2b9","meta":{"engine_tag":"hdengine@prod","invocation_tag":"INV-f2ac55d77ce9aacc"},"reader_version":"v2","release_id":"c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70"}
+
+2026-12-05T02:22:56Z cwd=/tmp/hde-crd-0004-qa/clone
+$ cmp /tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r1.body /tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r2.body
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:22:56Z cwd=/tmp/hde-crd-0004-qa/clone
+$ printf '%s
+' 'NO_DIFF r1.body r2.body'
+exit=0
+stdout:
+NO_DIFF r1.body r2.body
+
+stderr:
+
+2026-12-05T02:22:56Z cwd=/tmp/hde-crd-0004-qa/clone
+$ cmp /tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r3.body /tmp/hde-crd-0004-qa/checks/qa-11-deployed-reader-syn/r4.body
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:22:56Z cwd=/tmp/hde-crd-0004-qa/clone
+$ printf '%s
+' 'NO_DIFF r3.body r4.body'
+exit=0
+stdout:
+NO_DIFF r3.body r4.body
+
+stderr:
+
+2026-12-05T02:22:56Z cwd=/tmp/hde-crd-0004-qa/clone
+$ printf '%s
+' 'R1 release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 equals_T12=True' 'R2 release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 equals_T12=True' 'R3 release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 equals_T12=True' 'R4 release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 equals_T12=True'
+exit=0
+stdout:
+R1 release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 equals_T12=True
+R2 release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 equals_T12=True
+R3 release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 equals_T12=True
+R4 release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 equals_T12=True
+
+stderr:
+
+2026-12-05T02:22:56Z cwd=/tmp/hde-crd-0004-qa/clone
+$ printf '%s
+' '{"cli_v1": {"harmony": "Open"}, "cli_v2": {"alignment": "Warm", "balance": "Warm", "comfort": "Open", "communication": "Open", "consistency": "Warm", "creativity": "Warm", "drive": "Glow", "expansion": "Warm", "harmony": "Open", "heat": "Open"}, "deployed_v1": {"harmony": "Open"}, "deployed_v2": {"alignment": "Warm", "balance": "Warm", "comfort": "Open", "communication": "Open", "consistency": "Warm", "creativity": "Warm", "drive": "Glow", "expansion": "Warm", "harmony": "Open", "heat": "Open"}, "reader_v1_matches_cli": true, "reader_v2_matches_cli": true}'
+exit=0
+stdout:
+{"cli_v1": {"harmony": "Open"}, "cli_v2": {"alignment": "Warm", "balance": "Warm", "comfort": "Open", "communication": "Open", "consistency": "Warm", "creativity": "Warm", "drive": "Glow", "expansion": "Warm", "harmony": "Open", "heat": "Open"}, "deployed_v1": {"harmony": "Open"}, "deployed_v2": {"alignment": "Warm", "balance": "Warm", "comfort": "Open", "communication": "Open", "consistency": "Warm", "creativity": "Warm", "drive": "Glow", "expansion": "Warm", "harmony": "Open", "heat": "Open"}, "reader_v1_matches_cli": true, "reader_v2_matches_cli": true}
+
+stderr:
+
+2026-12-05T02:22:56Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+=== PREDICATES ===
+Rule A: MET — clean full-history execution source, Python and engine locus
+LT-2: MET — R1 live HTTP 200 with eligible true
+LT-2: MET — R2 live HTTP 200 with eligible true
+LT-2: MET — R3 live HTTP 200 with eligible true
+LT-2: MET — R4 live HTTP 200 with eligible true
+LT-2 / S03-c deployed: MET — R1 content type and Reader v1 bands-only projection
+LT-2 / S03-c deployed: MET — R2 content type and Reader v1 bands-only projection
+LT-2 / S03-c deployed: MET — R3 content type and Reader v2 bands-only projection
+LT-2 / S03-c deployed: MET — R4 content type and Reader v2 bands-only projection
+LT-2: MET — R1 and R2 byte equality
+LT-2: MET — R3 and R4 byte equality
+Tree integrity: MET — /tmp/hde-crd-0004-qa/clone status is empty
+=== NOTES ===
+Evidence assembly removed an incidental trailing space from unlabeled transcript timestamps. Captured command output and its digests were preserved.
+N-1 pytest form where applicable; N-3 causal status precedence where applicable.
+CRLF normalized to LF only in the body rendering. Per-file byte digests describe the original captures.
+publish_checks.py SHA-256 25a98c370ab73a3ac372aeaa9635d81eb3eb28d82ce33dbf84ffe4bba40d2677
+secret_scan.py SHA-256 40bad205ee6e77c1fc3b7503dc78dd4b8d760aeb43a7fb6ba20a719879b8770d
+STATUS PASS
+Secret scan: NO_HIT

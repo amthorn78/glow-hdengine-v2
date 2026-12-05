@@ -1,0 +1,224 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-06-s08-close-packs","check_name":"Committed close packs verified at their write commit, and S08's owner test","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","--version"],["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-m","pytest","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","import engine; print(engine.__file__)"],["git","status","--short","--ignored"],["git","ls-files","audit/*_close_candidate_source.json"],["/tmp/hde-crd-0004-qa/venv/bin/python","tools/qa/generate_epic_close_pack.py","--source","audit/EPIC-041_close_candidate_source.json","--check"],["/tmp/hde-crd-0004-qa/venv/bin/python","tools/qa/generate_epic_close_pack.py","--source","audit/EPIC-042_close_candidate_source.json","--check"],["/tmp/hde-crd-0004-qa/venv/bin/python","tools/qa/generate_epic_close_pack.py","--source","audit/EPIC-043_close_candidate_source.json","--check"],["/tmp/hde-crd-0004-qa/venv/bin/python","tools/qa/generate_epic_close_pack.py","--source","audit/HDE-CRD-0002_close_candidate_source.json","--check"],["/tmp/hde-crd-0004-qa/venv/bin/python","tools/qa/generate_epic_close_pack.py","--source","audit/HDE-CRD-0003_close_candidate_source.json","--check"],["git","status","--short","--ignored"],["/tmp/hde-crd-0004-qa/venv/bin/python","-m","pytest","-q","-rfEsx","-p","no:cacheprovider","--basetemp=/tmp/hde-crd-0004-qa/tmp/qa-06-s08-close-packs","tests/qa/test_generate_epic_close_pack.py"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","-","/tmp/hde-crd-0004-qa/tmp","/home/nathan/.tmp/hde-crd-0004-qa-relatime.ZdxeJh"],["/tmp/hde-crd-0004-qa/venv/bin/python","-m","pytest","-q","-rfEsx","-p","no:cacheprovider","--basetemp=/home/nathan/.tmp/hde-crd-0004-qa-relatime.ZdxeJh/qa-06-s08-close-packs","tests/qa/test_generate_epic_close_pack.py::test_check_allows_only_relatime_symlink_atime_update","tests/qa/test_generate_epic_close_pack.py::test_write_allows_only_inspected_relatime_symlink_atime_updates"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1, QA-90 task T07, attempt 1; see the transcript for exact normalizations; see the preserved same-attempt recovery details","evidence_artifacts":["audit/qa/hde-crd-0004/checks/qa-06-s08-close-packs/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF12-Canon-HDE-Schemas-and-Artifacts"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-05T02:22:56Z"}
+=== CONTEXT ===
+Change HDE-CRD-0004 · T07 qa-06-s08-close-packs · attempt 1
+QA Plan v1.1, QA-90 collection v1.0, main at T f1abd78d695452f641f4f80eead6e5a38cc66247
+Executor Codex · E-C, E-L · operator console vps3662684
+Started 2026-12-05T02:17:43Z; finalized 2026-12-05T02:19:24Z; glowenv profile closed
+Decisive child rails: LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev
+Console presence only: HD_API_KEY=SET GEO_API_KEY=SET HD_API_BASE_URL=SET HDAPI_BASE_URL=UNSET DATABASE_URL=SET GH_TOKEN=UNSET GITHUB_TOKEN=UNSET. Closed child permits none of these names.
+Authority reference EI-1, task collection §3.2; check-specific gates in its task block.
+=== READINESS ===
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse HEAD
+exit=0
+stdout:
+f1abd78d695452f641f4f80eead6e5a38cc66247
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse --is-shallow-repository
+exit=0
+stdout:
+false
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python --version
+exit=0
+stdout:
+Python 3.12.15
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ git rev-parse HEAD
+exit=0
+stdout:
+f1abd78d695452f641f4f80eead6e5a38cc66247
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ git rev-parse --is-shallow-repository
+exit=0
+stdout:
+false
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ /tmp/hde-crd-0004-qa/venv/bin/python --version
+exit=0
+stdout:
+Python 3.12.15
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -m pytest --version
+exit=0
+stdout:
+pytest 8.4.2
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -c 'import engine; print(engine.__file__)'
+exit=0
+stdout:
+/tmp/hde-crd-0004-qa/clone/engine/__init__.py
+
+stderr:
+
+=== COMMANDS ===
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ git status --short --ignored
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ git ls-files 'audit/*_close_candidate_source.json'
+exit=0
+stdout:
+audit/EPIC-041_close_candidate_source.json
+audit/EPIC-042_close_candidate_source.json
+audit/EPIC-043_close_candidate_source.json
+audit/HDE-CRD-0002_close_candidate_source.json
+audit/HDE-CRD-0003_close_candidate_source.json
+
+stderr:
+
+2026-12-05T02:17:43Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ /tmp/hde-crd-0004-qa/venv/bin/python tools/qa/generate_epic_close_pack.py --source audit/EPIC-041_close_candidate_source.json --check
+exit=0
+stdout:
+EPIC_CLOSE_PACK_CHECK_OK:audit/EPIC-041_close_report.md:audit/EPIC-041_MANIFEST.json
+
+stderr:
+
+2026-12-05T02:17:52Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ /tmp/hde-crd-0004-qa/venv/bin/python tools/qa/generate_epic_close_pack.py --source audit/EPIC-042_close_candidate_source.json --check
+exit=0
+stdout:
+EPIC_CLOSE_PACK_CHECK_OK:audit/EPIC-042_close_report.md:audit/EPIC-042_MANIFEST.json
+
+stderr:
+
+2026-12-05T02:17:58Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ /tmp/hde-crd-0004-qa/venv/bin/python tools/qa/generate_epic_close_pack.py --source audit/EPIC-043_close_candidate_source.json --check
+exit=0
+stdout:
+EPIC_CLOSE_PACK_CHECK_OK:audit/EPIC-043_close_report.md:audit/EPIC-043_MANIFEST.json
+
+stderr:
+
+2026-12-05T02:18:05Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ /tmp/hde-crd-0004-qa/venv/bin/python tools/qa/generate_epic_close_pack.py --source audit/HDE-CRD-0002_close_candidate_source.json --check
+exit=0
+stdout:
+EPIC_CLOSE_PACK_CHECK_OK:audit/HDE-CRD-0002_close_report.md:audit/HDE-CRD-0002_MANIFEST.json
+
+stderr:
+
+2026-12-05T02:18:12Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ /tmp/hde-crd-0004-qa/venv/bin/python tools/qa/generate_epic_close_pack.py --source audit/HDE-CRD-0003_close_candidate_source.json --check
+exit=0
+stdout:
+EPIC_CLOSE_PACK_CHECK_OK:audit/HDE-CRD-0003_close_report.md:audit/HDE-CRD-0003_MANIFEST.json
+
+stderr:
+
+2026-12-05T02:18:19Z cwd=/tmp/hde-crd-0004-qa/close-c
+$ git status --short --ignored
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:18:19Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -m pytest -q -rfEsx -p no:cacheprovider --basetemp=/tmp/hde-crd-0004-qa/tmp/qa-06-s08-close-packs tests/qa/test_generate_epic_close_pack.py
+exit=0
+stdout:
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+.....................................................ss................. [ 30%]
+........................................................................ [ 38%]
+........................................................................ [ 46%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 69%]
+........................................................................ [ 77%]
+........................................................................ [ 84%]
+........................................................................ [ 92%]
+.......................................................................  [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/qa/test_generate_epic_close_pack.py:1525: test requires a relatime mount without noatime
+SKIPPED [1] tests/qa/test_generate_epic_close_pack.py:1571: test requires a relatime mount without noatime
+933 passed, 2 skipped in 64.29s (0:01:04)
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:21:10Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python - /tmp/hde-crd-0004-qa/tmp /home/nathan/.tmp/hde-crd-0004-qa-relatime.ZdxeJh
+exit=0
+/tmp/hde-crd-0004-qa/tmp ST_RELATIME=False ST_NOATIME=False
+/home/nathan/.tmp/hde-crd-0004-qa-relatime.ZdxeJh ST_RELATIME=True ST_NOATIME=False
+2026-12-05T02:21:10Z cwd=/tmp/hde-crd-0004-qa/clone TMPDIR=/home/nathan/.tmp/hde-crd-0004-qa-relatime.ZdxeJh
+$ /tmp/hde-crd-0004-qa/venv/bin/python -m pytest -q -rfEsx -p no:cacheprovider --basetemp=/home/nathan/.tmp/hde-crd-0004-qa-relatime.ZdxeJh/qa-06-s08-close-packs tests/qa/test_generate_epic_close_pack.py::test_check_allows_only_relatime_symlink_atime_update tests/qa/test_generate_epic_close_pack.py::test_write_allows_only_inspected_relatime_symlink_atime_updates
+exit=0
+stdout:
+..                                                                       [100%]
+2 passed in 1.64s
+stderr: empty
+$ git status --porcelain
+exit=0
+stdout: empty
+
+=== PREDICATES ===
+Rule A: MET — clean full-history execution source, Python and engine locus
+E-C: MET — clean clone has no ignored files before checks
+S08-a: MET — all five planned committed source records are present
+S08-a: MET — audit/EPIC-041_close_candidate_source.json check at write commit
+S08-a: MET — audit/EPIC-042_close_candidate_source.json check at write commit
+S08-a: MET — audit/EPIC-043_close_candidate_source.json check at write commit
+S08-a: MET — audit/HDE-CRD-0002_close_candidate_source.json check at write commit
+S08-a: MET — audit/HDE-CRD-0003_close_candidate_source.json check at write commit
+E-C: MET — clean clone has no ignored files after checks
+Original invocation — S08-b: TOOLING_BLOCKED — S08 owner file passes without skipped cases
+S08-b: MET — 933 passes in the first owner invocation and first execution of the two previously skipped cases on a supported mount
+Tree integrity: MET — /tmp/hde-crd-0004-qa/clone status is empty
+=== NOTES ===
+Evidence assembly removed an incidental trailing space from unlabeled transcript timestamps. Captured command output and its digests were preserved.
+N-1 pytest form where applicable; N-3 causal status precedence where applicable.
+CRLF normalized to LF only in the body rendering. Per-file byte digests describe the original captures.
+publish_checks.py SHA-256 25a98c370ab73a3ac372aeaa9635d81eb3eb28d82ce33dbf84ffe4bba40d2677
+secret_scan.py SHA-256 40bad205ee6e77c1fc3b7503dc78dd4b8d760aeb43a7fb6ba20a719879b8770d
+Venue normalization: the initial two tests stopped before their assertions because /tmp lacks ST_RELATIME. Only those unexecuted cases ran using private ext4 relatime scratch outside the repositories, with the same E-L interpreter, tested commit, rails and selectors. The first skip is retained above. All 935 owner cases were exercised and passed across the two invocations.
+STATUS PASS
+Secret scan: NO_HIT

@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0004/checks/qa-04-s05-interpreter-venue/primary.log
+size_bytes: 8402
+sha256: 723b303ab53280123170a5465d5d5864ba22cabb98de261259aee6f64adbbcc7
+mtime_utc: 2026-12-05T02:23:24Z
+produced_at_utc: 2026-11-20T05:17:35Z
