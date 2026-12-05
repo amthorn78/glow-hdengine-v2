@@ -1058,7 +1058,7 @@ def test_crd_publication_refuses_an_unadmitted_id_by_name(crd_repo):
         "writer.publish_crd_check_family(qa.HarnessConfig(crd_id='HDE-CRD-9999', repo_root=writer.ROOT), (observed(),))\n"
     ))
     assert result.returncode != 0
-    assert "admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003; refused HDE-CRD-9999" in result.stderr
+    assert "admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004; refused HDE-CRD-9999" in result.stderr
     assert _whole_tree_state(crd_repo, metadata=True) == before
 
 
