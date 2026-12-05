@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0004/close/final-lf/primary.log
+size_bytes: 558
+sha256: 12bafbe4660bf003e106648310635c515464921db578dc78b0a8aa52de1d41c4
+mtime_utc: 2026-12-05T05:09:41Z
+produced_at_utc: 2026-11-20T05:17:35Z
