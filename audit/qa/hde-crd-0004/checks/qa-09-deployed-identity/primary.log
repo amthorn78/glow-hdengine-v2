@@ -1,0 +1,232 @@
+{"captured_env":{"ALLOW_NETWORK":"1","APP_ENV":"prod","LANG":"C","LC_ALL":"C","SAFE_MODE":"0","TZ":"UTC"},"check_id":"qa-09-deployed-identity","check_name":"Production handshake; the deployed release and build_commit against main","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","import engine; print(engine.__file__)"],["curl","--http1.1","-sS","-D","/tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r1.headers","-o","/tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r1.body","-w","%{http_code} %{http_version}\n","https://glow-hdengine-v2-production.up.railway.app/internal/version"],["curl","--http1.1","-sS","-I","-D","/tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r2.headers","-w","%{http_code} %{http_version}\n","https://glow-hdengine-v2-production.up.railway.app/internal/version"],["curl","--http1.1","-sS","-H","If-None-Match: \"qa\"","-D","/tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r3.headers","-o","/tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r3.body","-w","%{http_code} %{http_version}\n","https://glow-hdengine-v2-production.up.railway.app/internal/version"],["curl","--http1.1","-sS","-H","If-Modified-Since: Thu, 01 Jan 2026 00:00:00 GMT","-D","/tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r4.headers","-o","/tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r4.body","-w","%{http_code} %{http_version}\n","https://glow-hdengine-v2-production.up.railway.app/internal/version"],["sha256sum","catalog/manifest.json"],["sha256sum","audit/ops/hde-crd-0004/wu-ops-01/confirm/identity/promoted-check.body.json"],["python3","-I","-c","import json; print(json.load(open('catalog/manifest.json'))['build_commit']); print([e['a7_eligible'] for e in json.load(open('docs/ENDPOINTS_CATALOG.json'))['endpoints'] if e['path']=='/internal/version'])"],["printf","%s\n","DEPLOYED_RELEASE=MATCH","deployed release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 build_commit=5d15061df05b7079da43e97efd3a07e7ec3f9603","T release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 build_commit=5d15061df05b7079da43e97efd3a07e7ec3f9603"],["printf","%s\n","Ops baseline identical=True","Ops baseline differing keys=[]"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1, QA-90 task T12, attempt 1; see the transcript for exact normalizations","evidence_artifacts":["audit/qa/hde-crd-0004/checks/qa-09-deployed-identity/primary.log","audit/ops/hde-crd-0004/wu-ops-01/confirm/identity/promoted-check.body.json"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF07-Canon-Glow-Infrastructure"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-05T02:22:56Z"}
+=== CONTEXT ===
+Change HDE-CRD-0004 · T12 qa-09-deployed-identity · attempt 1
+QA Plan v1.1, QA-90 collection v1.0, main at T f1abd78d695452f641f4f80eead6e5a38cc66247
+Executor Codex · E-P, E-L · operator console vps3662684
+Started 2026-12-05T02:22:54Z; finalized 2026-12-05T02:22:55Z; glowenv profile open
+Decisive child rails: LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod
+Console presence only: HD_API_KEY=SET GEO_API_KEY=SET HD_API_BASE_URL=SET HDAPI_BASE_URL=UNSET DATABASE_URL=SET GH_TOKEN=UNSET GITHUB_TOKEN=UNSET. Closed child permits none of these names.
+Authority reference EI-1, task collection §3.2; check-specific gates in its task block.
+EI-3 confirmation recorded 2026-12-05T02:01:37Z.
+=== READINESS ===
+2026-12-05T02:22:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse HEAD
+exit=0
+stdout:
+f1abd78d695452f641f4f80eead6e5a38cc66247
+
+stderr:
+
+2026-12-05T02:22:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse --is-shallow-repository
+exit=0
+stdout:
+false
+
+stderr:
+
+2026-12-05T02:22:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:22:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python --version
+exit=0
+stdout:
+Python 3.12.15
+
+stderr:
+
+2026-12-05T02:22:54Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -c 'import engine; print(engine.__file__)'
+exit=0
+stdout:
+/tmp/hde-crd-0004-qa/clone/engine/__init__.py
+
+stderr:
+
+=== COMMANDS ===
+2026-12-05T02:22:54Z cwd=/tmp/hde-crd-0004-qa/clone R1 (one request)
+$ curl --http1.1 -sS -D /tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r1.headers -o /tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r1.body -w '%{http_code} %{http_version}
+' https://glow-hdengine-v2-production.up.railway.app/internal/version
+exit=0
+stdout:
+200 1.1
+
+stderr:
+
+r1.headers: bytes=315 sha256=c0791adfea74ac4f2191b3a32ba6300d9fd951b0f1e18960ff0042b85a991d9a
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Date: Sat, 05 Dec 2026 02:22:54 GMT
+Server: railway-hikari
+x-railway-request-id: 80dKMyZNSUean2OMALIuDA
+Content-Length: 380
+x-hikari-trace: jfk1.aghq
+x-railway-edge: jfk1
+vary: accept-encoding
+Connection: keep-alive
+
+
+r1.body: bytes=380 sha256=7dbedb143797d2a08856783418c08182919a7a82e42d446ababbae4c0477b735
+{"engine_tag":"hdengine@prod","build_commit":"5d15061df05b7079da43e97efd3a07e7ec3f9603","invocation_tag":"INV-f2ac55d77ce9aacc","invocation_sha256":"3f119e727a2a1f8a5332fe8f159321ea5274988e6a05633103fe0a5ae42c6e69","emitter_sha256":"d6393900961afce43a48617884f153d1d4c7a46e7bb92dbdba35c23d881ca8bb","release_id":"c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70"}
+
+2026-12-05T02:22:54Z cwd=/tmp/hde-crd-0004-qa/clone R2 (one request)
+$ curl --http1.1 -sS -I -D /tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r2.headers -w '%{http_code} %{http_version}
+' https://glow-hdengine-v2-production.up.railway.app/internal/version
+exit=0
+stdout:
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Date: Sat, 05 Dec 2026 02:22:54 GMT
+Server: railway-hikari
+x-railway-request-id: ipx9_6BzTZSp8ZmhnTga3g
+Content-Length: 380
+x-hikari-trace: jfk1.cv40
+x-railway-edge: jfk1
+Connection: keep-alive
+
+200 1.1
+
+stderr:
+
+r2.headers: bytes=292 sha256=8ac5497f334fbc79b0c16000da73a14b3baed5f3a5655dc3d592c34db8c1f3d6
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Date: Sat, 05 Dec 2026 02:22:54 GMT
+Server: railway-hikari
+x-railway-request-id: ipx9_6BzTZSp8ZmhnTga3g
+Content-Length: 380
+x-hikari-trace: jfk1.cv40
+x-railway-edge: jfk1
+Connection: keep-alive
+
+
+2026-12-05T02:22:54Z cwd=/tmp/hde-crd-0004-qa/clone R3 (one request)
+$ curl --http1.1 -sS -H 'If-None-Match: "qa"' -D /tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r3.headers -o /tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r3.body -w '%{http_code} %{http_version}
+' https://glow-hdengine-v2-production.up.railway.app/internal/version
+exit=0
+stdout:
+200 1.1
+
+stderr:
+
+r3.headers: bytes=315 sha256=3e064f0e090248d507e4cb9ad52a19485fa650227f9d58bfe765ab38bce736ca
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Date: Sat, 05 Dec 2026 02:22:54 GMT
+Server: railway-hikari
+x-railway-request-id: s-v95zU7S32LkCFdYqdHTg
+Content-Length: 380
+x-hikari-trace: jfk1.cv40
+x-railway-edge: jfk1
+vary: accept-encoding
+Connection: keep-alive
+
+
+r3.body: bytes=380 sha256=7dbedb143797d2a08856783418c08182919a7a82e42d446ababbae4c0477b735
+{"engine_tag":"hdengine@prod","build_commit":"5d15061df05b7079da43e97efd3a07e7ec3f9603","invocation_tag":"INV-f2ac55d77ce9aacc","invocation_sha256":"3f119e727a2a1f8a5332fe8f159321ea5274988e6a05633103fe0a5ae42c6e69","emitter_sha256":"d6393900961afce43a48617884f153d1d4c7a46e7bb92dbdba35c23d881ca8bb","release_id":"c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70"}
+
+2026-12-05T02:22:54Z cwd=/tmp/hde-crd-0004-qa/clone R4 (one request)
+$ curl --http1.1 -sS -H 'If-Modified-Since: Thu, 01 Jan 2026 00:00:00 GMT' -D /tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r4.headers -o /tmp/hde-crd-0004-qa/checks/qa-09-deployed-identity/r4.body -w '%{http_code} %{http_version}
+' https://glow-hdengine-v2-production.up.railway.app/internal/version
+exit=0
+stdout:
+200 1.1
+
+stderr:
+
+r4.headers: bytes=315 sha256=0aea6514a666e428fd46af8ed9fbc20419abb73f6bde6d0dbb84d4117348ce24
+HTTP/1.1 200 OK
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Date: Sat, 05 Dec 2026 02:22:55 GMT
+Server: railway-hikari
+x-railway-request-id: wO-LfETHQOGEV94221mRUA
+Content-Length: 380
+x-hikari-trace: jfk1.cv40
+x-railway-edge: jfk1
+vary: accept-encoding
+Connection: keep-alive
+
+
+r4.body: bytes=380 sha256=7dbedb143797d2a08856783418c08182919a7a82e42d446ababbae4c0477b735
+{"engine_tag":"hdengine@prod","build_commit":"5d15061df05b7079da43e97efd3a07e7ec3f9603","invocation_tag":"INV-f2ac55d77ce9aacc","invocation_sha256":"3f119e727a2a1f8a5332fe8f159321ea5274988e6a05633103fe0a5ae42c6e69","emitter_sha256":"d6393900961afce43a48617884f153d1d4c7a46e7bb92dbdba35c23d881ca8bb","release_id":"c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70"}
+
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone
+$ sha256sum catalog/manifest.json
+exit=0
+stdout:
+c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70  catalog/manifest.json
+
+stderr:
+
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone
+$ sha256sum audit/ops/hde-crd-0004/wu-ops-01/confirm/identity/promoted-check.body.json
+exit=0
+stdout:
+7dbedb143797d2a08856783418c08182919a7a82e42d446ababbae4c0477b735  audit/ops/hde-crd-0004/wu-ops-01/confirm/identity/promoted-check.body.json
+
+stderr:
+
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone
+$ python3 -I -c 'import json; print(json.load(open('"'"'catalog/manifest.json'"'"'))['"'"'build_commit'"'"']); print([e['"'"'a7_eligible'"'"'] for e in json.load(open('"'"'docs/ENDPOINTS_CATALOG.json'"'"'))['"'"'endpoints'"'"'] if e['"'"'path'"'"']=='"'"'/internal/version'"'"'])'
+exit=0
+stdout:
+5d15061df05b7079da43e97efd3a07e7ec3f9603
+[False, False]
+
+stderr:
+
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone
+$ printf '%s
+' DEPLOYED_RELEASE=MATCH 'deployed release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 build_commit=5d15061df05b7079da43e97efd3a07e7ec3f9603' 'T release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 build_commit=5d15061df05b7079da43e97efd3a07e7ec3f9603'
+exit=0
+stdout:
+DEPLOYED_RELEASE=MATCH
+deployed release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 build_commit=5d15061df05b7079da43e97efd3a07e7ec3f9603
+T release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 build_commit=5d15061df05b7079da43e97efd3a07e7ec3f9603
+
+stderr:
+
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone
+$ printf '%s
+' 'Ops baseline identical=True' 'Ops baseline differing keys=[]'
+exit=0
+stdout:
+Ops baseline identical=True
+Ops baseline differing keys=[]
+
+stderr:
+
+2026-12-05T02:22:55Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+=== PREDICATES ===
+Rule A: MET — clean full-history execution source, Python and engine locus
+Baseline: MET — named Ops baseline is present
+LT-1: MET — GET, HEAD and both conditionals return 200; HEAD transport parity
+LT-1: MET — GET identity cache and content headers
+LT-1: MET — six exact identity keys, one LF and conditional byte equality
+LT-1: MET — endpoint catalog lists /internal/version outside A7
+S09-c: MET — matching production build_commit has the 40-hex form
+Tree integrity: MET — /tmp/hde-crd-0004-qa/clone status is empty
+=== NOTES ===
+Evidence assembly removed an incidental trailing space from unlabeled transcript timestamps. Captured command output and its digests were preserved.
+N-1 pytest form where applicable; N-3 causal status precedence where applicable.
+CRLF normalized to LF only in the body rendering. Per-file byte digests describe the original captures.
+publish_checks.py SHA-256 25a98c370ab73a3ac372aeaa9635d81eb3eb28d82ce33dbf84ffe4bba40d2677
+secret_scan.py SHA-256 40bad205ee6e77c1fc3b7503dc78dd4b8d760aeb43a7fb6ba20a719879b8770d
+STATUS PASS
+Secret scan: NO_HIT

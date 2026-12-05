@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0004/checks/qa-08-s06-live-instance/primary.log
+size_bytes: 25377
+sha256: 54bc871b09906dfa0a8ef53bdf43e9de0a45fb83b0cf771b8611e82a9a448e0f
+mtime_utc: 2026-12-05T02:23:24Z
+produced_at_utc: 2026-11-20T05:17:35Z

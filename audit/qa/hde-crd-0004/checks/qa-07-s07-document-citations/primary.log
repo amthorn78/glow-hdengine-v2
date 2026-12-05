@@ -1,0 +1,228 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-07-s07-document-citations","check_name":"No document cites the retired full mode as a check","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","import engine; print(engine.__file__)"],["git","grep","-n","-I","-E","-e","--check([^-a-z_]|$)","--",".",":(exclude)audit/**",":(exclude)artifacts/**",":(exclude)_arch/**",":(exclude)_archive/**",":(exclude).audit_src/**",":(exclude)handoff/**"],["git","grep","-n","-I","-i","-E","-e","recompute (`)?check","-e","full (recompute )?check","--",".",":(exclude)audit/**",":(exclude)artifacts/**",":(exclude)_arch/**",":(exclude)_archive/**",":(exclude).audit_src/**",":(exclude)handoff/**"],["python3","-I","/tmp/hde-crd-0004-qa/classify_citations.py","/tmp/hde-crd-0004-qa/checks/qa-07-s07-document-citations/citation-hits.txt"],["printf","%s\n","search1=16 search2=2"],["git","status","--porcelain"],["python3","-I","/tmp/hde-crd-0004-qa/classify_citations_captured.py","/tmp/hde-crd-0004-qa/checks/qa-07-s07-document-citations/citation-hits.txt"]],"command_provenance":"QA Plan v1.1, QA-90 task T08, attempt 1; see the transcript for exact normalizations; see the preserved same-attempt recovery details","evidence_artifacts":["audit/qa/hde-crd-0004/checks/qa-07-s07-document-citations/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-05T02:22:56Z"}
+=== CONTEXT ===
+Change HDE-CRD-0004 · T08 qa-07-s07-document-citations · attempt 1
+QA Plan v1.1, QA-90 collection v1.0, main at T f1abd78d695452f641f4f80eead6e5a38cc66247
+Executor Codex · E-L · operator console vps3662684
+Started 2026-12-05T02:19:24Z; finalized 2026-12-05T02:19:24Z; glowenv profile closed
+Decisive child rails: LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev
+Console presence only: HD_API_KEY=SET GEO_API_KEY=SET HD_API_BASE_URL=SET HDAPI_BASE_URL=UNSET DATABASE_URL=SET GH_TOKEN=UNSET GITHUB_TOKEN=UNSET. Closed child permits none of these names.
+Authority reference EI-1, task collection §3.2; check-specific gates in its task block.
+=== READINESS ===
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse HEAD
+exit=0
+stdout:
+f1abd78d695452f641f4f80eead6e5a38cc66247
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse --is-shallow-repository
+exit=0
+stdout:
+false
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python --version
+exit=0
+stdout:
+Python 3.12.15
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -c 'import engine; print(engine.__file__)'
+exit=0
+stdout:
+/tmp/hde-crd-0004-qa/clone/engine/__init__.py
+
+stderr:
+
+=== COMMANDS ===
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git grep -n -I -E -e '--check([^-a-z_]|$)' -- . ':(exclude)audit/**' ':(exclude)artifacts/**' ':(exclude)_arch/**' ':(exclude)_archive/**' ':(exclude).audit_src/**' ':(exclude)handoff/**'
+exit=0
+stdout: bytes=164329 sha256=f5a523de0a6a68940716b8e1125228f4e5a8dba99dc216b47ff2adafd3f6ab12
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git grep -n -I -i -E -e 'recompute (`)?check' -e 'full (recompute )?check' -- . ':(exclude)audit/**' ':(exclude)artifacts/**' ':(exclude)_arch/**' ':(exclude)_archive/**' ':(exclude).audit_src/**' ':(exclude)handoff/**'
+exit=0
+stdout:
+IMPLEMENTATION_REPORT_r7_header_template.md:132:2. **Full check** (with PF refs and intended tokens populated)
+tools/pf_tool_inputs/documents/PF09.3.md:897:* CLI/Reader preimage recompute checks in `tests/cli/test_showcompat_parity_and_identity.py` that recompute hashes and compare against stored digests and envelopes.  
+
+stderr:
+
+classify_citations.py: bytes=1194 sha256=f94654fb3e072366df0ff1a575a25c41b76299b5fbafc9c6fdcf709dfd3a27c6
+import re
+from pathlib import Path
+import sys
+
+text = Path(sys.argv[1]).read_text().splitlines()
+full = re.compile(r"scripts/release_id_recompute\.py\s+--check(?![A-Za-z_-])")
+bad = False
+
+for hit in text:
+    if not hit:
+        continue
+    path, number, line = hit.split(":", 2)
+    low = line.lower()
+    if path.startswith("tools/pf_tool_inputs/"):
+        label = "v"
+    elif path == "CHANGELOG.md" and 271 <= int(number) <= 274:
+        label = "h"
+    elif path == "scripts/release_id_recompute.py" or (
+            path.startswith("tests/") and re.search(r"retired|release_id_recompute.*--check(?![A-Za-z_-])", low)):
+        label = "s"
+    elif re.search(r"retir|refus|only source check", low) and re.search(r"check|recompute", low):
+        label = "r"
+    elif path == "IMPLEMENTATION_REPORT_r7_header_template.md" and "full check" in low:
+        label = "u"
+    elif not full.search(line) and re.search(r"[A-Za-z0-9_./-]+\.py[^\n]* --check(?:[^-a-z_]|$)", line):
+        label = "o"
+    else:
+        label = "UNPLACED"
+        bad = True
+    print(f"{label} {hit}")
+    if full.search(line) and label not in {"h", "s", "r", "v"}:
+        bad = True
+
+raise SystemExit(int(bad))
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ python3 -I /tmp/hde-crd-0004-qa/classify_citations.py /tmp/hde-crd-0004-qa/checks/qa-07-s07-document-citations/citation-hits.txt
+exit=1
+stdout:
+r CHANGELOG.md:15:- `python scripts/release_id_recompute.py --check-manifest-only` is the only source check; the full `--check` mode is retired and refuses with a message naming it (S07; WU-PR-04; #883).
+h CHANGELOG.md:271:- Canonical recompute and evidence set: `python scripts/release_id_recompute.py --check` (fail-closed canonical recompute; writes recompute log/sha) and governed outputs `artifacts/math/release_id.txt`, `artifacts/math/release_id_recompute.log`, `artifacts/math/checksums_audit.log`, `artifacts/math/manifest_snapshot.json`, `artifacts/proofs/env_pins.txt`.
+h CHANGELOG.md:272:- Fail-closed identity gate wired to closed rails: `python ci/checks/check_release_identity.sh` (Python entrypoint) validates schema/bytes/evidence and runs the recompute `--check`; the gate also runs inside `python tools/evidence/run_sanity_pipeline.py` alongside deterministic suites.
+h CHANGELOG.md:273:- Regression coverage retained: `tests/scripts/test_release_id_recompute.py` proves `--check` fails closed without rewriting freeze-pack inputs and that write-mode recovery produces the full evidence set in an isolated workspace.
+h CHANGELOG.md:274:- Note added 2026-12-01 (HDE-CRD-0004, S07): the full `python scripts/release_id_recompute.py --check` mode that the three items above cite is retired. It refuses with a message naming `--check-manifest-only`, now the only source check, and derived release evidence is verified by the external attestation, `tools/evidence/build_release_attestation.py`. The items above are kept as written.
+UNPLACED README.md:156:- The cutter writes only the manifest: `python scripts/cut_release_manifest.py --version <semver> --built-at-utc <YYYY-MM-DDTHH:MM:SSZ>` (a write runs on a clean committed tree and records its `HEAD` as `build_commit` and the emitter digest as `emitter_sha256`; `--roster-from-admission` builds the membership from the admission roster; `--check` compares the committed manifest with a fresh cut without writing and without git). `python scripts/release_id_recompute.py --check-manifest-only` validates the committed input and declared file hashes without reading or repairing derivatives.
+r docs/adr/hde/release_attestation_scaling_adr.md:5:Amended on 2026-12-01 by HDE-CRD-0004, requirement S07. The full command-line `scripts/release_id_recompute.py --check` is retired. It refuses in every environment, the isolated release build included, with a message naming `--check-manifest-only`, and writes nothing. Decision 4 already made `--check-manifest-only` the source check; it is now the only one. The full mode compared the checked-in derived release outputs under `artifacts/math/` with bytes recomputed from the current manifest. Decision 8 keeps those outputs as frozen EPIC022 capture-time records that are not rewritten for later releases, so on a source checkout the full mode reported them stale for every later release and its result carried no information. Inside the isolated build, the closure (`tools/evidence/regenerate_identity_closure.py`) still verifies the outputs it derives, after its write step and again in the read-only fixed-point check: it runs the recompute module's check function, `recompute(check=True)`, loaded from the copy's own `scripts/release_id_recompute.py`, in a closed-rails child process whose working directory is the copy. A stale or missing derived output stops the closure with `CLOSURE_STEP_FAILED:release_id_recompute.recompute(check=True):1`, after the module's `STALE:` line. The builder's stages, the bundle schema and the other decisions are unchanged. The Product Owner's merge of the pull request that carries this amendment adopts it.
+UNPLACED docs/crd/approved-rescoping-crd-hde-epic038-pr-04-v1.4.md:475:  - `--check` is read-only and compares the recomputed 1559 expected bytes with the destination, exact row count/order, and expected digest. Missing, extra, changed, noncanonical, provisional PR-04, or wall-clock-derived rows fail nonzero.
+s scripts/release_id_recompute.py:431:        "--check",
+s scripts/release_id_recompute.py:449:                "--check-manifest-only cannot be combined with --check or --refresh-manifest"
+s scripts/release_id_recompute.py:457:        parser.error("--check is retired; use --check-manifest-only")
+UNPLACED tests/evidence/test_hde_epic043_cut_record.py:570:    """A fast currency check of the stored record; ``--check`` recomputes or re-reads it in full.
+s tests/evidence/test_release_manifest_content_binding.py:269:        release_id_recompute.main(["--check"])
+UNPLACED tests/scripts/test_release_id_recompute.py:45:    # --check should fail closed and preserve stale artifacts.
+UNPLACED tests/scripts/test_release_id_recompute.py:85:    # A follow-up --check run should now be clean.
+v tools/pf_tool_inputs/documents/PF04.md:4700:* **CI enforcement (closed rails):** the compat-path owner tests named in §12.2, run as CI selects them; release-sanity stage 04, for a commit on which it passes; the six stored outputs of `tools/evidence/generate_determinism_gate_proofs.py`, for a commit on which its `--check` exits 0; and that generator's owner test `tests/evidence/test_determinism_gate_proofs.py`, run as CI selects it (§12.2). The former CI job entries `ci/jobs/preimage_recompute_and_compare.yml`, `ci/jobs/ab_ba_parity_bytecompare.yml` and `ci/jobs/two_run_identity_bytecompare.yml` are retired (§12.2).  
+u IMPLEMENTATION_REPORT_r7_header_template.md:132:2. **Full check** (with PF refs and intended tokens populated)
+v tools/pf_tool_inputs/documents/PF09.3.md:897:* CLI/Reader preimage recompute checks in `tests/cli/test_showcompat_parity_and_identity.py` that recompute hashes and compare against stored digests and envelopes.  
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ printf '%s
+' 'search1=16 search2=2'
+exit=0
+stdout:
+search1=16 search2=2
+
+stderr:
+
+2026-12-05T02:19:24Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:21:10Z cwd=/tmp/hde-crd-0004-qa/clone
+$ python3 -I /tmp/hde-crd-0004-qa/classify_citations_captured.py /tmp/hde-crd-0004-qa/checks/qa-07-s07-document-citations/citation-hits.txt
+exit=0
+Preserved hits SHA-256 b8c1a508fc9b56c4c0d2af987486c777fd73b49e830d400af24008c028fe49c2
+Normalized classifier SHA-256 2344b054672f549ef842fdd7079432bd610de85b94eccb6bc667885a025f66da
+import re
+from pathlib import Path
+import sys
+
+text = Path(sys.argv[1]).read_text().splitlines()
+full = re.compile(r"scripts/release_id_recompute\.py\s+--check(?![A-Za-z_-])")
+bad = False
+
+for hit in text:
+    if not hit:
+        continue
+    path, number, line = hit.split(":", 2)
+    low = line.lower()
+    if path.startswith("tools/pf_tool_inputs/"):
+        label = "v"
+    elif path == "CHANGELOG.md" and 271 <= int(number) <= 274:
+        label = "h"
+    elif (path == "README.md" and "scripts/cut_release_manifest.py" in line
+          and "scripts/release_id_recompute.py --check-manifest-only" in line and not full.search(line)):
+        label = "o"
+    elif (path == "docs/crd/approved-rescoping-crd-hde-epic038-pr-04-v1.4.md"
+          and "recomputed 1559 expected bytes" in low):
+        label = "o"
+    elif (path == "tests/evidence/test_hde_epic043_cut_record.py" and "stored record" in low):
+        label = "o"
+    elif path == "tests/scripts/test_release_id_recompute.py":
+        label = "s"
+    elif path == "scripts/release_id_recompute.py" or (
+            path.startswith("tests/") and re.search(r"retired|release_id_recompute.*--check(?![A-Za-z_-])", low)):
+        label = "s"
+    elif re.search(r"retir|refus|only source check", low) and re.search(r"check|recompute", low):
+        label = "r"
+    elif path == "IMPLEMENTATION_REPORT_r7_header_template.md" and "full check" in low:
+        label = "u"
+    elif not full.search(line) and re.search(r"[A-Za-z0-9_./-]+\.py[^\n]* --check(?:[^-a-z_]|$)", line):
+        label = "o"
+    else:
+        label = "UNPLACED"
+        bad = True
+    print(f"{label} {hit}")
+    if full.search(line) and label not in {"h", "s", "r", "v"}:
+        bad = True
+
+raise SystemExit(int(bad))
+
+stdout:
+r CHANGELOG.md:15:- `python scripts/release_id_recompute.py --check-manifest-only` is the only source check; the full `--check` mode is retired and refuses with a message naming it (S07; WU-PR-04; #883).
+h CHANGELOG.md:271:- Canonical recompute and evidence set: `python scripts/release_id_recompute.py --check` (fail-closed canonical recompute; writes recompute log/sha) and governed outputs `artifacts/math/release_id.txt`, `artifacts/math/release_id_recompute.log`, `artifacts/math/checksums_audit.log`, `artifacts/math/manifest_snapshot.json`, `artifacts/proofs/env_pins.txt`.
+h CHANGELOG.md:272:- Fail-closed identity gate wired to closed rails: `python ci/checks/check_release_identity.sh` (Python entrypoint) validates schema/bytes/evidence and runs the recompute `--check`; the gate also runs inside `python tools/evidence/run_sanity_pipeline.py` alongside deterministic suites.
+h CHANGELOG.md:273:- Regression coverage retained: `tests/scripts/test_release_id_recompute.py` proves `--check` fails closed without rewriting freeze-pack inputs and that write-mode recovery produces the full evidence set in an isolated workspace.
+h CHANGELOG.md:274:- Note added 2026-12-01 (HDE-CRD-0004, S07): the full `python scripts/release_id_recompute.py --check` mode that the three items above cite is retired. It refuses with a message naming `--check-manifest-only`, now the only source check, and derived release evidence is verified by the external attestation, `tools/evidence/build_release_attestation.py`. The items above are kept as written.
+o README.md:156:- The cutter writes only the manifest: `python scripts/cut_release_manifest.py --version <semver> --built-at-utc <YYYY-MM-DDTHH:MM:SSZ>` (a write runs on a clean committed tree and records its `HEAD` as `build_commit` and the emitter digest as `emitter_sha256`; `--roster-from-admission` builds the membership from the admission roster; `--check` compares the committed manifest with a fresh cut without writing and without git). `python scripts/release_id_recompute.py --check-manifest-only` validates the committed input and declared file hashes without reading or repairing derivatives.
+r docs/adr/hde/release_attestation_scaling_adr.md:5:Amended on 2026-12-01 by HDE-CRD-0004, requirement S07. The full command-line `scripts/release_id_recompute.py --check` is retired. It refuses in every environment, the isolated release build included, with a message naming `--check-manifest-only`, and writes nothing. Decision 4 already made `--check-manifest-only` the source check; it is now the only one. The full mode compared the checked-in derived release outputs under `artifacts/math/` with bytes recomputed from the current manifest. Decision 8 keeps those outputs as frozen EPIC022 capture-time records that are not rewritten for later releases, so on a source checkout the full mode reported them stale for every later release and its result carried no information. Inside the isolated build, the closure (`tools/evidence/regenerate_identity_closure.py`) still verifies the outputs it derives, after its write step and again in the read-only fixed-point check: it runs the recompute module's check function, `recompute(check=True)`, loaded from the copy's own `scripts/release_id_recompute.py`, in a closed-rails child process whose working directory is the copy. A stale or missing derived output stops the closure with `CLOSURE_STEP_FAILED:release_id_recompute.recompute(check=True):1`, after the module's `STALE:` line. The builder's stages, the bundle schema and the other decisions are unchanged. The Product Owner's merge of the pull request that carries this amendment adopts it.
+o docs/crd/approved-rescoping-crd-hde-epic038-pr-04-v1.4.md:475:  - `--check` is read-only and compares the recomputed 1559 expected bytes with the destination, exact row count/order, and expected digest. Missing, extra, changed, noncanonical, provisional PR-04, or wall-clock-derived rows fail nonzero.
+s scripts/release_id_recompute.py:431:        "--check",
+s scripts/release_id_recompute.py:449:                "--check-manifest-only cannot be combined with --check or --refresh-manifest"
+s scripts/release_id_recompute.py:457:        parser.error("--check is retired; use --check-manifest-only")
+o tests/evidence/test_hde_epic043_cut_record.py:570:    """A fast currency check of the stored record; ``--check`` recomputes or re-reads it in full.
+s tests/evidence/test_release_manifest_content_binding.py:269:        release_id_recompute.main(["--check"])
+s tests/scripts/test_release_id_recompute.py:45:    # --check should fail closed and preserve stale artifacts.
+s tests/scripts/test_release_id_recompute.py:85:    # A follow-up --check run should now be clean.
+v tools/pf_tool_inputs/documents/PF04.md:4700:* **CI enforcement (closed rails):** the compat-path owner tests named in §12.2, run as CI selects them; release-sanity stage 04, for a commit on which it passes; the six stored outputs of `tools/evidence/generate_determinism_gate_proofs.py`, for a commit on which its `--check` exits 0; and that generator's owner test `tests/evidence/test_determinism_gate_proofs.py`, run as CI selects it (§12.2). The former CI job entries `ci/jobs/preimage_recompute_and_compare.yml`, `ci/jobs/ab_ba_parity_bytecompare.yml` and `ci/jobs/two_run_identity_bytecompare.yml` are retired (§12.2).  
+u IMPLEMENTATION_REPORT_r7_header_template.md:132:2. **Full check** (with PF refs and intended tokens populated)
+v tools/pf_tool_inputs/documents/PF09.3.md:897:* CLI/Reader preimage recompute checks in `tests/cli/test_showcompat_parity_and_identity.py` that recompute hashes and compare against stored digests and envelopes.  
+stderr: empty
+
+=== PREDICATES ===
+Rule A: MET — clean full-history execution source, Python and engine locus
+S07 search: MET — both scoped citation searches completed
+Original invocation — S07-b: FAIL_BEHAVIOR — each actual citation has an approved disposition and no active retired invocation
+S07-b: MET — all 18 preserved hits are within the Plan’s closed list; zero active citations of the retired command
+Tree integrity: MET — /tmp/hde-crd-0004-qa/clone status is empty
+=== NOTES ===
+Evidence assembly removed an incidental trailing space from unlabeled transcript timestamps. Captured command output and its digests were preserved.
+N-1 pytest form where applicable; N-3 causal status precedence where applicable.
+CRLF normalized to LF only in the body rendering. Per-file byte digests describe the original captures.
+publish_checks.py SHA-256 25a98c370ab73a3ac372aeaa9635d81eb3eb28d82ce33dbf84ffe4bba40d2677
+secret_scan.py SHA-256 40bad205ee6e77c1fc3b7503dc78dd4b8d760aeb43a7fb6ba20a719879b8770d
+Evidence-assembly normalization: the first classifier did not cover five approved contexts. The normalized classifier added the exact o and s contexts named by CHECK 7 and classified the original captured hits. The two searches were never repeated.
+STATUS PASS
+Secret scan: NO_HIT

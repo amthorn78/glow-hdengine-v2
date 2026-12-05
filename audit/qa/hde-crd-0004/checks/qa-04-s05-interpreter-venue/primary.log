@@ -1,0 +1,184 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-04-s05-interpreter-venue","check_name":"The sweep and leak tests with ruby beside the interpreter","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["/tmp/hde-crd-0004-qa/venv/bin/python","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-m","pytest","--version"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","import engine; print(engine.__file__)"],["/tmp/hde-crd-0004-qa/venv/bin/python","-c","import sys; print(sys.executable)"],["bash","-c","command -v ruby"],["ln","-s","/usr/bin/ruby","/tmp/hde-crd-0004-qa/venv/bin/ruby"],["ls","-la","/tmp/hde-crd-0004-qa/venv/bin"],["/tmp/hde-crd-0004-qa/venv/bin/python","-m","pytest","-q","-rfEsx","-p","no:cacheprovider","--basetemp=/tmp/hde-crd-0004-qa/tmp/qa-04-s05-interpreter-venue","tests/tools/test_prepush_check.py::test_sweep_flags_runs_and_classifies_a_synthetic_uncovered_set","tests/tools/test_prepush_check.py::test_the_child_path_starts_with_a_private_directory_of_interpreter_entries_only"],["unlink","/tmp/hde-crd-0004-qa/venv/bin/ruby"],["ls","-la","/tmp/hde-crd-0004-qa/venv/bin"],["git","status","--porcelain"]],"command_provenance":"QA Plan v1.1, QA-90 task T05, attempt 1; see the transcript for exact normalizations","evidence_artifacts":["audit/qa/hde-crd-0004/checks/qa-04-s05-interpreter-venue/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-05T02:22:56Z"}
+=== CONTEXT ===
+Change HDE-CRD-0004 · T05 qa-04-s05-interpreter-venue · attempt 1
+QA Plan v1.1, QA-90 collection v1.0, main at T f1abd78d695452f641f4f80eead6e5a38cc66247
+Executor Codex · E-L · operator console vps3662684
+Started 2026-12-05T02:17:29Z; finalized 2026-12-05T02:17:32Z; glowenv profile closed
+Decisive child rails: LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev
+Console presence only: HD_API_KEY=SET GEO_API_KEY=SET HD_API_BASE_URL=SET HDAPI_BASE_URL=UNSET DATABASE_URL=SET GH_TOKEN=UNSET GITHUB_TOKEN=UNSET. Closed child permits none of these names.
+Authority reference EI-1, task collection §3.2; check-specific gates in its task block.
+=== READINESS ===
+2026-12-05T02:17:29Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse HEAD
+exit=0
+stdout:
+f1abd78d695452f641f4f80eead6e5a38cc66247
+
+stderr:
+
+2026-12-05T02:17:29Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git rev-parse --is-shallow-repository
+exit=0
+stdout:
+false
+
+stderr:
+
+2026-12-05T02:17:29Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:17:29Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python --version
+exit=0
+stdout:
+Python 3.12.15
+
+stderr:
+
+2026-12-05T02:17:29Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -m pytest --version
+exit=0
+stdout:
+pytest 8.4.2
+
+stderr:
+
+2026-12-05T02:17:29Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -c 'import engine; print(engine.__file__)'
+exit=0
+stdout:
+/tmp/hde-crd-0004-qa/clone/engine/__init__.py
+
+stderr:
+
+=== COMMANDS ===
+2026-12-05T02:17:29Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -c 'import sys; print(sys.executable)'
+exit=0
+stdout:
+/tmp/hde-crd-0004-qa/venv/bin/python
+
+stderr:
+
+2026-12-05T02:17:29Z cwd=/tmp/hde-crd-0004-qa/clone
+$ bash -c 'command -v ruby'
+exit=0
+stdout:
+/usr/bin/ruby
+
+stderr:
+
+2026-12-05T02:17:29Z cwd=/tmp/hde-crd-0004-qa/clone
+$ ln -s /usr/bin/ruby /tmp/hde-crd-0004-qa/venv/bin/ruby
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:17:29Z cwd=/tmp/hde-crd-0004-qa/clone
+$ ls -la /tmp/hde-crd-0004-qa/venv/bin
+exit=0
+stdout:
+total 80
+drwxr-xr-x 2 nathan nathan  480 Dec  5 02:17 .
+drwxr-xr-x 5 nathan nathan  140 Dec  5 00:38 ..
+-rw-rw-r-- 1 nathan nathan 9033 Dec  5 00:38 Activate.ps1
+-rw-rw-r-- 1 nathan nathan 2170 Dec  5 00:38 activate
+-rw-rw-r-- 1 nathan nathan  921 Dec  5 00:38 activate.csh
+-rw-rw-r-- 1 nathan nathan 2196 Dec  5 00:38 activate.fish
+-rwxr-xr-x 1 nathan nathan  183 Dec  5 02:01 coverage
+-rwxr-xr-x 1 nathan nathan  205 Dec  5 02:01 coverage-3.12
+-rwxr-xr-x 1 nathan nathan  205 Dec  5 02:01 coverage3
+-rwxr-xr-x 1 nathan nathan  176 Dec  5 02:01 flask
+-rwxr-xr-x 1 nathan nathan  185 Dec  5 02:01 gunicorn
+-rwxr-xr-x 1 nathan nathan  180 Dec  5 02:01 hdctl
+-rwxr-xr-x 1 nathan nathan  181 Dec  5 02:01 jsonschema
+-rwxr-xr-x 1 nathan nathan  193 Dec  5 00:38 pip
+-rwxr-xr-x 1 nathan nathan  193 Dec  5 00:38 pip3
+-rwxr-xr-x 1 nathan nathan  193 Dec  5 00:38 pip3.12
+-rwxr-xr-x 1 nathan nathan  189 Dec  5 02:01 py.test
+-rwxr-xr-x 1 nathan nathan  183 Dec  5 02:01 pygmentize
+-rwxr-xr-x 1 nathan nathan  189 Dec  5 02:01 pytest
+lrwxrwxrwx 1 nathan nathan   10 Dec  5 00:38 python -> python3.12
+lrwxrwxrwx 1 nathan nathan   10 Dec  5 00:38 python3 -> python3.12
+lrwxrwxrwx 1 nathan nathan   34 Dec  5 00:38 python3.12 -> /home/nathan/.local/bin/python3.12
+lrwxrwxrwx 1 nathan nathan   13 Dec  5 02:17 ruby -> /usr/bin/ruby
+-rwxr-xr-x 1 nathan nathan  182 Dec  5 02:01 wheel
+
+stderr:
+
+2026-12-05T02:17:29Z cwd=/tmp/hde-crd-0004-qa/clone
+$ /tmp/hde-crd-0004-qa/venv/bin/python -m pytest -q -rfEsx -p no:cacheprovider --basetemp=/tmp/hde-crd-0004-qa/tmp/qa-04-s05-interpreter-venue tests/tools/test_prepush_check.py::test_sweep_flags_runs_and_classifies_a_synthetic_uncovered_set tests/tools/test_prepush_check.py::test_the_child_path_starts_with_a_private_directory_of_interpreter_entries_only
+exit=0
+stdout:
+..                                                                       [100%]
+2 passed in 1.76s
+
+stderr:
+
+2026-12-05T02:17:31Z cwd=/tmp/hde-crd-0004-qa/clone
+$ unlink /tmp/hde-crd-0004-qa/venv/bin/ruby
+exit=0
+stdout:
+
+stderr:
+
+2026-12-05T02:17:32Z cwd=/tmp/hde-crd-0004-qa/clone
+$ ls -la /tmp/hde-crd-0004-qa/venv/bin
+exit=0
+stdout:
+total 80
+drwxr-xr-x 2 nathan nathan  460 Dec  5 02:17 .
+drwxr-xr-x 5 nathan nathan  140 Dec  5 00:38 ..
+-rw-rw-r-- 1 nathan nathan 9033 Dec  5 00:38 Activate.ps1
+-rw-rw-r-- 1 nathan nathan 2170 Dec  5 00:38 activate
+-rw-rw-r-- 1 nathan nathan  921 Dec  5 00:38 activate.csh
+-rw-rw-r-- 1 nathan nathan 2196 Dec  5 00:38 activate.fish
+-rwxr-xr-x 1 nathan nathan  183 Dec  5 02:01 coverage
+-rwxr-xr-x 1 nathan nathan  205 Dec  5 02:01 coverage-3.12
+-rwxr-xr-x 1 nathan nathan  205 Dec  5 02:01 coverage3
+-rwxr-xr-x 1 nathan nathan  176 Dec  5 02:01 flask
+-rwxr-xr-x 1 nathan nathan  185 Dec  5 02:01 gunicorn
+-rwxr-xr-x 1 nathan nathan  180 Dec  5 02:01 hdctl
+-rwxr-xr-x 1 nathan nathan  181 Dec  5 02:01 jsonschema
+-rwxr-xr-x 1 nathan nathan  193 Dec  5 00:38 pip
+-rwxr-xr-x 1 nathan nathan  193 Dec  5 00:38 pip3
+-rwxr-xr-x 1 nathan nathan  193 Dec  5 00:38 pip3.12
+-rwxr-xr-x 1 nathan nathan  189 Dec  5 02:01 py.test
+-rwxr-xr-x 1 nathan nathan  183 Dec  5 02:01 pygmentize
+-rwxr-xr-x 1 nathan nathan  189 Dec  5 02:01 pytest
+lrwxrwxrwx 1 nathan nathan   10 Dec  5 00:38 python -> python3.12
+lrwxrwxrwx 1 nathan nathan   10 Dec  5 00:38 python3 -> python3.12
+lrwxrwxrwx 1 nathan nathan   34 Dec  5 00:38 python3.12 -> /home/nathan/.local/bin/python3.12
+-rwxr-xr-x 1 nathan nathan  182 Dec  5 02:01 wheel
+
+stderr:
+
+2026-12-05T02:17:32Z cwd=/tmp/hde-crd-0004-qa/clone
+$ git status --porcelain
+exit=0
+stdout:
+
+stderr:
+
+=== PREDICATES ===
+Rule A: MET — clean full-history execution source, Python and engine locus
+S05 venue: MET — interpreter and ruby present
+S05 venue: MET — ruby link established beside interpreter
+S05 venue: MET — interpreter directory lists the ruby link
+S05-a: MET — sweep passes with ruby beside Python
+S05-b: MET — child interpreter link isolation test passes
+S05 cleanup: MET — scratch ruby link removed
+Tree integrity: MET — /tmp/hde-crd-0004-qa/clone status is empty
+=== NOTES ===
+Evidence assembly removed an incidental trailing space from unlabeled transcript timestamps. Captured command output and its digests were preserved.
+N-1 pytest form where applicable; N-3 causal status precedence where applicable.
+CRLF normalized to LF only in the body rendering. Per-file byte digests describe the original captures.
+publish_checks.py SHA-256 25a98c370ab73a3ac372aeaa9635d81eb3eb28d82ce33dbf84ffe4bba40d2677
+secret_scan.py SHA-256 40bad205ee6e77c1fc3b7503dc78dd4b8d760aeb43a7fb6ba20a719879b8770d
+STATUS PASS
+Secret scan: NO_HIT

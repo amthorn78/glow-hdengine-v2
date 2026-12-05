@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0004/checks/qa-12-live-compat-cli/primary.log
+size_bytes: 40926
+sha256: 3ac16a106ef848c756a53f66434f348f3c721e91f0ee6057fa8515ea8214e7cb
+mtime_utc: 2026-12-05T02:23:24Z
+produced_at_utc: 2026-11-20T05:17:35Z

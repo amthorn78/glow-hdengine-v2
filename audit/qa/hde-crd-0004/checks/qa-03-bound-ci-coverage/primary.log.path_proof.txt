@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0004/checks/qa-03-bound-ci-coverage/primary.log
+size_bytes: 46480
+sha256: 174138e59fec74f4fb5e695d94fcfa62ae16f7ef130704bf8243855765baae0a
+mtime_utc: 2026-12-05T02:23:24Z
+produced_at_utc: 2026-11-20T05:17:35Z
