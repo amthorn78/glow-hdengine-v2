@@ -3732,6 +3732,133 @@ def _hde_epic043_smoke_entries(
     return unrelated, [expected[rel] for rel in sorted(present)]
 
 
+# Declared evidence families outside a QA root (HDE-EPIC044 WU-PR-01; Audit EC-16;
+# R-09, R-13). Each family is declared once with its exact member paths and keys,
+# complete or absent: no member present, no rows; every member present, one row each
+# with exactly its key and path; a partial family, an indexed member whose file is
+# absent, a retained row that differs from its declaration, or an aliased member is
+# a named refusal. No directory is listed: files beside the members are neither
+# inspected nor indexed. The unit that produces a family's files runs this updater
+# and edits none of it (INV-13). Keys: the family's namespace, then the file name
+# with every "." as "_"; the /internal/version keys are canon's INTVER_*_V1.
+_INTVER_ROOT = "artifacts/ops/internal_version"
+_PROBES_ROOT = "artifacts/ops/probes"
+_ALERTS_ROOT = "artifacts/ops/alerts"
+
+
+def _family_member(namespace: str, path: str) -> tuple[str, str]:
+    return f"{namespace}.{path.rsplit('/', 1)[-1].replace('.', '_')}", path
+
+
+DECLARED_EVIDENCE_FAMILIES: Mapping[str, tuple[tuple[str, str], ...]] = {
+    "dependency_lock": (_family_member("build", "requirements.lock"),),
+    "sbom": (
+        _family_member("build.sbom", "sbom/cyclonedx.json"),
+        _family_member("build.sbom", "sbom/cyclonedx.json.sha256"),
+    ),
+    "start_command_capture": (_family_member("runtime", "artifacts/proofs/start_command_capture.txt"),),
+    "env_pins": (_family_member("runtime", "artifacts/proofs/env_pins.txt"),),
+    "internal_version": (
+        ("INTVER_BODY_GET_V1", f"{_INTVER_ROOT}/body_get.json"),
+        ("INTVER_BODY_GET_SHA256_V1", f"{_INTVER_ROOT}/body_get.sha256"),
+        ("INTVER_HEADERS_GET_V1", f"{_INTVER_ROOT}/headers_get.txt"),
+        ("INTVER_HEADERS_HEAD_V1", f"{_INTVER_ROOT}/headers_head.txt"),
+        ("INTVER_HEADERS_COND_IF_NONE_MATCH_V1", f"{_INTVER_ROOT}/headers_cond_if_none_match.txt"),
+        ("INTVER_HEADERS_COND_IF_MODIFIED_SINCE_V1", f"{_INTVER_ROOT}/headers_cond_if_modified_since.txt"),
+        ("INTVER_TWO_RUN_IDENTITY_V1", f"{_INTVER_ROOT}/two_run_identity.log"),
+        ("INTVER_REQUEST_CHAIN_MANIFEST_V1", f"{_INTVER_ROOT}/request_chain_manifest.json"),
+    ),
+    "probes": tuple(
+        _family_member("ops.probes", f"{_PROBES_ROOT}/{name}")
+        for name in (
+            "healthz_200.json",
+            "healthz_200.headers.txt",
+            "readyz_200.json",
+            "readyz_200.headers.txt",
+            "readyz_not_ready_503.json",
+            "readyz_not_ready_503.headers.txt",
+        )
+    ),
+    "shutdown": (_family_member("ops.probes", f"{_PROBES_ROOT}/shutdown_sigterm.log"),),
+    "writer_proofs": (
+        _family_member("proofs", "artifacts/proofs/production_writers_errors_headers.txt"),
+        _family_member("proofs", "artifacts/proofs/production_log_redaction.txt"),
+    ),
+    "release_dryrun": (_family_member("ops.gates", "audit/gates/ops/release_dryrun.log"),),
+    "alerts": tuple(
+        _family_member("ops.alerts", f"{_ALERTS_ROOT}/{name}")
+        for name in (
+            "reader_availability_burn_rate.json",
+            "http_5xx_spike.json",
+            "vendor_429_spike.json",
+            "a7_header_health.json",
+            "evidence_index_failure.json",
+            "circuit_breaker_activation.json",
+            "cache_budget.json",
+            "dashboard_hde_production.json",
+        )
+    ),
+    "runbooks": (
+        _family_member("runbooks", "docs/runbooks/build_verify_release_rollback.md"),
+        _family_member("runbooks", "docs/runbooks/incidents.md"),
+    ),
+}
+
+
+def _declared_member_state(family: str, path: str) -> bool:
+    """Whether the member is present; an aliased or non-regular member is refused."""
+    current = ROOT
+    parts = path.split("/")
+    for depth, part in enumerate(parts, start=1):
+        current = current / part
+        try:
+            metadata = os.lstat(current)
+        except (FileNotFoundError, NotADirectoryError):
+            return False
+        if _stat.S_ISLNK(metadata.st_mode):
+            raise ValueError(f"DECLARED_FAMILY_ALIASED:{family}")
+        if depth == len(parts):
+            if not _stat.S_ISREG(metadata.st_mode):
+                raise ValueError(f"DECLARED_FAMILY_ALIASED:{family}")
+        elif not _stat.S_ISDIR(metadata.st_mode):
+            raise ValueError(f"DECLARED_FAMILY_ALIASED:{family}")
+    return True
+
+
+def _declared_family_entries(
+    retained: Sequence[Mapping[str, object]],
+) -> tuple[list[Mapping[str, object]], list[dict[str, object]]]:
+    """Each declared family's rows, complete or absent; its retained rows are claimed."""
+    expected: dict[str, tuple[str, dict[str, object]]] = {}
+    keys: dict[str, str] = {}
+    for family, members in DECLARED_EVIDENCE_FAMILIES.items():
+        for key, path in members:
+            expected[path] = (family, {"artifact_key": key, "discovered_physical_path": path})
+            keys[key] = family
+    unrelated: list[Mapping[str, object]] = []
+    indexed: set[str] = set()
+    for entry in retained:
+        key = entry.get("artifact_key") or entry.get("title")
+        path = entry.get("discovered_physical_path") or entry.get("path")
+        normalized_path = os.path.normpath(path) if isinstance(path, str) else ""
+        if key not in keys and normalized_path not in expected:
+            unrelated.append(entry)
+            continue
+        family = expected[normalized_path][0] if normalized_path in expected else keys[str(key)]
+        if normalized_path not in expected or dict(entry) != expected[normalized_path][1]:
+            raise ValueError(f"DECLARED_FAMILY_COLLISION:{family}")
+        indexed.add(normalized_path)
+    rows: list[dict[str, object]] = []
+    for family, members in DECLARED_EVIDENCE_FAMILIES.items():
+        present = {path for _key, path in members if _declared_member_state(family, path)}
+        if present and len(present) != len(members):
+            raise ValueError(f"DECLARED_FAMILY_INCOMPLETE:{family}")
+        if {path for _key, path in members} & indexed - present:
+            raise ValueError(f"DECLARED_FAMILY_INDEXED_BUT_ABSENT:{family}")
+        rows.extend(dict(expected[path][1]) for _key, path in members if path in present)
+    return unrelated, rows
+
+
 def _epic_close_pack_pair(epic_id: str) -> tuple[str, str]:
     number = epic_id.removeprefix("HDE-EPIC")
     return f"audit/EPIC-{number}_close_report.md", f"audit/EPIC-{number}_MANIFEST.json"
@@ -3963,6 +4090,7 @@ def _load_human_index() -> list[dict[str, object]]:
     payload, crd_close_pack_entries = _crd_close_pack_entries(payload, registrations)
     payload, epic_close_entries = _epic_close_entries(payload)
     payload, hde_epic043_smoke_entries = _hde_epic043_smoke_entries(payload)
+    payload, declared_family_entries = _declared_family_entries(payload)
     registered_entries_rows = _registered_rows(registrations, (*crd_entries, *epic_close_entries))
     payload = [
         entry
@@ -4004,6 +4132,7 @@ def _load_human_index() -> list[dict[str, object]]:
             *crd_close_pack_entries,
             *epic_close_entries,
             *hde_epic043_smoke_entries,
+            *declared_family_entries,
             *catalog_entries,
             *BASELINE_ENTRIES,
             *registered_entries_rows,

@@ -1,0 +1,13 @@
+{
+  "change_id": "HDE-EPIC044",
+  "entries": [
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr01.wu_pr_01_result",
+      "notes": "HDE-EPIC044 WU-PR-01 PR result record: evidence registration by identity and the Coagulation evidence families (HDE-COAG008; HDE-COAG001.7, HDE-COAG003.4 families); no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-01/wu_pr_01_result.md",
+      "record_type": "hde_epic044_pr01_evidence",
+      "schema_version": "1.0"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

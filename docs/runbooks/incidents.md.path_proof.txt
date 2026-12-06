@@ -1,0 +1,5 @@
+path: docs/runbooks/incidents.md
+size_bytes: 3262
+sha256: e922819e38da21a2e117a413100a34d63259693bafc393a7c6331584114f912a
+mtime_utc: 2026-12-06T08:45:09Z
+produced_at_utc: 2026-11-20T05:17:35Z

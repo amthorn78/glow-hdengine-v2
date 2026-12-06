@@ -2273,3 +2273,150 @@ def test_moved_computed_produced_at_still_equals_its_source(change_id: str, key:
         assert len(expected) == 1
         expected = expected.pop()
     assert literal == expected
+
+
+# --- declared Coagulation evidence families (HDE-EPIC044 WU-PR-01; Audit EC-16; R-09, R-13) ---
+
+DECLARED_FAMILY_TABLE = {
+    "dependency_lock": (("build.requirements_lock", "requirements.lock"),),
+    "sbom": (
+        ("build.sbom.cyclonedx_json", "sbom/cyclonedx.json"),
+        ("build.sbom.cyclonedx_json_sha256", "sbom/cyclonedx.json.sha256"),
+    ),
+    "start_command_capture": (("runtime.start_command_capture_txt", "artifacts/proofs/start_command_capture.txt"),),
+    "env_pins": (("runtime.env_pins_txt", "artifacts/proofs/env_pins.txt"),),
+    "internal_version": tuple(
+        (key, f"artifacts/ops/internal_version/{name}")
+        for key, name in (
+            ("INTVER_BODY_GET_V1", "body_get.json"),
+            ("INTVER_BODY_GET_SHA256_V1", "body_get.sha256"),
+            ("INTVER_HEADERS_GET_V1", "headers_get.txt"),
+            ("INTVER_HEADERS_HEAD_V1", "headers_head.txt"),
+            ("INTVER_HEADERS_COND_IF_NONE_MATCH_V1", "headers_cond_if_none_match.txt"),
+            ("INTVER_HEADERS_COND_IF_MODIFIED_SINCE_V1", "headers_cond_if_modified_since.txt"),
+            ("INTVER_TWO_RUN_IDENTITY_V1", "two_run_identity.log"),
+            ("INTVER_REQUEST_CHAIN_MANIFEST_V1", "request_chain_manifest.json"),
+        )
+    ),
+    "probes": tuple(
+        (f"ops.probes.{name.replace('.', '_')}", f"artifacts/ops/probes/{name}")
+        for name in (
+            "healthz_200.json", "healthz_200.headers.txt", "readyz_200.json", "readyz_200.headers.txt",
+            "readyz_not_ready_503.json", "readyz_not_ready_503.headers.txt",
+        )
+    ),
+    "shutdown": (("ops.probes.shutdown_sigterm_log", "artifacts/ops/probes/shutdown_sigterm.log"),),
+    "writer_proofs": (
+        ("proofs.production_writers_errors_headers_txt", "artifacts/proofs/production_writers_errors_headers.txt"),
+        ("proofs.production_log_redaction_txt", "artifacts/proofs/production_log_redaction.txt"),
+    ),
+    "release_dryrun": (("ops.gates.release_dryrun_log", "audit/gates/ops/release_dryrun.log"),),
+    "alerts": tuple(
+        (f"ops.alerts.{name.replace('.', '_')}", f"artifacts/ops/alerts/{name}")
+        for name in (
+            "reader_availability_burn_rate.json", "http_5xx_spike.json", "vendor_429_spike.json",
+            "a7_header_health.json", "evidence_index_failure.json", "circuit_breaker_activation.json",
+            "cache_budget.json", "dashboard_hde_production.json",
+        )
+    ),
+    "runbooks": (
+        ("runbooks.build_verify_release_rollback_md", "docs/runbooks/build_verify_release_rollback.md"),
+        ("runbooks.incidents_md", "docs/runbooks/incidents.md"),
+    ),
+}
+
+
+def test_the_declared_families_are_exactly_the_plan_table():
+    from tools.evidence import update_evidence_index as writer
+
+    assert {family: tuple(members) for family, members in writer.DECLARED_EVIDENCE_FAMILIES.items()} == DECLARED_FAMILY_TABLE
+    keys = [key for members in DECLARED_FAMILY_TABLE.values() for key, _path in members]
+    assert len(keys) == len(set(keys))
+
+
+def test_the_checkout_indexes_exactly_its_present_families():
+    from tools.evidence import update_evidence_index as writer
+
+    rows = {(row["artifact_key"], row["discovered_physical_path"]): row for row in writer._load_human_index()}
+    for family, members in DECLARED_FAMILY_TABLE.items():
+        present = [(key, path) for key, path in members if (ROOT / path).is_file()]
+        assert present in ([], list(members)), family
+        for key, path in members:
+            if present:
+                assert rows[(key, path)] == {"artifact_key": key, "discovered_physical_path": path}, family
+            else:
+                assert (key, path) not in rows, family
+    for family in ("env_pins", "internal_version", "runbooks"):
+        assert all((ROOT / path).is_file() for _key, path in DECLARED_FAMILY_TABLE[family]), family
+
+
+def test_declared_families_are_complete_or_absent_and_refuse_partial_collision_and_alias(tmp_path: Path) -> None:
+    repo = _copy_repo(tmp_path)
+    before = _snapshot(repo)
+    probes = [path for _key, path in DECLARED_FAMILY_TABLE["probes"]]
+
+    # Absent: no rows. Complete: one row each, written by the updater with path proofs.
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+    for path in probes:
+        _write_record(repo, path, "{}\n")
+    _success(_run(repo, "tools/evidence/update_evidence_index.py"))
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+    rows = _index_rows(repo)
+    for key, path in DECLARED_FAMILY_TABLE["probes"]:
+        assert rows[path] == {"artifact_key": key, "discovered_physical_path": path}
+        assert (repo / f"{path}.path_proof.txt").is_file()
+    complete = _snapshot(repo)
+
+    # Partial: refused, and a failed write leaves every file as it was.
+    (repo / probes[0]).unlink()
+    _refused(repo, "DECLARED_FAMILY_INCOMPLETE:probes")
+    assert _snapshot(repo) == complete
+    # Absent while indexed: refused.
+    for path in probes[1:]:
+        (repo / path).unlink()
+    _refused(repo, "DECLARED_FAMILY_INDEXED_BUT_ABSENT:probes", "--check")
+    for path in probes:
+        _write_record(repo, path, "{}\n")
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+
+    # A present family member that is a symlink, or a directory on its way: refused.
+    runbook = repo / "docs/runbooks/incidents.md"
+    original = runbook.read_bytes()
+    runbook.unlink()
+    runbook.symlink_to(repo / "docs/runbooks/build_verify_release_rollback.md")
+    _refused(repo, "DECLARED_FAMILY_ALIASED:runbooks", "--check")
+    runbook.unlink()
+    runbook.write_bytes(original)
+    (repo / "artifacts/ops/probes").rename(repo / "artifacts/ops/probes-real")
+    (repo / "artifacts/ops/probes").symlink_to(repo / "artifacts/ops/probes-real", target_is_directory=True)
+    _refused(repo, "DECLARED_FAMILY_ALIASED:probes", "--check")
+    (repo / "artifacts/ops/probes").unlink()
+    (repo / "artifacts/ops/probes-real").rename(repo / "artifacts/ops/probes")
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+
+    # A retained row that differs from its declaration: refused.
+    index = repo / "docs/evidence/INDEX.json"
+    original_index = index.read_bytes()
+    entries = json.loads(original_index)
+    entries.append({"artifact_key": "runtime.env_pins_txt", "discovered_physical_path": "artifacts/proofs/env_pins.copy.txt"})
+    index.write_bytes((json.dumps(entries, separators=(",", ":"), sort_keys=True) + "\n").encode())
+    _refused(repo, "DECLARED_FAMILY_COLLISION:env_pins", "--check")
+    index.write_bytes(original_index)
+    assert before != complete
+
+
+def test_the_epic_registers_every_file_under_its_own_qa_root():
+    from tools.evidence import update_evidence_index as writer
+
+    root = ROOT / "audit/qa/hde-epic044"
+    registration = writer.registered_changes()["HDE-EPIC044"]
+    assert all("tokens" not in row for row in registration.entries)
+    files = sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in root.rglob("*")
+        if path.is_file()
+        and not path.name.endswith(".path_proof.txt")
+        and path.relative_to(ROOT).as_posix() != registration.rel_path
+    )
+    assert files == sorted(str(row["discovered_physical_path"]) for row in registration.entries)
+    assert files
