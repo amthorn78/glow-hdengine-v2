@@ -1,0 +1,6 @@
+# Build tools for the dependency lock and the SBOM (HDE-EPIC044 WU-PR-02).
+# Compiled with hashes into tools/ci/build_tools.lock by
+# `python tools/ci/requirements_lock.py compile-tools`; installed only into an
+# isolated virtual environment with --require-hashes.
+pip-tools==7.7.0
+cyclonedx-bom==9.0.2

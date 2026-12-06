@@ -38,6 +38,9 @@ _FULL_VALIDATION_PATHS = {
     "pyproject.toml",
     "pytest.ini",
     "requirements-dev.txt",
+    # HDE-EPIC044 WU-PR-02: the hashed runtime lock is what CI installs, as
+    # requirements.txt was before it.
+    "requirements.lock",
     "requirements.txt",
     "tests/evidence/test_rails_ci_workflow_integration.py",
 }
@@ -282,6 +285,10 @@ _WORKFLOW_CONTROL_PATH_LANES = {
     # HDE-CRD-0003 S03: the non-canonical Flask start helper defaults APP_ENV for
     # the compat route's dev/admin gate; its owner test is in the compat lane.
     "run_flask_dev.sh": {"compat"},
+    # HDE-EPIC044 WU-PR-02: the image definition and the devcontainer's install
+    # script are pinned by the rails lane's workflow integration test.
+    "ci/image/Containerfile": {"rails"},
+    ".devcontainer/scripts/post-create.sh": {"rails"},
 }
 _RAILS_MARKERS = (
     "open_rails",
@@ -1173,6 +1180,10 @@ _CI_TOOL_TEST_OWNERS = {
         "tests/tools/test_prepush_check.py",
         "tests/tools/test_pf_document_reader_guard.py",
     ),
+    # HDE-EPIC044 WU-PR-02: the dependency lock, the SBOM and the release image tools.
+    "tools/ci/release_image.py": ("tests/tools/test_release_image.py",),
+    "tools/ci/requirements_lock.py": ("tests/tools/test_requirements_lock.py",),
+    "tools/ci/sbom.py": ("tests/tools/test_sbom.py",),
 }
 # HDE-CRD-0003 S16 (WU-PR-03): the score-distribution utility, its reference corpus and its
 # frozen baseline. Not a release member and it writes nothing. Every file under the prefix,
@@ -2456,7 +2467,8 @@ def _lanes_for_path(path: str) -> set[str] | None:
             return {"rails"}
         return None
 
-    if path.startswith(("audit/", "artifacts/")):
+    # HDE-EPIC044 WU-PR-02: sbom/ is the canon-named SBOM root (governed evidence).
+    if path.startswith(("audit/", "artifacts/", "sbom/")):
         lanes = {"evidence"}
         if path.startswith(_RELEASE_EVIDENCE_PREFIXES) or path.startswith(
             ("artifacts/evidence_index",)

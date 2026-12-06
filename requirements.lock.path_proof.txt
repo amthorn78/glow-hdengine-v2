@@ -1,0 +1,5 @@
+path: requirements.lock
+size_bytes: 32339
+sha256: ae7ade4935059428acb244b315e696a66174034a71fa1ff1b2bf6b9855e9ec0b
+mtime_utc: 2026-12-06T22:38:08Z
+produced_at_utc: 2026-11-20T05:17:35Z

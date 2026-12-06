@@ -87,12 +87,14 @@ jobs:
       - name: Install applicable validation dependencies
         id: dependencies
         if: ${{ steps.classify.outputs.needs_python == 'true' }}
-        run: >-
-          python -m pip install
-          'setuptools>=68' wheel
-          -r requirements.txt
-          -r requirements-dev.txt
-          -e .
+        # HDE-EPIC044 WU-PR-02: the runtime set comes from the hashed lock. pip's
+        # hash-checking mode refuses an editable install and unhashed requirements
+        # in the same invocation, so the development and editable installs follow
+        # separately, and the last line proves they left the runtime set unchanged.
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+          python -m pip install 'setuptools>=68' wheel -r requirements-dev.txt -e .
+          python tools/ci/requirements_lock.py installed --mode subset
 
       - name: Verify pytest readiness
         id: pytest_readiness

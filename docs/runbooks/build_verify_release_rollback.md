@@ -8,7 +8,8 @@ Run every command from the repository root, under closed rails, after installing
 
 ```bash
 export LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0
-python -m pip install 'setuptools>=68' wheel -r requirements.txt -r requirements-dev.txt -e .
+python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+python -m pip install 'setuptools>=68' wheel -r requirements-dev.txt -e .
 python -m pytest --version
 ```
 

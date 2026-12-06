@@ -73,7 +73,10 @@ def missing_commands(text: str, root: Path = ROOT) -> list[str]:
 
 
 def test_runbooks_are_the_two_governed_files():
-    assert sorted(path.name for path in RUNBOOK_DIR.iterdir()) == sorted(RUNBOOKS)
+    # The evidence updater writes a .path_proof.txt companion beside each indexed
+    # runbook (HDE-EPIC044 WU-PR-01 indexed both); companions are not runbooks.
+    runbooks = [path.name for path in RUNBOOK_DIR.iterdir() if not path.name.endswith(".path_proof.txt")]
+    assert sorted(runbooks) == sorted(RUNBOOKS)
 
 
 def test_every_command_the_runbooks_name_exists():

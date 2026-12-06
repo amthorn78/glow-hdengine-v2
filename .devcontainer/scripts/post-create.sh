@@ -9,7 +9,8 @@ printf '%s\n' "[post-create] Ensuring ${VENV_DIR}..."
 "${PYTHON}" -m venv --upgrade-deps "${VENV_DIR}"
 
 printf '%s\n' '[post-create] Installing repo Python dependencies...'
-"${VENV_PYTHON}" -m pip install -r requirements.txt -r requirements-dev.txt -e .
+"${VENV_PYTHON}" -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+"${VENV_PYTHON}" -m pip install -r requirements-dev.txt -e .
 
 printf '%s\n' '[post-create] Verifying pytest readiness...'
 "${VENV_PYTHON}" -m pytest --version
