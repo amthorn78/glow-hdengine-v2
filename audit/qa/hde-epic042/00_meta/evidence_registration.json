@@ -1,0 +1,64 @@
+{
+  "change_id": "HDE-EPIC042",
+  "entries": [
+    {
+      "artifact_key": "audit.qa.hde_epic042.00_meta.doc_deltas.md",
+      "path": "audit/qa/hde-epic042/00_meta/doc_deltas.md"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic042.checks.qa_01_d0_discovery.primary.log",
+      "path": "audit/qa/hde-epic042/checks/qa-01-d0-discovery/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic042.checks.qa_02_step_0b_doc_delta_capture.primary.log",
+      "path": "audit/qa/hde-epic042/checks/qa-02-step-0b-doc-delta-capture/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic042.checks.qa_03_bound_ci_coverage.primary.log",
+      "path": "audit/qa/hde-epic042/checks/qa-03-bound-ci-coverage/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic042.checks.qa_04_contract_record_attribution.primary.log",
+      "path": "audit/qa/hde-epic042/checks/qa-04-contract-record-attribution/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic042.checks.qa_05_ac08_v1_identity.primary.log",
+      "path": "audit/qa/hde-epic042/checks/qa-05-ac08-v1-identity/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic042.checks.qa_06_deployed_identity.primary.log",
+      "path": "audit/qa/hde-epic042/checks/qa-06-deployed-identity/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic042.checks.qa_07_deployed_reader_syn.primary.log",
+      "path": "audit/qa/hde-epic042/checks/qa-07-deployed-reader-syn/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic042.checks.qa_08_live_compat_cli.primary.log",
+      "path": "audit/qa/hde-epic042/checks/qa-08-live-compat-cli/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic042.checks.qa_09_live_vendor_functional.primary.log",
+      "path": "audit/qa/hde-epic042/checks/qa-09-live-vendor-functional/primary.log"
+    },
+    {
+      "artifact_key": "epic042.pr01.tuning_identity_hash",
+      "notes": "HDE-EPIC042 WU-PR-01 real-path compat-body identity hash per tuning run (HDE-DISS005.3)",
+      "path": "audit/qa/hde-epic042/pr-01/tuning_identity_hash.txt",
+      "record_type": "epic042_pr01_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic042.pr04.v2_contract_evidence",
+      "notes": "HDE-EPIC042 WU-PR-04 Separation v2 contract tests and governed evidence (HDE-SEPA007.5)",
+      "path": "audit/qa/hde-epic042/pr-04/v2_contract_evidence.txt",
+      "record_type": "epic042_pr04_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic042.qa_step_logs_manifest",
+      "path": "audit/qa/hde-epic042/qa_step_logs_manifest.json"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

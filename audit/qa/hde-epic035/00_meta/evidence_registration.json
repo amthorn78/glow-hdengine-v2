@@ -1,0 +1,52 @@
+{
+  "change_id": "HDE-EPIC035",
+  "entries": [
+    {
+      "artifact_key": "epic035.pr03.acceptance_map_viability",
+      "notes": "EPIC035 PR-03 acceptance-boundary artifact for HDE-FERM008.5 evidence-loop closure; no QA PASS, OPS completion, PF09 status movement, parent Done, epic closeout, or full v2 runtime conformance claim",
+      "path": "audit/qa/hde-epic035/acceptance_map_viability.log",
+      "record_type": "epic035_pr03_acceptance_boundary",
+      "role": "log",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic035.pr03.ops_evidence_binding",
+      "notes": "EPIC035 PR-03 acceptance-boundary artifact for HDE-FERM008.5 evidence-loop closure; no QA PASS, OPS completion, PF09 status movement, parent Done, epic closeout, or full v2 runtime conformance claim",
+      "path": "audit/qa/hde-epic035/ops-01/ops_evidence_binding.log",
+      "record_type": "epic035_pr03_ops01_binding",
+      "role": "log",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic035.pr03.qa_meta_doc_deltas",
+      "notes": "EPIC035 PR-03 acceptance-boundary artifact for HDE-FERM008.5 evidence-loop closure; no QA PASS, OPS completion, PF09 status movement, parent Done, epic closeout, or full v2 runtime conformance claim",
+      "path": "audit/qa/hde-epic035/00_meta/doc_deltas.md",
+      "record_type": "epic035_pr03_doc_delta",
+      "role": "snapshot",
+      "schema_version": "1.0",
+      "tokens": [
+        "DOC_DELTA_PRESENT_OK",
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic035.pr03.token_matrix",
+      "notes": "EPIC035 PR-03 acceptance-boundary artifact for HDE-FERM008.5 evidence-loop closure; no QA PASS, OPS completion, PF09 status movement, parent Done, epic closeout, or full v2 runtime conformance claim",
+      "path": "audit/qa/hde-epic035/token_evidence_matrix.md",
+      "record_type": "epic035_pr03_acceptance_boundary",
+      "role": "snapshot",
+      "schema_version": "1.0",
+      "tokens": [
+        "DOC_DELTA_PRESENT_OK",
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

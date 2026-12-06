@@ -45,16 +45,249 @@ from engine.runtime.determinism_env import (  # noqa: E402
 )
 from tools.qa import qa_harness  # noqa: E402
 
-# Source-owned admission table for approved CRDs (HDE-CRD-0002 IF-5): each
-# admitted ID maps to its QA root and key prefix. This is not a check roster or
-# directory discovery rule; another CRD needs its own explicit row here.
-# HDE-CRD-0003 is admitted by its own row before its QA (HDE-CRD-0003 S14).
-ADMITTED_CRD_QA: Mapping[str, tuple[str, str]] = {
-    "HDE-CRD-0001": ("audit/qa/hde-crd-0001", "audit.qa.hde_crd_0001"),
-    "HDE-CRD-0002": ("audit/qa/hde-crd-0002", "audit.qa.hde_crd_0002"),
-    "HDE-CRD-0003": ("audit/qa/hde-crd-0003", "audit.qa.hde_crd_0003"),
-    "HDE-CRD-0004": ("audit/qa/hde-crd-0004", "audit.qa.hde_crd_0004"),
-}
+# Evidence registration by identity (HDE-EPIC044 WU-PR-01; HDE-COAG008; R-15).
+# A change registers the evidence under its own QA root from one tracked file,
+# audit/qa/<change-dir>/00_meta/evidence_registration.json, strict JSON with
+# schema_version evidence_registration.v1, admitted by the identity its
+# directory gives: hde-epicNNN for HDE-EPICNNN, hde-crd-NNNN (four or more
+# digits) for HDE-CRD-NNNN. Only the top level of audit/qa/ is listed, to find
+# the one candidate file of each identity-form directory; nothing below a QA
+# root is listed, and no row is inferred from a file that is not registered. A
+# directory without the file registers nothing. Every other failure is a named
+# refusal, ValueError("<NAME>:<registration path>: <detail>"), whose detail
+# names a key, an entry or a field, never a value. The file is an input, not an
+# Index row. The updater derives the identity field (epic_id or crd_id) and
+# adds no other field and no acceptance token. A CRD is admitted by this file,
+# which replaces the former per-CRD admission table (HDE-CRD-0002 IF-5); its
+# check and close-run families are still generated from its validated records.
+EVIDENCE_REGISTRATION_SCHEMA_VERSION = "evidence_registration.v1"
+_REGISTRATION_DIR_RE = re.compile(r"hde-epic(?P<epic>[0-9]{3})\Z|hde-crd-(?P<crd>[0-9]{4,})\Z")
+_REGISTRATION_TOP_FIELDS = frozenset({"change_id", "entries", "schema_version"})
+_REGISTRATION_ENTRY_FIELDS = frozenset({
+    "artifact_key",
+    "notes",
+    "path",
+    "produced_at_utc",
+    "record_type",
+    "role",
+    "schema_version",
+    "tokens",
+})
+_REGISTRATION_STRING_FIELDS = ("notes", "produced_at_utc", "record_type", "role", "schema_version")
+
+
+@dataclasses.dataclass(frozen=True)
+class EvidenceRegistration:
+    """One admitted change's registration: its identity, QA root, key prefixes and rows."""
+
+    change_id: str
+    qa_root: str
+    key_prefixes: tuple[str, ...]
+    rel_path: str
+    entries: tuple[dict[str, object], ...]
+
+
+def _registration_identity(change_dir: str) -> tuple[str, str, tuple[str, ...]] | None:
+    """(change ID, identity field, key prefixes) for an identity-form directory name."""
+    match = _REGISTRATION_DIR_RE.fullmatch(change_dir)
+    if match is None:
+        return None
+    if match.group("epic") is not None:
+        number = match.group("epic")
+        return f"HDE-EPIC{number}", "epic_id", (f"audit.qa.hde_epic{number}", f"epic{number}")
+    number = match.group("crd")
+    return f"HDE-CRD-{number}", "crd_id", (f"audit.qa.hde_crd_{number}",)
+
+
+def _registration_refusal(name: str, rel_path: str, detail: str) -> ValueError:
+    return ValueError(f"EVIDENCE_REGISTRATION_{name}:{rel_path}: {detail}")
+
+
+def _registration_entry_row(
+    entry: object,
+    index: int,
+    *,
+    rel_path: str,
+    qa_root: str,
+    change_id: str,
+    identity_field: str,
+    key_prefixes: tuple[str, ...],
+) -> dict[str, object]:
+    label = f"entries[{index}]"
+    if not isinstance(entry, dict):
+        raise _registration_refusal("INVALID_ENTRY", rel_path, f"{label} is not an object")
+    key = entry.get("artifact_key")
+    if isinstance(key, str) and key:
+        label = key
+    unknown = sorted(set(entry) - _REGISTRATION_ENTRY_FIELDS)
+    if unknown:
+        raise _registration_refusal("UNKNOWN_FIELD", rel_path, f"{label}: {', '.join(unknown)}")
+    for field in ("artifact_key", "path"):
+        if not isinstance(entry.get(field), str) or not entry[field]:
+            raise _registration_refusal("INVALID_ENTRY", rel_path, f"{label}: {field} must be a non-empty string")
+    for field in _REGISTRATION_STRING_FIELDS:
+        if field in entry and not isinstance(entry[field], str):
+            raise _registration_refusal("INVALID_ENTRY", rel_path, f"{label}: {field} must be a string")
+    if "tokens" in entry and (
+        not isinstance(entry["tokens"], list)
+        or not all(isinstance(token, str) and token for token in entry["tokens"])
+    ):
+        raise _registration_refusal("INVALID_ENTRY", rel_path, f"{label}: tokens must be a list of non-empty strings")
+    path = entry["path"]
+    if path == rel_path or path.endswith(".path_proof.txt"):
+        raise _registration_refusal(
+            "INVALID_ENTRY", rel_path, f"{label}: the registration file and path proofs are not evidence"
+        )
+    if (
+        path.startswith("/")
+        or ".." in path.split("/")
+        or os.path.normpath(path) != path
+        or not path.startswith(qa_root + "/")
+    ):
+        raise _registration_refusal("ENTRY_OUTSIDE_ROOT", rel_path, label)
+    current = ROOT
+    parts = path.split("/")
+    for depth, part in enumerate(parts, start=1):
+        current = current / part
+        try:
+            metadata = os.lstat(current)
+        except (FileNotFoundError, NotADirectoryError):
+            raise _registration_refusal("ENTRY_NOT_REGULAR_FILE", rel_path, label) from None
+        if depth == len(parts):
+            if not _stat.S_ISREG(metadata.st_mode):
+                raise _registration_refusal("ENTRY_NOT_REGULAR_FILE", rel_path, label)
+        elif not _stat.S_ISDIR(metadata.st_mode):
+            raise _registration_refusal("ENTRY_NOT_REGULAR_FILE", rel_path, label)
+    if not any(key.startswith(prefix + ".") and len(key) > len(prefix) + 1 for prefix in key_prefixes):
+        raise _registration_refusal("FOREIGN_KEY_PREFIX", rel_path, label)
+    row: dict[str, object] = {
+        "artifact_key": key,
+        "discovered_physical_path": path,
+        identity_field: change_id,
+    }
+    for field in (*_REGISTRATION_STRING_FIELDS, "tokens"):
+        if field in entry:
+            row[field] = list(entry[field]) if field == "tokens" else entry[field]
+    return row
+
+
+def change_registration(change_dir: str) -> EvidenceRegistration | None:
+    """The change's admitted registration; None when the directory registers nothing.
+
+    A name that is not an identity form, a plain file, or a QA root without the
+    file registers nothing. A present file that is not admitted is refused.
+    """
+    identity = _registration_identity(change_dir)
+    if identity is None:
+        return None
+    change_id, identity_field, key_prefixes = identity
+    qa_root = f"audit/qa/{change_dir}"
+    rel_path = f"{qa_root}/00_meta/evidence_registration.json"
+    root_path = ROOT / qa_root
+    try:
+        root_metadata = os.lstat(root_path)
+    except FileNotFoundError:
+        return None
+    if _stat.S_ISLNK(root_metadata.st_mode):
+        raise _registration_refusal("NOT_REGULAR_FILE", rel_path, "the QA root is aliased")
+    if not _stat.S_ISDIR(root_metadata.st_mode):
+        return None
+    try:
+        meta_metadata = os.lstat(root_path / "00_meta")
+    except FileNotFoundError:
+        return None
+    if not _stat.S_ISDIR(meta_metadata.st_mode):
+        raise _registration_refusal("NOT_REGULAR_FILE", rel_path, "00_meta is aliased or not a directory")
+    source = root_path / "00_meta" / "evidence_registration.json"
+    try:
+        metadata = os.lstat(source)
+    except FileNotFoundError:
+        return None
+    if not _stat.S_ISREG(metadata.st_mode):
+        raise _registration_refusal("NOT_REGULAR_FILE", rel_path, "not a regular file")
+    try:
+        document = qa_harness._loads_json_strict(_read_bytes(source).decode("utf-8"))
+    except (UnicodeError, ValueError):
+        raise _registration_refusal("NOT_STRICT_JSON", rel_path, "not strict UTF-8 JSON") from None
+    if not isinstance(document, dict):
+        raise _registration_refusal("INVALID_DOCUMENT", rel_path, "the top level is not an object")
+    missing = sorted(_REGISTRATION_TOP_FIELDS - set(document))
+    if missing:
+        raise _registration_refusal("INVALID_DOCUMENT", rel_path, f"missing {', '.join(missing)}")
+    if document["schema_version"] != EVIDENCE_REGISTRATION_SCHEMA_VERSION:
+        raise _registration_refusal("SCHEMA_VERSION", rel_path, "schema_version")
+    if document["change_id"] != change_id:
+        raise _registration_refusal("FOREIGN_CHANGE", rel_path, "change_id")
+    unknown = sorted(set(document) - _REGISTRATION_TOP_FIELDS)
+    if unknown:
+        raise _registration_refusal("UNKNOWN_FIELD", rel_path, ", ".join(unknown))
+    if not isinstance(document["entries"], list):
+        raise _registration_refusal("INVALID_DOCUMENT", rel_path, "entries is not a list")
+    rows: list[dict[str, object]] = []
+    seen: set[str] = set()
+    for index, entry in enumerate(document["entries"]):
+        row = _registration_entry_row(
+            entry,
+            index,
+            rel_path=rel_path,
+            qa_root=qa_root,
+            change_id=change_id,
+            identity_field=identity_field,
+            key_prefixes=key_prefixes,
+        )
+        key = str(row["artifact_key"])
+        if key in seen:
+            raise _registration_refusal("DUPLICATE_KEY", rel_path, key)
+        seen.add(key)
+        rows.append(row)
+    return EvidenceRegistration(change_id, qa_root, key_prefixes, rel_path, tuple(rows))
+
+
+def registered_changes() -> dict[str, EvidenceRegistration]:
+    """Every admitted registration, read afresh at each call, keyed by change ID."""
+    try:
+        names = sorted(os.listdir(ROOT / "audit" / "qa"))
+    except (FileNotFoundError, NotADirectoryError):
+        return {}
+    registrations: dict[str, EvidenceRegistration] = {}
+    for name in names:
+        registration = change_registration(name)
+        if registration is not None:
+            registrations[registration.change_id] = registration
+    return registrations
+
+
+def registered_entries(change_id: str) -> list[dict[str, object]]:
+    """The Index rows one change's registration produces (empty when not registered)."""
+    registration = registered_changes().get(change_id)
+    return [dict(row) for row in registration.entries] if registration is not None else []
+
+
+def _crd_root_and_prefix(crd_id: str) -> tuple[str, str]:
+    change_dir = crd_id.lower()
+    return f"audit/qa/{change_dir}", "audit.qa." + change_dir.replace("-", "_")
+
+
+def admitted_crd_qa(
+    registrations: Mapping[str, EvidenceRegistration] | None = None,
+) -> dict[str, tuple[str, str]]:
+    """Every CRD its registration admits, mapped to its QA root and Index key prefix."""
+    if registrations is None:
+        registrations = registered_changes()
+    return {
+        change_id: (registration.qa_root, registration.key_prefixes[0])
+        for change_id, registration in sorted(registrations.items())
+        if change_id.startswith("HDE-CRD-")
+    }
+
+
+def crd_qa_admission(crd_id: str) -> tuple[str, str]:
+    """The admitted CRD's QA root and Index key prefix; ValueError when not admitted."""
+    if not isinstance(crd_id, str) or not qa_harness.CRD_RE.fullmatch(crd_id):
+        raise ValueError(f"CRD_QA_NOT_ADMITTED:{crd_id}: malformed CRD ID")
+    if change_registration(crd_id.lower()) is None:
+        raise ValueError(f"CRD_QA_NOT_ADMITTED:{crd_id}: no evidence registration")
+    return _crd_root_and_prefix(crd_id)
 
 # Epic close admission by identity (HDE-CRD-0003 S13; HDE Build Notes 2.8 R-1, R-2),
 # replacing the per-Epic table of HDE-EPIC041 CL-05: an Epic whose ID matches
@@ -465,11 +698,6 @@ EPIC022_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "epic_id": "HDE-EPIC022",
     },
     {
-        "artifact_key": "epic022.token_matrix",
-        "discovered_physical_path": "audit/qa/hde-epic022/token_evidence_matrix.md",
-        "epic_id": "HDE-EPIC022",
-    },
-    {
         "artifact_key": "epic022.acceptance_map",
         "discovered_physical_path": "docs/acceptance_map_epic022.json",
         "epic_id": "HDE-EPIC022",
@@ -484,26 +712,6 @@ EPIC024_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
     {
         "artifact_key": "epic024.acceptance_map",
         "discovered_physical_path": "docs/acceptance_map_epic024.json",
-        "epic_id": "HDE-EPIC024",
-    },
-    {
-        "artifact_key": "epic024.token_matrix",
-        "discovered_physical_path": "audit/qa/hde-epic024/token_evidence_matrix.md",
-        "epic_id": "HDE-EPIC024",
-    },
-    {
-        "artifact_key": "epic024.acceptance_map_viability",
-        "discovered_physical_path": "audit/qa/hde-epic024/acceptance_map_viability.log",
-        "epic_id": "HDE-EPIC024",
-    },
-    {
-        "artifact_key": "epic024.qa_step_logs_manifest",
-        "discovered_physical_path": "audit/qa/hde-epic024/qa_step_logs_manifest.json",
-        "epic_id": "HDE-EPIC024",
-    },
-    {
-        "artifact_key": "epic024.qa_meta_doc_deltas",
-        "discovered_physical_path": "audit/qa/hde-epic024/00_meta/doc_deltas.md",
         "epic_id": "HDE-EPIC024",
     },
     {
@@ -537,38 +745,10 @@ EPIC021_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "epic_id": "HDE-EPIC021",
     },
     {
-        "artifact_key": "epic021.token_matrix",
-        "discovered_physical_path": "audit/qa/hde-epic021/token_evidence_matrix.md",
-        "epic_id": "HDE-EPIC021",
-    },
-    {
-        "artifact_key": "epic021.acceptance_map_viability",
-        "discovered_physical_path": "audit/qa/hde-epic021/acceptance_map_viability.log",
-        "epic_id": "HDE-EPIC021",
-        "tokens": ["QA_ACCEPTANCE_MAP_VIABILITY_OK"],
-    },
-    {
-        "artifact_key": "epic021.qa_step_logs_manifest",
-        "discovered_physical_path": "audit/qa/hde-epic021/qa_step_logs_manifest.json",
-        "epic_id": "HDE-EPIC021",
-        "tokens": ["QA_HARNESS_DISCIPLINE_OK"],
-    },
-    {
         "artifact_key": "epic021.doc_deltas",
         "discovered_physical_path": "audit/docdeltas/hde-epic021_doc_deltas.md",
         "epic_id": "HDE-EPIC021",
         "tokens": ["DOC_DELTA_PRESENT_OK"],
-    },
-    {
-        "artifact_key": "epic021.doc_delta_capture",
-        "discovered_physical_path": "audit/qa/hde-epic021/00_meta/doc_deltas.md",
-        "epic_id": "HDE-EPIC021",
-    },
-    {
-        "artifact_key": "epic021.qa_readme",
-        "discovered_physical_path": "audit/qa/hde-epic021/README.md",
-        "epic_id": "HDE-EPIC021",
-        "tokens": ["QA_HARNESS_DISCIPLINE_OK"],
     },
     {
         "artifact_key": "epic021.close_report",
@@ -582,70 +762,6 @@ EPIC021_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "epic_id": "HDE-EPIC021",
         "tokens": ["QA_POSTCOMMIT_CHECKLIST_OK"],
     },
-    {
-        "artifact_key": "audit.qa.hde_epic021.checks.d00_bootstrap.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic021/checks/d00-bootstrap/primary.log",
-        "epic_id": "HDE-EPIC021",
-        "tokens": ["QA_BOOTSTRAP_OK"],
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic021.checks.po_epic021_live_qa.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic021/checks/po-epic021-live-qa/primary.log",
-        "epic_id": "HDE-EPIC021",
-        "tokens": [
-            "CLI_NO_ALT_JSON_OK",
-            "ERROR_JSON_CANON_OK",
-            "ENV_RAILS_POLICY_OK",
-            "DOC_DELTA_PRESENT_OK",
-            "QA_HARNESS_DISCIPLINE_OK",
-            "TESTS_PASS_OK",
-        ],
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic021.checks.bootstrap_tooling_classification.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic021/checks/bootstrap-tooling-classification/primary.log",
-        "epic_id": "HDE-EPIC021",
-        "tokens": ["QA_BOOTSTRAP_TOOLING_FAIL"],
-    },
-    {
-        "artifact_key": "epic021.bootstrap_tooling_failure",
-        "discovered_physical_path": "audit/qa/hde-epic021/00_meta/bootstrap_tooling_failure.log",
-        "epic_id": "HDE-EPIC021",
-        "tokens": ["QA_BOOTSTRAP_TOOLING_FAIL"],
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic021.checks.po_precommit.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic021/checks/po-precommit/primary.log",
-        "epic_id": "HDE-EPIC021",
-        "tokens": [
-            "DETERMINISM_ENV_PINS_OK",
-            "ENV_RAILS_POLICY_OK",
-            "QA_PRECOMMIT_CHECKLIST_OK",
-        ],
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic021.checks.po_postcommit.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic021/checks/po-postcommit/primary.log",
-        "epic_id": "HDE-EPIC021",
-        "tokens": [
-            "CI_CHECK_MIRROR_SCHEMA_OK",
-            "EVIDENCE_INDEX_HASH_OK",
-            "EVIDENCE_INDEX_MIRROR_OK",
-            "EVIDENCE_INDEX_UPDATED_OK",
-            "EVIDENCE_PATHS_VALIDATED_OK",
-            "JSON_CANONICAL_CHECK_OK",
-            "CLI_READER_PARITY_OK",
-            "MACHINE_MIRROR_UPDATED_OK",
-            "QA_POSTCOMMIT_CHECKLIST_OK",
-            "SANITY_PIPELINE_OK",
-        ],
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic021.checks.acceptance_map_viability.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic021/checks/acceptance-map-viability/primary.log",
-        "epic_id": "HDE-EPIC021",
-        "tokens": ["QA_ACCEPTANCE_MAP_VIABILITY_OK"],
-    },
 ]
 
 
@@ -653,26 +769,6 @@ EPIC027_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
     {
         "artifact_key": "epic027.acceptance_map",
         "discovered_physical_path": "docs/acceptance_map_epic027.json",
-        "epic_id": "HDE-EPIC027",
-    },
-    {
-        "artifact_key": "epic027.token_matrix",
-        "discovered_physical_path": "audit/qa/hde-epic027/token_evidence_matrix.md",
-        "epic_id": "HDE-EPIC027",
-    },
-    {
-        "artifact_key": "epic027.acceptance_map_viability",
-        "discovered_physical_path": "audit/qa/hde-epic027/acceptance_map_viability.log",
-        "epic_id": "HDE-EPIC027",
-    },
-    {
-        "artifact_key": "epic027.qa_step_logs_manifest",
-        "discovered_physical_path": "audit/qa/hde-epic027/qa_step_logs_manifest.json",
-        "epic_id": "HDE-EPIC027",
-    },
-    {
-        "artifact_key": "epic027.doc_deltas",
-        "discovered_physical_path": "audit/qa/hde-epic027/00_meta/doc_deltas.md",
         "epic_id": "HDE-EPIC027",
     },
     {
@@ -685,62 +781,12 @@ EPIC027_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "discovered_physical_path": "audit/EPIC-027_MANIFEST.json",
         "epic_id": "HDE-EPIC027",
     },
-    {
-        "artifact_key": "audit.qa.hde_epic027.checks.gate_update_evidence_index_write.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic027/checks/gate_update_evidence_index_write/primary.log",
-        "epic_id": "HDE-EPIC027",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic027.checks.gate_orientation_demo_write.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic027/checks/gate_orientation_demo_write/primary.log",
-        "epic_id": "HDE-EPIC027",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic027.checks.gate_update_evidence_index_check.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic027/checks/gate_update_evidence_index_check/primary.log",
-        "epic_id": "HDE-EPIC027",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic027.checks.gate_orientation_demo_check.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic027/checks/gate_orientation_demo_check/primary.log",
-        "epic_id": "HDE-EPIC027",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic027.checks.gate_evidence_paths_validation.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic027/checks/gate_evidence_paths_validation/primary.log",
-        "epic_id": "HDE-EPIC027",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic027.checks.gate_lf_endings.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic027/checks/gate_lf_endings/primary.log",
-        "epic_id": "HDE-EPIC027",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic027.checks.gate_mirror_schema.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic027/checks/gate_mirror_schema/primary.log",
-        "epic_id": "HDE-EPIC027",
-    },
 ]
 
 EPIC028_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
     {
         "artifact_key": "epic028.acceptance_map",
         "discovered_physical_path": "docs/acceptance_map_epic028.json",
-        "epic_id": "HDE-EPIC028",
-    },
-    {
-        "artifact_key": "epic028.token_matrix",
-        "discovered_physical_path": "audit/qa/hde-epic028/token_evidence_matrix.md",
-        "epic_id": "HDE-EPIC028",
-    },
-    {
-        "artifact_key": "epic028.acceptance_map_viability",
-        "discovered_physical_path": "audit/qa/hde-epic028/acceptance_map_viability.log",
-        "epic_id": "HDE-EPIC028",
-    },
-    {
-        "artifact_key": "epic028.qa_step_logs_manifest",
-        "discovered_physical_path": "audit/qa/hde-epic028/qa_step_logs_manifest.json",
         "epic_id": "HDE-EPIC028",
     },
     {
@@ -758,32 +804,12 @@ EPIC028_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "discovered_physical_path": "audit/ops/hde-epic028/ops-01/created_files_sha256.txt",
         "epic_id": "HDE-EPIC028",
     },
-    {
-        "artifact_key": "audit.qa.hde_epic028.checks.acceptance_map_viability.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic028/checks/acceptance-map-viability/primary.log",
-        "epic_id": "HDE-EPIC028",
-    },
 ]
 
 EPIC029_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
     {
         "artifact_key": "epic029.acceptance_map",
         "discovered_physical_path": "docs/acceptance_map_epic029.json",
-        "epic_id": "HDE-EPIC029",
-    },
-    {
-        "artifact_key": "epic029.token_matrix",
-        "discovered_physical_path": "audit/qa/hde-epic029/token_evidence_matrix.md",
-        "epic_id": "HDE-EPIC029",
-    },
-    {
-        "artifact_key": "epic029.acceptance_map_viability",
-        "discovered_physical_path": "audit/qa/hde-epic029/acceptance_map_viability.log",
-        "epic_id": "HDE-EPIC029",
-    },
-    {
-        "artifact_key": "epic029.qa_step_logs_manifest",
-        "discovered_physical_path": "audit/qa/hde-epic029/qa_step_logs_manifest.json",
         "epic_id": "HDE-EPIC029",
     },
     {
@@ -804,26 +830,6 @@ EPIC029_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
     {
         "artifact_key": "epic029.manifest",
         "discovered_physical_path": "audit/EPIC-029_MANIFEST.json",
-        "epic_id": "HDE-EPIC029",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic029.checks.acceptance_map_viability.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic029/checks/acceptance-map-viability/primary.log",
-        "epic_id": "HDE-EPIC029",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic029.checks.po_epic_close_live_qa.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic029/checks/po-epic-close-live-qa/primary.log",
-        "epic_id": "HDE-EPIC029",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic029.checks.po_precommit.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic029/checks/po-precommit/primary.log",
-        "epic_id": "HDE-EPIC029",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic029.checks.po_postcommit.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic029/checks/po-postcommit/primary.log",
         "epic_id": "HDE-EPIC029",
     },
 ]
@@ -848,238 +854,12 @@ EPIC031_PR01_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "produced_at_utc": "2026-05-10T15:38:37Z",
         "notes": "EPIC031 PR-01 Retry-After deterministic parse evidence",
     },
-    {
-        "artifact_key": "epic031.pr01.open_rails_policy_proof",
-        "discovered_physical_path": "audit/qa/hde-epic031/pr-01/open_rails_policy_proof.json",
-        "epic_id": "HDE-EPIC031",
-        "record_type": "epic031_pr01_evidence",
-        "schema_version": "1.0",
-        "produced_at_utc": "2026-05-10T15:38:37Z",
-        "notes": "EPIC031 PR-01 open rails policy proof",
-    },
-    {
-        "artifact_key": "epic031.pr01.retry_backoff_429_proof",
-        "discovered_physical_path": "audit/qa/hde-epic031/pr-01/retry_backoff_429_proof.json",
-        "epic_id": "HDE-EPIC031",
-        "record_type": "epic031_pr01_evidence",
-        "schema_version": "1.0",
-        "produced_at_utc": "2026-05-10T15:38:37Z",
-        "notes": "EPIC031 PR-01 retry, backoff, and 429 typed proof",
-    },
-    {
-        "artifact_key": "epic031.pr01.closed_default_open_exception_rails",
-        "discovered_physical_path": "audit/qa/hde-epic031/pr-01/closed_default_open_exception_rails.json",
-        "epic_id": "HDE-EPIC031",
-        "record_type": "epic031_pr01_evidence",
-        "schema_version": "1.0",
-        "produced_at_utc": "2026-05-10T15:38:37Z",
-        "notes": "EPIC031 PR-01 closed default and open exception rails proof",
-    },
 ]
 
 EPIC031_PR02_SUPERSEDED_INDEX_KEYS = {
     ("epic031.pr02.keys_only_sample", "artifacts/logs/keys_only.sample.jsonl"),
     ("epic031.pr02.rails_open_scope", "artifacts/ops/rails_open_scope.txt"),
 }
-
-EPIC031_PR02_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic031.pr02.vendor_keys_only_sample",
-        "discovered_physical_path": "audit/qa/hde-epic031/pr-02/vendor_keys_only.sample.jsonl",
-        "epic_id": "HDE-EPIC031",
-        "record_type": "epic031_pr02_evidence",
-        "schema_version": "1.0",
-        "produced_at_utc": "2026-05-10T16:20:00Z",
-        "notes": "EPIC031 PR-02 SAFE rails keys-only vendor log sample",
-        "tokens": ["VENDOR_NO_PAYLOAD_LOGGING_OK", "ENV_RAILS_POLICY_OK"],
-    },
-    {
-        "artifact_key": "epic031.pr02.vendor_rails_scope",
-        "discovered_physical_path": "audit/qa/hde-epic031/pr-02/vendor_rails_scope.txt",
-        "epic_id": "HDE-EPIC031",
-        "record_type": "epic031_pr02_evidence",
-        "schema_version": "1.0",
-        "produced_at_utc": "2026-05-10T16:20:00Z",
-        "notes": "EPIC031 PR-02 local deterministic vendor rails scope for log posture",
-        "tokens": ["ENV_RAILS_POLICY_OK"],
-    },
-    {
-        "artifact_key": "epic031.pr02.keys_only_log_redaction",
-        "discovered_physical_path": "audit/qa/hde-epic031/pr-02/keys_only_log_redaction.json",
-        "epic_id": "HDE-EPIC031",
-        "record_type": "epic031_pr02_evidence",
-        "schema_version": "1.0",
-        "produced_at_utc": "2026-05-10T16:20:00Z",
-        "notes": "EPIC031 PR-02 keys-only payload and secret redaction proof",
-        "tokens": ["VENDOR_NO_PAYLOAD_LOGGING_OK"],
-    },
-    {
-        "artifact_key": "epic031.pr02.bounded_label_observability",
-        "discovered_physical_path": "audit/qa/hde-epic031/pr-02/bounded_label_observability.json",
-        "epic_id": "HDE-EPIC031",
-        "record_type": "epic031_pr02_evidence",
-        "schema_version": "1.0",
-        "produced_at_utc": "2026-05-10T16:20:00Z",
-        "notes": "EPIC031 PR-02 bounded label observability proof",
-        "tokens": ["VENDOR_NO_PAYLOAD_LOGGING_OK", "ENV_RAILS_POLICY_OK"],
-    },
-    {
-        "artifact_key": "epic031.pr02.secret_redaction_scan",
-        "discovered_physical_path": "audit/qa/hde-epic031/pr-02/secret_redaction_scan.log",
-        "epic_id": "HDE-EPIC031",
-        "record_type": "epic031_pr02_evidence",
-        "schema_version": "1.0",
-        "produced_at_utc": "2026-05-10T16:20:00Z",
-        "notes": "EPIC031 PR-02 deterministic redaction scan log",
-        "tokens": ["VENDOR_NO_PAYLOAD_LOGGING_OK", "TESTS_PASS_OK"],
-    },
-]
-
-EPIC031_PR03_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic031.pr03.evidence_family_map",
-        "discovered_physical_path": "audit/qa/hde-epic031/pr-03/evidence_family_map.json",
-        "epic_id": "HDE-EPIC031",
-        "record_type": "epic031_pr03_evidence",
-        "schema_version": "1.0",
-        "produced_at_utc": "2026-05-10T17:05:00Z",
-        "notes": "EPIC031 PR-03 SAFE rails evidence family map for governed index coherence",
-    },
-    {
-        "artifact_key": "epic031.pr03.safe_rails_evidence_coherence",
-        "discovered_physical_path": "audit/qa/hde-epic031/pr-03/safe_rails_evidence_coherence.json",
-        "epic_id": "HDE-EPIC031",
-        "record_type": "epic031_pr03_evidence",
-        "schema_version": "1.0",
-        "produced_at_utc": "2026-05-10T17:05:00Z",
-        "notes": "EPIC031 PR-03 SAFE rails Human Index, Machine Mirror, hash, and path-proof coherence evidence",
-    },
-    {
-        "artifact_key": "epic031.pr03.evidence_refresh_log",
-        "discovered_physical_path": "audit/qa/hde-epic031/pr-03/evidence_refresh.log",
-        "epic_id": "HDE-EPIC031",
-        "record_type": "epic031_pr03_evidence",
-        "schema_version": "1.0",
-        "produced_at_utc": "2026-05-10T17:05:00Z",
-        "notes": "EPIC031 PR-03 evidence refresh log with generator outcomes and validation command roster",
-    },
-]
-
-EPIC030_PR02_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic030.pr02.dev_sampler_http_headers",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-02/dev_sampler_http_headers.txt",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr02_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-02 dev sampler harness HTTP headers evidence",
-    },
-    {
-        "artifact_key": "epic030.pr02.dev_sampler_http_body",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-02/dev_sampler_http_body.json",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr02_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-02 dev sampler harness HTTP body evidence",
-    },
-    {
-        "artifact_key": "epic030.pr02.dev_sampler_two_run_identity",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-02/dev_sampler_two_run_identity.json",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr02_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-02 dev sampler two-run identity evidence",
-    },
-    {
-        "artifact_key": "epic030.pr02.dev_sampler_seed_only",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-02/dev_sampler_seed_only.json",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr02_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-02 dev sampler seed-only metadata evidence",
-    },
-]
-
-EPIC030_PR03_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic030.pr03.compat_parity_binding",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-03/compat_parity_binding.log",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr03_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-03 compat AB↔BA parity binding evidence for HDE-DISS002.6",
-    },
-    {
-        "artifact_key": "epic030.pr03.compat_identity_binding",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-03/compat_identity_binding.log",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr03_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-03 compat identity-hash binding evidence for HDE-DISS002.6",
-    },
-    {
-        "artifact_key": "epic030.pr03.category_order_binding",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-03/category_order_binding.log",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr03_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-03 category-order and narrative key-table binding evidence for HDE-DISS002.6",
-    },
-]
-
-EPIC030_PR04_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic030.pr04.band_thresholds_diff",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-04/band_thresholds_diff.json",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr04_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-04 compact threshold diffs for HDE-DISS005.3",
-    },
-    {
-        "artifact_key": "epic030.pr04.band_thresholds_identity_hash",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-04/band_thresholds_identity_hash.txt",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr04_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-04 LF-terminated compat identity hashes for tuning runs (HDE-DISS005.3)",
-    },
-    {
-        "artifact_key": "epic030.pr04.band_edges_binding",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-04/band_edges_binding.log",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr04_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-04 constants-pack band-edge binding evidence for HDE-DISS005.2",
-    },
-]
-
-EPIC030_PR05_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic030.pr05.category_framework_binding",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-05/category_framework_binding.log",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr05_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-05 category-framework binding evidence for HDE-DISS006.3/.4/.5",
-    },
-    {
-        "artifact_key": "epic030.pr05.per_channel_mechanics",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-05/per_channel_mechanics.json",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr05_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-05 per-channel mechanics evidence for canonical NN-NN and circuit scope (HDE-DISS006.3)",
-    },
-    {
-        "artifact_key": "epic030.pr05.category_canonical_compare",
-        "discovered_physical_path": "audit/qa/hde-epic030/pr-05/category_canonical_compare.log",
-        "epic_id": "HDE-EPIC030",
-        "record_type": "epic030_pr05_evidence",
-        "schema_version": "1.0",
-        "notes": "EPIC030 PR-05 canonical JSON compare evidence for category framework (HDE-DISS006.4)",
-    },
-]
 
 EPIC032_PR01_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
     {
@@ -1291,22 +1071,6 @@ EPIC033_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "notes": "EPIC033 PR-01 acceptance baseline map using existing registry-valid tokens only",
     },
     {
-        "artifact_key": "epic033.token_matrix",
-        "discovered_physical_path": "audit/qa/hde-epic033/token_evidence_matrix.md",
-        "epic_id": "HDE-EPIC033",
-        "record_type": "epic033_baseline_pointer",
-        "schema_version": "1.0",
-        "notes": "EPIC033 PR-01 token evidence matrix with no vendor-v2-specific token",
-    },
-    {
-        "artifact_key": "epic033.acceptance_map_viability",
-        "discovered_physical_path": "audit/qa/hde-epic033/acceptance_map_viability.log",
-        "epic_id": "HDE-EPIC033",
-        "record_type": "epic033_baseline_pointer",
-        "schema_version": "1.0",
-        "notes": "EPIC033 PR-01 acceptance-map viability baseline for existing-token posture",
-    },
-    {
         "artifact_key": "epic033.doc_deltas",
         "discovered_physical_path": "audit/docdeltas/hde-epic033_doc_deltas.md",
         "epic_id": "HDE-EPIC033",
@@ -1315,17 +1079,7 @@ EPIC033_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "tokens": ["DOC_DELTA_PRESENT_OK"],
         "notes": "EPIC033 PR-01 doc-delta baseline pointer",
     },
-    {
-        "artifact_key": "epic033.qa_meta_doc_deltas",
-        "discovered_physical_path": "audit/qa/hde-epic033/00_meta/doc_deltas.md",
-        "epic_id": "HDE-EPIC033",
-        "record_type": "epic033_baseline_pointer",
-        "schema_version": "1.0",
-        "tokens": ["DOC_DELTA_PRESENT_OK"],
-        "notes": "EPIC033 PR-01 QA meta doc-delta baseline pointer",
-    },
 ]
-
 
 
 def _load_epic033_entries() -> list[dict[str, object]]:
@@ -1365,15 +1119,6 @@ EPIC034_PR01_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "tokens": ["EVIDENCE_PATH_PROOFS_OK"],
         "notes": "EPIC034 PR-01 LF-terminated legacy v1 BodyGraph guard proving v1 routes do not silently collapse into recommended v2 chart routes",
     },
-    {
-        "artifact_key": "epic034.pr01.source_selection_check",
-        "discovered_physical_path": "audit/qa/hde-epic034/pr-01/source_selection_check.log",
-        "epic_id": "HDE-EPIC034",
-        "record_type": "epic034_pr01_source_selection",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC034 PR-01 source-selection check log for route-family distinction and v1 legacy isolation",
-    },
 ]
 
 
@@ -1405,15 +1150,6 @@ EPIC034_PR02_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "schema_version": "1.0",
         "tokens": ["JSON_CANONICAL_CHECK_OK", "EVIDENCE_PATH_PROOFS_OK"],
         "notes": "EPIC034 PR-02 canonical request-shaping snapshot for HDE-FERM007.2 derived from governed HDAPI v2 contract inventory and OPS-01 fact summary",
-    },
-    {
-        "artifact_key": "epic034.pr02.request_shaping_check",
-        "discovered_physical_path": "audit/qa/hde-epic034/pr-02/request_shaping_check.log",
-        "epic_id": "HDE-EPIC034",
-        "record_type": "epic034_pr02_request_shaping",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC034 PR-02 LF-terminated request-shaping posture check log for v2 Bearer, v1 HD-Api-Key, geocode, base URL alias, and secret-safety posture",
     },
 ]
 
@@ -1449,15 +1185,6 @@ EPIC034_PR03_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "schema_version": "1.0",
         "tokens": ["JSON_CANONICAL_CHECK_OK", "EVIDENCE_PATH_PROOFS_OK"],
         "notes": "EPIC034 PR-03 canonical response-envelope mapping snapshot for HDE-FERM007.3 with schema-gap posture and no live vendor conformance claim",
-    },
-    {
-        "artifact_key": "epic034.pr03.response_mapping_check",
-        "discovered_physical_path": "audit/qa/hde-epic034/pr-03/response_mapping_check.log",
-        "epic_id": "HDE-EPIC034",
-        "record_type": "epic034_pr03_response_mapping",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC034 PR-03 LF-terminated response-mapping posture check log for envelope field preservation, schema gaps, secret safety, and non-claims",
     },
     {
         "artifact_key": "epic034.pr03.doc_deltas",
@@ -1521,15 +1248,6 @@ EPIC034_PR04_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "notes": "EPIC034 PR-04 LF-terminated adapter/presenter boundary proof for HDE-FERM007.4 with no live vendor, open-rails, public Reader, HDE-FERM007.5, HDE-FERM008, or AI scope claim",
     },
     {
-        "artifact_key": "epic034.pr04.boundary_check",
-        "discovered_physical_path": "audit/qa/hde-epic034/pr-04/boundary_check.log",
-        "epic_id": "HDE-EPIC034",
-        "record_type": "epic034_pr04_adapter_boundary",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC034 PR-04 boundary check log for adapter HTTP home, presenter boundary, serializer, pure-compute, and prior-family binding posture",
-    },
-    {
         "artifact_key": "epic034.pr04.doc_deltas",
         "discovered_physical_path": "audit/docdeltas/hde-epic034_doc_deltas.md",
         "epic_id": "HDE-EPIC034",
@@ -1537,33 +1255,6 @@ EPIC034_PR04_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "schema_version": "1.0",
         "tokens": ["DOC_DELTA_PRESENT_OK", "EVIDENCE_PATH_PROOFS_OK"],
         "notes": "EPIC034 PR-04 current-epic doc-delta surface records no PF-Canon edit for HDE-FERM007.4 boundary proof",
-    },
-    {
-        "artifact_key": "epic034.pr04.qa_meta_doc_deltas",
-        "discovered_physical_path": "audit/qa/hde-epic034/00_meta/doc_deltas.md",
-        "epic_id": "HDE-EPIC034",
-        "record_type": "epic034_pr04_doc_delta",
-        "schema_version": "1.0",
-        "tokens": ["DOC_DELTA_PRESENT_OK", "EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC034 PR-04 QA meta doc-delta surface records no PF-Canon edit for HDE-FERM007.4 boundary proof",
-    },
-    {
-        "artifact_key": "epic034.pr04.w005_final_validation_log",
-        "discovered_physical_path": "audit/qa/hde-epic034/pr-04/w-005_final_validation.log",
-        "epic_id": "HDE-EPIC034",
-        "record_type": "epic034_pr04_w005_validation",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK", "TESTS_PASS_OK", "EVIDENCE_INDEX_HASH_OK"],
-        "notes": "EPIC034 PR-04 W-005 machine-readable final validation log for HDE-FERM007.4 boundary-proof remediation",
-    },
-    {
-        "artifact_key": "epic034.pr04.w005_final_validation_report",
-        "discovered_physical_path": "audit/qa/hde-epic034/pr-04/w-005_final_validation_report.md",
-        "epic_id": "HDE-EPIC034",
-        "record_type": "epic034_pr04_w005_validation",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK", "TESTS_PASS_OK", "EVIDENCE_INDEX_HASH_OK"],
-        "notes": "EPIC034 PR-04 W-005 human-readable final validation report for HDE-FERM007.4 later PF09.5 status-action support",
     },
 ]
 
@@ -1604,15 +1295,6 @@ EPIC034_PR05_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "tokens": ["NO_EXTERNAL_IO_ON_REFUSAL_OK", "TWO_RUN_IDENTITY_OK", "EVIDENCE_PATH_PROOFS_OK"],
         "notes": "EPIC034 PR-05 LF-terminated closed-rails refusal proof for HDE-FERM007.5 and HDE-FERM008.1 covering deterministic v2 route shaping, PF10 header projection, typed refusal, and no external I/O; no open-rails, live conformance, public Reader, or AI scope claim",
     },
-    {
-        "artifact_key": "epic034.pr05.closed_rails_check",
-        "discovered_physical_path": "audit/qa/hde-epic034/pr-05/closed_rails_check.log",
-        "epic_id": "HDE-EPIC034",
-        "record_type": "epic034_pr05_closed_rails_refusal",
-        "schema_version": "1.0",
-        "tokens": ["NO_EXTERNAL_IO_ON_REFUSAL_OK", "TWO_RUN_IDENTITY_OK", "EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC034 PR-05 validation log with PASS predicates for source-selection, request-shaping, response-mapping, boundary proof, closed rails, v2/v1 auth posture, base URL conflict refusal, typed refusal, two-run identity, and no-claim posture",
-    },
 ]
 
 
@@ -1633,8 +1315,6 @@ def _load_epic034_pr05_entries() -> list[dict[str, object]]:
             normalized["produced_at_utc"] = produced_at
         entries.append(normalized)
     return entries
-
-
 
 
 EPIC035_PR01_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
@@ -1798,16 +1478,6 @@ EPIC036_PR01_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "tokens": ["JSON_CANONICAL_CHECK_OK", "EVIDENCE_PATH_PROOFS_OK"],
         "notes": "EPIC036 PR-01 policy-binding snapshot for HDE-FERM008.6 route-policy classification; PR-02 ledger binding remains follow-up",
     },
-    {
-        "artifact_key": "epic036.pr01.route_policy_decision",
-        "discovered_physical_path": "audit/qa/hde-epic036/route_policy_decision.log",
-        "epic_id": "HDE-EPIC036",
-        "record_type": "epic036_pr01_bg_resolve_route_policy",
-        "role": "log",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC036 PR-01 LF-terminated route-policy decision log recording unsupported-runtime nonclaim, explicit legacy fallback boundary, and OPS-01 not required by PR-01",
-    },
 ]
 
 
@@ -1823,26 +1493,6 @@ EPIC036_PR02_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "notes": "EPIC036 PR-02 acceptance map binding already-landed bg:resolve route-policy evidence into HDE-FERM008.6 evidence-loop surfaces; no OPS execution, PF09 status movement, epic closeout, public Reader change, or full v2 runtime conformance claim",
     },
     {
-        "artifact_key": "epic036.pr02.token_matrix",
-        "discovered_physical_path": "audit/qa/hde-epic036/token_evidence_matrix.md",
-        "epic_id": "HDE-EPIC036",
-        "record_type": "epic036_pr02_evidence_loop_binding",
-        "role": "snapshot",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK", "DOC_DELTA_PRESENT_OK"],
-        "notes": "EPIC036 PR-02 token/evidence matrix mapping approved tokens to concrete PR-01 and PR-02 evidence paths without vendor-v2-specific tokens or QA PASS claim",
-    },
-    {
-        "artifact_key": "epic036.pr02.acceptance_map_viability",
-        "discovered_physical_path": "audit/qa/hde-epic036/acceptance_map_viability.log",
-        "epic_id": "HDE-EPIC036",
-        "record_type": "epic036_pr02_evidence_loop_binding",
-        "role": "log",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC036 PR-02 viability log recording acceptance-map coherence with unsupported-runtime nonclaim route-policy evidence and no OPS execution",
-    },
-    {
         "artifact_key": "epic036.pr02.doc_deltas",
         "discovered_physical_path": "audit/docdeltas/hde-epic036_doc_deltas.md",
         "epic_id": "HDE-EPIC036",
@@ -1851,16 +1501,6 @@ EPIC036_PR02_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "schema_version": "1.0",
         "tokens": ["DOC_DELTA_PRESENT_OK", "EVIDENCE_PATH_PROOFS_OK"],
         "notes": "EPIC036 PR-02 doc-delta candidate surface for HDE-FERM008.6 evidence-loop supportability; PF-Canon not edited and PF09 status movement remains separate",
-    },
-    {
-        "artifact_key": "epic036.pr02.qa_meta_doc_deltas",
-        "discovered_physical_path": "audit/qa/hde-epic036/00_meta/doc_deltas.md",
-        "epic_id": "HDE-EPIC036",
-        "record_type": "epic036_pr02_doc_delta_candidate",
-        "role": "audit",
-        "schema_version": "1.0",
-        "tokens": ["DOC_DELTA_PRESENT_OK", "EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC036 PR-02 QA-meta doc-delta candidate mirror for HDE-FERM008.6 evidence-loop supportability; no PF-Canon edit, OPS completion, or full v2 runtime conformance claim",
     },
 ]
 
@@ -1993,16 +1633,6 @@ EPIC037_PR01_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "schema_version": "1.0",
         "tokens": ["DOC_DELTA_PRESENT_OK", "EVIDENCE_PATH_PROOFS_OK"],
         "notes": "EPIC037 PR-01 doc-delta candidate for HDE-FERM008.7 field-sufficiency evidence; PF-Canon not edited",
-    },
-    {
-        "artifact_key": "epic037.pr01.qa_meta_doc_deltas",
-        "discovered_physical_path": "audit/qa/hde-epic037/00_meta/doc_deltas.md",
-        "epic_id": "HDE-EPIC037",
-        "record_type": "epic037_pr01_doc_delta_candidate",
-        "role": "audit",
-        "schema_version": "1.0",
-        "tokens": ["DOC_DELTA_PRESENT_OK", "EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC037 PR-01 QA-meta doc-delta mirror for HDE-FERM008.7 evidence; no PF09 status movement or runtime conformance claim",
     },
 ]
 
@@ -2375,16 +2005,6 @@ EPIC037_OPS01_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "tokens": ["EVIDENCE_PATH_PROOFS_OK"],
         "notes": "EPIC037 OPS-01 checksum ledger covering OPS evidence files and QA pointer",
     },
-    {
-        "artifact_key": "epic037.ops01.ops_evidence_pointer",
-        "discovered_physical_path": "audit/qa/hde-epic037/ops-hde-epic037-001/ops_evidence_pointer.md",
-        "epic_id": "HDE-EPIC037",
-        "record_type": "epic037_ops01_po_produced_runtime_smoke",
-        "role": "audit",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC037 OPS-01 QA pointer to PO-produced OPS evidence root; PR-05 binds it without rerunning OPS",
-    },
 ]
 
 EPIC037_PR05_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
@@ -2399,36 +2019,6 @@ EPIC037_PR05_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "notes": "EPIC037 PR-05 parent acceptance map binds HDE-FERM008.7 through HDE-FERM008.12 and records supportable_to_done as later-drain support only",
     },
     {
-        "artifact_key": "epic037.pr05.token_matrix",
-        "discovered_physical_path": "audit/qa/hde-epic037/token_evidence_matrix.md",
-        "epic_id": "HDE-EPIC037",
-        "record_type": "epic037_pr05_parent_evidence_binding",
-        "role": "snapshot",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK", "DOC_DELTA_PRESENT_OK"],
-        "notes": "EPIC037 PR-05 token/evidence matrix maps registered tokens to current concrete evidence without QA PASS or PF09 status movement claim",
-    },
-    {
-        "artifact_key": "epic037.pr05.acceptance_map_viability",
-        "discovered_physical_path": "audit/qa/hde-epic037/acceptance_map_viability.log",
-        "epic_id": "HDE-EPIC037",
-        "record_type": "epic037_pr05_parent_evidence_binding",
-        "role": "log",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC037 PR-05 acceptance-map viability log records parseability, path/proof/index/mirror posture, supported tokens, and parent posture supportability",
-    },
-    {
-        "artifact_key": "epic037.pr05.parent_evidence_binding",
-        "discovered_physical_path": "audit/qa/hde-epic037/parent_evidence_binding.log",
-        "epic_id": "HDE-EPIC037",
-        "record_type": "epic037_pr05_parent_evidence_binding",
-        "role": "log",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC037 PR-05 parent evidence binding log lists HDE-FERM008.7 through HDE-FERM008.12 evidence families, index/mirror/hash/path-proof posture, nonclaims, and final supportable_to_done posture",
-    },
-    {
         "artifact_key": "epic037.pr05.doc_deltas",
         "discovered_physical_path": "audit/docdeltas/hde-epic037_pr05_parent_binding_doc_deltas.md",
         "epic_id": "HDE-EPIC037",
@@ -2437,16 +2027,6 @@ EPIC037_PR05_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "schema_version": "1.0",
         "tokens": ["DOC_DELTA_PRESENT_OK", "EVIDENCE_PATH_PROOFS_OK"],
         "notes": "EPIC037 PR-05 doc-delta candidate surface for parent evidence binding; PF-Canon not edited",
-    },
-    {
-        "artifact_key": "epic037.pr05.qa_meta_doc_deltas",
-        "discovered_physical_path": "audit/qa/hde-epic037/00_meta/pr05_parent_binding_doc_deltas.md",
-        "epic_id": "HDE-EPIC037",
-        "record_type": "epic037_pr05_doc_delta_candidate",
-        "role": "audit",
-        "schema_version": "1.0",
-        "tokens": ["DOC_DELTA_PRESENT_OK", "EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC037 PR-05 QA-meta doc-delta mirror for parent evidence binding; no PF09 status movement, OPS rerun, QA PASS, or closeout claim",
     },
 ]
 
@@ -2761,48 +2341,8 @@ EPIC035_PR03_OPS01_ARTIFACTS: list[dict[str, object]] = [
         "notes": "EPIC035 PR-03 acceptance-boundary artifact for HDE-FERM008.5 evidence-loop closure; no QA PASS, OPS completion, PF09 status movement, parent Done, epic closeout, or full v2 runtime conformance claim",
     },
     {
-        "artifact_key": "epic035.pr03.token_matrix",
-        "discovered_physical_path": "audit/qa/hde-epic035/token_evidence_matrix.md",
-        "epic_id": "HDE-EPIC035",
-        "record_type": "epic035_pr03_acceptance_boundary",
-        "role": "snapshot",
-        "schema_version": "1.0",
-        "tokens": ['EVIDENCE_PATH_PROOFS_OK', 'DOC_DELTA_PRESENT_OK'],
-        "notes": "EPIC035 PR-03 acceptance-boundary artifact for HDE-FERM008.5 evidence-loop closure; no QA PASS, OPS completion, PF09 status movement, parent Done, epic closeout, or full v2 runtime conformance claim",
-    },
-    {
-        "artifact_key": "epic035.pr03.acceptance_map_viability",
-        "discovered_physical_path": "audit/qa/hde-epic035/acceptance_map_viability.log",
-        "epic_id": "HDE-EPIC035",
-        "record_type": "epic035_pr03_acceptance_boundary",
-        "role": "log",
-        "schema_version": "1.0",
-        "tokens": ['EVIDENCE_PATH_PROOFS_OK'],
-        "notes": "EPIC035 PR-03 acceptance-boundary artifact for HDE-FERM008.5 evidence-loop closure; no QA PASS, OPS completion, PF09 status movement, parent Done, epic closeout, or full v2 runtime conformance claim",
-    },
-    {
-        "artifact_key": "epic035.pr03.ops_evidence_binding",
-        "discovered_physical_path": "audit/qa/hde-epic035/ops-01/ops_evidence_binding.log",
-        "epic_id": "HDE-EPIC035",
-        "record_type": "epic035_pr03_ops01_binding",
-        "role": "log",
-        "schema_version": "1.0",
-        "tokens": ['EVIDENCE_PATH_PROOFS_OK'],
-        "notes": "EPIC035 PR-03 acceptance-boundary artifact for HDE-FERM008.5 evidence-loop closure; no QA PASS, OPS completion, PF09 status movement, parent Done, epic closeout, or full v2 runtime conformance claim",
-    },
-    {
         "artifact_key": "epic035.pr03.doc_deltas",
         "discovered_physical_path": "audit/docdeltas/hde-epic035_doc_deltas.md",
-        "epic_id": "HDE-EPIC035",
-        "record_type": "epic035_pr03_doc_delta",
-        "role": "snapshot",
-        "schema_version": "1.0",
-        "tokens": ['DOC_DELTA_PRESENT_OK', 'EVIDENCE_PATH_PROOFS_OK'],
-        "notes": "EPIC035 PR-03 acceptance-boundary artifact for HDE-FERM008.5 evidence-loop closure; no QA PASS, OPS completion, PF09 status movement, parent Done, epic closeout, or full v2 runtime conformance claim",
-    },
-    {
-        "artifact_key": "epic035.pr03.qa_meta_doc_deltas",
-        "discovered_physical_path": "audit/qa/hde-epic035/00_meta/doc_deltas.md",
         "epic_id": "HDE-EPIC035",
         "record_type": "epic035_pr03_doc_delta",
         "role": "snapshot",
@@ -2996,15 +2536,6 @@ EPIC034_PR06_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "notes": "EPIC034 OPS-02 stdout capture recording PASS and vendor_attempted=true for HDE-FERM008.2",
     },
     {
-        "artifact_key": "epic034.pr06.ops_smoke_evidence_binding",
-        "discovered_physical_path": "audit/qa/hde-epic034/pr-06/ops_smoke_evidence_binding.log",
-        "epic_id": "HDE-EPIC034",
-        "record_type": "epic034_pr06_ops02_binding",
-        "schema_version": "1.0",
-        "tokens": ["EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC034 PR-06 LF-terminated binding log for already-produced OPS-02 open-rails smoke evidence supporting HDE-FERM008.2 only; no full v2 runtime conformance, HDE-FERM008 parent completion, public Reader, or AI scope claim",
-    },
-    {
         "artifact_key": "epic034.pr06.acceptance_map",
         "discovered_physical_path": "docs/acceptance_map_epic034.json",
         "epic_id": "HDE-EPIC034",
@@ -3021,15 +2552,6 @@ EPIC034_PR06_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "schema_version": "1.0",
         "tokens": ["DOC_DELTA_PRESENT_OK", "EVIDENCE_PATH_PROOFS_OK"],
         "notes": "EPIC034 PR-06 current-epic doc-delta surface records OPS-02 support for HDE-FERM008.2 only and no PF-Canon edit",
-    },
-    {
-        "artifact_key": "epic034.pr06.qa_meta_doc_deltas",
-        "discovered_physical_path": "audit/qa/hde-epic034/00_meta/doc_deltas.md",
-        "epic_id": "HDE-EPIC034",
-        "record_type": "epic034_pr06_doc_delta",
-        "schema_version": "1.0",
-        "tokens": ["DOC_DELTA_PRESENT_OK", "EVIDENCE_PATH_PROOFS_OK"],
-        "notes": "EPIC034 PR-06 QA meta doc-delta surface records OPS-02 support for HDE-FERM008.2 only and no PF-Canon edit",
     },
 ]
 
@@ -3340,457 +2862,25 @@ EPIC039_PR01_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         ("canonical_compare", "audit/gates/json_gate/canonical/json_gate_compare_log.ndjson", "log", ["CANONICAL_JSON_GATE_PASSED_OK"]),
         ("canonical_record", "audit/gates/json_gate/canonical/json_gate_structured_record.json", "summary", ["CANONICAL_JSON_GATE_UPDATED_OK", "CANONICAL_JSON_GATE_PASSED_OK"]),
         ("doc_delta", "audit/docdeltas/hde-epic039_doc_deltas.md", "doc_delta", []),
-        ("doc_delta_mirror", "audit/qa/hde-epic039/00_meta/doc_deltas.md", "doc_delta", []),
     )
 ]
 for _epic039_entry in EPIC039_PR01_PRIMARY_ARTIFACTS:
     if not _epic039_entry["tokens"]:
         del _epic039_entry["tokens"]
 
-EPIC039_QA_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic039.qa_step_logs_manifest",
-        "discovered_physical_path": "audit/qa/hde-epic039/qa_step_logs_manifest.json",
-        "epic_id": "HDE-EPIC039",
-    },
-    {
-        "artifact_key": "epic039.qa_rca",
-        "discovered_physical_path": "audit/qa/hde-epic039/00_meta/qa_rca_doc_delta_summary.md",
-        "epic_id": "HDE-EPIC039",
-    },
-]
-
 EPIC040_QA_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic040.qa_step_logs_manifest",
-        "discovered_physical_path": "audit/qa/hde-epic040/qa_step_logs_manifest.json",
-        "epic_id": "HDE-EPIC040",
-    },
     {
         "artifact_key": "epic040.doc_deltas",
         "discovered_physical_path": "audit/docdeltas/hde-epic040_doc_deltas.md",
-        "epic_id": "HDE-EPIC040",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic040.checks.ac040_02_03_catalog_config.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic040/checks/ac040-02-03-catalog-config/primary.log",
-        "epic_id": "HDE-EPIC040",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic040.checks.ac040_04_05_admission_identity.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic040/checks/ac040-04-05-admission-identity/primary.log",
-        "epic_id": "HDE-EPIC040",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic040.checks.ac040_04_09_compat_cli_offline.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic040/checks/ac040-04-09-compat-cli-offline/primary.log",
-        "epic_id": "HDE-EPIC040",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic040.checks.ac040_06_golden_comparison.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic040/checks/ac040-06-golden-comparison/primary.log",
-        "epic_id": "HDE-EPIC040",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic040.checks.ac040_07_gate_ingress_offline.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic040/checks/ac040-07-gate-ingress-offline/primary.log",
-        "epic_id": "HDE-EPIC040",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic040.checks.ac040_08_evidence_validators.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic040/checks/ac040-08-evidence-validators/primary.log",
-        "epic_id": "HDE-EPIC040",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic040.checks.ac040_09_reader_http_in_process.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic040/checks/ac040-09-reader-http-in-process/primary.log",
-        "epic_id": "HDE-EPIC040",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic040.checks.d0_discovery.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic040/checks/d0-discovery/primary.log",
-        "epic_id": "HDE-EPIC040",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic040.checks.open_rails_showcompat_vendor.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic040/checks/open-rails-showcompat-vendor/primary.log",
-        "epic_id": "HDE-EPIC040",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic040.checks.qa_closeout_deliverables.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic040/checks/qa-closeout-deliverables/primary.log",
-        "epic_id": "HDE-EPIC040",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic040.checks.sec_reader_http_live.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic040/checks/sec-reader-http-live/primary.log",
-        "epic_id": "HDE-EPIC040",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic040.checks.step_0b_doc_delta_capture.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic040/checks/step-0b-doc-delta-capture/primary.log",
         "epic_id": "HDE-EPIC040",
     },
 ]
 
 EPIC041_QA_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
     {
-        "artifact_key": "epic041.qa_step_logs_manifest",
-        "discovered_physical_path": "audit/qa/hde-epic041/qa_step_logs_manifest.json",
-        "epic_id": "HDE-EPIC041",
-    },
-    {
         "artifact_key": "epic041.doc_deltas",
         "discovered_physical_path": "audit/docdeltas/hde-epic041_doc_deltas.md",
         "epic_id": "HDE-EPIC041",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic041.00_meta.doc_deltas.md",
-        "discovered_physical_path": "audit/qa/hde-epic041/00_meta/doc_deltas.md",
-        "epic_id": "HDE-EPIC041",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic041.checks.d0_discovery.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic041/checks/d0-discovery/primary.log",
-        "epic_id": "HDE-EPIC041",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic041.checks.d0_discovery.d0_env_rails.txt",
-        "discovered_physical_path": "audit/qa/hde-epic041/checks/d0-discovery/d0-env-rails.txt",
-        "epic_id": "HDE-EPIC041",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic041.checks.d0_discovery.d0_entrypoint_preflight.txt",
-        "discovered_physical_path": "audit/qa/hde-epic041/checks/d0-discovery/d0-entrypoint-preflight.txt",
-        "epic_id": "HDE-EPIC041",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic041.checks.d0_discovery.d0_gitignore_audit_qa.txt",
-        "discovered_physical_path": "audit/qa/hde-epic041/checks/d0-discovery/d0-gitignore-audit-qa.txt",
-        "epic_id": "HDE-EPIC041",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic041.checks.d0_discovery.d0_caller_set.txt",
-        "discovered_physical_path": "audit/qa/hde-epic041/checks/d0-discovery/d0-caller-set.txt",
-        "epic_id": "HDE-EPIC041",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic041.checks.step_0b_doc_delta_capture.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic041/checks/step-0b-doc-delta-capture/primary.log",
-        "epic_id": "HDE-EPIC041",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic041.checks.ac01_orchestration_entry.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic041/checks/ac01-orchestration-entry/primary.log",
-        "epic_id": "HDE-EPIC041",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic041.checks.ac02_pure_module.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic041/checks/ac02-pure-module/primary.log",
-        "epic_id": "HDE-EPIC041",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic041.checks.ac03_caller_migration.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic041/checks/ac03-caller-migration/primary.log",
-        "epic_id": "HDE-EPIC041",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic041.checks.ac05_tracked_files_unchanged.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic041/checks/ac05-tracked-files-unchanged/primary.log",
-        "epic_id": "HDE-EPIC041",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic041.checks.qa_closeout_deliverables.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic041/checks/qa-closeout-deliverables/primary.log",
-        "epic_id": "HDE-EPIC041",
-    },
-]
-
-EPIC042_PR01_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic042.pr01.tuning_identity_hash",
-        "discovered_physical_path": "audit/qa/hde-epic042/pr-01/tuning_identity_hash.txt",
-        "epic_id": "HDE-EPIC042",
-        "record_type": "epic042_pr01_evidence",
-        "schema_version": "1.0",
-        "notes": "HDE-EPIC042 WU-PR-01 real-path compat-body identity hash per tuning run (HDE-DISS005.3)",
-    },
-]
-
-EPIC042_PR04_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic042.pr04.v2_contract_evidence",
-        "discovered_physical_path": "audit/qa/hde-epic042/pr-04/v2_contract_evidence.txt",
-        "epic_id": "HDE-EPIC042",
-        "record_type": "epic042_pr04_evidence",
-        "schema_version": "1.0",
-        "notes": "HDE-EPIC042 WU-PR-04 Separation v2 contract tests and governed evidence (HDE-SEPA007.5)",
-    },
-]
-
-EPIC043_PR10_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic043.pr10.v2_cut_record",
-        "discovered_physical_path": "audit/qa/hde-epic043/pr-10/v2_cut_record.txt",
-        "epic_id": "HDE-EPIC043",
-        "record_type": "epic043_pr10_evidence",
-        "schema_version": "1.0",
-        "notes": "HDE-EPIC043 WU-PR-10 Magic-10 v2 cut record (HDE-DIST008.2)",
-    },
-]
-
-EPIC043_PR11_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic043.pr11.v2_bundle_evidence",
-        "discovered_physical_path": "audit/qa/hde-epic043/pr-11/v2_bundle_evidence.txt",
-        "epic_id": "HDE-EPIC043",
-        "record_type": "epic043_pr11_evidence",
-        "schema_version": "1.0",
-        "notes": "HDE-EPIC043 WU-PR-11 Magic-10 v2 typed-bundle evidence (HDE-SEPA008.1 to HDE-SEPA008.3)",
-    },
-]
-
-EPIC043_PR12_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic043.pr12.v2_integration_evidence",
-        "discovered_physical_path": "audit/qa/hde-epic043/pr-12/v2_integration_evidence.txt",
-        "epic_id": "HDE-EPIC043",
-        "record_type": "epic043_pr12_evidence",
-        "schema_version": "1.0",
-        "notes": "HDE-EPIC043 WU-PR-12 Magic-10 v2 integration goldens and parity evidence (HDE-CONJ010.6)",
-    },
-]
-
-EPIC043_PR13_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic043.pr13.v2_proof_family_record",
-        "discovered_physical_path": "audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt",
-        "epic_id": "HDE-EPIC043",
-        "record_type": "epic043_pr13_evidence",
-        "schema_version": "1.0",
-        "notes": "HDE-EPIC043 WU-PR-13 Magic-10 v2 proof family record on the candidate (HDE-DIST008.1)",
-    },
-]
-
-EPIC043_PR14_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic043.pr14.ferm009_observation_report",
-        "discovered_physical_path": "audit/qa/hde-epic043/pr-14/ferm009_observation_report.txt",
-        "epic_id": "HDE-EPIC043",
-        "record_type": "epic043_pr14_evidence",
-        "schema_version": "1.0",
-        "notes": "HDE-EPIC043 WU-PR-14 FERM009 observation report (HDE-FERM009)",
-    },
-]
-
-EPIC042_QA_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic042.qa_step_logs_manifest",
-        "discovered_physical_path": "audit/qa/hde-epic042/qa_step_logs_manifest.json",
-        "epic_id": "HDE-EPIC042",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic042.00_meta.doc_deltas.md",
-        "discovered_physical_path": "audit/qa/hde-epic042/00_meta/doc_deltas.md",
-        "epic_id": "HDE-EPIC042",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic042.checks.qa_01_d0_discovery.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic042/checks/qa-01-d0-discovery/primary.log",
-        "epic_id": "HDE-EPIC042",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic042.checks.qa_02_step_0b_doc_delta_capture.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic042/checks/qa-02-step-0b-doc-delta-capture/primary.log",
-        "epic_id": "HDE-EPIC042",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic042.checks.qa_03_bound_ci_coverage.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic042/checks/qa-03-bound-ci-coverage/primary.log",
-        "epic_id": "HDE-EPIC042",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic042.checks.qa_04_contract_record_attribution.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic042/checks/qa-04-contract-record-attribution/primary.log",
-        "epic_id": "HDE-EPIC042",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic042.checks.qa_05_ac08_v1_identity.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic042/checks/qa-05-ac08-v1-identity/primary.log",
-        "epic_id": "HDE-EPIC042",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic042.checks.qa_06_deployed_identity.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic042/checks/qa-06-deployed-identity/primary.log",
-        "epic_id": "HDE-EPIC042",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic042.checks.qa_07_deployed_reader_syn.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic042/checks/qa-07-deployed-reader-syn/primary.log",
-        "epic_id": "HDE-EPIC042",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic042.checks.qa_08_live_compat_cli.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic042/checks/qa-08-live-compat-cli/primary.log",
-        "epic_id": "HDE-EPIC042",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic042.checks.qa_09_live_vendor_functional.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic042/checks/qa-09-live-vendor-functional/primary.log",
-        "epic_id": "HDE-EPIC042",
-    },
-]
-
-EPIC043_QA_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
-    {
-        "artifact_key": "epic043.qa_step_logs_manifest",
-        "discovered_physical_path": "audit/qa/hde-epic043/qa_step_logs_manifest.json",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.00_meta.doc_deltas.md",
-        "discovered_physical_path": "audit/qa/hde-epic043/00_meta/doc_deltas.md",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_01_d0_discovery.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-01-d0-discovery/primary.log",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_02_step_0b_doc_delta_capture.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-02-step-0b-doc-delta-capture/primary.log",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_03_owner_tests_at_t.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-03-owner-tests-at-t/primary.log",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_04_cut_record_and_index.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-04-cut-record-and-index/primary.log",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_05_release_identity_and_guard.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-05-release-identity-and-guard/primary.log",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_06_score_distribution.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-06-score-distribution/primary.log",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_07_deployed_identity.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-07-deployed-identity/primary.log",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_08_deployed_commit.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-08-deployed-commit/primary.log",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_09_deployed_reader_syn.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-09-deployed-reader-syn/primary.log",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/primary.log",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_11_live_vendor_functional.primary.log",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/primary.log",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_request.txt",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_request.txt",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run1.json",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1.json",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run2.json",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run2.json",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run3.json",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run3.json",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run4.json",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4.json",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run5.json",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run5.json",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run1.reader.json",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1.reader.json",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run2.reader.json",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run2.reader.json",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run3.reader.json",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run3.reader.json",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run4.reader.json",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4.reader.json",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run5.reader.json",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run5.reader.json",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run1_vs_run2.diff",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1-vs-run2.diff",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run1_vs_run3.diff",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1-vs-run3.diff",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run4_vs_run5.diff",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4-vs-run5.diff",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_11_live_vendor_functional.vendor_request.txt",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/vendor_request.txt",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_11_live_vendor_functional.vendor_run1.json",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/vendor_run1.json",
-        "epic_id": "HDE-EPIC043",
-    },
-    {
-        "artifact_key": "audit.qa.hde_epic043.checks.qa_11_live_vendor_functional.vendor_run1.reader.json",
-        "discovered_physical_path": "audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/vendor_run1.reader.json",
-        "epic_id": "HDE-EPIC043",
     },
 ]
 
@@ -3882,9 +2972,26 @@ EPIC036_PR01_ARTIFACT_RELS: set[str] = {
     "artifacts/vendor/hdapi_v2/bg_resolve_policy_binding.snapshot.json",
     "audit/qa/hde-epic036/route_policy_decision.log",
 }
+# The EPIC021 paths whose proofs are never backdated. Fixed at the paths of the
+# former EPIC021 list; its QA-root rows moved to the HDE-EPIC021 evidence
+# registration (HDE-EPIC044 WU-PR-01), and the set keeps its exact value.
 EPIC021_CURRENT_ARTIFACT_RELS: set[str] = {
-    str(entry["discovered_physical_path"])
-    for entry in EPIC021_PRIMARY_ARTIFACTS
+    "audit/EPIC-021_MANIFEST.json",
+    "audit/EPIC-021_close_report.md",
+    "audit/docdeltas/hde-epic021_doc_deltas.md",
+    "audit/qa/hde-epic021/00_meta/bootstrap_tooling_failure.log",
+    "audit/qa/hde-epic021/00_meta/doc_deltas.md",
+    "audit/qa/hde-epic021/README.md",
+    "audit/qa/hde-epic021/acceptance_map_viability.log",
+    "audit/qa/hde-epic021/checks/acceptance-map-viability/primary.log",
+    "audit/qa/hde-epic021/checks/bootstrap-tooling-classification/primary.log",
+    "audit/qa/hde-epic021/checks/d00-bootstrap/primary.log",
+    "audit/qa/hde-epic021/checks/po-epic021-live-qa/primary.log",
+    "audit/qa/hde-epic021/checks/po-postcommit/primary.log",
+    "audit/qa/hde-epic021/checks/po-precommit/primary.log",
+    "audit/qa/hde-epic021/qa_step_logs_manifest.json",
+    "audit/qa/hde-epic021/token_evidence_matrix.md",
+    "docs/acceptance_map_epic021.json",
 }
 NON_BACKDATED_PROOF_RELS: set[str] = {
     *EPIC021_CURRENT_ARTIFACT_RELS,
@@ -4359,7 +3466,7 @@ def _apply_current_release_label(
 
 
 def _crd_qa_entry(crd_id: str, check_id: str | None = None) -> dict[str, object]:
-    root_rel, key_prefix = ADMITTED_CRD_QA[crd_id]
+    root_rel, key_prefix = _crd_root_and_prefix(crd_id)
     if check_id is None:
         suffix, path, role = "qa_step_logs_manifest", "qa_step_logs_manifest.json", "snapshot"
     else:
@@ -4374,10 +3481,23 @@ def _crd_qa_entry(crd_id: str, check_id: str | None = None) -> dict[str, object]
 
 def _load_crd_qa_entries(
     retained: Sequence[Mapping[str, object]],
+    registrations: Mapping[str, EvidenceRegistration] | None = None,
 ) -> tuple[list[Mapping[str, object]], list[dict[str, object]]]:
-    """Reconcile only selected current CRD rows, before generic deduplication."""
+    """Reconcile only selected current CRD rows, before generic deduplication.
+
+    A retained row equal in key and path to a row the CRD's own registration
+    lists is that registration's row, not a family row, and passes through.
+    """
+    if registrations is None:
+        registrations = registered_changes()
+    admitted = admitted_crd_qa(registrations)
+    registered_rows = {
+        (row["artifact_key"], row["discovered_physical_path"])
+        for change_id in admitted
+        for row in registrations[change_id].entries
+    }
     unrelated: list[Mapping[str, object]] = []
-    selected: dict[str, list[Mapping[str, object]]] = {crd_id: [] for crd_id in ADMITTED_CRD_QA}
+    selected: dict[str, list[Mapping[str, object]]] = {crd_id: [] for crd_id in admitted}
     seen_keys: set[str] = set()
     seen_paths: set[str] = set()
     for entry in retained:
@@ -4386,9 +3506,12 @@ def _load_crd_qa_entries(
         key = entry.get("artifact_key") or entry.get("title")
         path = entry.get("discovered_physical_path") or entry.get("path")
         normalized_path = os.path.normpath(path) if isinstance(path, str) else ""
+        if (key, path) in registered_rows:
+            unrelated.append(entry)
+            continue
         claims = {
             crd_id
-            for crd_id, (root_rel, key_prefix) in ADMITTED_CRD_QA.items()
+            for crd_id, (root_rel, key_prefix) in admitted.items()
             if (isinstance(key, str) and (key == key_prefix or key.startswith(key_prefix + ".")))
             or normalized_path == root_rel
             or normalized_path.startswith(root_rel + "/")
@@ -4399,7 +3522,7 @@ def _load_crd_qa_entries(
         if len(claims) != 1:
             raise ValueError("CRD index row has foreign or contradictory key/path/metadata")
         crd_id, = claims
-        root_rel = ADMITTED_CRD_QA[crd_id][0]
+        root_rel = admitted[crd_id][0]
         expected = _crd_qa_entry(crd_id)
         if path != expected["discovered_physical_path"]:
             parts = path.split("/") if isinstance(path, str) else []
@@ -4423,9 +3546,12 @@ def _load_crd_qa_entries(
         selected[crd_id].append(entry)
 
     current: list[dict[str, object]] = []
-    for crd_id in sorted(ADMITTED_CRD_QA):
+    for crd_id in sorted(admitted):
         config = qa_harness.HarnessConfig(crd_id=crd_id, repo_root=ROOT)
-        if not config.qa_root.exists() and not selected[crd_id]:
+        # No family yet: the root holds only its registration (HDE-EPIC044 WU-PR-01).
+        if not selected[crd_id] and not any(
+            (config.qa_root / member).exists() for member in ("qa_step_logs_manifest.json", "checks", "close")
+        ):
             continue
         checks = qa_harness.validate_crd_check_family(config)
         current.extend([_crd_qa_entry(crd_id), *(_crd_qa_entry(crd_id, check_id) for check_id in sorted(checks))])
@@ -4437,7 +3563,7 @@ def _load_crd_qa_entries(
 # audit/qa/<crd-id>/close/<check_id>/primary.log, admitted by the S21 ADR. Its
 # members are the primaries on disk; it never enters qa_step_logs_manifest.json.
 def _crd_close_run_entry(crd_id: str, check_id: str) -> dict[str, object]:
-    root_rel, key_prefix = ADMITTED_CRD_QA[crd_id]
+    root_rel, key_prefix = _crd_root_and_prefix(crd_id)
     qa_harness.validate_check_id(check_id)
     return {
         "artifact_key": f"{key_prefix}.close.{check_id}.primary.log",
@@ -4473,6 +3599,7 @@ def _crd_close_run_check_ids(config: qa_harness.HarnessConfig) -> list[str]:
 
 def _crd_close_pack_entries(
     retained: Sequence[Mapping[str, object]],
+    registrations: Mapping[str, EvidenceRegistration] | None = None,
 ) -> tuple[list[Mapping[str, object]], list[dict[str, object]]]:
     """Absent-tolerant CRD close-pack rows (review v1.1 note M1).
 
@@ -4481,7 +3608,7 @@ def _crd_close_pack_entries(
     """
     expected: dict[str, dict[str, object]] = {}
     pairs: list[tuple[str, tuple[str, str]]] = []
-    for crd_id in sorted(ADMITTED_CRD_QA):
+    for crd_id in sorted(admitted_crd_qa(registrations)):
         key = crd_id.lower().replace("-", "_")
         report = f"audit/{crd_id}_close_report.md"
         manifest = f"audit/{crd_id}_MANIFEST.json"
@@ -4603,6 +3730,133 @@ def _hde_epic043_smoke_entries(
     if indexed - present:
         raise ValueError("HDE_EPIC043_SMOKE_INDEXED_BUT_ABSENT")
     return unrelated, [expected[rel] for rel in sorted(present)]
+
+
+# Declared evidence families outside a QA root (HDE-EPIC044 WU-PR-01; Audit EC-16;
+# R-09, R-13). Each family is declared once with its exact member paths and keys,
+# complete or absent: no member present, no rows; every member present, one row each
+# with exactly its key and path; a partial family, an indexed member whose file is
+# absent, a retained row that differs from its declaration, or an aliased member is
+# a named refusal. No directory is listed: files beside the members are neither
+# inspected nor indexed. The unit that produces a family's files runs this updater
+# and edits none of it (INV-13). Keys: the family's namespace, then the file name
+# with every "." as "_"; the /internal/version keys are canon's INTVER_*_V1.
+_INTVER_ROOT = "artifacts/ops/internal_version"
+_PROBES_ROOT = "artifacts/ops/probes"
+_ALERTS_ROOT = "artifacts/ops/alerts"
+
+
+def _family_member(namespace: str, path: str) -> tuple[str, str]:
+    return f"{namespace}.{path.rsplit('/', 1)[-1].replace('.', '_')}", path
+
+
+DECLARED_EVIDENCE_FAMILIES: Mapping[str, tuple[tuple[str, str], ...]] = {
+    "dependency_lock": (_family_member("build", "requirements.lock"),),
+    "sbom": (
+        _family_member("build.sbom", "sbom/cyclonedx.json"),
+        _family_member("build.sbom", "sbom/cyclonedx.json.sha256"),
+    ),
+    "start_command_capture": (_family_member("runtime", "artifacts/proofs/start_command_capture.txt"),),
+    "env_pins": (_family_member("runtime", "artifacts/proofs/env_pins.txt"),),
+    "internal_version": (
+        ("INTVER_BODY_GET_V1", f"{_INTVER_ROOT}/body_get.json"),
+        ("INTVER_BODY_GET_SHA256_V1", f"{_INTVER_ROOT}/body_get.sha256"),
+        ("INTVER_HEADERS_GET_V1", f"{_INTVER_ROOT}/headers_get.txt"),
+        ("INTVER_HEADERS_HEAD_V1", f"{_INTVER_ROOT}/headers_head.txt"),
+        ("INTVER_HEADERS_COND_IF_NONE_MATCH_V1", f"{_INTVER_ROOT}/headers_cond_if_none_match.txt"),
+        ("INTVER_HEADERS_COND_IF_MODIFIED_SINCE_V1", f"{_INTVER_ROOT}/headers_cond_if_modified_since.txt"),
+        ("INTVER_TWO_RUN_IDENTITY_V1", f"{_INTVER_ROOT}/two_run_identity.log"),
+        ("INTVER_REQUEST_CHAIN_MANIFEST_V1", f"{_INTVER_ROOT}/request_chain_manifest.json"),
+    ),
+    "probes": tuple(
+        _family_member("ops.probes", f"{_PROBES_ROOT}/{name}")
+        for name in (
+            "healthz_200.json",
+            "healthz_200.headers.txt",
+            "readyz_200.json",
+            "readyz_200.headers.txt",
+            "readyz_not_ready_503.json",
+            "readyz_not_ready_503.headers.txt",
+        )
+    ),
+    "shutdown": (_family_member("ops.probes", f"{_PROBES_ROOT}/shutdown_sigterm.log"),),
+    "writer_proofs": (
+        _family_member("proofs", "artifacts/proofs/production_writers_errors_headers.txt"),
+        _family_member("proofs", "artifacts/proofs/production_log_redaction.txt"),
+    ),
+    "release_dryrun": (_family_member("ops.gates", "audit/gates/ops/release_dryrun.log"),),
+    "alerts": tuple(
+        _family_member("ops.alerts", f"{_ALERTS_ROOT}/{name}")
+        for name in (
+            "reader_availability_burn_rate.json",
+            "http_5xx_spike.json",
+            "vendor_429_spike.json",
+            "a7_header_health.json",
+            "evidence_index_failure.json",
+            "circuit_breaker_activation.json",
+            "cache_budget.json",
+            "dashboard_hde_production.json",
+        )
+    ),
+    "runbooks": (
+        _family_member("runbooks", "docs/runbooks/build_verify_release_rollback.md"),
+        _family_member("runbooks", "docs/runbooks/incidents.md"),
+    ),
+}
+
+
+def _declared_member_state(family: str, path: str) -> bool:
+    """Whether the member is present; an aliased or non-regular member is refused."""
+    current = ROOT
+    parts = path.split("/")
+    for depth, part in enumerate(parts, start=1):
+        current = current / part
+        try:
+            metadata = os.lstat(current)
+        except (FileNotFoundError, NotADirectoryError):
+            return False
+        if _stat.S_ISLNK(metadata.st_mode):
+            raise ValueError(f"DECLARED_FAMILY_ALIASED:{family}")
+        if depth == len(parts):
+            if not _stat.S_ISREG(metadata.st_mode):
+                raise ValueError(f"DECLARED_FAMILY_ALIASED:{family}")
+        elif not _stat.S_ISDIR(metadata.st_mode):
+            raise ValueError(f"DECLARED_FAMILY_ALIASED:{family}")
+    return True
+
+
+def _declared_family_entries(
+    retained: Sequence[Mapping[str, object]],
+) -> tuple[list[Mapping[str, object]], list[dict[str, object]]]:
+    """Each declared family's rows, complete or absent; its retained rows are claimed."""
+    expected: dict[str, tuple[str, dict[str, object]]] = {}
+    keys: dict[str, str] = {}
+    for family, members in DECLARED_EVIDENCE_FAMILIES.items():
+        for key, path in members:
+            expected[path] = (family, {"artifact_key": key, "discovered_physical_path": path})
+            keys[key] = family
+    unrelated: list[Mapping[str, object]] = []
+    indexed: set[str] = set()
+    for entry in retained:
+        key = entry.get("artifact_key") or entry.get("title")
+        path = entry.get("discovered_physical_path") or entry.get("path")
+        normalized_path = os.path.normpath(path) if isinstance(path, str) else ""
+        if key not in keys and normalized_path not in expected:
+            unrelated.append(entry)
+            continue
+        family = expected[normalized_path][0] if normalized_path in expected else keys[str(key)]
+        if normalized_path not in expected or dict(entry) != expected[normalized_path][1]:
+            raise ValueError(f"DECLARED_FAMILY_COLLISION:{family}")
+        indexed.add(normalized_path)
+    rows: list[dict[str, object]] = []
+    for family, members in DECLARED_EVIDENCE_FAMILIES.items():
+        present = {path for _key, path in members if _declared_member_state(family, path)}
+        if present and len(present) != len(members):
+            raise ValueError(f"DECLARED_FAMILY_INCOMPLETE:{family}")
+        if {path for _key, path in members} & indexed - present:
+            raise ValueError(f"DECLARED_FAMILY_INDEXED_BUT_ABSENT:{family}")
+        rows.extend(dict(expected[path][1]) for _key, path in members if path in present)
+    return unrelated, rows
 
 
 def _epic_close_pack_pair(epic_id: str) -> tuple[str, str]:
@@ -4808,15 +4062,36 @@ def _catalog_validation_entries(
     return [dict(row) for row in CATALOG_VALIDATION_ENTRIES]
 
 
+def _registered_rows(
+    registrations: Mapping[str, EvidenceRegistration],
+    derived: Iterable[Mapping[str, object]],
+) -> list[dict[str, object]]:
+    """Every admitted registration's rows; an entry naming a row the updater derives is refused."""
+    derived_keys = {str(row["artifact_key"]) for row in derived}
+    derived_paths = {str(row["discovered_physical_path"]) for row in derived}
+    rows: list[dict[str, object]] = []
+    for change_id in sorted(registrations):
+        registration = registrations[change_id]
+        for row in registration.entries:
+            key, path = str(row["artifact_key"]), str(row["discovered_physical_path"])
+            if key in derived_keys or path in derived_paths:
+                raise _registration_refusal("DERIVED_ROW", registration.rel_path, key)
+            rows.append(dict(row))
+    return rows
+
+
 def _load_human_index() -> list[dict[str, object]]:
     payload = qa_harness._loads_json_strict(_read_bytes(HUMAN_INDEX).decode("utf-8"))
     release_labels = _retained_release_labels(payload)
     payload = [_strip_current_release_label(entry) for entry in payload]
     catalog_entries = _catalog_validation_entries(payload)
-    payload, crd_entries = _load_crd_qa_entries(payload)
-    payload, crd_close_pack_entries = _crd_close_pack_entries(payload)
+    registrations = registered_changes()
+    payload, crd_entries = _load_crd_qa_entries(payload, registrations)
+    payload, crd_close_pack_entries = _crd_close_pack_entries(payload, registrations)
     payload, epic_close_entries = _epic_close_entries(payload)
     payload, hde_epic043_smoke_entries = _hde_epic043_smoke_entries(payload)
+    payload, declared_family_entries = _declared_family_entries(payload)
+    registered_entries_rows = _registered_rows(registrations, (*crd_entries, *epic_close_entries))
     payload = [
         entry
         for entry in payload
@@ -4857,21 +4132,17 @@ def _load_human_index() -> list[dict[str, object]]:
             *crd_close_pack_entries,
             *epic_close_entries,
             *hde_epic043_smoke_entries,
+            *declared_family_entries,
             *catalog_entries,
             *BASELINE_ENTRIES,
+            *registered_entries_rows,
             *EPIC021_PRIMARY_ARTIFACTS,
             *EPIC022_PRIMARY_ARTIFACTS,
             *EPIC024_PRIMARY_ARTIFACTS,
             *EPIC027_PRIMARY_ARTIFACTS,
             *EPIC028_PRIMARY_ARTIFACTS,
             *EPIC029_PRIMARY_ARTIFACTS,
-            *EPIC030_PR02_PRIMARY_ARTIFACTS,
             *EPIC031_PR01_PRIMARY_ARTIFACTS,
-            *EPIC031_PR02_PRIMARY_ARTIFACTS,
-            *EPIC031_PR03_PRIMARY_ARTIFACTS,
-            *EPIC030_PR03_PRIMARY_ARTIFACTS,
-            *EPIC030_PR04_PRIMARY_ARTIFACTS,
-            *EPIC030_PR05_PRIMARY_ARTIFACTS,
             *EPIC032_PR01_PRIMARY_ARTIFACTS,
             *EPIC032_PR02_PRIMARY_ARTIFACTS,
             *EPIC032_PR03_PRIMARY_ARTIFACTS,
@@ -4902,18 +4173,8 @@ def _load_human_index() -> list[dict[str, object]]:
             *EPIC038_PR05_PRIMARY_ARTIFACTS,
             *EPIC038_PR06_PRIMARY_ARTIFACTS,
             *EPIC039_PR01_PRIMARY_ARTIFACTS,
-            *EPIC039_QA_PRIMARY_ARTIFACTS,
             *EPIC040_QA_PRIMARY_ARTIFACTS,
             *EPIC041_QA_PRIMARY_ARTIFACTS,
-            *EPIC042_PR01_PRIMARY_ARTIFACTS,
-            *EPIC042_PR04_PRIMARY_ARTIFACTS,
-            *EPIC042_QA_PRIMARY_ARTIFACTS,
-            *EPIC043_PR10_PRIMARY_ARTIFACTS,
-            *EPIC043_PR11_PRIMARY_ARTIFACTS,
-            *EPIC043_PR12_PRIMARY_ARTIFACTS,
-            *EPIC043_PR13_PRIMARY_ARTIFACTS,
-            *EPIC043_PR14_PRIMARY_ARTIFACTS,
-            *EPIC043_QA_PRIMARY_ARTIFACTS,
             *A7_PRIMARY_ARTIFACTS,
             *COMPAT_PRIMARY_ARTIFACTS,
             *CLI_CONFORMANCE_ARTIFACTS,
@@ -5867,16 +5128,17 @@ def publish_crd_check_family(
     inside the recovery boundary. Recovery covers exceptions, not process death
     or atomic visibility to concurrent readers. No acceptance claim is inferred.
     """
-    if not isinstance(config, qa_harness.HarnessConfig) or config.crd_id not in ADMITTED_CRD_QA:
+    admitted = admitted_crd_qa()
+    if not isinstance(config, qa_harness.HarnessConfig) or config.crd_id not in admitted:
         refused = getattr(config, "crd_id", None)
         raise ValueError(
             "governed CRD publication admits only "
-            + ", ".join(sorted(ADMITTED_CRD_QA))
+            + ", ".join(sorted(admitted))
             + f"; refused {refused}"
         )
     if config.repo_root != ROOT:
         raise ValueError("CRD config must select this updater's repository root")
-    if config.qa_root != ROOT / ADMITTED_CRD_QA[config.crd_id][0]:
+    if config.qa_root != ROOT / admitted[config.crd_id][0]:
         raise ValueError("CRD config QA root differs from its admitted root")
     if _ACTIVE_WRITE_TRANSACTION is not None or _STAGED_VIEW is not None:
         raise RuntimeError("CRD publication requires its own outer transaction")
@@ -5925,16 +5187,17 @@ def publish_crd_close_run_family(
     reads them read-only, as every updater run does. Recovery has the same
     bounds as publish_crd_check_family. No acceptance claim is inferred.
     """
-    if not isinstance(config, qa_harness.HarnessConfig) or config.crd_id not in ADMITTED_CRD_QA:
+    admitted = admitted_crd_qa()
+    if not isinstance(config, qa_harness.HarnessConfig) or config.crd_id not in admitted:
         refused = getattr(config, "crd_id", None)
         raise ValueError(
             "governed CRD close-run publication admits only "
-            + ", ".join(sorted(ADMITTED_CRD_QA))
+            + ", ".join(sorted(admitted))
             + f"; refused {refused}"
         )
     if config.repo_root != ROOT:
         raise ValueError("CRD config must select this updater's repository root")
-    if config.qa_root != ROOT / ADMITTED_CRD_QA[config.crd_id][0]:
+    if config.qa_root != ROOT / admitted[config.crd_id][0]:
         raise ValueError("CRD config QA root differs from its admitted root")
     if _ACTIVE_WRITE_TRANSACTION is not None or _STAGED_VIEW is not None:
         raise RuntimeError("CRD close-run publication requires its own outer transaction")

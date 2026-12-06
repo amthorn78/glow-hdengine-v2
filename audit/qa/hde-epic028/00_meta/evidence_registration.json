@@ -1,0 +1,22 @@
+{
+  "change_id": "HDE-EPIC028",
+  "entries": [
+    {
+      "artifact_key": "audit.qa.hde_epic028.checks.acceptance_map_viability.primary.log",
+      "path": "audit/qa/hde-epic028/checks/acceptance-map-viability/primary.log"
+    },
+    {
+      "artifact_key": "epic028.acceptance_map_viability",
+      "path": "audit/qa/hde-epic028/acceptance_map_viability.log"
+    },
+    {
+      "artifact_key": "epic028.qa_step_logs_manifest",
+      "path": "audit/qa/hde-epic028/qa_step_logs_manifest.json"
+    },
+    {
+      "artifact_key": "epic028.token_matrix",
+      "path": "audit/qa/hde-epic028/token_evidence_matrix.md"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

@@ -363,15 +363,35 @@ def crd_repo(tmp_path: Path) -> Path:
     The repository retains completed CRD evidence. That history must remain in
     the real checkout, while these tests need every admitted CRD family absent
     before they exercise initial publication or deliberately construct an empty
-    root. The roots come from the updater's admission table, so a later
-    admitted CRD is covered without editing this fixture.
+    root. The roots are the CRDs their evidence registrations admit, so a later
+    admitted CRD is covered without editing this fixture. Each root keeps only
+    its registration file, which is its admission (HDE-EPIC044 WU-PR-01).
     """
     from tools.evidence import update_evidence_index as writer
 
     repo = tmp_path / "repo"
     shutil.copytree(ROOT, repo, copy_function=shutil.copy2, ignore=IGNORES)
-    _strip_from_copy(repo, *(root for root, _key in writer.ADMITTED_CRD_QA.values()))
+    _strip_from_copy(repo, *(
+        relative
+        for root, _key in writer.admitted_crd_qa().values()
+        for relative in _crd_root_members_but_registration(repo, root)
+    ))
     return repo
+
+
+def _crd_root_members_but_registration(repo: Path, root: str) -> list[str]:
+    """Every member of a CRD QA root except its evidence registration file."""
+    members = []
+    for name in sorted(os.listdir(repo / root)):
+        if name != "00_meta":
+            members.append(f"{root}/{name}")
+            continue
+        members.extend(
+            f"{root}/00_meta/{inner}"
+            for inner in sorted(os.listdir(repo / root / "00_meta"))
+            if inner != "evidence_registration.json"
+        )
+    return members
 
 
 def _crd_program(repo: Path, program: str) -> subprocess.CompletedProcess[str]:
@@ -400,7 +420,8 @@ def _whole_tree_state(repo: Path, *, metadata: bool = False) -> dict[str, tuple]
 def test_crd_governed_publication_binds_actual_records_and_is_repeatable(crd_repo):
     before = _whole_tree_state(crd_repo)
     _success(_run(crd_repo, "tools/evidence/update_evidence_index.py", "--check"))
-    assert not (crd_repo / CRD_ROOT).exists()
+    # Admitted, no family yet: the root holds only its registration (HDE-EPIC044 WU-PR-01).
+    assert _crd_root_members_but_registration(crd_repo, CRD_ROOT) == []
     _success(_crd_program(crd_repo, '''
 logs, manifest = publish((observed(), observed("retained", fail=True)))
 assert logs == tuple(config.qa_root / "checks" / name / "primary.log" for name in ("current", "retained"))
@@ -471,7 +492,9 @@ def test_crd_publication_refuses_incoherent_prior_state_before_writes(crd_repo, 
     if state in {"missing-indexed-root", "missing-primary", "malformed-manifest"}:
         _success(_crd_program(crd_repo, 'publish()'))
     if state == "empty-root":
-        (crd_repo / CRD_ROOT).mkdir(parents=True)
+        # The admitted root holds its registration, which is no family; a family
+        # directory without its manifest is the incomplete prior state.
+        (crd_repo / CRD_ROOT / "checks").mkdir()
     elif state == "missing-indexed-root":
         shutil.rmtree(crd_repo / CRD_ROOT)
     elif state == "missing-primary":
@@ -992,18 +1015,22 @@ assert writer._STAGED_VIEW is None
     assert set(after) == set(before)
 
 
-def test_admitted_crd_table_is_explicit_and_matches_the_harness_roots():
+def test_admitted_crds_are_their_registrations_and_match_the_harness_roots():
     from tools.evidence import update_evidence_index as writer
     from tools.qa import qa_harness as qa
 
-    assert dict(writer.ADMITTED_CRD_QA) == {
+    admitted = writer.admitted_crd_qa()
+    assert admitted == {
         "HDE-CRD-0001": ("audit/qa/hde-crd-0001", "audit.qa.hde_crd_0001"),
         "HDE-CRD-0002": ("audit/qa/hde-crd-0002", "audit.qa.hde_crd_0002"),
         "HDE-CRD-0003": ("audit/qa/hde-crd-0003", "audit.qa.hde_crd_0003"),
         "HDE-CRD-0004": ("audit/qa/hde-crd-0004", "audit.qa.hde_crd_0004"),
     }
-    for crd_id, (root_rel, _key) in writer.ADMITTED_CRD_QA.items():
+    for crd_id, (root_rel, key) in admitted.items():
         assert qa.HarnessConfig(crd_id=crd_id, repo_root=writer.ROOT).qa_root == writer.ROOT / root_rel
+        assert writer.crd_qa_admission(crd_id) == (root_rel, key)
+        assert (writer.ROOT / root_rel / "00_meta/evidence_registration.json").is_file()
+    assert not hasattr(writer, "ADMITTED_CRD_QA")
 
 
 def test_absent_admitted_crd_root_publishes_nothing(tmp_path: Path) -> None:
@@ -1011,8 +1038,9 @@ def test_absent_admitted_crd_root_publishes_nothing(tmp_path: Path) -> None:
     # HDE-CRD-0002 root. Only that root leaves; other admitted families stay.
     repo = tmp_path / "repo"
     shutil.copytree(ROOT, repo, copy_function=shutil.copy2, ignore=IGNORES)
-    _strip_from_copy(repo, "audit/qa/hde-crd-0002")
-    assert not (repo / "audit/qa/hde-crd-0002").exists()
+    # Admitted by its registration, with every family member absent (HDE-EPIC044 WU-PR-01).
+    _strip_from_copy(repo, *_crd_root_members_but_registration(repo, "audit/qa/hde-crd-0002"))
+    assert _crd_root_members_but_registration(repo, "audit/qa/hde-crd-0002") == []
     # The copy's own updater: an in-process import would read the real checkout.
     _success(_crd_program(repo, '''
 _unrelated, current = writer._load_crd_qa_entries([])
@@ -1310,13 +1338,14 @@ def _close_program(repo: Path, program: str) -> subprocess.CompletedProcess[str]
 def close_repo(tmp_path: Path) -> Path:
     """Build HDE-CRD-0002's pre-close state in a copy, whatever the checkout holds.
 
-    The QA root (with its close-run family), the close pack and the close
-    candidate source leave the copy with their proofs and rows.
+    The QA root's members (with its close-run family), the close pack and the
+    close candidate source leave the copy with their proofs and rows. The root
+    keeps its evidence registration, which admits the CRD (HDE-EPIC044 WU-PR-01).
     """
     repo = tmp_path / "repo"
     shutil.copytree(ROOT, repo, copy_function=shutil.copy2, ignore=IGNORES)
-    _strip_from_copy(repo, CLOSE_ROOT, *CLOSE_PACK, CLOSE_SOURCE)
-    assert not (repo / CLOSE_ROOT).exists()
+    _strip_from_copy(repo, *_crd_root_members_but_registration(repo, CLOSE_ROOT), *CLOSE_PACK, CLOSE_SOURCE)
+    assert _crd_root_members_but_registration(repo, CLOSE_ROOT) == []
     return repo
 
 
@@ -1701,8 +1730,8 @@ def _write_epic_source(repo: Path, number: str, change_id: str, schema_version: 
 
 def test_s14_the_updater_publishes_and_validates_hde_crd_0003_qa_evidence(tmp_path: Path) -> None:
     repo = _copy_repo(tmp_path)
-    _strip_from_copy(repo, "audit/qa/hde-crd-0003")
-    assert not (repo / "audit/qa/hde-crd-0003").exists()
+    _strip_from_copy(repo, *_crd_root_members_but_registration(repo, "audit/qa/hde-crd-0003"))
+    assert _crd_root_members_but_registration(repo, "audit/qa/hde-crd-0003") == []
     program = CRD_FIXTURE_PROGRAM.replace(
         'config = qa.HarnessConfig(crd_id="HDE-CRD-0001", repo_root=writer.ROOT)',
         'config = qa.HarnessConfig(crd_id="HDE-CRD-0003", repo_root=writer.ROOT)',
@@ -1932,3 +1961,462 @@ def test_hde_epic043_smoke_family_refuses_members_aliases_and_collisions(smoke_r
     rows.append({**_smoke_row("env_pins.txt"), "discovered_physical_path": "artifacts/proofs/env_pins.txt"})
     index.write_bytes((json.dumps(rows, separators=(",", ":"), sort_keys=True) + "\n").encode())
     _refused(repo, "HDE_EPIC043_SMOKE_REGISTRATION_COLLISION", "--check")
+
+
+# --- evidence registration by identity (HDE-EPIC044 WU-PR-01; HDE-COAG008; R-15) -------------
+
+NEW_EPIC_DIR = "hde-epic998"
+NEW_CRD_DIR = "hde-crd-9998"
+REGISTRATION_REL = "00_meta/evidence_registration.json"
+
+
+def _write_registration(repo: Path, change_dir: str, document: object) -> Path:
+    path = repo / "audit/qa" / change_dir / REGISTRATION_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = document if isinstance(document, str) else json.dumps(document, indent=2, sort_keys=True) + "\n"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _write_record(repo: Path, relative: str, text: str = "fixture record\n") -> None:
+    path = repo / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _registration(change_id: str, entries: list[object]) -> dict[str, object]:
+    return {"change_id": change_id, "entries": entries, "schema_version": "evidence_registration.v1"}
+
+
+def _index_by_key(repo: Path) -> dict[str, dict[str, object]]:
+    return {row["artifact_key"]: row for row in json.loads((repo / "docs/evidence/INDEX.json").read_bytes())}
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.fixture
+def registration_repo(tmp_path: Path) -> Path:
+    repo = _copy_repo(tmp_path)
+    for change_dir in (NEW_EPIC_DIR, NEW_CRD_DIR, "hde-epic997"):
+        assert not (repo / "audit/qa" / change_dir).exists(), change_dir
+    return repo
+
+
+def test_a_new_epic_and_a_new_crd_register_evidence_with_no_updater_edit(registration_repo: Path) -> None:
+    repo = registration_repo
+    updater_sha = _sha256(repo / "tools/evidence/update_evidence_index.py")
+    epic_record = f"audit/qa/{NEW_EPIC_DIR}/pr-01/record.txt"
+    crd_record = f"audit/qa/{NEW_CRD_DIR}/pr-01/record.txt"
+    _write_record(repo, epic_record)
+    _write_record(repo, crd_record)
+    _write_registration(repo, NEW_EPIC_DIR, _registration("HDE-EPIC998", [{
+        "artifact_key": "audit.qa.hde_epic998.pr01.record",
+        "path": epic_record,
+        "record_type": "fixture_record",
+        "schema_version": "1.0",
+    }]))
+    _write_registration(repo, NEW_CRD_DIR, _registration("HDE-CRD-9998", [{
+        "artifact_key": "audit.qa.hde_crd_9998.pr01.record",
+        "path": crd_record,
+    }]))
+
+    _success(_run(repo, "tools/evidence/update_evidence_index.py"))
+    # A second run reads its own output: the CRD's registered row passes CRD reconciliation.
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+    rows = _index_by_key(repo)
+    assert rows["audit.qa.hde_epic998.pr01.record"] == {
+        "artifact_key": "audit.qa.hde_epic998.pr01.record",
+        "discovered_physical_path": epic_record,
+        "epic_id": "HDE-EPIC998",
+        "record_type": "fixture_record",
+        "schema_version": "1.0",
+    }
+    assert rows["audit.qa.hde_crd_9998.pr01.record"] == {
+        "artifact_key": "audit.qa.hde_crd_9998.pr01.record",
+        "crd_id": "HDE-CRD-9998",
+        "discovered_physical_path": crd_record,
+    }
+    for record in (epic_record, crd_record):
+        assert (repo / f"{record}.path_proof.txt").is_file()
+        assert f'"discovered_physical_path":"{record}"' in (repo / "artifacts/evidence_index.jsonl").read_text()
+    assert _sha256(repo / "tools/evidence/update_evidence_index.py") == updater_sha
+    _checks(repo)
+
+    # The new CRD's registration admits it to governed publication, also with no updater edit.
+    _success(_crd_program(repo, '''
+second = qa.HarnessConfig(crd_id="HDE-CRD-9998", repo_root=writer.ROOT)
+assert "HDE-CRD-9998" in writer.admitted_crd_qa()
+writer.publish_crd_check_family(second, (observed(),), captured_at_utc=timestamp)
+'''))
+    rows = _index_by_key(repo)
+    assert "audit.qa.hde_crd_9998.qa_step_logs_manifest" in rows
+    assert "audit.qa.hde_crd_9998.checks.current.primary.log" in rows
+    assert "audit.qa.hde_crd_9998.pr01.record" in rows
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+    assert _sha256(repo / "tools/evidence/update_evidence_index.py") == updater_sha
+
+
+def test_no_listing_infers_a_row_from_an_unregistered_file(registration_repo: Path) -> None:
+    repo = registration_repo
+    before = _snapshot(repo)
+    for relative in (
+        "audit/qa/hde-epic043/pr-99/unregistered.txt",  # under a registered root
+        "audit/qa/hde-epic997/pr-01/unregistered.txt",  # an identity-form root with no registration
+        "audit/qa/compat/unregistered.txt",  # a root of no identity form
+    ):
+        _write_record(repo, relative)
+    _success(_run(repo, "tools/evidence/update_evidence_index.py"))
+    assert _snapshot(repo) == before
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+
+
+def test_registration_refusals_are_named_and_leave_the_tree_unchanged(registration_repo: Path) -> None:
+    repo = registration_repo
+    before = _snapshot(repo)
+    record = f"audit/qa/{NEW_EPIC_DIR}/pr-01/record.txt"
+    _write_record(repo, record)
+    good = {"artifact_key": "audit.qa.hde_epic998.pr01.record", "path": record}
+    rel = f"audit/qa/{NEW_EPIC_DIR}/{REGISTRATION_REL}"
+
+    def refused(name: str, document: object, *, write: bool = False) -> None:
+        _write_registration(repo, NEW_EPIC_DIR, document)
+        args = () if write else ("--check",)
+        _refused(repo, f"EVIDENCE_REGISTRATION_{name}:{rel}: ", *args)
+        assert _snapshot(repo) == before
+
+    refused("NOT_STRICT_JSON", "{not json")
+    refused("NOT_STRICT_JSON", '{"change_id": "HDE-EPIC998", "change_id": "HDE-EPIC998"}')
+    refused("INVALID_DOCUMENT", [good])
+    refused("INVALID_DOCUMENT", {"change_id": "HDE-EPIC998", "schema_version": "evidence_registration.v1"})
+    refused("INVALID_DOCUMENT", {**_registration("HDE-EPIC998", []), "entries": {}})
+    refused("SCHEMA_VERSION", {**_registration("HDE-EPIC998", [good]), "schema_version": "evidence_registration.v2"})
+    refused("FOREIGN_CHANGE", _registration("HDE-EPIC043", [good]))
+    refused("UNKNOWN_FIELD", {**_registration("HDE-EPIC998", [good]), "note": "x"})
+    for field in ("epic_id", "crd_id", "sha256", "size_bytes", "discovered_physical_path"):
+        refused("UNKNOWN_FIELD", _registration("HDE-EPIC998", [{**good, field: "x"}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", ["not an object"]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{"artifact_key": "audit.qa.hde_epic998.x"}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{**good, "artifact_key": ""}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{**good, "notes": True}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{**good, "tokens": "EVIDENCE_PATH_PROOFS_OK"}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{**good, "tokens": [""]}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{**good, "path": rel}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{**good, "path": f"{record}.path_proof.txt"}]))
+    for path in ("/etc/passwd", f"audit/qa/{NEW_EPIC_DIR}/../hde-epic043/README.md",
+                 f"audit/qa/{NEW_EPIC_DIR}/./pr-01/record.txt", "audit/qa/hde-epic043/qa_step_logs_manifest.json"):
+        refused("ENTRY_OUTSIDE_ROOT", _registration("HDE-EPIC998", [{**good, "path": path}]))
+    refused("ENTRY_NOT_REGULAR_FILE", _registration("HDE-EPIC998", [{**good, "path": f"audit/qa/{NEW_EPIC_DIR}/pr-01/absent.txt"}]))
+    refused("ENTRY_NOT_REGULAR_FILE", _registration("HDE-EPIC998", [{**good, "path": f"audit/qa/{NEW_EPIC_DIR}/pr-01"}]))
+    (repo / f"audit/qa/{NEW_EPIC_DIR}/pr-01/link.txt").symlink_to(repo / record)
+    refused("ENTRY_NOT_REGULAR_FILE", _registration("HDE-EPIC998", [{**good, "path": f"audit/qa/{NEW_EPIC_DIR}/pr-01/link.txt"}]))
+    (repo / f"audit/qa/{NEW_EPIC_DIR}/pr-01/link.txt").unlink()
+    for key in ("audit.qa.hde_epic043.pr01.record", "epic998", "audit.qa.hde_epic998.", "hde_epic998.pr01.record"):
+        refused("FOREIGN_KEY_PREFIX", _registration("HDE-EPIC998", [{**good, "artifact_key": key}]))
+    refused("DUPLICATE_KEY", _registration("HDE-EPIC998", [good, {**good}]), write=True)
+    registration = _write_registration(repo, NEW_EPIC_DIR, _registration("HDE-EPIC998", [good]))
+    registration.unlink()
+    registration.mkdir()
+    _refused(repo, f"EVIDENCE_REGISTRATION_NOT_REGULAR_FILE:{rel}: ", "--check")
+    registration.rmdir()
+    registration.symlink_to(repo / "audit/qa/hde-epic043" / REGISTRATION_REL)
+    _refused(repo, f"EVIDENCE_REGISTRATION_NOT_REGULAR_FILE:{rel}: ", "--check")
+    registration.unlink()
+    assert _snapshot(repo) == before
+
+
+def test_an_entry_naming_a_derived_row_is_refused(registration_repo: Path) -> None:
+    repo = registration_repo
+    before = _snapshot(repo)
+    for change_dir, change_id, entry in (
+        ("hde-crd-0002", "HDE-CRD-0002", {
+            "artifact_key": "audit.qa.hde_crd_0002.qa_step_logs_manifest",
+            "path": "audit/qa/hde-crd-0002/qa_step_logs_manifest.json",
+        }),
+        ("hde-epic043", "HDE-EPIC043", {
+            "artifact_key": "audit.qa.hde_epic043.close.copy",
+            "path": "audit/qa/hde-epic043/acceptance_map_viability.log",
+        }),
+    ):
+        path = repo / "audit/qa" / change_dir / REGISTRATION_REL
+        original = path.read_bytes()
+        document = json.loads(original)
+        document["entries"].append(entry)
+        path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        assert change_id == document["change_id"]
+        _refused(repo, f"EVIDENCE_REGISTRATION_DERIVED_ROW:audit/qa/{change_dir}/{REGISTRATION_REL}: ", "--check")
+        path.write_bytes(original)
+    assert _snapshot(repo) == before
+
+
+def test_an_aliased_qa_root_or_00_meta_is_refused_and_a_plain_file_is_not_a_change(registration_repo: Path) -> None:
+    repo = registration_repo
+    before = _snapshot(repo)
+    (repo / "audit/qa" / NEW_EPIC_DIR).write_text("not a change\n", encoding="utf-8")
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+    (repo / "audit/qa" / NEW_EPIC_DIR).unlink()
+    (repo / "audit/qa" / NEW_EPIC_DIR).symlink_to(repo / "audit/qa/hde-epic043", target_is_directory=True)
+    _refused(repo, f"EVIDENCE_REGISTRATION_NOT_REGULAR_FILE:audit/qa/{NEW_EPIC_DIR}/{REGISTRATION_REL}: the QA root is aliased", "--check")
+    (repo / "audit/qa" / NEW_EPIC_DIR).unlink()
+    (repo / "audit/qa" / NEW_EPIC_DIR).mkdir()
+    (repo / "audit/qa" / NEW_EPIC_DIR / "00_meta").symlink_to(repo / "audit/qa/hde-epic043/00_meta", target_is_directory=True)
+    _refused(repo, f"EVIDENCE_REGISTRATION_NOT_REGULAR_FILE:audit/qa/{NEW_EPIC_DIR}/{REGISTRATION_REL}: 00_meta", "--check")
+    (repo / "audit/qa" / NEW_EPIC_DIR / "00_meta").unlink()
+    assert _snapshot(repo) == before
+
+
+def test_an_unregistered_crd_is_not_admitted_to_publication(registration_repo: Path) -> None:
+    from tools.evidence import update_evidence_index as writer
+
+    with pytest.raises(ValueError, match="^CRD_QA_NOT_ADMITTED:HDE-CRD-9998: no evidence registration$"):
+        writer.crd_qa_admission("HDE-CRD-9998")
+    with pytest.raises(ValueError, match="^CRD_QA_NOT_ADMITTED:HDE-CRD-12: malformed CRD ID$"):
+        writer.crd_qa_admission("HDE-CRD-12")
+    repo = registration_repo
+    (repo / "audit/qa" / NEW_CRD_DIR).mkdir()
+    result = _crd_program(repo, '''
+second = qa.HarnessConfig(crd_id="HDE-CRD-9998", repo_root=writer.ROOT)
+writer.publish_crd_check_family(second, (observed(),), captured_at_utc=timestamp)
+''')
+    assert result.returncode != 0
+    assert "governed CRD publication admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004; refused HDE-CRD-9998" in result.stderr
+
+
+def _registered_changes_in_checkout() -> list[str]:
+    from tools.evidence import update_evidence_index as writer
+
+    return sorted(writer.registered_changes())
+
+
+@pytest.mark.parametrize("change_id", _registered_changes_in_checkout())
+def test_each_registration_reproduces_its_rows(change_id: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Non-vacuity (instruction S-1): byte identity alone does not show a registration
+    produces its rows, because the existing Index is read first. With the change's rows
+    removed from the payload, its registration regenerates the committed Index byte for
+    byte; with the registration hidden as well, its rows are absent and nothing else moves."""
+    from tools.evidence import update_evidence_index as writer
+
+    committed = writer.HUMAN_INDEX.read_bytes()
+    registrations = writer.registered_changes()
+    registration = registrations[change_id]
+    if change_id.startswith("HDE-CRD-"):
+        prefix = registration.key_prefixes[0] + "."
+        owned = {
+            (row["artifact_key"], row["discovered_physical_path"])
+            for row in json.loads(committed)
+            if row["artifact_key"].startswith(prefix)
+        }
+    else:
+        owned = {(row["artifact_key"], row["discovered_physical_path"]) for row in registration.entries}
+    assert owned
+    payload = [row for row in json.loads(committed) if (row["artifact_key"], row["discovered_physical_path"]) not in owned]
+    seed = tmp_path / "INDEX.json"
+    seed.write_text(json.dumps(payload), encoding="utf-8")
+    monkeypatch.setattr(writer, "HUMAN_INDEX", seed)
+    assert writer._render_human_index(writer._load_human_index()) == committed
+
+    hidden = {key: value for key, value in registrations.items() if key != change_id}
+    monkeypatch.setattr(writer, "registered_changes", lambda: dict(hidden))
+    rows = writer._load_human_index()
+    assert writer._render_human_index(rows) == writer._render_human_index(
+        [row for row in json.loads(committed) if (row["artifact_key"], row["discovered_physical_path"]) not in owned]
+    )
+
+
+# The 18 moved rows whose produced_at_utc a loader computed from another tracked file
+# (Audit EC-15: moved as a literal, with a test that it still equals its source).
+COMPUTED_PRODUCED_AT = (
+    ("HDE-EPIC033", "epic033.acceptance_map_viability", "json", "artifacts/vendor/hdapi_v2/source_inventory.json"),
+    ("HDE-EPIC033", "epic033.qa_meta_doc_deltas", "json", "artifacts/vendor/hdapi_v2/source_inventory.json"),
+    ("HDE-EPIC033", "epic033.token_matrix", "json", "artifacts/vendor/hdapi_v2/source_inventory.json"),
+    ("HDE-EPIC034", "epic034.pr01.source_selection_check", "json", "artifacts/vendor/hdapi_v2/source_selection.snapshot.json"),
+    ("HDE-EPIC034", "epic034.pr02.request_shaping_check", "json", "artifacts/vendor/hdapi_v2/request_shaping.snapshot.json"),
+    ("HDE-EPIC034", "epic034.pr03.response_mapping_check", "json", "artifacts/vendor/hdapi_v2/response_mapping.snapshot.json"),
+    ("HDE-EPIC034", "epic034.pr04.boundary_check", "line:generated_at_utc=", "artifacts/vendor/hdapi_v2/adapter_boundary_proof.log"),
+    ("HDE-EPIC034", "epic034.pr04.w005_final_validation_log", "line:produced_at_utc=", "audit/qa/hde-epic034/pr-04/w-005_final_validation.log"),
+    ("HDE-EPIC034", "epic034.pr04.w005_final_validation_report", "line:produced_at_utc=", "audit/qa/hde-epic034/pr-04/w-005_final_validation_report.md"),
+    ("HDE-EPIC034", "epic034.pr05.closed_rails_check", "line:generated_at_utc=", "artifacts/vendor/hdapi_v2/closed_rails_refusal.txt"),
+    ("HDE-EPIC034", "epic034.pr06.ops_smoke_evidence_binding", "binding", "audit/qa/hde-epic034/pr-06/ops_smoke_evidence_binding.log"),
+    ("HDE-EPIC036", "epic036.pr01.route_policy_decision", "json", "artifacts/vendor/hdapi_v2/bg_resolve_route_policy.snapshot.json"),
+    ("HDE-EPIC037", "epic037.ops01.ops_evidence_pointer", "ops01", ""),
+    ("HDE-EPIC037", "epic037.pr01.qa_meta_doc_deltas", "json", "artifacts/vendor/hdapi_v2/hde_epic037_field_sufficiency_proof.json"),
+    ("HDE-EPIC037", "epic037.pr05.acceptance_map_viability", "json", "docs/acceptance_map_epic037.json"),
+    ("HDE-EPIC037", "epic037.pr05.parent_evidence_binding", "json", "docs/acceptance_map_epic037.json"),
+    ("HDE-EPIC037", "epic037.pr05.qa_meta_doc_deltas", "json", "docs/acceptance_map_epic037.json"),
+    ("HDE-EPIC037", "epic037.pr05.token_matrix", "json", "docs/acceptance_map_epic037.json"),
+)
+
+
+@pytest.mark.parametrize(("change_id", "key", "kind", "source"), COMPUTED_PRODUCED_AT)
+def test_moved_computed_produced_at_still_equals_its_source(change_id: str, key: str, kind: str, source: str) -> None:
+    from tools.evidence import update_evidence_index as writer
+
+    literal = {row["artifact_key"]: row for row in writer.registered_entries(change_id)}[key]["produced_at_utc"]
+    if kind == "json":
+        expected = json.loads((ROOT / source).read_text(encoding="utf-8"))["generated_at_utc"]
+    elif kind.startswith("line:"):
+        marker = kind.removeprefix("line:")
+        expected = next(
+            line.split("=", 1)[1]
+            for line in (ROOT / source).read_text(encoding="utf-8").splitlines()
+            if line.startswith(marker)
+        )
+    elif kind == "binding":
+        assert any(
+            line.startswith("ops02_result_hde_ferm008_2_evidence_ready=true")
+            for line in (ROOT / source).read_text(encoding="utf-8").splitlines()
+        )
+        expected = "2026-06-24T06:28:13Z"
+    else:
+        expected = {row["produced_at_utc"] for row in writer._load_epic037_ops01_entries()}
+        assert len(expected) == 1
+        expected = expected.pop()
+    assert literal == expected
+
+
+# --- declared Coagulation evidence families (HDE-EPIC044 WU-PR-01; Audit EC-16; R-09, R-13) ---
+
+DECLARED_FAMILY_TABLE = {
+    "dependency_lock": (("build.requirements_lock", "requirements.lock"),),
+    "sbom": (
+        ("build.sbom.cyclonedx_json", "sbom/cyclonedx.json"),
+        ("build.sbom.cyclonedx_json_sha256", "sbom/cyclonedx.json.sha256"),
+    ),
+    "start_command_capture": (("runtime.start_command_capture_txt", "artifacts/proofs/start_command_capture.txt"),),
+    "env_pins": (("runtime.env_pins_txt", "artifacts/proofs/env_pins.txt"),),
+    "internal_version": tuple(
+        (key, f"artifacts/ops/internal_version/{name}")
+        for key, name in (
+            ("INTVER_BODY_GET_V1", "body_get.json"),
+            ("INTVER_BODY_GET_SHA256_V1", "body_get.sha256"),
+            ("INTVER_HEADERS_GET_V1", "headers_get.txt"),
+            ("INTVER_HEADERS_HEAD_V1", "headers_head.txt"),
+            ("INTVER_HEADERS_COND_IF_NONE_MATCH_V1", "headers_cond_if_none_match.txt"),
+            ("INTVER_HEADERS_COND_IF_MODIFIED_SINCE_V1", "headers_cond_if_modified_since.txt"),
+            ("INTVER_TWO_RUN_IDENTITY_V1", "two_run_identity.log"),
+            ("INTVER_REQUEST_CHAIN_MANIFEST_V1", "request_chain_manifest.json"),
+        )
+    ),
+    "probes": tuple(
+        (f"ops.probes.{name.replace('.', '_')}", f"artifacts/ops/probes/{name}")
+        for name in (
+            "healthz_200.json", "healthz_200.headers.txt", "readyz_200.json", "readyz_200.headers.txt",
+            "readyz_not_ready_503.json", "readyz_not_ready_503.headers.txt",
+        )
+    ),
+    "shutdown": (("ops.probes.shutdown_sigterm_log", "artifacts/ops/probes/shutdown_sigterm.log"),),
+    "writer_proofs": (
+        ("proofs.production_writers_errors_headers_txt", "artifacts/proofs/production_writers_errors_headers.txt"),
+        ("proofs.production_log_redaction_txt", "artifacts/proofs/production_log_redaction.txt"),
+    ),
+    "release_dryrun": (("ops.gates.release_dryrun_log", "audit/gates/ops/release_dryrun.log"),),
+    "alerts": tuple(
+        (f"ops.alerts.{name.replace('.', '_')}", f"artifacts/ops/alerts/{name}")
+        for name in (
+            "reader_availability_burn_rate.json", "http_5xx_spike.json", "vendor_429_spike.json",
+            "a7_header_health.json", "evidence_index_failure.json", "circuit_breaker_activation.json",
+            "cache_budget.json", "dashboard_hde_production.json",
+        )
+    ),
+    "runbooks": (
+        ("runbooks.build_verify_release_rollback_md", "docs/runbooks/build_verify_release_rollback.md"),
+        ("runbooks.incidents_md", "docs/runbooks/incidents.md"),
+    ),
+}
+
+
+def test_the_declared_families_are_exactly_the_plan_table():
+    from tools.evidence import update_evidence_index as writer
+
+    assert {family: tuple(members) for family, members in writer.DECLARED_EVIDENCE_FAMILIES.items()} == DECLARED_FAMILY_TABLE
+    keys = [key for members in DECLARED_FAMILY_TABLE.values() for key, _path in members]
+    assert len(keys) == len(set(keys))
+
+
+def test_the_checkout_indexes_exactly_its_present_families():
+    from tools.evidence import update_evidence_index as writer
+
+    rows = {(row["artifact_key"], row["discovered_physical_path"]): row for row in writer._load_human_index()}
+    for family, members in DECLARED_FAMILY_TABLE.items():
+        present = [(key, path) for key, path in members if (ROOT / path).is_file()]
+        assert present in ([], list(members)), family
+        for key, path in members:
+            if present:
+                assert rows[(key, path)] == {"artifact_key": key, "discovered_physical_path": path}, family
+            else:
+                assert (key, path) not in rows, family
+    for family in ("env_pins", "internal_version", "runbooks"):
+        assert all((ROOT / path).is_file() for _key, path in DECLARED_FAMILY_TABLE[family]), family
+
+
+def test_declared_families_are_complete_or_absent_and_refuse_partial_collision_and_alias(tmp_path: Path) -> None:
+    repo = _copy_repo(tmp_path)
+    before = _snapshot(repo)
+    probes = [path for _key, path in DECLARED_FAMILY_TABLE["probes"]]
+
+    # Absent: no rows. Complete: one row each, written by the updater with path proofs.
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+    for path in probes:
+        _write_record(repo, path, "{}\n")
+    _success(_run(repo, "tools/evidence/update_evidence_index.py"))
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+    rows = _index_rows(repo)
+    for key, path in DECLARED_FAMILY_TABLE["probes"]:
+        assert rows[path] == {"artifact_key": key, "discovered_physical_path": path}
+        assert (repo / f"{path}.path_proof.txt").is_file()
+    complete = _snapshot(repo)
+
+    # Partial: refused, and a failed write leaves every file as it was.
+    (repo / probes[0]).unlink()
+    _refused(repo, "DECLARED_FAMILY_INCOMPLETE:probes")
+    assert _snapshot(repo) == complete
+    # Absent while indexed: refused.
+    for path in probes[1:]:
+        (repo / path).unlink()
+    _refused(repo, "DECLARED_FAMILY_INDEXED_BUT_ABSENT:probes", "--check")
+    for path in probes:
+        _write_record(repo, path, "{}\n")
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+
+    # A present family member that is a symlink, or a directory on its way: refused.
+    runbook = repo / "docs/runbooks/incidents.md"
+    original = runbook.read_bytes()
+    runbook.unlink()
+    runbook.symlink_to(repo / "docs/runbooks/build_verify_release_rollback.md")
+    _refused(repo, "DECLARED_FAMILY_ALIASED:runbooks", "--check")
+    runbook.unlink()
+    runbook.write_bytes(original)
+    (repo / "artifacts/ops/probes").rename(repo / "artifacts/ops/probes-real")
+    (repo / "artifacts/ops/probes").symlink_to(repo / "artifacts/ops/probes-real", target_is_directory=True)
+    _refused(repo, "DECLARED_FAMILY_ALIASED:probes", "--check")
+    (repo / "artifacts/ops/probes").unlink()
+    (repo / "artifacts/ops/probes-real").rename(repo / "artifacts/ops/probes")
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+
+    # A retained row that differs from its declaration: refused.
+    index = repo / "docs/evidence/INDEX.json"
+    original_index = index.read_bytes()
+    entries = json.loads(original_index)
+    entries.append({"artifact_key": "runtime.env_pins_txt", "discovered_physical_path": "artifacts/proofs/env_pins.copy.txt"})
+    index.write_bytes((json.dumps(entries, separators=(",", ":"), sort_keys=True) + "\n").encode())
+    _refused(repo, "DECLARED_FAMILY_COLLISION:env_pins", "--check")
+    index.write_bytes(original_index)
+    assert before != complete
+
+
+def test_the_epic_registers_every_file_under_its_own_qa_root():
+    from tools.evidence import update_evidence_index as writer
+
+    root = ROOT / "audit/qa/hde-epic044"
+    registration = writer.registered_changes()["HDE-EPIC044"]
+    assert all("tokens" not in row for row in registration.entries)
+    files = sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in root.rglob("*")
+        if path.is_file()
+        and not path.name.endswith(".path_proof.txt")
+        and path.relative_to(ROOT).as_posix() != registration.rel_path
+    )
+    assert files == sorted(str(row["discovered_physical_path"]) for row in registration.entries)
+    assert files

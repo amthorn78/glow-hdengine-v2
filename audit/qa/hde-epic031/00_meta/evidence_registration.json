@@ -1,0 +1,112 @@
+{
+  "change_id": "HDE-EPIC031",
+  "entries": [
+    {
+      "artifact_key": "epic031.pr01.closed_default_open_exception_rails",
+      "notes": "EPIC031 PR-01 closed default and open exception rails proof",
+      "path": "audit/qa/hde-epic031/pr-01/closed_default_open_exception_rails.json",
+      "produced_at_utc": "2026-05-10T15:38:37Z",
+      "record_type": "epic031_pr01_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic031.pr01.open_rails_policy_proof",
+      "notes": "EPIC031 PR-01 open rails policy proof",
+      "path": "audit/qa/hde-epic031/pr-01/open_rails_policy_proof.json",
+      "produced_at_utc": "2026-05-10T15:38:37Z",
+      "record_type": "epic031_pr01_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic031.pr01.retry_backoff_429_proof",
+      "notes": "EPIC031 PR-01 retry, backoff, and 429 typed proof",
+      "path": "audit/qa/hde-epic031/pr-01/retry_backoff_429_proof.json",
+      "produced_at_utc": "2026-05-10T15:38:37Z",
+      "record_type": "epic031_pr01_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic031.pr02.bounded_label_observability",
+      "notes": "EPIC031 PR-02 bounded label observability proof",
+      "path": "audit/qa/hde-epic031/pr-02/bounded_label_observability.json",
+      "produced_at_utc": "2026-05-10T16:20:00Z",
+      "record_type": "epic031_pr02_evidence",
+      "schema_version": "1.0",
+      "tokens": [
+        "ENV_RAILS_POLICY_OK",
+        "VENDOR_NO_PAYLOAD_LOGGING_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic031.pr02.keys_only_log_redaction",
+      "notes": "EPIC031 PR-02 keys-only payload and secret redaction proof",
+      "path": "audit/qa/hde-epic031/pr-02/keys_only_log_redaction.json",
+      "produced_at_utc": "2026-05-10T16:20:00Z",
+      "record_type": "epic031_pr02_evidence",
+      "schema_version": "1.0",
+      "tokens": [
+        "VENDOR_NO_PAYLOAD_LOGGING_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic031.pr02.secret_redaction_scan",
+      "notes": "EPIC031 PR-02 deterministic redaction scan log",
+      "path": "audit/qa/hde-epic031/pr-02/secret_redaction_scan.log",
+      "produced_at_utc": "2026-05-10T16:20:00Z",
+      "record_type": "epic031_pr02_evidence",
+      "schema_version": "1.0",
+      "tokens": [
+        "TESTS_PASS_OK",
+        "VENDOR_NO_PAYLOAD_LOGGING_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic031.pr02.vendor_keys_only_sample",
+      "notes": "EPIC031 PR-02 SAFE rails keys-only vendor log sample",
+      "path": "audit/qa/hde-epic031/pr-02/vendor_keys_only.sample.jsonl",
+      "produced_at_utc": "2026-05-10T16:20:00Z",
+      "record_type": "epic031_pr02_evidence",
+      "schema_version": "1.0",
+      "tokens": [
+        "ENV_RAILS_POLICY_OK",
+        "VENDOR_NO_PAYLOAD_LOGGING_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic031.pr02.vendor_rails_scope",
+      "notes": "EPIC031 PR-02 local deterministic vendor rails scope for log posture",
+      "path": "audit/qa/hde-epic031/pr-02/vendor_rails_scope.txt",
+      "produced_at_utc": "2026-05-10T16:20:00Z",
+      "record_type": "epic031_pr02_evidence",
+      "schema_version": "1.0",
+      "tokens": [
+        "ENV_RAILS_POLICY_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic031.pr03.evidence_family_map",
+      "notes": "EPIC031 PR-03 SAFE rails evidence family map for governed index coherence",
+      "path": "audit/qa/hde-epic031/pr-03/evidence_family_map.json",
+      "produced_at_utc": "2026-05-10T17:05:00Z",
+      "record_type": "epic031_pr03_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic031.pr03.evidence_refresh_log",
+      "notes": "EPIC031 PR-03 evidence refresh log with generator outcomes and validation command roster",
+      "path": "audit/qa/hde-epic031/pr-03/evidence_refresh.log",
+      "produced_at_utc": "2026-05-10T17:05:00Z",
+      "record_type": "epic031_pr03_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic031.pr03.safe_rails_evidence_coherence",
+      "notes": "EPIC031 PR-03 SAFE rails Human Index, Machine Mirror, hash, and path-proof coherence evidence",
+      "path": "audit/qa/hde-epic031/pr-03/safe_rails_evidence_coherence.json",
+      "produced_at_utc": "2026-05-10T17:05:00Z",
+      "record_type": "epic031_pr03_evidence",
+      "schema_version": "1.0"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

@@ -1,0 +1,58 @@
+{
+  "change_id": "HDE-EPIC040",
+  "entries": [
+    {
+      "artifact_key": "audit.qa.hde_epic040.checks.ac040_02_03_catalog_config.primary.log",
+      "path": "audit/qa/hde-epic040/checks/ac040-02-03-catalog-config/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic040.checks.ac040_04_05_admission_identity.primary.log",
+      "path": "audit/qa/hde-epic040/checks/ac040-04-05-admission-identity/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic040.checks.ac040_04_09_compat_cli_offline.primary.log",
+      "path": "audit/qa/hde-epic040/checks/ac040-04-09-compat-cli-offline/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic040.checks.ac040_06_golden_comparison.primary.log",
+      "path": "audit/qa/hde-epic040/checks/ac040-06-golden-comparison/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic040.checks.ac040_07_gate_ingress_offline.primary.log",
+      "path": "audit/qa/hde-epic040/checks/ac040-07-gate-ingress-offline/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic040.checks.ac040_08_evidence_validators.primary.log",
+      "path": "audit/qa/hde-epic040/checks/ac040-08-evidence-validators/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic040.checks.ac040_09_reader_http_in_process.primary.log",
+      "path": "audit/qa/hde-epic040/checks/ac040-09-reader-http-in-process/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic040.checks.d0_discovery.primary.log",
+      "path": "audit/qa/hde-epic040/checks/d0-discovery/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic040.checks.open_rails_showcompat_vendor.primary.log",
+      "path": "audit/qa/hde-epic040/checks/open-rails-showcompat-vendor/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic040.checks.qa_closeout_deliverables.primary.log",
+      "path": "audit/qa/hde-epic040/checks/qa-closeout-deliverables/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic040.checks.sec_reader_http_live.primary.log",
+      "path": "audit/qa/hde-epic040/checks/sec-reader-http-live/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic040.checks.step_0b_doc_delta_capture.primary.log",
+      "path": "audit/qa/hde-epic040/checks/step-0b-doc-delta-capture/primary.log"
+    },
+    {
+      "artifact_key": "epic040.qa_step_logs_manifest",
+      "path": "audit/qa/hde-epic040/qa_step_logs_manifest.json"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

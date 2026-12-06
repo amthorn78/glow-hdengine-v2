@@ -1,0 +1,100 @@
+{
+  "change_id": "HDE-EPIC021",
+  "entries": [
+    {
+      "artifact_key": "audit.qa.hde_epic021.checks.acceptance_map_viability.primary.log",
+      "path": "audit/qa/hde-epic021/checks/acceptance-map-viability/primary.log",
+      "tokens": [
+        "QA_ACCEPTANCE_MAP_VIABILITY_OK"
+      ]
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic021.checks.bootstrap_tooling_classification.primary.log",
+      "path": "audit/qa/hde-epic021/checks/bootstrap-tooling-classification/primary.log",
+      "tokens": [
+        "QA_BOOTSTRAP_TOOLING_FAIL"
+      ]
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic021.checks.d00_bootstrap.primary.log",
+      "path": "audit/qa/hde-epic021/checks/d00-bootstrap/primary.log",
+      "tokens": [
+        "QA_BOOTSTRAP_OK"
+      ]
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic021.checks.po_epic021_live_qa.primary.log",
+      "path": "audit/qa/hde-epic021/checks/po-epic021-live-qa/primary.log",
+      "tokens": [
+        "CLI_NO_ALT_JSON_OK",
+        "DOC_DELTA_PRESENT_OK",
+        "ENV_RAILS_POLICY_OK",
+        "ERROR_JSON_CANON_OK",
+        "QA_HARNESS_DISCIPLINE_OK",
+        "TESTS_PASS_OK"
+      ]
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic021.checks.po_postcommit.primary.log",
+      "path": "audit/qa/hde-epic021/checks/po-postcommit/primary.log",
+      "tokens": [
+        "CI_CHECK_MIRROR_SCHEMA_OK",
+        "CLI_READER_PARITY_OK",
+        "EVIDENCE_INDEX_HASH_OK",
+        "EVIDENCE_INDEX_MIRROR_OK",
+        "EVIDENCE_INDEX_UPDATED_OK",
+        "EVIDENCE_PATHS_VALIDATED_OK",
+        "JSON_CANONICAL_CHECK_OK",
+        "MACHINE_MIRROR_UPDATED_OK",
+        "QA_POSTCOMMIT_CHECKLIST_OK",
+        "SANITY_PIPELINE_OK"
+      ]
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic021.checks.po_precommit.primary.log",
+      "path": "audit/qa/hde-epic021/checks/po-precommit/primary.log",
+      "tokens": [
+        "DETERMINISM_ENV_PINS_OK",
+        "ENV_RAILS_POLICY_OK",
+        "QA_PRECOMMIT_CHECKLIST_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic021.acceptance_map_viability",
+      "path": "audit/qa/hde-epic021/acceptance_map_viability.log",
+      "tokens": [
+        "QA_ACCEPTANCE_MAP_VIABILITY_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic021.bootstrap_tooling_failure",
+      "path": "audit/qa/hde-epic021/00_meta/bootstrap_tooling_failure.log",
+      "tokens": [
+        "QA_BOOTSTRAP_TOOLING_FAIL"
+      ]
+    },
+    {
+      "artifact_key": "epic021.doc_delta_capture",
+      "path": "audit/qa/hde-epic021/00_meta/doc_deltas.md"
+    },
+    {
+      "artifact_key": "epic021.qa_readme",
+      "path": "audit/qa/hde-epic021/README.md",
+      "tokens": [
+        "QA_HARNESS_DISCIPLINE_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic021.qa_step_logs_manifest",
+      "path": "audit/qa/hde-epic021/qa_step_logs_manifest.json",
+      "tokens": [
+        "QA_HARNESS_DISCIPLINE_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic021.token_matrix",
+      "path": "audit/qa/hde-epic021/token_evidence_matrix.md"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

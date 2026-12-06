@@ -1,0 +1,22 @@
+{
+  "change_id": "HDE-EPIC024",
+  "entries": [
+    {
+      "artifact_key": "epic024.acceptance_map_viability",
+      "path": "audit/qa/hde-epic024/acceptance_map_viability.log"
+    },
+    {
+      "artifact_key": "epic024.qa_meta_doc_deltas",
+      "path": "audit/qa/hde-epic024/00_meta/doc_deltas.md"
+    },
+    {
+      "artifact_key": "epic024.qa_step_logs_manifest",
+      "path": "audit/qa/hde-epic024/qa_step_logs_manifest.json"
+    },
+    {
+      "artifact_key": "epic024.token_matrix",
+      "path": "audit/qa/hde-epic024/token_evidence_matrix.md"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

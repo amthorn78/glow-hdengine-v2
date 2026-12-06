@@ -384,7 +384,11 @@ def test_epic039_qa_closeout_evidence_remains_registered():
             "epic_id": "HDE-EPIC039",
         },
     ]
-    assert update_evidence_index.EPIC039_QA_PRIMARY_ARTIFACTS == expected
+    # The two rows are entries of the HDE-EPIC039 evidence registration (HDE-EPIC044 WU-PR-01).
+    registered = update_evidence_index.registered_entries("HDE-EPIC039")
+    assert [entry for entry in registered if entry in expected] == sorted(
+        expected, key=lambda entry: entry["artifact_key"]
+    )
 
     human_entries = json.loads(
         Path("docs/evidence/INDEX.json").read_text(encoding="utf-8")

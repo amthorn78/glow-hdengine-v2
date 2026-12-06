@@ -1,0 +1,53 @@
+{
+  "change_id": "HDE-EPIC036",
+  "entries": [
+    {
+      "artifact_key": "epic036.pr01.route_policy_decision",
+      "notes": "EPIC036 PR-01 LF-terminated route-policy decision log recording unsupported-runtime nonclaim, explicit legacy fallback boundary, and OPS-01 not required by PR-01",
+      "path": "audit/qa/hde-epic036/route_policy_decision.log",
+      "produced_at_utc": "2026-07-05T15:13:12Z",
+      "record_type": "epic036_pr01_bg_resolve_route_policy",
+      "role": "log",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic036.pr02.acceptance_map_viability",
+      "notes": "EPIC036 PR-02 viability log recording acceptance-map coherence with unsupported-runtime nonclaim route-policy evidence and no OPS execution",
+      "path": "audit/qa/hde-epic036/acceptance_map_viability.log",
+      "record_type": "epic036_pr02_evidence_loop_binding",
+      "role": "log",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic036.pr02.qa_meta_doc_deltas",
+      "notes": "EPIC036 PR-02 QA-meta doc-delta candidate mirror for HDE-FERM008.6 evidence-loop supportability; no PF-Canon edit, OPS completion, or full v2 runtime conformance claim",
+      "path": "audit/qa/hde-epic036/00_meta/doc_deltas.md",
+      "record_type": "epic036_pr02_doc_delta_candidate",
+      "role": "audit",
+      "schema_version": "1.0",
+      "tokens": [
+        "DOC_DELTA_PRESENT_OK",
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic036.pr02.token_matrix",
+      "notes": "EPIC036 PR-02 token/evidence matrix mapping approved tokens to concrete PR-01 and PR-02 evidence paths without vendor-v2-specific tokens or QA PASS claim",
+      "path": "audit/qa/hde-epic036/token_evidence_matrix.md",
+      "record_type": "epic036_pr02_evidence_loop_binding",
+      "role": "snapshot",
+      "schema_version": "1.0",
+      "tokens": [
+        "DOC_DELTA_PRESENT_OK",
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}
