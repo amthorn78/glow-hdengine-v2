@@ -911,6 +911,15 @@ def test_epic027_fresh_gate_receipts_are_sealed_before_unplanned_viability(
     monkeypatch: pytest.MonkeyPatch,
 ):
     module = importlib.import_module("tools.qa.generate_epic027_close_pack")
+    # HDE-EPIC027's rows: its evidence registration plus its static rows outside the
+    # QA root (HDE-EPIC044 WU-PR-01), read before any path is moved to the fixture.
+    registered = {
+        entry["discovered_physical_path"]
+        for entry in (
+            *module.update_evidence_index.EPIC027_PRIMARY_ARTIFACTS,
+            *module.update_evidence_index.registered_entries("HDE-EPIC027"),
+        )
+    }
     _configure_epic027_publication_paths(module, tmp_path, monkeypatch)
     events = []
 
@@ -927,10 +936,6 @@ def test_epic027_fresh_gate_receipts_are_sealed_before_unplanned_viability(
     gate_primary_logs = module._run_governed_gates()
     assert gate_primary_logs == _epic027_gate_primaries(tmp_path)
     assert all(path.is_file() for path in gate_primary_logs)
-    registered = {
-        entry["discovered_physical_path"]
-        for entry in module.update_evidence_index.EPIC027_PRIMARY_ARTIFACTS
-    }
     assert {
         path.relative_to(tmp_path).as_posix()
         for path in gate_primary_logs

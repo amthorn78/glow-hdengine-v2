@@ -1,0 +1,58 @@
+{
+  "change_id": "HDE-EPIC041",
+  "entries": [
+    {
+      "artifact_key": "audit.qa.hde_epic041.00_meta.doc_deltas.md",
+      "path": "audit/qa/hde-epic041/00_meta/doc_deltas.md"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic041.checks.ac01_orchestration_entry.primary.log",
+      "path": "audit/qa/hde-epic041/checks/ac01-orchestration-entry/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic041.checks.ac02_pure_module.primary.log",
+      "path": "audit/qa/hde-epic041/checks/ac02-pure-module/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic041.checks.ac03_caller_migration.primary.log",
+      "path": "audit/qa/hde-epic041/checks/ac03-caller-migration/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic041.checks.ac05_tracked_files_unchanged.primary.log",
+      "path": "audit/qa/hde-epic041/checks/ac05-tracked-files-unchanged/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic041.checks.d0_discovery.d0_caller_set.txt",
+      "path": "audit/qa/hde-epic041/checks/d0-discovery/d0-caller-set.txt"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic041.checks.d0_discovery.d0_entrypoint_preflight.txt",
+      "path": "audit/qa/hde-epic041/checks/d0-discovery/d0-entrypoint-preflight.txt"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic041.checks.d0_discovery.d0_env_rails.txt",
+      "path": "audit/qa/hde-epic041/checks/d0-discovery/d0-env-rails.txt"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic041.checks.d0_discovery.d0_gitignore_audit_qa.txt",
+      "path": "audit/qa/hde-epic041/checks/d0-discovery/d0-gitignore-audit-qa.txt"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic041.checks.d0_discovery.primary.log",
+      "path": "audit/qa/hde-epic041/checks/d0-discovery/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic041.checks.qa_closeout_deliverables.primary.log",
+      "path": "audit/qa/hde-epic041/checks/qa-closeout-deliverables/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic041.checks.step_0b_doc_delta_capture.primary.log",
+      "path": "audit/qa/hde-epic041/checks/step-0b-doc-delta-capture/primary.log"
+    },
+    {
+      "artifact_key": "epic041.qa_step_logs_manifest",
+      "path": "audit/qa/hde-epic041/qa_step_logs_manifest.json"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

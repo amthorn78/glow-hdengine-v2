@@ -1,0 +1,34 @@
+{
+  "change_id": "HDE-EPIC029",
+  "entries": [
+    {
+      "artifact_key": "audit.qa.hde_epic029.checks.acceptance_map_viability.primary.log",
+      "path": "audit/qa/hde-epic029/checks/acceptance-map-viability/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic029.checks.po_epic_close_live_qa.primary.log",
+      "path": "audit/qa/hde-epic029/checks/po-epic-close-live-qa/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic029.checks.po_postcommit.primary.log",
+      "path": "audit/qa/hde-epic029/checks/po-postcommit/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic029.checks.po_precommit.primary.log",
+      "path": "audit/qa/hde-epic029/checks/po-precommit/primary.log"
+    },
+    {
+      "artifact_key": "epic029.acceptance_map_viability",
+      "path": "audit/qa/hde-epic029/acceptance_map_viability.log"
+    },
+    {
+      "artifact_key": "epic029.qa_step_logs_manifest",
+      "path": "audit/qa/hde-epic029/qa_step_logs_manifest.json"
+    },
+    {
+      "artifact_key": "epic029.token_matrix",
+      "path": "audit/qa/hde-epic029/token_evidence_matrix.md"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

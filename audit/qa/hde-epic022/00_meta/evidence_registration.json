@@ -1,0 +1,10 @@
+{
+  "change_id": "HDE-EPIC022",
+  "entries": [
+    {
+      "artifact_key": "epic022.token_matrix",
+      "path": "audit/qa/hde-epic022/token_evidence_matrix.md"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

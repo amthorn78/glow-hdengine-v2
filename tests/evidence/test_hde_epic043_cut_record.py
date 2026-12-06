@@ -536,18 +536,20 @@ def test_the_writer_reuses_the_score_distribution_tool():
 # --- registration ------------------------------------------------------------------------------
 
 def test_the_record_is_registered_in_the_index_without_a_release_label():
-    assert updater.EPIC043_PR10_PRIMARY_ARTIFACTS == [{
+    # The row is an entry of the HDE-EPIC043 evidence registration (HDE-EPIC044 WU-PR-01),
+    # and the updater holds no per-change list for it.
+    row = {
         "artifact_key": "epic043.pr10.v2_cut_record",
         "discovered_physical_path": g.OUT_REL,
         "epic_id": "HDE-EPIC043",
         "record_type": "epic043_pr10_evidence",
         "schema_version": "1.0",
         "notes": "HDE-EPIC043 WU-PR-10 Magic-10 v2 cut record (HDE-DIST008.2)",
-    }]
+    }
+    assert [entry for entry in updater.registered_entries("HDE-EPIC043") if entry["artifact_key"] == row["artifact_key"]] == [row]
     assert g.OUT_REL not in updater.CURRENT_RELEASE_CAPTURE_PATHS
     source = (ROOT / "tools/evidence/update_evidence_index.py").read_text(encoding="utf-8")
-    loader = source[source.index("def _load_human_index"):source.index("def _render_human_index")]
-    assert "*EPIC043_PR10_PRIMARY_ARTIFACTS," in loader
+    assert "EPIC043_PR10_PRIMARY_ARTIFACTS" not in source
     assert f"`{g.OUT_REL}`" in (ROOT / "docs/EVIDENCE_INDEX.md").read_text(encoding="utf-8")
 
 

@@ -1,0 +1,161 @@
+{
+  "change_id": "HDE-EPIC043",
+  "entries": [
+    {
+      "artifact_key": "audit.qa.hde_epic043.00_meta.doc_deltas.md",
+      "path": "audit/qa/hde-epic043/00_meta/doc_deltas.md"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_01_d0_discovery.primary.log",
+      "path": "audit/qa/hde-epic043/checks/qa-01-d0-discovery/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_02_step_0b_doc_delta_capture.primary.log",
+      "path": "audit/qa/hde-epic043/checks/qa-02-step-0b-doc-delta-capture/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_03_owner_tests_at_t.primary.log",
+      "path": "audit/qa/hde-epic043/checks/qa-03-owner-tests-at-t/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_04_cut_record_and_index.primary.log",
+      "path": "audit/qa/hde-epic043/checks/qa-04-cut-record-and-index/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_05_release_identity_and_guard.primary.log",
+      "path": "audit/qa/hde-epic043/checks/qa-05-release-identity-and-guard/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_06_score_distribution.primary.log",
+      "path": "audit/qa/hde-epic043/checks/qa-06-score-distribution/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_07_deployed_identity.primary.log",
+      "path": "audit/qa/hde-epic043/checks/qa-07-deployed-identity/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_08_deployed_commit.primary.log",
+      "path": "audit/qa/hde-epic043/checks/qa-08-deployed-commit/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_09_deployed_reader_syn.primary.log",
+      "path": "audit/qa/hde-epic043/checks/qa-09-deployed-reader-syn/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.primary.log",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_request.txt",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_request.txt"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run1.json",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1.json"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run1.reader.json",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1.reader.json"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run1_vs_run2.diff",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1-vs-run2.diff"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run1_vs_run3.diff",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run1-vs-run3.diff"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run2.json",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run2.json"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run2.reader.json",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run2.reader.json"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run3.json",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run3.json"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run3.reader.json",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run3.reader.json"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run4.json",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4.json"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run4.reader.json",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4.reader.json"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run4_vs_run5.diff",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run4-vs-run5.diff"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run5.json",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run5.json"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_10_live_compat_cli.vendor_run5.reader.json",
+      "path": "audit/qa/hde-epic043/checks/qa-10-live-compat-cli/vendor_run5.reader.json"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_11_live_vendor_functional.primary.log",
+      "path": "audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/primary.log"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_11_live_vendor_functional.vendor_request.txt",
+      "path": "audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/vendor_request.txt"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_11_live_vendor_functional.vendor_run1.json",
+      "path": "audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/vendor_run1.json"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic043.checks.qa_11_live_vendor_functional.vendor_run1.reader.json",
+      "path": "audit/qa/hde-epic043/checks/qa-11-live-vendor-functional/vendor_run1.reader.json"
+    },
+    {
+      "artifact_key": "epic043.pr10.v2_cut_record",
+      "notes": "HDE-EPIC043 WU-PR-10 Magic-10 v2 cut record (HDE-DIST008.2)",
+      "path": "audit/qa/hde-epic043/pr-10/v2_cut_record.txt",
+      "record_type": "epic043_pr10_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic043.pr11.v2_bundle_evidence",
+      "notes": "HDE-EPIC043 WU-PR-11 Magic-10 v2 typed-bundle evidence (HDE-SEPA008.1 to HDE-SEPA008.3)",
+      "path": "audit/qa/hde-epic043/pr-11/v2_bundle_evidence.txt",
+      "record_type": "epic043_pr11_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic043.pr12.v2_integration_evidence",
+      "notes": "HDE-EPIC043 WU-PR-12 Magic-10 v2 integration goldens and parity evidence (HDE-CONJ010.6)",
+      "path": "audit/qa/hde-epic043/pr-12/v2_integration_evidence.txt",
+      "record_type": "epic043_pr12_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic043.pr13.v2_proof_family_record",
+      "notes": "HDE-EPIC043 WU-PR-13 Magic-10 v2 proof family record on the candidate (HDE-DIST008.1)",
+      "path": "audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt",
+      "record_type": "epic043_pr13_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic043.pr14.ferm009_observation_report",
+      "notes": "HDE-EPIC043 WU-PR-14 FERM009 observation report (HDE-FERM009)",
+      "path": "audit/qa/hde-epic043/pr-14/ferm009_observation_report.txt",
+      "record_type": "epic043_pr14_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic043.qa_step_logs_manifest",
+      "path": "audit/qa/hde-epic043/qa_step_logs_manifest.json"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

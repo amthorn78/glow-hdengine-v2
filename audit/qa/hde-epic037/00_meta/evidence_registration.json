@@ -1,0 +1,81 @@
+{
+  "change_id": "HDE-EPIC037",
+  "entries": [
+    {
+      "artifact_key": "epic037.ops01.ops_evidence_pointer",
+      "notes": "EPIC037 OPS-01 QA pointer to PO-produced OPS evidence root; PR-05 binds it without rerunning OPS",
+      "path": "audit/qa/hde-epic037/ops-hde-epic037-001/ops_evidence_pointer.md",
+      "produced_at_utc": "2026-07-06T00:00:00Z",
+      "record_type": "epic037_ops01_po_produced_runtime_smoke",
+      "role": "audit",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic037.pr01.qa_meta_doc_deltas",
+      "notes": "EPIC037 PR-01 QA-meta doc-delta mirror for HDE-FERM008.7 evidence; no PF09 status movement or runtime conformance claim",
+      "path": "audit/qa/hde-epic037/00_meta/doc_deltas.md",
+      "produced_at_utc": "2026-07-05T14:58:27Z",
+      "record_type": "epic037_pr01_doc_delta_candidate",
+      "role": "audit",
+      "schema_version": "1.0",
+      "tokens": [
+        "DOC_DELTA_PRESENT_OK",
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic037.pr05.acceptance_map_viability",
+      "notes": "EPIC037 PR-05 acceptance-map viability log records parseability, path/proof/index/mirror posture, supported tokens, and parent posture supportability",
+      "path": "audit/qa/hde-epic037/acceptance_map_viability.log",
+      "produced_at_utc": "2026-07-06T00:00:00Z",
+      "record_type": "epic037_pr05_parent_evidence_binding",
+      "role": "log",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic037.pr05.parent_evidence_binding",
+      "notes": "EPIC037 PR-05 parent evidence binding log lists HDE-FERM008.7 through HDE-FERM008.12 evidence families, index/mirror/hash/path-proof posture, nonclaims, and final supportable_to_done posture",
+      "path": "audit/qa/hde-epic037/parent_evidence_binding.log",
+      "produced_at_utc": "2026-07-06T00:00:00Z",
+      "record_type": "epic037_pr05_parent_evidence_binding",
+      "role": "log",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic037.pr05.qa_meta_doc_deltas",
+      "notes": "EPIC037 PR-05 QA-meta doc-delta mirror for parent evidence binding; no PF09 status movement, OPS rerun, QA PASS, or closeout claim",
+      "path": "audit/qa/hde-epic037/00_meta/pr05_parent_binding_doc_deltas.md",
+      "produced_at_utc": "2026-07-06T00:00:00Z",
+      "record_type": "epic037_pr05_doc_delta_candidate",
+      "role": "audit",
+      "schema_version": "1.0",
+      "tokens": [
+        "DOC_DELTA_PRESENT_OK",
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic037.pr05.token_matrix",
+      "notes": "EPIC037 PR-05 token/evidence matrix maps registered tokens to current concrete evidence without QA PASS or PF09 status movement claim",
+      "path": "audit/qa/hde-epic037/token_evidence_matrix.md",
+      "produced_at_utc": "2026-07-06T00:00:00Z",
+      "record_type": "epic037_pr05_parent_evidence_binding",
+      "role": "snapshot",
+      "schema_version": "1.0",
+      "tokens": [
+        "DOC_DELTA_PRESENT_OK",
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

@@ -567,6 +567,19 @@ def test_epic034_public_doc_refresh_removes_stale_pr03_response_mapping_outputs(
     assert all(not path.exists() for path in stale)
 
 
+def _without_epic034_registration(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Hide the HDE-EPIC034 evidence registration (HDE-EPIC044 WU-PR-01), whose rows the
+    loaders produced before; only the superseded-key sets' work on the payload remains."""
+    registered = indexer.registered_changes()
+    registered.pop("HDE-EPIC034", None)
+    monkeypatch.setattr(indexer, "registered_changes", lambda: dict(registered))
+
+
+def _epic034_rows(constant: list[dict[str, object]]) -> dict[str, dict[str, object]]:
+    """A former list's rows: its static rows plus the HDE-EPIC034 registration's rows."""
+    return {entry["artifact_key"]: entry for entry in (*constant, *indexer.registered_entries("HDE-EPIC034"))}
+
+
 def test_epic034_pr02_stale_index_rows_are_removed_when_outputs_are_absent(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     stale_payload = [
         {"artifact_key": "hdapi_v2.request_shaping", "discovered_physical_path": "artifacts/vendor/hdapi_v2/request_shaping.snapshot.json"},
@@ -577,6 +590,7 @@ def test_epic034_pr02_stale_index_rows_are_removed_when_outputs_are_absent(monke
     index_path.write_text(json.dumps(stale_payload), encoding="utf-8")
     monkeypatch.setattr(indexer, "HUMAN_INDEX", index_path)
     monkeypatch.setattr(indexer, "_load_epic034_pr02_entries", lambda: [])
+    _without_epic034_registration(monkeypatch)
     loaded = indexer._load_human_index()
     keys = {(entry["artifact_key"], entry["discovered_physical_path"]) for entry in loaded}
     assert ("hdapi_v2.request_shaping", "artifacts/vendor/hdapi_v2/request_shaping.snapshot.json") not in keys
@@ -596,6 +610,7 @@ def test_epic034_pr03_stale_index_rows_are_removed_when_outputs_are_absent(monke
     index_path.write_text(json.dumps(stale_payload), encoding="utf-8")
     monkeypatch.setattr(indexer, "HUMAN_INDEX", index_path)
     monkeypatch.setattr(indexer, "_load_epic034_pr03_entries", lambda: [])
+    _without_epic034_registration(monkeypatch)
     loaded = indexer._load_human_index()
     keys = {(entry["artifact_key"], entry["discovered_physical_path"]) for entry in loaded}
     assert ("hdapi_v2.response_mapping", "artifacts/vendor/hdapi_v2/response_mapping.snapshot.json") not in keys
@@ -606,7 +621,7 @@ def test_epic034_pr03_stale_index_rows_are_removed_when_outputs_are_absent(monke
 
 
 def test_epic034_pr02_request_shaping_check_index_row_does_not_claim_tests_pass() -> None:
-    rows = {entry["artifact_key"]: entry for entry in indexer.EPIC034_PR02_PRIMARY_ARTIFACTS}
+    rows = _epic034_rows(indexer.EPIC034_PR02_PRIMARY_ARTIFACTS)
 
     row = rows["epic034.pr02.request_shaping_check"]
     assert row["tokens"] == ["EVIDENCE_PATH_PROOFS_OK"]
@@ -735,7 +750,7 @@ def test_epic034_response_mapping_fails_when_internal_locus_missing(monkeypatch:
 
 
 def test_epic034_pr03_response_mapping_index_rows_use_approved_tokens_only() -> None:
-    rows = {entry["artifact_key"]: entry for entry in indexer.EPIC034_PR03_PRIMARY_ARTIFACTS}
+    rows = _epic034_rows(indexer.EPIC034_PR03_PRIMARY_ARTIFACTS)
     approved = {
         "JSON_CANONICAL_CHECK_OK", "EVIDENCE_INDEX_UPDATED_OK", "MACHINE_MIRROR_UPDATED_OK",
         "EVIDENCE_PATHS_VALIDATED_OK", "EVIDENCE_PATH_PROOFS_OK", "TESTS_PASS_OK", "DOC_DELTA_PRESENT_OK",

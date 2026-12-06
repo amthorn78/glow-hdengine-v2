@@ -1,0 +1,97 @@
+{
+  "change_id": "HDE-EPIC030",
+  "entries": [
+    {
+      "artifact_key": "epic030.pr02.dev_sampler_http_body",
+      "notes": "EPIC030 PR-02 dev sampler harness HTTP body evidence",
+      "path": "audit/qa/hde-epic030/pr-02/dev_sampler_http_body.json",
+      "record_type": "epic030_pr02_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic030.pr02.dev_sampler_http_headers",
+      "notes": "EPIC030 PR-02 dev sampler harness HTTP headers evidence",
+      "path": "audit/qa/hde-epic030/pr-02/dev_sampler_http_headers.txt",
+      "record_type": "epic030_pr02_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic030.pr02.dev_sampler_seed_only",
+      "notes": "EPIC030 PR-02 dev sampler seed-only metadata evidence",
+      "path": "audit/qa/hde-epic030/pr-02/dev_sampler_seed_only.json",
+      "record_type": "epic030_pr02_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic030.pr02.dev_sampler_two_run_identity",
+      "notes": "EPIC030 PR-02 dev sampler two-run identity evidence",
+      "path": "audit/qa/hde-epic030/pr-02/dev_sampler_two_run_identity.json",
+      "record_type": "epic030_pr02_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic030.pr03.category_order_binding",
+      "notes": "EPIC030 PR-03 category-order and narrative key-table binding evidence for HDE-DISS002.6",
+      "path": "audit/qa/hde-epic030/pr-03/category_order_binding.log",
+      "record_type": "epic030_pr03_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic030.pr03.compat_identity_binding",
+      "notes": "EPIC030 PR-03 compat identity-hash binding evidence for HDE-DISS002.6",
+      "path": "audit/qa/hde-epic030/pr-03/compat_identity_binding.log",
+      "record_type": "epic030_pr03_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic030.pr03.compat_parity_binding",
+      "notes": "EPIC030 PR-03 compat AB\u2194BA parity binding evidence for HDE-DISS002.6",
+      "path": "audit/qa/hde-epic030/pr-03/compat_parity_binding.log",
+      "record_type": "epic030_pr03_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic030.pr04.band_edges_binding",
+      "notes": "EPIC030 PR-04 constants-pack band-edge binding evidence for HDE-DISS005.2",
+      "path": "audit/qa/hde-epic030/pr-04/band_edges_binding.log",
+      "record_type": "epic030_pr04_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic030.pr04.band_thresholds_diff",
+      "notes": "EPIC030 PR-04 compact threshold diffs for HDE-DISS005.3",
+      "path": "audit/qa/hde-epic030/pr-04/band_thresholds_diff.json",
+      "record_type": "epic030_pr04_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic030.pr04.band_thresholds_identity_hash",
+      "notes": "EPIC030 PR-04 LF-terminated compat identity hashes for tuning runs (HDE-DISS005.3)",
+      "path": "audit/qa/hde-epic030/pr-04/band_thresholds_identity_hash.txt",
+      "record_type": "epic030_pr04_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic030.pr05.category_canonical_compare",
+      "notes": "EPIC030 PR-05 canonical JSON compare evidence for category framework (HDE-DISS006.4)",
+      "path": "audit/qa/hde-epic030/pr-05/category_canonical_compare.log",
+      "record_type": "epic030_pr05_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic030.pr05.category_framework_binding",
+      "notes": "EPIC030 PR-05 category-framework binding evidence for HDE-DISS006.3/.4/.5",
+      "path": "audit/qa/hde-epic030/pr-05/category_framework_binding.log",
+      "record_type": "epic030_pr05_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic030.pr05.per_channel_mechanics",
+      "notes": "EPIC030 PR-05 per-channel mechanics evidence for canonical NN-NN and circuit scope (HDE-DISS006.3)",
+      "path": "audit/qa/hde-epic030/pr-05/per_channel_mechanics.json",
+      "record_type": "epic030_pr05_evidence",
+      "schema_version": "1.0"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

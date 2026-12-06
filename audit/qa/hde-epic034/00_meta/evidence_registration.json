@@ -1,0 +1,122 @@
+{
+  "change_id": "HDE-EPIC034",
+  "entries": [
+    {
+      "artifact_key": "epic034.pr01.source_selection_check",
+      "notes": "EPIC034 PR-01 source-selection check log for route-family distinction and v1 legacy isolation",
+      "path": "audit/qa/hde-epic034/pr-01/source_selection_check.log",
+      "produced_at_utc": "2026-06-23T06:03:10Z",
+      "record_type": "epic034_pr01_source_selection",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic034.pr02.request_shaping_check",
+      "notes": "EPIC034 PR-02 LF-terminated request-shaping posture check log for v2 Bearer, v1 HD-Api-Key, geocode, base URL alias, and secret-safety posture",
+      "path": "audit/qa/hde-epic034/pr-02/request_shaping_check.log",
+      "produced_at_utc": "2026-06-23T06:03:10Z",
+      "record_type": "epic034_pr02_request_shaping",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic034.pr03.response_mapping_check",
+      "notes": "EPIC034 PR-03 LF-terminated response-mapping posture check log for envelope field preservation, schema gaps, secret safety, and non-claims",
+      "path": "audit/qa/hde-epic034/pr-03/response_mapping_check.log",
+      "produced_at_utc": "2026-06-28T09:27:28Z",
+      "record_type": "epic034_pr03_response_mapping",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic034.pr04.boundary_check",
+      "notes": "EPIC034 PR-04 boundary check log for adapter HTTP home, presenter boundary, serializer, pure-compute, and prior-family binding posture",
+      "path": "audit/qa/hde-epic034/pr-04/boundary_check.log",
+      "produced_at_utc": "2026-06-23T06:03:10Z",
+      "record_type": "epic034_pr04_adapter_boundary",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic034.pr04.qa_meta_doc_deltas",
+      "notes": "EPIC034 PR-04 QA meta doc-delta surface records no PF-Canon edit for HDE-FERM007.4 boundary proof",
+      "path": "audit/qa/hde-epic034/00_meta/doc_deltas.md",
+      "record_type": "epic034_pr04_doc_delta",
+      "schema_version": "1.0",
+      "tokens": [
+        "DOC_DELTA_PRESENT_OK",
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic034.pr04.w005_final_validation_log",
+      "notes": "EPIC034 PR-04 W-005 machine-readable final validation log for HDE-FERM007.4 boundary-proof remediation",
+      "path": "audit/qa/hde-epic034/pr-04/w-005_final_validation.log",
+      "produced_at_utc": "2026-06-22T22:59:00Z",
+      "record_type": "epic034_pr04_w005_validation",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_INDEX_HASH_OK",
+        "EVIDENCE_PATH_PROOFS_OK",
+        "TESTS_PASS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic034.pr04.w005_final_validation_report",
+      "notes": "EPIC034 PR-04 W-005 human-readable final validation report for HDE-FERM007.4 later PF09.5 status-action support",
+      "path": "audit/qa/hde-epic034/pr-04/w-005_final_validation_report.md",
+      "produced_at_utc": "2026-06-22T22:59:00Z",
+      "record_type": "epic034_pr04_w005_validation",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_INDEX_HASH_OK",
+        "EVIDENCE_PATH_PROOFS_OK",
+        "TESTS_PASS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic034.pr05.closed_rails_check",
+      "notes": "EPIC034 PR-05 validation log with PASS predicates for source-selection, request-shaping, response-mapping, boundary proof, closed rails, v2/v1 auth posture, base URL conflict refusal, typed refusal, two-run identity, and no-claim posture",
+      "path": "audit/qa/hde-epic034/pr-05/closed_rails_check.log",
+      "produced_at_utc": "2026-06-23T06:03:10Z",
+      "record_type": "epic034_pr05_closed_rails_refusal",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK",
+        "NO_EXTERNAL_IO_ON_REFUSAL_OK",
+        "TWO_RUN_IDENTITY_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic034.pr06.ops_smoke_evidence_binding",
+      "notes": "EPIC034 PR-06 LF-terminated binding log for already-produced OPS-02 open-rails smoke evidence supporting HDE-FERM008.2 only; no full v2 runtime conformance, HDE-FERM008 parent completion, public Reader, or AI scope claim",
+      "path": "audit/qa/hde-epic034/pr-06/ops_smoke_evidence_binding.log",
+      "produced_at_utc": "2026-06-24T06:28:13Z",
+      "record_type": "epic034_pr06_ops02_binding",
+      "schema_version": "1.0",
+      "tokens": [
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    },
+    {
+      "artifact_key": "epic034.pr06.qa_meta_doc_deltas",
+      "notes": "EPIC034 PR-06 QA meta doc-delta surface records OPS-02 support for HDE-FERM008.2 only and no PF-Canon edit",
+      "path": "audit/qa/hde-epic034/00_meta/doc_deltas.md",
+      "record_type": "epic034_pr06_doc_delta",
+      "schema_version": "1.0",
+      "tokens": [
+        "DOC_DELTA_PRESENT_OK",
+        "EVIDENCE_PATH_PROOFS_OK"
+      ]
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

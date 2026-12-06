@@ -1,0 +1,22 @@
+{
+  "change_id": "HDE-EPIC039",
+  "entries": [
+    {
+      "artifact_key": "epic039.pr01.doc_delta_mirror",
+      "notes": "Bounded Calcination PR-01 implementation evidence; no QA, acceptance-token, PF09, OPS, or closeout claim",
+      "path": "audit/qa/hde-epic039/00_meta/doc_deltas.md",
+      "record_type": "epic039_pr01_canonical_json_evidence",
+      "role": "doc_delta",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "epic039.qa_rca",
+      "path": "audit/qa/hde-epic039/00_meta/qa_rca_doc_delta_summary.md"
+    },
+    {
+      "artifact_key": "epic039.qa_step_logs_manifest",
+      "path": "audit/qa/hde-epic039/qa_step_logs_manifest.json"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

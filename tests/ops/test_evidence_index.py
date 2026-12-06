@@ -11,6 +11,21 @@ from tools.evidence import update_evidence_index
 from tools.qa import epic021_qa
 
 
+def _registered_roster(
+    change_id: str,
+    static: list[dict[str, object]] | tuple[()] = (),
+    *,
+    qa_only: bool = False,
+) -> list[dict[str, object]]:
+    """A change's rows: those its evidence registration produces, plus its rows outside
+    the QA root that stay static in the updater (HDE-EPIC044 WU-PR-01). With qa_only,
+    the work-unit records under the root's pr-NN/ directories are left out."""
+    registered = update_evidence_index.registered_entries(change_id)
+    if qa_only:
+        registered = [entry for entry in registered if "/pr-" not in str(entry["discovered_physical_path"])]
+    return [*static, *registered]
+
+
 COMPAT_TARGETS = [
     ("compat.conjunction.identity_hash", "artifacts/compat/identity_hash.txt"),
 ]
@@ -540,13 +555,13 @@ def test_evidence_index_has_required_epic029_artifacts():
 
 
 def test_epic029_primary_roster_matches_canonical_bindings():
-    roster = update_evidence_index.EPIC029_PRIMARY_ARTIFACTS
+    roster = _registered_roster("HDE-EPIC029", update_evidence_index.EPIC029_PRIMARY_ARTIFACTS)
     actual = [
         (entry["artifact_key"], entry["discovered_physical_path"])
         for entry in roster
     ]
 
-    assert actual == EPIC029_TARGETS
+    assert sorted(actual) == sorted(EPIC029_TARGETS)
     assert {entry["epic_id"] for entry in roster} == {"HDE-EPIC029"}
     assert len({key for key, _ in actual}) == len(actual)
     assert len({path for _, path in actual}) == len(actual)
@@ -557,13 +572,13 @@ def test_evidence_index_has_required_epic040_artifacts():
 
 
 def test_epic040_qa_roster_matches_canonical_bindings():
-    roster = update_evidence_index.EPIC040_QA_PRIMARY_ARTIFACTS
+    roster = _registered_roster("HDE-EPIC040", update_evidence_index.EPIC040_QA_PRIMARY_ARTIFACTS)
     actual = [
         (entry["artifact_key"], entry["discovered_physical_path"])
         for entry in roster
     ]
 
-    assert actual == EPIC040_TARGETS
+    assert sorted(actual) == sorted(EPIC040_TARGETS)
     assert {entry["epic_id"] for entry in roster} == {"HDE-EPIC040"}
     assert len({key for key, _ in actual}) == len(actual)
     assert len({path for _, path in actual}) == len(actual)
@@ -581,13 +596,13 @@ def test_evidence_index_has_required_epic041_artifacts():
 
 
 def test_epic041_qa_roster_matches_canonical_bindings():
-    roster = update_evidence_index.EPIC041_QA_PRIMARY_ARTIFACTS
+    roster = _registered_roster("HDE-EPIC041", update_evidence_index.EPIC041_QA_PRIMARY_ARTIFACTS)
     actual = [
         (entry["artifact_key"], entry["discovered_physical_path"])
         for entry in roster
     ]
 
-    assert actual == EPIC041_TARGETS
+    assert sorted(actual) == sorted(EPIC041_TARGETS)
     assert {entry["epic_id"] for entry in roster} == {"HDE-EPIC041"}
     assert len({key for key, _ in actual}) == len(actual)
     assert len({path for _, path in actual}) == len(actual)
@@ -605,13 +620,13 @@ def test_evidence_index_has_required_epic042_qa_artifacts():
 
 
 def test_epic042_qa_roster_matches_canonical_bindings():
-    roster = update_evidence_index.EPIC042_QA_PRIMARY_ARTIFACTS
+    roster = _registered_roster("HDE-EPIC042", qa_only=True)
     actual = [
         (entry["artifact_key"], entry["discovered_physical_path"])
         for entry in roster
     ]
 
-    assert actual == EPIC042_QA_TARGETS
+    assert sorted(actual) == sorted(EPIC042_QA_TARGETS)
     assert {entry["epic_id"] for entry in roster} == {"HDE-EPIC042"}
     assert len({key for key, _ in actual}) == len(actual)
     assert len({path for _, path in actual}) == len(actual)
@@ -629,13 +644,13 @@ def test_evidence_index_has_required_epic043_qa_artifacts():
 
 
 def test_epic043_qa_roster_matches_canonical_bindings():
-    roster = update_evidence_index.EPIC043_QA_PRIMARY_ARTIFACTS
+    roster = _registered_roster("HDE-EPIC043", qa_only=True)
     actual = [
         (entry["artifact_key"], entry["discovered_physical_path"])
         for entry in roster
     ]
 
-    assert actual == EPIC043_QA_TARGETS
+    assert sorted(actual) == sorted(EPIC043_QA_TARGETS)
     assert {entry["epic_id"] for entry in roster} == {"HDE-EPIC043"}
     assert len({key for key, _ in actual}) == len(actual)
     assert len({path for _, path in actual}) == len(actual)
@@ -649,39 +664,39 @@ def test_epic043_qa_roster_matches_canonical_bindings():
 
 
 def test_epic027_primary_roster_matches_canonical_bindings():
-    roster = update_evidence_index.EPIC027_PRIMARY_ARTIFACTS
+    roster = _registered_roster("HDE-EPIC027", update_evidence_index.EPIC027_PRIMARY_ARTIFACTS)
     actual = [
         (entry["artifact_key"], entry["discovered_physical_path"])
         for entry in roster
     ]
 
-    assert actual == EPIC027_TARGETS
+    assert sorted(actual) == sorted(EPIC027_TARGETS)
     assert {entry["epic_id"] for entry in roster} == {"HDE-EPIC027"}
     assert len({key for key, _ in actual}) == len(actual)
     assert len({path for _, path in actual}) == len(actual)
 
 
 def test_epic028_primary_roster_matches_canonical_bindings():
-    roster = update_evidence_index.EPIC028_PRIMARY_ARTIFACTS
+    roster = _registered_roster("HDE-EPIC028", update_evidence_index.EPIC028_PRIMARY_ARTIFACTS)
     actual = [
         (entry["artifact_key"], entry["discovered_physical_path"])
         for entry in roster
     ]
 
-    assert actual == EPIC028_TARGETS
+    assert sorted(actual) == sorted(EPIC028_TARGETS)
     assert {entry["epic_id"] for entry in roster} == {"HDE-EPIC028"}
     assert len({key for key, _ in actual}) == len(actual)
     assert len({path for _, path in actual}) == len(actual)
 
 
 def test_epic021_primary_roster_matches_canonical_bindings():
-    roster = update_evidence_index.EPIC021_PRIMARY_ARTIFACTS
+    roster = _registered_roster("HDE-EPIC021", update_evidence_index.EPIC021_PRIMARY_ARTIFACTS)
     actual = [
         (entry["artifact_key"], entry["discovered_physical_path"])
         for entry in roster
     ]
 
-    assert actual == EPIC021_TARGETS
+    assert sorted(actual) == sorted(EPIC021_TARGETS)
     assert {entry["epic_id"] for entry in roster} == {"HDE-EPIC021"}
     assert len({key for key, _ in actual}) == len(actual)
     assert len({path for _, path in actual}) == len(actual)
@@ -722,6 +737,8 @@ def test_epic029_roster_flows_to_human_and_machine_renderers(
         for entry in update_evidence_index._load_human_index()
     }
     assert set(EPIC029_TARGETS) <= loaded
+    # Read before ROOT moves to the fixture root below.
+    roster = _registered_roster("HDE-EPIC029", update_evidence_index.EPIC029_PRIMARY_ARTIFACTS)
 
     mirror_path = tmp_path / update_evidence_index.MIRROR_REL
     monkeypatch.setattr(update_evidence_index, "ROOT", tmp_path)
@@ -742,7 +759,7 @@ def test_epic029_roster_flows_to_human_and_machine_renderers(
             "artifact_key": "index.machine_mirror",
             "discovered_physical_path": update_evidence_index.MIRROR_REL,
         },
-        *update_evidence_index.EPIC029_PRIMARY_ARTIFACTS,
+        *roster,
     ]
 
     rendered, _ = update_evidence_index._render_mirror(
@@ -757,7 +774,7 @@ def test_epic029_roster_flows_to_human_and_machine_renderers(
     }
 
     assert set(EPIC029_TARGETS) <= by_lookup.keys()
-    assert proof_requests == [path for _, path in EPIC029_TARGETS]
+    assert sorted(proof_requests) == sorted(path for _, path in EPIC029_TARGETS)
     for key, path in EPIC029_TARGETS:
         assert by_lookup[(key, path)]["proof_anchor"] == f"{path}.path_proof.txt"
 
