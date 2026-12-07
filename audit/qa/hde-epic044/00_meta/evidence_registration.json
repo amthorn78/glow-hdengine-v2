@@ -28,6 +28,13 @@
       "path": "audit/qa/hde-epic044/pr-04/wu_pr_04_result.md",
       "record_type": "hde_epic044_pr04_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr05.wu_pr_05_result",
+      "notes": "HDE-EPIC044 WU-PR-05 PR result record: bench CI jobs, bench lane, release bench workflow, vendor-open profile and the bench evidence family declared (HDE-DIST004.3 satisfies; HDE-DIST004.4 advances); no live provider call, provider claim, release result, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-05/wu_pr_05_result.md",
+      "record_type": "hde_epic044_pr05_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"
