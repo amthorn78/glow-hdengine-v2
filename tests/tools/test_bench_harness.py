@@ -288,6 +288,22 @@ def test_the_guard_refuses_and_counts_every_network_attempt() -> None:
     }
 
 
+IMPORT_PROBE = """
+import importlib
+for name in ("tools.bench", "tools.bench.__main__", "tools.bench.child", "tools.bench.corpus", "tools.bench.expected",
+             "tools.bench.governance_table", "tools.bench.harness", "tools.bench.report", "tools.bench.surfaces"):
+    importlib.import_module(name)
+from tools.bench import guard
+print(guard.installed())
+"""
+
+
+def test_importing_the_harness_installs_no_guard() -> None:
+    completed = subprocess.run([sys.executable, "-c", IMPORT_PROBE], cwd=ROOT, env=_env(), capture_output=True, text=True)
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout.strip() == "False"
+
+
 def test_a_network_attempt_fails_the_entry() -> None:
     entry = harness.EntryResult("presenter_emission", "governed_surface", "x", SMALL_WARM)
     counts = {**child.new_counts(), "collected": SMALL_WARM.measured_per_process, "warmup_done": SMALL_WARM.warmup_per_process}

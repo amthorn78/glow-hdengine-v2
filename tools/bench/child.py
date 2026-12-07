@@ -5,7 +5,9 @@ HDE-EPIC044 WU-PR-03 (HDE Governance §6.1.1 to §6.1.3).  The parent
 start with ``python -m tools.bench.child`` from the repository root and a
 seven-key environment.  This module is internal; it is not a user interface.
 
-The no-network guard is installed before any other import.  A warm replica
+``main()`` installs the no-network guard as its first act, before any code
+under test is imported (this module and the bench modules it imports load only
+the standard library at import, so importing it installs nothing).  A warm replica
 verifies the pins, the fixture identities, the manifest digest and the
 expectation binding before its first invocation, runs its warm-up and then its
 measurement with ``concurrency`` client threads, checks every output after its
@@ -19,22 +21,18 @@ invocation exceeded its timeout; the record was written and the process left
 at once, so no stuck thread survives.
 """
 
-from tools.bench import guard
+import argparse
+import json
+import os
+import platform
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import Any, Callable, Sequence
 
-guard.install()
-
-import argparse  # noqa: E402
-import json  # noqa: E402
-import os  # noqa: E402
-import platform  # noqa: E402
-import sys  # noqa: E402
-import threading  # noqa: E402
-import time  # noqa: E402
-from pathlib import Path  # noqa: E402
-from typing import Any, Callable, Sequence  # noqa: E402
-
-from tools.bench import corpus, expected, surfaces  # noqa: E402
-from tools.bench.corpus import BenchRefusal  # noqa: E402
+from tools.bench import corpus, expected, guard, surfaces
+from tools.bench.corpus import BenchRefusal
 
 EXIT_TIMEOUT = 3
 FIRST_RESULT = {"event": "first_invocation_complete"}
@@ -339,6 +337,7 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    guard.install()
     args = parse_args(argv)
     _RECORD_CONTEXT.clear()
     _RECORD_CONTEXT.update(_context(args))
