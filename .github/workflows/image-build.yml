@@ -1,0 +1,275 @@
+name: image-build
+
+# The one job of the image workflow (image.yml), reused by its pull-request and
+# main callers (HDE-EPIC044 WU-PR-02). It declares no permissions: the caller's
+# token applies. Build once: the image is built once, pushed to this job's own
+# registry, verified there by digest, and only on main copied byte for byte to
+# GitHub Container Registry. A commit already published there is not rebuilt.
+on:
+  workflow_call:
+    inputs:
+      publish:
+        description: Publish the verified image to GitHub Container Registry (main only)
+        required: true
+        type: boolean
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LC_ALL: C
+      LANG: C
+      TZ: UTC
+      SAFE_MODE: "1"
+      ALLOW_NETWORK: "0"
+      PYTHONDONTWRITEBYTECODE: "1"
+      SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      LOCAL_REPOSITORY: localhost:5000/glow-hdengine-v2
+      PUBLISHED_REPOSITORY: ghcr.io/amthorn78/glow-hdengine-v2
+      CRANE_VERSION: v0.22.1
+      CRANE_SHA256: 0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0
+    services:
+      registry:
+        image: registry:3@sha256:29172d09b5bc18e830ee72cb587f969766f6305b479daacab52575e1bbc27469
+        ports:
+          - 5000:5000
+    steps:
+      - name: Check out the exact commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_COMMIT }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Check the container engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! docker info >/dev/null 2>&1; then
+            echo "TOOLING_BLOCKED:container_engine_unavailable"
+            exit 1
+          fi
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install the runtime set from the lock with hashes required
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+
+      - name: Check the lock
+        run: python tools/ci/requirements_lock.py check
+
+      - name: Install the pinned build tools in an isolated environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/build-tools"
+          "$RUNNER_TEMP/build-tools/bin/python" -m pip install --require-hashes --only-binary=:all: -r tools/ci/build_tools.lock
+
+      - name: Check the SBOM regenerates byte for byte
+        run: '"$RUNNER_TEMP/build-tools/bin/python" tools/ci/sbom.py --check'
+
+      - name: Install crane
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/crane" "$RUNNER_TEMP/bin"
+          archive="$RUNNER_TEMP/crane/go-containerregistry_Linux_x86_64.tar.gz"
+          if ! curl -sSfL -o "$archive" \
+            "https://github.com/google/go-containerregistry/releases/download/${CRANE_VERSION}/go-containerregistry_Linux_x86_64.tar.gz" \
+            || ! echo "${CRANE_SHA256}  ${archive}" | sha256sum -c - \
+            || ! tar -xzf "$archive" -C "$RUNNER_TEMP/bin" crane; then
+            echo "TOOLING_BLOCKED:crane_unavailable"
+            exit 1
+          fi
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Log in to the registry
+        if: ${{ inputs.publish }}
+        shell: bash
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$REGISTRY_TOKEN" | crane auth login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Check whether the commit is already published
+        id: published
+        if: ${{ inputs.publish }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          state="$(python tools/ci/release_image.py published-state "$PUBLISHED_REPOSITORY:$SOURCE_COMMIT")"
+          echo "state=${state%% *}" >> "$GITHUB_OUTPUT"
+          if [[ "$state" == published\ * ]]; then
+            echo "IMAGE_ALREADY_PUBLISHED:$PUBLISHED_REPOSITORY@${state#published }"
+          else
+            echo "Publication state: $state"
+          fi
+
+      - name: Prepare the build context from the exact commit
+        if: ${{ steps.published.outputs.state != 'published' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          mkdir "$RUNNER_TEMP/context"
+          git archive --format=tar HEAD | tar -x -C "$RUNNER_TEMP/context"
+
+      - name: Compute the labels
+        if: ${{ steps.published.outputs.state != 'published' }}
+        run: python tools/ci/release_image.py labels > "$RUNNER_TEMP/labels.args"
+
+      - name: Build the image once
+        if: ${{ steps.published.outputs.state != 'published' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t label_args < "$RUNNER_TEMP/labels.args"
+          docker build --platform linux/amd64 --provenance=false --sbom=false \
+            -f "$RUNNER_TEMP/context/ci/image/Containerfile" \
+            "${label_args[@]}" \
+            -t "$LOCAL_REPOSITORY:$SOURCE_COMMIT" \
+            "$RUNNER_TEMP/context"
+          docker push "$LOCAL_REPOSITORY:$SOURCE_COMMIT"
+          digest="$(crane digest "$LOCAL_REPOSITORY:$SOURCE_COMMIT")"
+          echo "IMAGE=$LOCAL_REPOSITORY@$digest" >> "$GITHUB_ENV"
+          echo "IMAGE_DIGEST=$digest" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/image-record/verification"
+          echo "Built $LOCAL_REPOSITORY@$digest"
+
+      - name: Verify a clean install from the lock alone with hashes required
+        if: ${{ steps.published.outputs.state != 'published' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/image-record/verification/clean_install.json"
+          docker run --rm --read-only --tmpfs /tmp:rw,size=512m "$IMAGE" sh -c \
+            '/usr/local/bin/python -m venv --without-pip /tmp/clean && /usr/local/bin/python -m pip --disable-pip-version-check --no-input --python /tmp/clean/bin/python install --no-cache-dir --require-hashes --only-binary=:all: -r requirements.lock >&2 && /tmp/clean/bin/python tools/ci/release_image.py probe --installed' \
+            > "$out"
+          python tools/ci/requirements_lock.py installed --mode exact --from-json "$out"
+
+      - name: Verify the installed distribution set equals the lock
+        if: ${{ steps.published.outputs.state != 'published' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/image-record/verification/installed.json"
+          docker run --rm --read-only --network none "$IMAGE" \
+            /opt/venv/bin/python tools/ci/release_image.py probe --installed > "$out"
+          python tools/ci/requirements_lock.py installed --mode exact --from-json "$out"
+
+      - name: Verify the start definition contains no install step
+        if: ${{ steps.published.outputs.state != 'published' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker image inspect "$IMAGE" > "$RUNNER_TEMP/image-record/verification/inspect.json"
+          python tools/ci/release_image.py check-start \
+            --inspect "$RUNNER_TEMP/image-record/verification/inspect.json" \
+            | tee "$RUNNER_TEMP/image-record/verification/start.json"
+
+      - name: Verify the process is not root and the image starts with a read-only root filesystem and a temporary directory
+        if: ${{ steps.published.outputs.state != 'published' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          release_id="$(grep '^--label=hde.release.release_id=' "$RUNNER_TEMP/labels.args" | cut -d= -f3)"
+          cleanup() {
+            docker logs hde-verify > "$RUNNER_TEMP/image-record/verification/container.log" 2>&1 || true
+            docker stop hde-verify >/dev/null 2>&1 || true
+            docker rm hde-verify >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker run -d --name hde-verify --read-only --tmpfs /tmp \
+            -p 127.0.0.1:18080:8080 \
+            -e PORT=8080 -e LC_ALL=C -e LANG=C -e TZ=UTC \
+            -e SAFE_MODE=1 -e ALLOW_NETWORK=0 -e APP_ENV=prod \
+            "$IMAGE" >/dev/null
+          python tools/ci/release_image.py check-runtime --container hde-verify \
+            --url http://127.0.0.1:18080/internal/version --port 8080 \
+            --expect-release-id "$release_id" \
+            | tee "$RUNNER_TEMP/image-record/verification/runtime.json"
+
+      - name: Rehearse the digest-preserving copy
+        if: ${{ steps.published.outputs.state != 'published' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          crane copy "$IMAGE" "$LOCAL_REPOSITORY-copycheck:$SOURCE_COMMIT"
+          copied="$(crane digest "$LOCAL_REPOSITORY-copycheck:$SOURCE_COMMIT")"
+          if [[ "$copied" != "$IMAGE_DIGEST" ]]; then
+            echo "COPY_DIGEST_MISMATCH:$IMAGE_DIGEST:$copied"
+            exit 1
+          fi
+          echo "COPY_DIGEST_PRESERVED:$copied"
+
+      - name: Write the release metadata record
+        if: ${{ steps.published.outputs.state != 'published' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --read-only --network none "$IMAGE" \
+            /opt/venv/bin/python tools/ci/release_image.py probe --identity \
+            > "$RUNNER_TEMP/image-record/verification/identity.json"
+          python tools/ci/release_image.py record --image "$IMAGE" \
+            --inspect "$RUNNER_TEMP/image-record/verification/inspect.json" \
+            --probe "$RUNNER_TEMP/image-record/verification/identity.json" \
+            --output "$RUNNER_TEMP/image-record/release_metadata.json"
+          {
+            echo "### Release metadata record (built image)"
+            echo '```json'
+            cat "$RUNNER_TEMP/image-record/release_metadata.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the verified image
+        if: ${{ inputs.publish && steps.published.outputs.state != 'published' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          crane copy "$IMAGE" "$PUBLISHED_REPOSITORY:$SOURCE_COMMIT"
+          published="$(crane digest "$PUBLISHED_REPOSITORY:$SOURCE_COMMIT")"
+          if [[ "$published" != "$IMAGE_DIGEST" ]]; then
+            echo "PUBLISHED_DIGEST_MISMATCH:$IMAGE_DIGEST:$published"
+            exit 1
+          fi
+          echo "PUBLISHED:$PUBLISHED_REPOSITORY@$published"
+
+      - name: Write the published release metadata record
+        if: ${{ inputs.publish && steps.published.outputs.state != 'published' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/ci/release_image.py record \
+            --published "$PUBLISHED_REPOSITORY@$IMAGE_DIGEST" \
+            --from "$RUNNER_TEMP/image-record/release_metadata.json" \
+            --output "$RUNNER_TEMP/release-metadata/release_metadata.json"
+          {
+            echo "### Release metadata record (published image)"
+            echo '```json'
+            cat "$RUNNER_TEMP/release-metadata/release_metadata.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the image record
+        if: ${{ always() && steps.published.outputs.state != 'published' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-record-${{ env.SOURCE_COMMIT }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/image-record
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload the release metadata record
+        if: ${{ inputs.publish && steps.published.outputs.state != 'published' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-metadata-${{ env.SOURCE_COMMIT }}
+          path: ${{ runner.temp }}/release-metadata/release_metadata.json
+          retention-days: 90
+          if-no-files-found: error

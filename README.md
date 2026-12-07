@@ -198,7 +198,7 @@ SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/ci/prepush_check
 - Options: `--base` (default `origin/main`), `--head` (default `HEAD`), `--event {pull_request,push}` (default `pull_request`), `--path` (repeatable), `--full` (base equal to head: the classifier's full validation) and `--no-run`.
 - Read-only: it refuses a dirty tree, acts on committed revisions only, resolves refs locally, opens no network connection, runs its children under closed rails, writes only under one owner-only temporary directory outside the repository, and checks afterwards that the repository is unchanged.
 - Exit status: 0 when every requested report passes; 1 when a report fails; 2 for a usage error; 3 when it refuses to run (not the working tree's top level, a dirty tree, or a temporary directory inside the repository); 4 when the repository changed during the run, with the changed entries and the fields that moved named on stderr (paths and field names only; at most 20 lines and a count).
-- Prerequisites: CI's install in the caller's environment (`python -m pip install 'setuptools>=68' wheel -r requirements.txt -r requirements-dev.txt -e .`), Python 3.12, and `ruby`, `bash` and `curl` on `PATH`.
+- Prerequisites: CI's install in the caller's environment (`python -m pip install --require-hashes --only-binary=:all: -r requirements.lock`, then `python -m pip install 'setuptools>=68' wheel -r requirements-dev.txt -e .`), Python 3.12, and `ruby`, `bash` and `curl` on `PATH`.
 - Limits:
   - Directories under `.git` are compared by name only.
   - Concurrent git activity in the checkout fails the read-only check.

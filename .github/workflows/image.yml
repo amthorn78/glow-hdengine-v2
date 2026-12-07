@@ -1,0 +1,51 @@
+name: image
+
+# HDE-EPIC044 WU-PR-02 (HDE-COAG001.1 step one; HDE-COAG003.10 release metadata).
+# One container image per commit, built from the hashed requirements.lock and
+# verified; on main, exactly that image is published to GitHub Container Registry
+# with its release metadata record. The job is image-build.yml. Permissions are
+# fixed per job, so the pull-request caller passes a read-only token and only the
+# main caller passes packages: write.
+on:
+  pull_request:
+    paths:
+      - '**'
+      - '!docs/crd/**'
+      - '!docs/ephemeral/**'
+      - '!docs/graph/**'
+      - '!docs/pfcanon/**'
+      - '!docs/plans/**'
+      - '!docs/prompt_ecosystem_management/**'
+      - '!docs/qa/**'
+      - '!docs/run/**'
+      - '**.path_proof.txt'
+      - 'docs/run/EPIC011_TEST_IDENTITIES.md'
+      - 'docs/run/PROD_ENDPOINTS.json'
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    if: ${{ github.event_name == 'pull_request' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/image-build.yml
+    with:
+      publish: false
+
+  publish:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/image-build.yml
+    with:
+      publish: true

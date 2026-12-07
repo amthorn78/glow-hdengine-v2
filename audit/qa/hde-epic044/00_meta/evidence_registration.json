@@ -7,6 +7,13 @@
       "path": "audit/qa/hde-epic044/pr-01/wu_pr_01_result.md",
       "record_type": "hde_epic044_pr01_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr02.wu_pr_02_result",
+      "notes": "HDE-EPIC044 WU-PR-02 PR result record: locked dependencies, image definition, build-once workflow, SBOM and release metadata (HDE-COAG001.1 step one; HDE-COAG003.10 release metadata); no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-02/wu_pr_02_result.md",
+      "record_type": "hde_epic044_pr02_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"

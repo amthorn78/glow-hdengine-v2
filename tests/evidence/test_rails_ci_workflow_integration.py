@@ -196,7 +196,13 @@ def test_workflow_has_one_truthful_exact_head_summary_topology() -> None:
     assert text.count("persist-credentials: false") == 1
     assert text.count("fetch-depth: 0") == 1
     assert text.count("actions/setup-python@v5") == 1
-    assert text.count("python -m pip install") == 1
+    # HDE-EPIC044 WU-PR-02: the runtime set from the hashed lock, then the development
+    # and editable installs, then the proof that they left the runtime set unchanged.
+    assert text.count("python -m pip install") == 2
+    assert "python -m pip install --require-hashes --only-binary=:all: -r requirements.lock\n" in text
+    assert "python -m pip install 'setuptools>=68' wheel -r requirements-dev.txt -e .\n" in text
+    assert "python tools/ci/requirements_lock.py installed --mode subset\n" in text
+    assert "-r requirements.txt" not in text
     assert text.count("python -m pytest --version") == 1
     assert f"ref: {exact_head}" in text
     assert "BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}" in text
@@ -336,9 +342,14 @@ def test_closeout_validation_is_isolated_read_only_and_exact_head() -> None:
     ) in text
     assert text.count("ref: ${{ env.SELECTED_REF }}") == 1
     # The evidence checks import the Reader's transport validators, so the job
-    # installs the runtime requirements (HDE-CRD-0002 WU-PR-07 F-1).
+    # installs the runtime set (HDE-CRD-0002 WU-PR-07 F-1), from the hashed lock
+    # (HDE-EPIC044 WU-PR-02).
     assert text.count("python -m pip install") == 1
-    assert "run: python -m pip install -r requirements.txt\n" in text
+    assert (
+        "        run: |\n"
+        "          python -m pip install --require-hashes --only-binary=:all: -r requirements.lock\n"
+    ) in text
+    assert "requirements.txt" not in text
     assert text.count("^[0-9a-f]{40,64}$") == 2
     assert '[[ "$DISPATCHED_SOURCE" != *$\'\\n\'* ]]' in text
     assert '${#CANDIDATE_SOURCE} <= 512' in text
@@ -400,6 +411,133 @@ def test_closeout_validation_is_isolated_read_only_and_exact_head() -> None:
     assert ordinary.count("actions/checkout@v4") == 1
     assert "epic-closeout-validation" not in ordinary
     assert "workflow_dispatch:" not in ordinary
+
+
+# HDE-EPIC044 WU-PR-02: the devcontainer, the image definition and the image workflow.
+_IMAGE_WORKFLOW = ROOT / ".github/workflows/image.yml"
+_IMAGE_BUILD_WORKFLOW = ROOT / ".github/workflows/image-build.yml"
+_CONTAINERFILE = ROOT / "ci/image/Containerfile"
+_LOCK_INSTALL = "--require-hashes --only-binary=:all: -r requirements.lock"
+
+
+def _without_comment_lines(text: str) -> str:
+    return "".join(line for line in text.splitlines(keepends=True) if not line.lstrip().startswith("#"))
+
+
+def test_devcontainer_installs_the_runtime_set_from_the_lock() -> None:
+    text = (ROOT / ".devcontainer/scripts/post-create.sh").read_text(encoding="utf-8")
+    install_lines = [line for line in text.splitlines() if "pip install" in line]
+    assert install_lines == [
+        f'"${{VENV_PYTHON}}" -m pip install {_LOCK_INSTALL}',
+        '"${VENV_PYTHON}" -m pip install -r requirements-dev.txt -e .',
+    ]
+    assert "requirements.txt" not in text
+
+
+def test_image_definition_is_pinned_locked_non_root_and_exec_form() -> None:
+    text = _CONTAINERFILE.read_text(encoding="utf-8")
+    instructions = [line for line in text.splitlines() if line and not line.startswith(("#", " "))]
+    froms = [line for line in instructions if line.startswith("FROM ")]
+    assert len(froms) == 1
+    assert re.fullmatch(r"FROM python:3\.12\.\d+-slim-[a-z]+@sha256:[0-9a-f]{64}", froms[0])
+    assert "python -m venv --without-pip /opt/venv" in text
+    assert f"install --no-cache-dir {_LOCK_INSTALL.replace('requirements.lock', '/app/requirements.lock')}" in text
+    assert "requirements.txt" not in text
+    assert "USER 10001:10001" in instructions
+    assert not any(line.startswith("ENTRYPOINT") for line in instructions)
+    cmds = [line for line in instructions if line.startswith("CMD ")]
+    assert len(cmds) == 1
+    assert json.loads(cmds[0][len("CMD "):]) == [
+        "/opt/venv/bin/python", "-m", "gunicorn", "adapter.factory:create_app()",
+        "--workers", "2", "--threads", "4", "--timeout", "30",
+    ]
+    assert "# syntax=" not in text
+
+
+def test_image_workflow_triggers_permissions_and_concurrency() -> None:
+    text = _without_comment_lines(_IMAGE_WORKFLOW.read_text(encoding="utf-8"))
+    ordinary = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    triggers = text.split("\npermissions:", 1)[0]
+    assert re.findall(r"(?m)^  [a-z_]+:\s*$", triggers) == ["  pull_request:", "  push:"]
+    pull_request_paths = re.findall(r"(?m)^      - '([^']+)'$", triggers)
+    ordinary_triggers = ordinary.split("\npermissions:", 1)[0]
+    ordinary_pull_request = ordinary_triggers.split("  push:", 1)[0]
+    assert pull_request_paths == re.findall(r"(?m)^      - '([^']+)'$", ordinary_pull_request)
+    push = triggers.split("  push:", 1)[1]
+    assert push == "\n    branches:\n      - main\n"
+    for forbidden in ("pull_request_target", "workflow_dispatch", "schedule", "workflow_run", "repository_dispatch"):
+        assert forbidden not in text
+    assert "\npermissions:\n  contents: read\n" in text
+    assert text.count("packages: write") == 1
+    assert re.search(r"(?m)^\s*[A-Za-z_-]+:\s+write\s*$", text.replace("packages: write", "")) is None
+    jobs = text.split("\njobs:\n", 1)[1]
+    verify, publish = jobs.split("\n  publish:\n", 1)
+    assert "if: ${{ github.event_name == 'pull_request' }}" in verify
+    assert "packages:" not in verify
+    assert "uses: ./.github/workflows/image-build.yml" in verify
+    assert "publish: false" in verify
+    assert "if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}" in publish
+    assert "packages: write" in publish
+    assert "uses: ./.github/workflows/image-build.yml" in publish
+    assert "publish: true" in publish
+    assert "group: image-${{ github.event.pull_request.number || github.sha }}" in text
+    assert "cancel-in-progress: ${{ github.event_name == 'pull_request' }}" in text
+
+
+def test_image_build_workflow_builds_once_verifies_then_publishes() -> None:
+    text = _without_comment_lines(_IMAGE_BUILD_WORKFLOW.read_text(encoding="utf-8"))
+    triggers = text.split("\njobs:", 1)[0]
+    assert re.findall(r"(?m)^  [a-z_]+:\s*$", triggers) == ["  workflow_call:"]
+    assert "permissions:" not in text
+    assert re.search(r"image: registry:3@sha256:[0-9a-f]{64}\n", text)
+    assert re.search(r"CRANE_VERSION: v\d+\.\d+\.\d+\n", text)
+    assert re.search(r"CRANE_SHA256: [0-9a-f]{64}\n", text)
+    assert 'sha256sum -c -' in text
+    assert text.count("docker build ") == 1
+    assert "--provenance=false --sbom=false" in text
+    assert text.count("docker push ") == 1
+    assert 'docker push "$LOCAL_REPOSITORY:$SOURCE_COMMIT"' in text
+    assert "LOCAL_REPOSITORY: localhost:5000/glow-hdengine-v2" in text
+    assert "PUBLISHED_REPOSITORY: ghcr.io/amthorn78/glow-hdengine-v2" in text
+    assert "--insecure" not in text
+    assert "TOOLING_BLOCKED:container_engine_unavailable" in text
+    assert "IMAGE_ALREADY_PUBLISHED" in text
+    assert "PUBLISHED_DIGEST_MISMATCH" in text
+    assert "COPY_DIGEST_MISMATCH" in text
+    assert "[skip ci]" not in text
+    assert re.findall(r"\$\{\{\s*(?:secrets\.[A-Za-z_]+|github\.token)\s*\}\}", text) == ["${{ github.token }}"]
+    names = re.findall(r"(?m)^      - name: (.+)$", text)
+    publish_steps = (
+        "Log in to the registry",
+        "Check whether the commit is already published",
+        "Publish the verified image",
+        "Write the published release metadata record",
+        "Upload the release metadata record",
+    )
+    verification_steps = (
+        "Check the lock",
+        "Check the SBOM regenerates byte for byte",
+        "Build the image once",
+        "Verify a clean install from the lock alone with hashes required",
+        "Verify the installed distribution set equals the lock",
+        "Verify the start definition contains no install step",
+        "Verify the process is not root and the image starts with a read-only root filesystem and a temporary directory",
+        "Rehearse the digest-preserving copy",
+        "Write the release metadata record",
+    )
+    for name in (*publish_steps, *verification_steps):
+        assert names.count(name) == 1, name
+    publication = names.index("Publish the verified image")
+    assert all(names.index(name) < publication for name in verification_steps)
+    steps = text.split("\n      - name: ")[1:]
+    by_name = {step.split("\n", 1)[0]: step for step in steps}
+    def condition(step: str) -> str:
+        return next((line for line in step.splitlines() if line.startswith("        if: ")), "")
+
+    for name in publish_steps:
+        assert "inputs.publish" in condition(by_name[name]), name
+    for name in verification_steps:
+        assert "inputs.publish" not in condition(by_name[name]), name
 
 
 def _closeout_selection_script() -> str:
