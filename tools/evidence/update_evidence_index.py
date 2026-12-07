@@ -3818,17 +3818,13 @@ _BENCH_SNAPSHOTS = ("reader_get_200", "reader_head_200", "reader_cond_304", "wri
 
 
 def _bench_release_id() -> str:
-    """The SHA-256 of catalog/manifest.json after its full validation, as the release label derives it.
+    """The release_id the current-release label carries: the updater's one derivation.
 
-    A manifest that fails that validation gets the release label's own refusal: the
-    updater names no release, and no family path, from an invalid manifest.
+    It is the SHA-256 of catalog/manifest.json after the manifest's full validation,
+    and a manifest that fails it is refused (CURRENT_RELEASE_LABEL_MANIFEST_INVALID),
+    so no family path is named from an invalid manifest.
     """
-    from scripts.release_id_recompute import manifest_only_problems
-
-    manifest_path = ROOT / "catalog/manifest.json"
-    if manifest_only_problems(manifest_path):
-        raise SystemExit("CURRENT_RELEASE_LABEL_MANIFEST_INVALID")
-    return _sha256_bytes(_read_bytes(manifest_path))
+    return _current_release_label().rsplit("release_id ", 1)[1]
 
 
 def _bench_family(release_id: str) -> tuple[tuple[str, str], ...]:
