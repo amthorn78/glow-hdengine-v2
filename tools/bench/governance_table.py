@@ -1,11 +1,16 @@
 """The HDE Governance numbers the bench uses, and the only place they live.
 
-HDE-EPIC044 WU-PR-03, INV-11: every run shape, per-invocation timeout and
-histogram edge the bench uses is in this module, and
+HDE-EPIC044 WU-PR-03 and WU-PR-04, INV-11: every run shape, per-invocation
+timeout, practical-equivalence bound, histogram-distance limit and release
+budget the bench uses is in this module, and
 ``tests/tools/test_bench_governance_table.py`` compares each one with the
-Governance text (§6.1.3's run-shape table and §6.1.2's edge line).  No other
-module restates a number.  WU-PR-04 moves ``HISTOGRAM_EDGES_MS`` into its
-metrics vocabulary module when it creates it.
+Governance text (§6.1.3's run-shape table, §6.1.4's two bound tables and §6.2's
+release benchmark budgets).  No other module restates a number.  The sixteen
+histogram edges live in the one metrics vocabulary,
+``engine/ops/metrics_vocabulary.py`` (WU-PR-04; INV-12).
+
+Values are kept as the strings Governance writes, so no float formatting can
+alter them; ``tools/bench/stats.py`` reads them as exact fractions.
 
 Standard library only.
 """
@@ -46,13 +51,6 @@ RUN_SHAPES: tuple[RunShape, ...] = (
     RunShape("long", "cold", 100, 0, 0, 100, 1, 1, 15000, "Capacity and pre-release evidence"),
 )
 
-# HDE Governance §6.1.2: inclusive upper edges in milliseconds, kept as the
-# strings Governance writes so no float formatting can alter them.
-HISTOGRAM_EDGES_MS: tuple[str, ...] = (
-    "0.25", "0.5", "1", "2", "5", "10", "20", "50",
-    "100", "200", "300", "500", "750", "1000", "2000", "5000",
-)
-
 TIMER_UNIT = "ns"
 
 
@@ -63,3 +61,79 @@ def run_shape(profile: str, temperature: str) -> RunShape:
         if shape.profile == profile and shape.temperature == temperature:
             return shape
     raise KeyError(f"{profile}:{temperature}")
+
+
+@dataclass(frozen=True)
+class EquivalenceBound:
+    """One row of a §6.1.4 practical-equivalence table:
+    ``abs(pX_A - pX_B) <= max(percent% * min(pX_A, pX_B), floor_ms ms)``."""
+
+    statistic: str
+    percent: str
+    floor_ms: str
+
+
+# HDE Governance §6.1.4, "Warm-profile practical equivalence" and
+# "Cold-profile practical equivalence".
+PRACTICAL_EQUIVALENCE: dict[str, tuple[EquivalenceBound, ...]] = {
+    "warm": (
+        EquivalenceBound("p50", "5", "0.25"),
+        EquivalenceBound("p95", "10", "1"),
+        EquivalenceBound("p99", "15", "2"),
+    ),
+    "cold": (
+        EquivalenceBound("p50", "10", "5"),
+        EquivalenceBound("p95", "15", "10"),
+        EquivalenceBound("p99", "20", "25"),
+    ),
+}
+
+# HDE Governance §6.1.4: ``D <= limit`` for each temperature.
+HISTOGRAM_DISTANCE_LIMIT: dict[str, str] = {"warm": "0.05", "cold": "0.10"}
+
+
+@dataclass(frozen=True)
+class ReleaseBudget:
+    """One row of HDE Governance §6.2's "Initial release benchmark budgets".
+
+    ``governance_surface`` and ``hard_condition`` are Governance's cell text;
+    ``unit`` is the bench's unit name for that surface (WU-PR-03).
+    """
+
+    governance_surface: str
+    unit: str
+    p95_ms: str
+    p99_ms: str
+    hard_condition: str
+
+
+RELEASE_BUDGETS: tuple[ReleaseBudget, ...] = (
+    ReleaseBudget(
+        "Compat Engine Core, complete ten-category matrix", "compat_engine_core", "75", "150",
+        "Every eligible result contains all ten categories and passes governed math goldens.",
+    ),
+    ReleaseBudget(
+        "Presenter emission from a completed result", "presenter_emission", "15", "30",
+        "Canonical bytes and Reader↔CLI parity pass exactly.",
+    ),
+    ReleaseBudget(
+        "Reader dev-harness end to end", "reader_dev_harness", "300", "750",
+        "A3, A4, applicable A7 assertions, and closed-rails no-I/O pass.",
+    ),
+    ReleaseBudget(
+        "Narrative Selection Router lookup and selection", "narrative_selection_router", "25", "75",
+        "Observation is keys-only; narrative content, PII, and payload logging are absent.",
+    ),
+)
+
+# HDE Governance §6.2: "These budgets apply to the §6.1 ``default`` warm profile".
+BUDGET_PROFILE = ("default", "warm")
+
+
+def release_budget(unit: str) -> ReleaseBudget | None:
+    """The budget row for a bench unit, or ``None`` when §6.2 budgets no such surface."""
+
+    for budget in RELEASE_BUDGETS:
+        if budget.unit == unit:
+            return budget
+    return None

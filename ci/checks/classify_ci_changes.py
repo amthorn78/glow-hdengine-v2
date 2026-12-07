@@ -433,6 +433,13 @@ _SCORE_DISTRIBUTION_OWNER_TEST = "tests/tools/test_score_distribution.py"
 # manifest-only change stays with the release lane, which builds the real bundle.
 _ATTESTATION_CONTRACT_TEST = "tests/tools/test_magic10_release_attestation_contract.py"
 _PRODUCT_TEST_OWNER_PATHS = {
+    # HDE-EPIC044 WU-PR-04 (HDE-DIST004.2): the one metrics vocabulary. Not a release member,
+    # and nothing on the production path imports it in WU-PR-04.
+    "engine/ops/metrics_vocabulary.py": (
+        "tests/ops/test_metrics_vocabulary.py",
+        "tests/tools/test_bench_stats.py",
+        "tests/tools/test_bench_report.py",
+    ),
     "engine/core/core.py": (
         "tests/core/test_engine_core_purity.py",
         "tests/core/test_engine_core_abba.py",
@@ -1202,22 +1209,30 @@ _SCORE_DISTRIBUTION_TOOL_TEST_OWNERS = {
 # manifest and its pinned expected results. Not a release member and not on the production
 # path. Every file under the prefix, whatever its suffix, resolves to its owner tests or fails
 # closed: the two JSON files are harness inputs whose change must run their owners.
+# HDE-EPIC044 WU-PR-04 (HDE-DIST004.2): the statistics, the comparator, the parity process and
+# the interpreter-start guard of the CLI process it starts.
 _BENCH_TOOL_PREFIX = "tools/bench/"
 _BENCH_TOOL_LANES = frozenset({"product"})
 _BENCH_HARNESS_TEST = "tests/tools/test_bench_harness.py"
+_BENCH_COMPARE_TEST = "tests/tools/test_bench_compare.py"
+_BENCH_PARITY_TEST = "tests/tools/test_bench_parity.py"
 _BENCH_TOOL_TEST_OWNERS = {
     "tools/bench/__init__.py": (_BENCH_HARNESS_TEST,),
-    "tools/bench/__main__.py": (_BENCH_HARNESS_TEST,),
-    "tools/bench/child.py": (_BENCH_HARNESS_TEST,),
+    "tools/bench/__main__.py": (_BENCH_HARNESS_TEST, _BENCH_COMPARE_TEST),
+    "tools/bench/child.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST),
+    "tools/bench/compare.py": (_BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/corpus.py": ("tests/tools/test_bench_corpus.py", _BENCH_HARNESS_TEST),
     "tools/bench/expected.py": ("tests/tools/test_bench_expected.py", _BENCH_HARNESS_TEST),
     "tools/bench/expected_results.json": ("tests/tools/test_bench_expected.py", _BENCH_HARNESS_TEST),
     "tools/bench/fixture_manifest.json": ("tests/tools/test_bench_corpus.py", _BENCH_HARNESS_TEST),
-    "tools/bench/governance_table.py": ("tests/tools/test_bench_governance_table.py", _BENCH_HARNESS_TEST),
+    "tools/bench/governance_table.py": ("tests/tools/test_bench_governance_table.py", _BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/guard.py": (_BENCH_HARNESS_TEST,),
-    "tools/bench/harness.py": (_BENCH_HARNESS_TEST,),
-    "tools/bench/report.py": ("tests/tools/test_bench_report.py", _BENCH_HARNESS_TEST),
-    "tools/bench/surfaces.py": (_BENCH_HARNESS_TEST,),
+    "tools/bench/harness.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST),
+    "tools/bench/parity.py": (_BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
+    "tools/bench/process_guard/sitecustomize.py": (_BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
+    "tools/bench/report.py": ("tests/tools/test_bench_report.py", _BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
+    "tools/bench/stats.py": ("tests/tools/test_bench_stats.py", _BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
+    "tools/bench/surfaces.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST),
 }
 # HDE-CRD-0003 S17: the owner tests of the PF tool inputs. The prefix is a full-validation
 # path, so these run with every full validation; registering them keeps them in it.

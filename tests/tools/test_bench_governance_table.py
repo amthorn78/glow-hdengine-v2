@@ -1,10 +1,16 @@
-"""HDE-EPIC044 WU-PR-03 criterion 1 and INV-11: the bench's run shapes and
-histogram edges equal the HDE Governance text, field for field.
+"""HDE-EPIC044 WU-PR-03 criterion 1, WU-PR-04 criterion 2 and INV-11: the
+bench's run shapes, practical-equivalence bounds, histogram-distance limits and
+release budgets equal the HDE Governance text, field for field.
 
-GOVERNANCE_ROWS and GOVERNANCE_EDGES are copied character for character from
-PF04-Canon-HDE-Governance v2.8.15 in amthorn78/glow-docs: the six data rows of
-§6.1.3's run-shape table and the edge line of §6.1.2.  The test parses that text;
-it does not compare against a retyped copy of the numbers.
+GOVERNANCE_ROWS, GOVERNANCE_WARM_ROWS, GOVERNANCE_COLD_ROWS,
+GOVERNANCE_BUDGET_ROWS and GOVERNANCE_BUDGET_PROFILE are copied character for
+character from PF04-Canon-HDE-Governance v2.8.15 in amthorn78/glow-docs: the six
+data rows of §6.1.3's run-shape table, the rows of §6.1.4's two
+practical-equivalence tables, and the four rows of §6.2's "Initial release
+benchmark budgets" with the sentence that fixes their profile.  The tests parse
+that text; they do not compare against a retyped copy of the numbers.  The
+histogram edges moved to the metrics vocabulary with WU-PR-04; their test is
+tests/ops/test_metrics_vocabulary.py.
 """
 
 from __future__ import annotations
@@ -24,7 +30,25 @@ GOVERNANCE_ROWS = """\
 | `default` | cold | 50 fresh process starts | 0 | 50, one first invocation per process | 1 | 15,000 ms | Required release cold-start comparator |
 | `long` | cold | 100 fresh process starts | 0 | 100, one first invocation per process | 1 | 15,000 ms | Capacity and pre-release evidence |
 """
-GOVERNANCE_EDGES = "`0.25, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 300, 500, 750, 1000, 2000, 5000`"
+GOVERNANCE_WARM_ROWS = """\
+| p50 | `abs(p50_A - p50_B) <= max(5% * min(p50_A, p50_B), 0.25 ms)` |
+| p95 | `abs(p95_A - p95_B) <= max(10% * min(p95_A, p95_B), 1 ms)` |
+| p99 | `abs(p99_A - p99_B) <= max(15% * min(p99_A, p99_B), 2 ms)` |
+| Histogram distance | `D <= 0.05` |
+"""
+GOVERNANCE_COLD_ROWS = """\
+| p50 | `abs(p50_A - p50_B) <= max(10% * min(p50_A, p50_B), 5 ms)` |
+| p95 | `abs(p95_A - p95_B) <= max(15% * min(p95_A, p95_B), 10 ms)` |
+| p99 | `abs(p99_A - p99_B) <= max(20% * min(p99_A, p99_B), 25 ms)` |
+| Histogram distance | `D <= 0.10` |
+"""
+GOVERNANCE_BUDGET_ROWS = """\
+| Compat Engine Core, complete ten-category matrix | `<= 75 ms` | `<= 150 ms` | Every eligible result contains all ten categories and passes governed math goldens. |
+| Presenter emission from a completed result | `<= 15 ms` | `<= 30 ms` | Canonical bytes and Reader↔CLI parity pass exactly. |
+| Reader dev-harness end to end | `<= 300 ms` | `<= 750 ms` | A3, A4, applicable A7 assertions, and closed-rails no-I/O pass. |
+| Narrative Selection Router lookup and selection | `<= 25 ms` | `<= 75 ms` | Observation is keys-only; narrative content, PII, and payload logging are absent. |
+"""
+GOVERNANCE_BUDGET_PROFILE = "These budgets apply to the §6.1 `default` warm profile in the matching controlled environment. They are release-admission limits, not public promises."
 
 
 def _int(text: str) -> int:
@@ -74,12 +98,6 @@ def test_run_shapes_equal_the_governance_table_field_for_field() -> None:
         assert governance.as_dict() == table.as_dict()
 
 
-def test_histogram_edges_equal_the_governance_edge_line() -> None:
-    edges = tuple(part.strip() for part in GOVERNANCE_EDGES.strip("`").split(","))
-    assert edges == governance_table.HISTOGRAM_EDGES_MS
-    assert len(edges) == 16
-
-
 def test_run_shape_arithmetic_and_timer_unit() -> None:
     for shape in RUN_SHAPES:
         assert shape.warmup_total == shape.warmup_per_process * shape.processes
@@ -96,3 +114,48 @@ def test_run_shape_lookup_refuses_an_unknown_row() -> None:
     assert governance_table.run_shape("default", "warm").concurrency == 4
     with pytest.raises(KeyError):
         governance_table.run_shape("huge", "warm")
+
+
+_BOUND = re.compile(
+    r"\| (p50|p95|p99) \| `abs\(\1_A - \1_B\) <= max\(([\d.]+)% \* min\(\1_A, \1_B\), ([\d.]+) ms\)` \|"
+)
+_DISTANCE = re.compile(r"\| Histogram distance \| `D <= ([\d.]+)` \|")
+_BUDGET = re.compile(r"\| ([^|]+) \| `<= ([\d,]+) ms` \| `<= ([\d,]+) ms` \| ([^|]+) \|")
+
+
+def _bounds(rows: str) -> tuple[tuple[tuple[str, str, str], ...], str]:
+    lines = rows.splitlines()
+    bounds = []
+    for line in lines[:3]:
+        match = _BOUND.fullmatch(line)
+        assert match, line
+        bounds.append((match.group(1), match.group(2), match.group(3)))
+    distance = _DISTANCE.fullmatch(lines[3])
+    assert distance, lines[3]
+    return tuple(bounds), distance.group(1)
+
+
+@pytest.mark.parametrize("temperature, rows", [("warm", GOVERNANCE_WARM_ROWS), ("cold", GOVERNANCE_COLD_ROWS)])
+def test_practical_equivalence_bounds_equal_the_governance_tables(temperature: str, rows: str) -> None:
+    bounds, distance = _bounds(rows)
+    table = governance_table.PRACTICAL_EQUIVALENCE[temperature]
+    assert tuple((b.statistic, b.percent, b.floor_ms) for b in table) == bounds
+    assert governance_table.HISTOGRAM_DISTANCE_LIMIT[temperature] == distance
+    assert set(governance_table.PRACTICAL_EQUIVALENCE) == set(governance_table.TEMPERATURES)
+
+
+def test_release_budgets_equal_the_governance_table() -> None:
+    from tools.bench import surfaces
+
+    parsed = []
+    for line in GOVERNANCE_BUDGET_ROWS.splitlines():
+        match = _BUDGET.fullmatch(line)
+        assert match, line
+        parsed.append((match.group(1).strip(), match.group(2).replace(",", ""), match.group(3).replace(",", ""), match.group(4).strip()))
+    table = [(b.governance_surface, b.p95_ms, b.p99_ms, b.hard_condition) for b in governance_table.RELEASE_BUDGETS]
+    assert table == parsed
+    governed = [cls.name for cls in surfaces.UNIT_CLASSES if cls.kind == "governed_surface"]
+    assert [b.unit for b in governance_table.RELEASE_BUDGETS] == governed
+    assert governance_table.release_budget("microbench_compat_core_computation") is None
+    assert "`default` warm profile" in GOVERNANCE_BUDGET_PROFILE
+    assert governance_table.BUDGET_PROFILE == ("default", "warm")

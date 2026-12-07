@@ -1,10 +1,22 @@
-"""Bench report: comparability fields, required-field check and canonical writer.
+"""Bench report: comparability fields, required-field check and canonical writers.
 
 HDE-EPIC044 WU-PR-03 (HDE Governance §6.1.2 "Required comparability fields";
-HDE Build Notes addendum 2.2 R-3).  The writer refuses a report with a missing
-field and writes nothing, not even a partial file.  It writes no raw samples and
-no latency statistic: percentiles, histograms, counters and comparators are
-added to the same report by HDE-EPIC044 WU-PR-04.
+HDE Build Notes addendum 2.2 R-3) and WU-PR-04 (§6.1.2 to §6.1.4, §6.2,
+Appendix C.5).  The writer refuses a report with a missing field and writes
+nothing, not even a partial file.  It writes no raw samples.
+
+WU-PR-04 extends the report, schema ``hde_bench_report.v2``: per passing entry
+the percentiles, cumulative histogram and counters; per ``default`` warm
+governed entry the §6.2 budget; the run's parity, transport and counters
+blocks; the names of the run's two other outputs; and, in a comparator's
+output, its comparisons.  ``overall_result`` stays the conjunction of every
+decisive check.
+
+A run writes three outputs into the directory of the report path the caller
+names: the report, ``parity_identity_<release_id>.log`` and
+``transport_headers_<release_id>/`` with its five header snapshots.  Inside the
+repository only ``artifacts/bench/`` is admitted, and there only a destination
+that does not already exist, so no tracked file is ever replaced.
 """
 
 from __future__ import annotations
@@ -18,10 +30,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from engine.ops import metrics_vocabulary
 from tools.bench import corpus, governance_table, guard
 from tools.bench.corpus import BenchRefusal
+from tools.bench.parity import RUN_CHECKS, SNAPSHOTS, TRANSPORT_CHECKS
 
-REPORT_SCHEMA = "hde_bench_report.v1"
+REPORT_SCHEMA = "hde_bench_report.v2"
+PARITY_LOG_SCHEMA = "hde_bench_parity_log.v1"
+BUDGET_STATEMENT = (
+    "A budget result covers the §6.2 limits and the hard conditions the run evaluates; "
+    "a condition marked REFERENCED is established by its named evidence at the same source commit, not by this run."
+)
 STATEMENTS = {
     "corpus": "Produced on the benchmark corpus of HDE Build Notes addendum 2.2: fixtures/charts/alice.json and fixtures/charts/bob.json.",
     "provenance": "Establishes no Human Design provenance under HDE Governance §6.2 and no product correctness on inputs from the sanctioned boundary.",
@@ -67,6 +86,18 @@ REQUIRED_RUN_FIELDS: tuple[str, ...] = (
     "comparability.histogram_edges_ms",
     "entries",
     "overall_result",
+    # HDE-EPIC044 WU-PR-04: extended, not replaced.
+    "budget_statement",
+    "parity.result",
+    *(f"parity.checks.{name}" for name in RUN_CHECKS),
+    "parity.network_guard.processes",
+    "parity.network_guard.attempts",
+    "transport.result",
+    *(f"transport.checks.{name}" for name in TRANSPORT_CHECKS),
+    "transport.snapshots",
+    "counters",
+    "outputs.parity_log",
+    "outputs.transport_headers",
 )
 REQUIRED_ENTRY_FIELDS: tuple[str, ...] = (
     "surface",
@@ -190,7 +221,7 @@ def collect_comparability(
         "database_fixture_posture": "none",
         "dependency_lock_sha256": lock_sha256,
         "fixture_manifest_sha256": manifest_sha256,
-        "histogram_edges_ms": list(governance_table.HISTOGRAM_EDGES_MS),
+        "histogram_edges_ms": list(metrics_vocabulary.HISTOGRAM_EDGES_MS),
         "locale": {key: child_environment[key] for key in ("LC_ALL", "LANG", "TZ")},
         "logical_cpu_allocation": {"affinity": _affinity(), "cgroup_cpu_max": _cgroup("cpu.max")},
         "memory_allocation": {"cgroup_memory_max": _cgroup("memory.max"), "mem_total_kib": _mem_total_kib()},
@@ -225,6 +256,48 @@ def _is_missing(value: Any) -> bool:
     return value is None or (isinstance(value, (str, list, tuple, dict)) and len(value) == 0)
 
 
+_STATISTICS_FIELDS: tuple[str, ...] = (
+    "statistics.sample_count",
+    "statistics.percentiles.p50.ns",
+    "statistics.percentiles.p50.ms",
+    "statistics.percentiles.p95.ns",
+    "statistics.percentiles.p95.ms",
+    "statistics.percentiles.p99.ns",
+    "statistics.percentiles.p99.ms",
+    "statistics.histogram.bucket_counts",
+    "statistics.histogram.cumulative_counts",
+    "statistics.histogram.overflow_count",
+)
+
+
+def conditional_entry_fields(entry: Mapping[str, Any]) -> tuple[str, ...]:
+    """The fields an entry requires because of what it is (HDE-EPIC044 WU-PR-04).
+
+    A passing entry carries its statistics (with the Governance metric name for
+    the three surfaces §6.1.2 names one for, and the Reader's counters); a
+    ``default`` warm entry of a budgeted surface carries its budget result, and
+    the p95 and p99 results when it has statistics.
+    """
+
+    from tools.bench import stats
+
+    surface = entry.get("surface")
+    fields: list[str] = []
+    passed = entry.get("result") == "PASS"
+    if passed:
+        fields += _STATISTICS_FIELDS
+        if surface in stats.HISTOGRAM_METRIC_BY_UNIT:
+            fields.append("statistics.histogram_metric")
+        if surface == "reader_dev_harness":
+            fields.append("statistics.counters")
+    budgeted = (entry.get("profile"), entry.get("cache_temperature")) == governance_table.BUDGET_PROFILE
+    if budgeted and governance_table.release_budget(str(surface)) is not None:
+        fields.append("budget.result")
+        if passed:
+            fields += ["budget.p95.result", "budget.p99.result"]
+    return tuple(fields)
+
+
 def first_missing(report: Mapping[str, Any]) -> str | None:
     """The first required field that is absent, null or empty, in list order."""
 
@@ -233,6 +306,10 @@ def first_missing(report: Mapping[str, Any]) -> str | None:
             return path
     for position, entry in enumerate(report.get("entries") or ()):
         for path in REQUIRED_ENTRY_FIELDS:
+            if _is_missing(_lookup(entry, path)):
+                return f"entries[{position}].{path}"
+    for position, entry in enumerate(report.get("entries") or ()):
+        for path in conditional_entry_fields(entry):
             if _is_missing(_lookup(entry, path)):
                 return f"entries[{position}].{path}"
     return None
@@ -262,18 +339,76 @@ def check_output_path(out: Path, root: Path) -> None:
         raise BenchRefusal("BENCH_OUTPUT_PATH_IN_REPOSITORY")
 
 
+def overall_result(report: Mapping[str, Any]) -> str:
+    """The conjunction of every decisive check the report holds; no averaging, no majority vote."""
+
+    entries = report.get("entries") or []
+    checks = [
+        bool(entries) and all(entry.get("result") == "PASS" for entry in entries),
+        (report.get("provenance") or {}).get("parent_guard_attempts") == 0,
+        (report.get("parity") or {}).get("result") == "PASS",
+        (report.get("transport") or {}).get("result") == "PASS",
+        all((entry.get("budget") or {}).get("result", "PASS") == "PASS" for entry in entries),
+        all(comparison.get("result") == "PASS" for comparison in report.get("comparisons") or []),
+    ]
+    return "PASS" if all(checks) else "FAIL"
+
+
+def output_names(release_id: str) -> dict[str, str]:
+    """The run's other two outputs, named as HDE Governance Appendix C.5 names them."""
+
+    return {
+        "parity_log": f"parity_identity_{release_id}.log",
+        "transport_headers": f"transport_headers_{release_id}/",
+    }
+
+
+def run_output_paths(out: Path, release_id: str) -> tuple[Path, Path]:
+    names = output_names(release_id)
+    return out.parent / names["parity_log"], out.parent / names["transport_headers"].rstrip("/")
+
+
+def _refuse_existing_in_repository(path: Path, repository: Path) -> None:
+    destination = path.parent.resolve() / path.name
+    if destination.is_relative_to(repository) and os.path.lexists(destination):
+        raise BenchRefusal("BENCH_OUTPUT_PATH_EXISTS")
+
+
+def check_run_outputs(out: Path, root: Path, release_id: str) -> None:
+    """Refuse, before measuring, any run output that would replace an existing path in the repository.
+
+    ``check_output_path`` has already admitted ``out``'s directory.  The log and
+    the snapshot directory sit in the same directory.
+    """
+
+    repository = root.resolve()
+    log_path, transport_dir = run_output_paths(out, release_id)
+    for path in (out, log_path, transport_dir):
+        _refuse_existing_in_repository(path, repository)
+    if os.path.lexists(transport_dir):
+        if not transport_dir.is_dir():
+            raise BenchRefusal("BENCH_OUTPUT_PATH_INVALID")
+        if transport_dir.resolve().is_relative_to(repository):
+            raise BenchRefusal("BENCH_OUTPUT_PATH_EXISTS")
+
+
 def build_report(
     comparability: Mapping[str, Any],
     entries: Sequence[Mapping[str, Any]],
     *,
     parent_guard_attempts: int,
     command: Sequence[str],
+    parity: Mapping[str, Any],
+    transport: Mapping[str, Any],
+    counters: Sequence[Mapping[str, Any]],
 ) -> dict[str, Any]:
-    overall = "PASS" if entries and all(e.get("result") == "PASS" for e in entries) and parent_guard_attempts == 0 else "FAIL"
-    return {
+    report: dict[str, Any] = {
+        "budget_statement": BUDGET_STATEMENT,
         "comparability": dict(comparability),
+        "counters": [dict(row) for row in counters],
         "entries": [dict(entry) for entry in entries],
-        "overall_result": overall,
+        "outputs": output_names(str(comparability.get("release_id", ""))),
+        "parity": dict(parity),
         "provenance": {
             "command": list(command),
             "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -281,7 +416,20 @@ def build_report(
         },
         "schema_version": REPORT_SCHEMA,
         "statements": dict(STATEMENTS),
+        "transport": dict(transport),
     }
+    report["overall_result"] = overall_result(report)
+    return report
+
+
+def _write_atomic(path: Path, data: bytes) -> None:
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        temporary.write_bytes(data)
+        os.replace(temporary, path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
 
 
 def write_report(report: Mapping[str, Any], out: Path, *, root: Path) -> bytes:
@@ -291,12 +439,93 @@ def write_report(report: Mapping[str, Any], out: Path, *, root: Path) -> bytes:
     if missing is not None:
         raise BenchRefusal(f"BENCH_REPORT_FIELD_MISSING:{missing}")
     check_output_path(out, root)
+    _refuse_existing_in_repository(out, root.resolve())
     data = corpus.canonical_bytes(report)
-    temporary = out.with_name(f".{out.name}.{os.getpid()}.tmp")
-    try:
-        temporary.write_bytes(data)
-        os.replace(temporary, out)
-    finally:
-        if temporary.exists():
-            temporary.unlink()
+    _write_atomic(out, data)
+    return data
+
+
+def snapshot_bytes(lines: Sequence[str]) -> bytes:
+    """Header lines only, one per line, each LF-terminated (HDE Schemas and Artifacts)."""
+
+    return "".join(f"{line}\n" for line in lines).encode("utf-8")
+
+
+def render_parity_log(report: Mapping[str, Any]) -> bytes:
+    """Keys and digests only, in a fixed order; no payload byte, header value or timestamp."""
+
+    comparability = report["comparability"]
+    parity = report["parity"]
+    transport = report["transport"]
+    lines = [
+        f"schema={PARITY_LOG_SCHEMA}",
+        f"release_id={comparability['release_id']}",
+        f"source_commit={comparability['source']['commit']}",
+        f"fixture_manifest_sha256={comparability['fixture_manifest_sha256']}",
+    ]
+    for pair in sorted(parity.get("digests") or {}):
+        lines.append(f"pair={pair}")
+        digests = parity["digests"][pair]
+        for key in (
+            "reader_v1_sha256",
+            "reader_v1_second_run_sha256",
+            "cli_reader_v1_sha256",
+            "presenter_sha256",
+            "idempotence_hash_stored",
+            "idempotence_hash_recomputed",
+        ):
+            lines.append(f"{key}={digests.get(key, '')}")
+    for name in RUN_CHECKS:
+        lines.append(f"check.{name}={parity['checks'].get(name, 'FAIL')}")
+    for entry in report["entries"]:
+        prefix = f"entry.{entry['surface']}.{entry['profile']}.{entry['cache_temperature']}"
+        entry_parity = entry.get("parity") or {}
+        for name, result in (entry_parity.get("checks") or {}).items():
+            lines.append(f"{prefix}.{name}={result}")
+        for pair, digests in sorted((entry_parity.get("observed") or {}).items()):
+            for digest in digests:
+                lines.append(f"{prefix}.observed.{pair}={digest}")
+    for name in TRANSPORT_CHECKS:
+        lines.append(f"transport.{name}={transport['checks'].get(name, 'FAIL')}")
+    guard_block = parity.get("guard") or {}
+    lines += [
+        f"guard.parity_process_attempts={guard_block.get('parity_process_attempts', '')}",
+        f"guard.bootstrap_records={guard_block.get('bootstrap_records', '')}",
+        f"guard.bootstrap_attempts={guard_block.get('bootstrap_attempts', '')}",
+    ]
+    entry_checks_ok = all(
+        result == "PASS"
+        for entry in report["entries"]
+        for result in ((entry.get("parity") or {}).get("checks") or {}).values()
+    )
+    ok = parity.get("result") == "PASS" and transport.get("result") == "PASS" and entry_checks_ok
+    lines.append(f"result={'PASS' if ok else 'FAIL'}")
+    return "".join(f"{line}\n" for line in lines).encode("ascii")
+
+
+def write_run_outputs(
+    report: Mapping[str, Any], out: Path, *, root: Path, snapshots: Mapping[str, Sequence[str]]
+) -> bytes:
+    """Write the snapshots, then the parity log, then the report; each file atomically.
+
+    A missing report field or a refused destination is refused before anything
+    is written.  A snapshot not in ``snapshots`` (one whose headers were not
+    admitted) is not written.
+    """
+
+    missing = first_missing(report)
+    if missing is not None:
+        raise BenchRefusal(f"BENCH_REPORT_FIELD_MISSING:{missing}")
+    release_id = str(report["comparability"]["release_id"])
+    check_output_path(out, root)
+    check_run_outputs(out, root, release_id)
+    log_path, transport_dir = run_output_paths(out, release_id)
+    parity_log = render_parity_log(report)
+    data = corpus.canonical_bytes(report)
+    transport_dir.mkdir(exist_ok=True)
+    for name in SNAPSHOTS:
+        if name in snapshots:
+            _write_atomic(transport_dir / f"{name}.headers.txt", snapshot_bytes(snapshots[name]))
+    _write_atomic(log_path, parity_log)
+    _write_atomic(out, data)
     return data

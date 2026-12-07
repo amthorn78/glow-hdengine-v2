@@ -1,6 +1,8 @@
 """HDE-EPIC044 WU-PR-03 criteria 2, 3 and 6, the classifier entries, and the
 business-case measure (the ``small`` profile for every unit, exact counts,
-closed rails).
+closed rails).  HDE-EPIC044 WU-PR-04 adds to the full ``small`` run: statistics
+for every passing entry, the parity and transport checks, and the three outputs
+beside the report.
 
 The blocking invocation, the sleeping process and the defective Core wrapper
 below are the means criteria 2 and 3 require for showing that a timeout and a
@@ -233,9 +235,10 @@ def test_a_wrong_result_during_measurement_fails_the_entry_without_latency() -> 
     entry = harness.EntryResult("compat_engine_core", "governed_surface", "x", SMALL_WARM)
     record = {**_echo(entry), **counts, "guard_attempts": 0}
     harness.absorb_warm(entry, 0, (json.dumps(record) + "\n").encode(), False, process_index=0, env=harness.child_environment())
-    reported = entry.to_report()
+    reported = harness.entry_report(entry)
     assert reported["result"] == "FAIL" and reported["correctness"]["result"] == "FAIL"
     assert not {"percentiles", "histogram", "p50", "p95", "p99"} & set(reported)
+    assert "statistics" not in reported  # WU-PR-04: statistics only for an entry that passed
 
 
 def _echo(entry: harness.EntryResult) -> dict:
@@ -291,7 +294,8 @@ def test_the_guard_refuses_and_counts_every_network_attempt() -> None:
 IMPORT_PROBE = """
 import importlib
 for name in ("tools.bench", "tools.bench.__main__", "tools.bench.child", "tools.bench.corpus", "tools.bench.expected",
-             "tools.bench.governance_table", "tools.bench.harness", "tools.bench.report", "tools.bench.surfaces"):
+             "tools.bench.governance_table", "tools.bench.harness", "tools.bench.report", "tools.bench.surfaces",
+             "tools.bench.stats", "tools.bench.compare", "tools.bench.parity"):
     importlib.import_module(name)
 from tools.bench import guard
 print(guard.installed())
@@ -313,8 +317,28 @@ def test_a_network_attempt_fails_the_entry() -> None:
     assert entry.result == "FAIL"
 
 
+GUARD_FIRST_PROBE = """
+import sys
+from tools.bench import child, parity
+print(sorted(m for m in sys.modules if m.split(".")[0] in ("engine", "adapter", "flask")))
+"""
+
+
+def test_child_and_parity_import_no_code_under_test() -> None:
+    """Their guard is installed first in main(): at import they load no engine, adapter or Flask module."""
+
+    completed = subprocess.run([sys.executable, "-c", GUARD_FIRST_PROBE], cwd=ROOT, env=_env(), capture_output=True, text=True)
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout.strip() == "[]"
+
+
 def test_every_bench_file_is_classified_with_its_owner_tests() -> None:
-    files = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "tools/bench").iterdir() if p.is_file())
+    files = sorted(
+        p.relative_to(ROOT).as_posix()
+        for p in (ROOT / "tools/bench").rglob("*")
+        if p.is_file() and "__pycache__" not in p.parts
+    )
+    assert "tools/bench/process_guard/sitecustomize.py" in files
     assert files == sorted(classifier._BENCH_TOOL_TEST_OWNERS)
     for path in files:
         assert classifier._lanes_for_path(path) == {"product"}, path
@@ -323,6 +347,11 @@ def test_every_bench_file_is_classified_with_its_owner_tests() -> None:
         assert owners == tuple(classifier._BENCH_TOOL_TEST_OWNERS[path])
     with pytest.raises(ValueError, match="CI_BENCH_TOOL_OWNER_TEST_MISSING:tools/bench/notes.txt"):
         classifier._bench_tool_owner_targets(ROOT, "tools/bench/notes.txt")
+    vocabulary = "engine/ops/metrics_vocabulary.py"
+    assert classifier._lanes_for_path(vocabulary) == {"product", "release"}
+    assert classifier._product_owner_targets(ROOT, vocabulary) == (
+        "tests/ops/test_metrics_vocabulary.py", "tests/tools/test_bench_stats.py", "tests/tools/test_bench_report.py",
+    )
 
 
 def test_business_case_measure_small_profile_for_every_unit(tmp_path: Path) -> None:
@@ -333,5 +362,14 @@ def test_business_case_measure_small_profile_for_every_unit(tmp_path: Path) -> N
     ]
     for entry in value["entries"]:
         _assert_exact(entry)
+        statistics = entry["statistics"]
+        p50, p95, p99 = (statistics["percentiles"][name]["ns"] for name in ("p50", "p95", "p99"))
+        assert 0 <= p50 <= p95 <= p99
+        assert sum(statistics["histogram"]["bucket_counts"]) == statistics["sample_count"] == entry["samples"]["collected"]
+        assert "budget" not in entry  # budgets apply to the default warm profile only
     assert report.first_missing(value) is None
     assert value["provenance"]["parent_guard_attempts"] == 0
+    assert value["parity"]["result"] == "PASS" and value["transport"]["result"] == "PASS"
+    assert value["parity"]["network_guard"]["attempts"] == 0
+    for name in value["outputs"].values():
+        assert (tmp_path / name.rstrip("/")).exists()

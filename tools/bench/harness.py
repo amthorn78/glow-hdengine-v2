@@ -7,6 +7,15 @@ a warm replica's own watchdog, a cold start's parent deadline, and a bound on
 every warm replica derived only from Governance's numbers.  A timed-out or
 over-bound child's process group is killed and reaped.  An entry stops at its
 first failed sample; nothing is retried or replaced.
+
+HDE-EPIC044 WU-PR-04 (HDE Governance §6.1.1 to §6.1.4, §6.2): before the first
+entry the parent runs the guarded parity process once (``tools/bench/parity.py``);
+after each entry it requires the bytes the Reader and Presenter produced under
+load to equal the parity bytes, pair by pair; then, for every entry that passed,
+it computes the statistics (``tools/bench/stats.py``) and, for a ``default`` warm
+governed entry, the §6.2 budget with its hard conditions from the same run.  It
+writes the report, the parity log and the five transport snapshots beside the
+caller-named report path.
 """
 
 from __future__ import annotations
@@ -22,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from tools.bench import corpus, expected, governance_table, guard, report, surfaces
+from tools.bench import corpus, expected, governance_table, guard, parity, report, stats, surfaces
 from tools.bench.corpus import BenchRefusal
 from tools.bench.governance_table import RunShape
 
@@ -37,7 +46,15 @@ CORRECTNESS_PREFIXES = (
     "BENCH_MANIFEST_DIGEST_MISMATCH",
     "BENCH_FIXTURE_DIGEST_MISMATCH",
     "BENCH_EXPECTATION_",
+    "BENCH_PARITY_FAIL",
 )
+#: The Core budget's hard condition that the run does not produce (plan reading PR-R7).
+GOVERNED_MATH_GOLDENS = {
+    "binding": "comparability.source.commit",
+    "evidence": "tests/m10_v2/test_family_goldens.py over tests/fixtures/magic10/v2/goldens.json",
+    "name": "governed_math_goldens",
+    "result": "REFERENCED",
+}
 
 
 @dataclass
@@ -56,6 +73,9 @@ class EntryResult:
     completed: bool = False
     failure: dict[str, Any] | None = None
     samples_ns: list[int] = field(default_factory=list)
+    extra_checks: tuple[str, ...] = ()
+    observations: dict[str, set[str]] = field(default_factory=dict)
+    parity_checks: dict[str, str] = field(default_factory=dict)
 
     def fail(self, code: str, **detail: Any) -> None:
         if self.failure is None:
@@ -79,7 +99,10 @@ class EntryResult:
             "cache_temperature": shape.temperature,
             "concurrency": shape.concurrency,
             "correctness": {
-                "checks": ["fixture_identities", "fixture_manifest_digest", "expectation_binding", self.check_name],
+                "checks": [
+                    "fixture_identities", "fixture_manifest_digest", "expectation_binding", self.check_name,
+                    *self.extra_checks,
+                ],
                 "failure": self.failure,
                 "result": self.correctness,
             },
@@ -108,6 +131,16 @@ class EntryResult:
             "timeout_ms": shape.timeout_ms,
             "warmup_count": {"per_process": shape.warmup_per_process, "total": shape.warmup_total},
             "workers": 1,
+            **(
+                {
+                    "parity": {
+                        "checks": {name: self.parity_checks.get(name, "FAIL") for name in self.extra_checks},
+                        "observed": {key: sorted(values) for key, values in sorted(self.observations.items())},
+                    }
+                }
+                if self.extra_checks
+                else {}
+            ),
         }
 
 
@@ -306,6 +339,11 @@ def absorb_record(entry: EntryResult, record: Mapping[str, Any], *, process_inde
         entry.fail("BENCH_NETWORK_ATTEMPT", process_index=process_index)
     entry.failed += int(record.get("failed", 0))
     entry.timeouts += int(record.get("timeouts", 0))
+    observations = record.get("observations")
+    if isinstance(observations, Mapping):
+        for key, digests in observations.items():
+            if isinstance(digests, list):
+                entry.observations.setdefault(str(key), set()).update(str(d) for d in digests)
 
 
 def absorb_warm(
@@ -357,7 +395,7 @@ def run_entry(
     unit: str, shape: RunShape, *, root: Path, env: Mapping[str, str], manifest_sha256: str, release_id: str
 ) -> EntryResult:
     cls = surfaces.unit_class(unit)
-    entry = EntryResult(unit=unit, kind=cls.kind, check_name=cls.check_name, shape=shape)
+    entry = EntryResult(unit=unit, kind=cls.kind, check_name=cls.check_name, shape=shape, extra_checks=cls.extra_checks)
     for index in range(shape.processes):
         argv = child_argv(unit, shape, index, manifest_sha256=manifest_sha256, release_id=release_id)
         if shape.temperature == "warm":
@@ -371,6 +409,223 @@ def run_entry(
     else:
         entry.completed = entry.failure is None
     return entry
+
+
+def parity_argv(profile: str, *, manifest_sha256: str, release_id: str) -> list[str]:
+    return [
+        sys.executable, "-m", "tools.bench.parity",
+        "--manifest-sha256", manifest_sha256,
+        "--release-id", release_id,
+        "--profile", profile,
+    ]
+
+
+def parity_bound_ms(profile: str, pairs: int) -> int:
+    """(1 + CLI captures) × cold timeout + timed requests × warm timeout (Governance's numbers only)."""
+
+    cold = governance_table.run_shape(profile, "cold").timeout_ms
+    warm = governance_table.run_shape(profile, "warm").timeout_ms
+    return (1 + pairs) * cold + parity.requests_count(pairs) * warm
+
+
+def run_parity(
+    *, root: Path, env: Mapping[str, str], profile: str, manifest_sha256: str, release_id: str, pairs: int
+) -> dict[str, Any]:
+    """Start the parity process once, within its derived bound; return its record or a failure record."""
+
+    argv = parity_argv(profile, manifest_sha256=manifest_sha256, release_id=release_id)
+    returncode, stdout, over_bound = run_warm_replica(argv, cwd=root, env=env, bound_ms=parity_bound_ms(profile, pairs))
+    if over_bound:
+        return {"failure": {"code": "BENCH_PARITY_BOUND_EXCEEDED"}}
+    records = [r for r in _records(stdout) if r.get("event") == "parity"]
+    if returncode != 0 or len(records) != 1:
+        return {"failure": {"code": f"BENCH_PARITY_FAILED:{returncode}"}}
+    record = records[0]
+    import platform
+
+    identity_ok = (
+        record.get("python") == {"implementation": platform.python_implementation(), "version": platform.python_version()}
+        and record.get("locale") == {key: env[key] for key in ("LC_ALL", "LANG", "TZ")}
+        and record.get("rails") == {key: env[key] for key in ("SAFE_MODE", "ALLOW_NETWORK", "APP_ENV")}
+    )
+    if not identity_ok and not record.get("failure"):
+        record["failure"] = {"code": "BENCH_PARITY_IDENTITY_MISMATCH"}
+    return record
+
+
+def parity_block(record: Mapping[str, Any]) -> dict[str, Any]:
+    """The report's run-level ``parity`` block (A3 and A4 on the run's bytes; the CLI guard)."""
+
+    failure = record.get("failure") or None
+    reported = record.get("checks") or {}
+    checks = {name: ("FAIL" if failure else reported.get(name, "FAIL")) for name in parity.RUN_CHECKS}
+    bootstrap = record.get("bootstrap") or {}
+    reported_attempts = "guard_attempts" in record
+    process_attempts = int(record.get("guard_attempts", 0))
+    bootstrap_records = int(bootstrap.get("records", 0))
+    bootstrap_attempts = int(bootstrap.get("attempts", 0))
+    attempts: Any = process_attempts + bootstrap_attempts if reported_attempts else "not_reported"
+    return {
+        "checks": checks,
+        "cli_environment_keys": list(record.get("cli_environment_keys") or []),
+        "digests": dict(record.get("digests") or {}),
+        "failure": failure,
+        "guard": {
+            "bootstrap_attempts": bootstrap_attempts,
+            "bootstrap_records": bootstrap_records,
+            "parity_process_attempts": process_attempts if reported_attempts else "not_reported",
+        },
+        "network_guard": {"attempts": attempts, "processes": 1 + bootstrap_records},
+        "reasons": dict(record.get("reasons") or {}),
+        "result": "PASS" if failure is None and attempts == 0 and all(v == "PASS" for v in checks.values()) else "FAIL",
+    }
+
+
+def transport_block(record: Mapping[str, Any]) -> dict[str, Any]:
+    """The report's run-level ``transport`` block (A7 spot checks in the dev harness; the snapshots)."""
+
+    failure = record.get("failure") or None
+    reported = record.get("transport_checks") or {}
+    checks = {name: ("FAIL" if failure else reported.get(name, "FAIL")) for name in parity.TRANSPORT_CHECKS}
+    written = record.get("snapshots") or {}
+    return {
+        "checks": checks,
+        "result": "PASS" if failure is None and all(v == "PASS" for v in checks.values()) else "FAIL",
+        "snapshots": {
+            f"{name}.headers.txt": ("written" if name in written and failure is None else "not_written")
+            for name in parity.SNAPSHOTS
+        },
+    }
+
+
+def run_counters(record: Mapping[str, Any], profile: str) -> list[dict[str, Any]]:
+    """The run-level ``cli.*`` and ``transport.*`` counters; zero successes when the parity process failed."""
+
+    from engine.ops import metrics_vocabulary as vocabulary
+
+    if not record.get("failure") and record.get("counters"):
+        return [dict(row) for row in record["counters"]]
+    rows = []
+    for name in (vocabulary.CLI_STDOUT_OK, vocabulary.CLI_STDERR_TYPED):
+        rows.append({"labels": {"profile": profile, "rails_state": "closed"}, "name": name, "value": 0})
+    for name, route in (
+        (vocabulary.TRANSPORT_ETAG_OK, "/reader"),
+        (vocabulary.TRANSPORT_HEAD_PARITY_OK, "/reader"),
+        (vocabulary.TRANSPORT_COND_304, "/reader"),
+        (vocabulary.TRANSPORT_NO_STORE_OK, "/api/reader"),
+    ):
+        rows.append({"labels": {"profile": profile, "rails_state": "closed", "route": route}, "name": name, "value": 0})
+    return rows
+
+
+def apply_entry_checks(entry: EntryResult, record: Mapping[str, Any]) -> None:
+    """Bind the bytes produced under load to the parity bytes (plan §6.7), or record the router's check."""
+
+    digests = record.get("digests") or {}
+    failed_parity = bool(record.get("failure"))
+    if "parity_bytes_identity" in entry.extra_checks:
+        expected_digests = {key: {value.get("reader_v1_sha256", "")} for key, value in digests.items()}
+        ok = not failed_parity and bool(expected_digests) and entry.observations == expected_digests and all(
+            "" not in values for values in expected_digests.values()
+        )
+        entry.parity_checks["parity_bytes_identity"] = "PASS" if ok else "FAIL"
+        if not ok:
+            entry.fail("BENCH_PARITY_FAIL:parity_bytes_identity")
+    if "presenter_canonical_bytes" in entry.extra_checks:
+        canonical = record.get("presenter_canonical") or {}
+        expected_digests = {key: {value.get("presenter_sha256", "")} for key, value in digests.items()}
+        ok = (
+            not failed_parity
+            and bool(expected_digests)
+            and entry.observations == expected_digests
+            and all(canonical.get(key) is True for key in expected_digests)
+        )
+        entry.parity_checks["presenter_canonical_bytes"] = "PASS" if ok else "FAIL"
+        if not ok:
+            entry.fail("BENCH_PARITY_FAIL:presenter_canonical_bytes")
+    if "router_keys_only" in entry.extra_checks:
+        entry.parity_checks["router_keys_only"] = "PASS" if entry.correctness == "PASS" else "FAIL"
+
+
+def _hard_conditions(
+    entry: EntryResult, parity_checks: Mapping[str, str], transport_ok: bool, no_io: bool
+) -> list[dict[str, Any]]:
+    def result(ok: bool) -> str:
+        return "PASS" if ok else "FAIL"
+
+    run = {name: parity_checks.get(name) == "PASS" for name in parity.RUN_CHECKS}
+    mine = {name: entry.parity_checks.get(name) == "PASS" for name in entry.extra_checks}
+    if entry.unit == "compat_engine_core":
+        return [
+            {"name": "ten_categories_every_result", "result": result(entry.correctness == "PASS")},
+            dict(GOVERNED_MATH_GOLDENS),
+        ]
+    if entry.unit == "presenter_emission":
+        return [
+            {"name": "canonical_bytes", "result": result(mine.get("presenter_canonical_bytes", False) and run["canonical_serialization"])},
+            {"name": "reader_cli_parity", "result": result(run["reader_cli_byte_identity"])},
+        ]
+    if entry.unit == "reader_dev_harness":
+        a3 = (
+            run["ab_ba_byte_identity"] and run["two_run_byte_identity"] and run["idempotence_preimage"]
+            and run["canonical_serialization"] and mine.get("parity_bytes_identity", False)
+        )
+        return [
+            {"name": "a3", "result": result(a3)},
+            {"name": "a4", "result": result(run["reader_cli_byte_identity"])},
+            {"name": "a7", "result": result(transport_ok)},
+            {"name": "closed_rails_no_io", "result": result(no_io and entry.guard_attempts == 0 and run["cli_no_network"])},
+        ]
+    if entry.unit == "narrative_selection_router":
+        return [{"name": "keys_only", "result": result(mine.get("router_keys_only", False))}]
+    return []
+
+
+def budget_block(
+    entry: EntryResult, statistics: Mapping[str, Any] | None, *, parity_checks: Mapping[str, str], transport_ok: bool, no_io: bool
+) -> dict[str, Any] | None:
+    """HDE Governance §6.2's release budget for a ``default`` warm governed entry; ``None`` otherwise."""
+
+    budget = governance_table.release_budget(entry.unit)
+    if budget is None or (entry.shape.profile, entry.shape.temperature) != governance_table.BUDGET_PROFILE:
+        return None
+    block: dict[str, Any] = {"governance_surface": budget.governance_surface}
+    if statistics is None:
+        block.update({"reason": "no_statistics", "result": "FAIL"})
+        return block
+    limits_ok = True
+    for name, limit_ms in (("p95", budget.p95_ms), ("p99", budget.p99_ms)):
+        value = statistics["percentiles"][name]["ns"]
+        ok = value <= stats.ms_to_ns(limit_ms)
+        limits_ok = limits_ok and ok
+        block[name] = {"limit_ms": limit_ms, "result": "PASS" if ok else "FAIL", "value_ms": stats.ms_display(value), "value_ns": value}
+    conditions = _hard_conditions(entry, parity_checks, transport_ok, no_io)
+    block["hard_conditions"] = conditions
+    evaluated_ok = all(c["result"] == "PASS" for c in conditions if c["result"] != "REFERENCED")
+    block["result"] = "PASS" if limits_ok and evaluated_ok else "FAIL"
+    return block
+
+
+def entry_report(
+    entry: EntryResult,
+    *,
+    parity_checks: Mapping[str, str] | None = None,
+    transport_ok: bool = False,
+    no_io: bool = False,
+) -> dict[str, Any]:
+    """The entry's report object: WU-PR-03's fields, its statistics when it passed, its budget when one applies."""
+
+    out = entry.to_report()
+    statistics = None
+    if entry.result == "PASS":
+        statistics = stats.statistics_block(entry.unit, entry.shape.profile, entry.samples_ns)
+        out["statistics"] = statistics
+    budget = budget_block(
+        entry, statistics, parity_checks=parity_checks or {}, transport_ok=transport_ok, no_io=no_io
+    )
+    if budget is not None:
+        out["budget"] = budget
+    return out
 
 
 def _require_root(root: Path) -> None:
@@ -404,6 +659,7 @@ def run(
 
         release_id = load_active_mechanics_bundle().release_id
         expected.bind(expectation, manifest, release_id)
+        report.check_run_outputs(out, root, release_id)
         env = child_environment()
         comparability = report.collect_comparability(
             root, release_id=release_id, manifest_sha256=manifest.sha256, child_environment=env
@@ -411,18 +667,33 @@ def run(
     except BenchRefusal as refusal:
         print(refusal.code, file=sys.stderr)
         return EXIT_REFUSAL
-    results = [
-        run_entry(unit, governance_table.run_shape(profile, temperature), root=root, env=env,
-                  manifest_sha256=manifest.sha256, release_id=release_id)
-        for unit in units
-        for temperature in temperatures
+    record = run_parity(
+        root=root, env=env, profile=profile, manifest_sha256=manifest.sha256, release_id=release_id,
+        pairs=len(corpus.pairs(manifest)),
+    )
+    parity_report = parity_block(record)
+    transport_report = transport_block(record)
+    results = []
+    for unit in units:
+        for temperature in temperatures:
+            entry = run_entry(unit, governance_table.run_shape(profile, temperature), root=root, env=env,
+                              manifest_sha256=manifest.sha256, release_id=release_id)
+            apply_entry_checks(entry, record)
+            results.append(entry)
+    parent_attempts = guard.attempts()
+    no_io = parent_attempts == 0 and parity_report["network_guard"]["attempts"] == 0
+    entries = [
+        entry_report(result, parity_checks=parity_report["checks"], transport_ok=transport_report["result"] == "PASS", no_io=no_io)
+        for result in results
     ]
     rep = report.build_report(
-        comparability, [result.to_report() for result in results],
-        parent_guard_attempts=guard.attempts(), command=list(command),
+        comparability, entries,
+        parent_guard_attempts=parent_attempts, command=list(command),
+        parity=parity_report, transport=transport_report, counters=run_counters(record, profile),
     )
+    snapshots = {} if record.get("failure") else dict(record.get("snapshots") or {})
     try:
-        report.write_report(rep, out, root=root)
+        report.write_run_outputs(rep, out, root=root, snapshots=snapshots)
     except BenchRefusal as refusal:
         print(refusal.code, file=sys.stderr)
         return EXIT_REFUSAL
