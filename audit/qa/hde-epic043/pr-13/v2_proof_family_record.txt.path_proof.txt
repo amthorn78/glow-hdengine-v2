@@ -1,5 +1,5 @@
 path: audit/qa/hde-epic043/pr-13/v2_proof_family_record.txt
 size_bytes: 38686
-sha256: c425888031507db20e35a025ee8ab9325eea7b95e53bd81544a26ab1c74a0ee9
+sha256: 44c57117802ed53ff65f43beff8146d87649fc6e3c1af9ab5f7e6f94c7ee1164
 mtime_utc: 2026-11-22T13:16:51Z
 produced_at_utc: 2026-11-20T05:17:35Z

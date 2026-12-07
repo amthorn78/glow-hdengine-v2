@@ -3805,6 +3805,49 @@ DECLARED_EVIDENCE_FAMILIES: Mapping[str, tuple[tuple[str, str], ...]] = {
 }
 
 
+# The bench evidence family (HDE-EPIC044 WU-PR-05; Audit EC-16; R-04; HDE Governance
+# Appendix C.5): exactly the outputs of R-01 and R-02 -- the bench report, the parity
+# log and the five transport snapshots -- at paths named by the release_id the tree's
+# own catalog/manifest.json derives. It is declared here, the second and last updater
+# source edit of the Epic (INV-13), and stays absent until the release report is
+# committed; that unit runs this updater and edits none of it. The fixture manifest,
+# the bench job definitions and the metrics vocabulary are inputs and source, not
+# outputs, and are not members.
+_BENCH_ROOT = "artifacts/bench"
+_BENCH_SNAPSHOTS = ("reader_get_200", "reader_head_200", "reader_cond_304", "writer_no_store", "error_no_store")
+
+
+def _bench_release_id() -> str:
+    """The SHA-256 of catalog/manifest.json after its full validation, as the release label derives it.
+
+    A manifest that fails that validation gets the release label's own refusal: the
+    updater names no release, and no family path, from an invalid manifest.
+    """
+    from scripts.release_id_recompute import manifest_only_problems
+
+    manifest_path = ROOT / "catalog/manifest.json"
+    if manifest_only_problems(manifest_path):
+        raise SystemExit("CURRENT_RELEASE_LABEL_MANIFEST_INVALID")
+    return _sha256_bytes(_read_bytes(manifest_path))
+
+
+def _bench_family(release_id: str) -> tuple[tuple[str, str], ...]:
+    transport = f"{_BENCH_ROOT}/transport_headers_{release_id}"
+    return (
+        _family_member("bench", f"{_BENCH_ROOT}/bench_report_{release_id}.json"),
+        _family_member("bench", f"{_BENCH_ROOT}/parity_identity_{release_id}.log"),
+        *(
+            _family_member(f"bench.transport_headers_{release_id}", f"{transport}/{name}.headers.txt")
+            for name in _BENCH_SNAPSHOTS
+        ),
+    )
+
+
+def declared_evidence_families() -> dict[str, tuple[tuple[str, str], ...]]:
+    """The static declared families and the release-derived bench family."""
+    return {**DECLARED_EVIDENCE_FAMILIES, "bench": _bench_family(_bench_release_id())}
+
+
 def _declared_member_state(family: str, path: str) -> bool:
     """Whether the member is present; an aliased or non-regular member is refused."""
     current = ROOT
@@ -3829,9 +3872,10 @@ def _declared_family_entries(
     retained: Sequence[Mapping[str, object]],
 ) -> tuple[list[Mapping[str, object]], list[dict[str, object]]]:
     """Each declared family's rows, complete or absent; its retained rows are claimed."""
+    families = declared_evidence_families()
     expected: dict[str, tuple[str, dict[str, object]]] = {}
     keys: dict[str, str] = {}
-    for family, members in DECLARED_EVIDENCE_FAMILIES.items():
+    for family, members in families.items():
         for key, path in members:
             expected[path] = (family, {"artifact_key": key, "discovered_physical_path": path})
             keys[key] = family
@@ -3849,7 +3893,7 @@ def _declared_family_entries(
             raise ValueError(f"DECLARED_FAMILY_COLLISION:{family}")
         indexed.add(normalized_path)
     rows: list[dict[str, object]] = []
-    for family, members in DECLARED_EVIDENCE_FAMILIES.items():
+    for family, members in families.items():
         present = {path for _key, path in members if _declared_member_state(family, path)}
         if present and len(present) != len(members):
             raise ValueError(f"DECLARED_FAMILY_INCOMPLETE:{family}")
