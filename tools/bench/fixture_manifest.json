@@ -1,0 +1,1 @@
+{"corpus_rule":"HDE Build Notes addendum 2.2 R-1","fixtures":[{"path":"fixtures/charts/alice.json","sha256":"9e4237b9cc406d2fc21d83789536a3dd892c808f68a18bb1a21ee569fa4a87ed"},{"path":"fixtures/charts/bob.json","sha256":"18b5240c60fd631258c5fb90cd6b0cdcb81342d0e6f3480c280c3dcb424bd4c9"}],"schema_version":"hde_bench_fixture_manifest.v1"}
