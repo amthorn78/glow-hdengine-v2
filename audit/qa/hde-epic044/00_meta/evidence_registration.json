@@ -21,6 +21,13 @@
       "path": "audit/qa/hde-epic044/pr-03/wu_pr_03_result.md",
       "record_type": "hde_epic044_pr03_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr04.wu_pr_04_result",
+      "notes": "HDE-EPIC044 WU-PR-04 PR result record: metrics vocabulary, comparators, SLO probes and parity under load (HDE-DIST004.2 advances); no release result, performance admission, SLO attainment, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-04/wu_pr_04_result.md",
+      "record_type": "hde_epic044_pr04_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"
