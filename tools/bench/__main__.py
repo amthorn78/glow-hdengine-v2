@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from tools.bench import harness, surfaces
+from tools.bench import compare, harness, surfaces
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -22,9 +22,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     mode = pins.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
+    comparison = commands.add_parser("compare", help="compare two reports and write the result to a caller-named path")
+    modes = comparison.add_subparsers(dest="mode", required=True)
+    repeatability = modes.add_parser("repeatability", help="symmetric comparison of two reports of one candidate")
+    repeatability.add_argument("--first", required=True, type=Path)
+    repeatability.add_argument("--second", required=True, type=Path)
+    repeatability.add_argument("--out", required=True, type=Path)
+    regression = modes.add_parser("regression", help="one-direction comparison of a candidate against a baseline")
+    regression.add_argument("--baseline", required=True, type=Path)
+    regression.add_argument("--candidate", required=True, type=Path)
+    regression.add_argument("--out", required=True, type=Path)
     args = parser.parse_args(argv)
     if args.command == "expected":
         return harness.expected_command(write=args.write)
+    if args.command == "compare":
+        if args.mode == "repeatability":
+            return compare.command("repeatability", args.first, args.second, args.out, root=harness.ROOT)
+        return compare.command("regression", args.baseline, args.candidate, args.out, root=harness.ROOT)
     temperatures = ("warm", "cold") if args.temperature == "both" else (args.temperature,)
     units = tuple(args.units) if args.units else surfaces.UNIT_NAMES
     ordered = tuple(name for name in surfaces.UNIT_NAMES if name in units)

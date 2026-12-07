@@ -1,7 +1,11 @@
 """HDE-EPIC044 WU-PR-03 criterion 5 and Plan review v1.1 C-2: the report holds
 every comparability field of HDE Governance §6.1.2 and the corpus statements
 of HDE Build Notes addendum 2.2 R-3; a missing field is refused and no file is
-written.
+written.  HDE-EPIC044 WU-PR-04 extends the report (schema v2): the statistics
+of passing entries, budgets, the parity, transport and counters blocks, and the
+names of the run's other two outputs; the extended fields are refused when
+missing in the same way, and ``overall_result`` stays the conjunction of every
+decisive check.
 """
 
 from __future__ import annotations
@@ -16,6 +20,7 @@ from pathlib import Path
 import pytest
 
 from engine.serializer import canon
+from engine.ops import metrics_vocabulary
 from tools.bench import corpus, report
 from tools.bench.corpus import BenchRefusal
 
@@ -49,17 +54,38 @@ def test_every_required_field_and_statement_is_present(run_report: tuple[dict, b
     assert value["comparability"]["fixture_manifest_sha256"] == corpus.load_manifest(ROOT).sha256
     assert value["comparability"]["dependency_lock_sha256"] == corpus.sha256_file(ROOT / "requirements.lock")
     assert len(value["entries"]) == 4
+    assert value["schema_version"] == "hde_bench_report.v2"
+    assert value["budget_statement"] == report.BUDGET_STATEMENT
+    assert value["outputs"] == report.output_names(value["comparability"]["release_id"])
 
 
-def test_overall_result_is_the_conjunction_of_the_entries(run_report: tuple[dict, bytes]) -> None:
+def _rebuild(value: dict, **changes: object) -> dict:
+    kwargs = {
+        "parent_guard_attempts": 0, "command": [], "parity": value["parity"],
+        "transport": value["transport"], "counters": value["counters"],
+    }
+    kwargs.update(changes)
+    entries = kwargs.pop("entries", value["entries"])
+    return report.build_report(value["comparability"], entries, **kwargs)
+
+
+def test_overall_result_is_the_conjunction_of_every_decisive_check(run_report: tuple[dict, bytes]) -> None:
     value, _ = run_report
     assert value["overall_result"] == "PASS"
     assert all(entry["result"] == "PASS" for entry in value["entries"])
+    assert _rebuild(value)["overall_result"] == "PASS"
     failing = copy.deepcopy(value["entries"])
     failing[0]["result"] = "FAIL"
-    rebuilt = report.build_report(value["comparability"], failing, parent_guard_attempts=0, command=[])
-    assert rebuilt["overall_result"] == "FAIL"
-    assert report.build_report(value["comparability"], value["entries"], parent_guard_attempts=1, command=[])["overall_result"] == "FAIL"
+    assert _rebuild(value, entries=failing)["overall_result"] == "FAIL"
+    assert _rebuild(value, parent_guard_attempts=1)["overall_result"] == "FAIL"
+    assert _rebuild(value, parity={**value["parity"], "result": "FAIL"})["overall_result"] == "FAIL"
+    assert _rebuild(value, transport={**value["transport"], "result": "FAIL"})["overall_result"] == "FAIL"
+    budgeted = copy.deepcopy(value["entries"])
+    budgeted[0]["budget"] = {"result": "FAIL"}
+    assert _rebuild(value, entries=budgeted)["overall_result"] == "FAIL"
+    compared = _rebuild(value)
+    compared["comparisons"] = [{"result": "FAIL"}]
+    assert report.overall_result(compared) == "FAIL"
 
 
 def test_values_use_the_governance_labels_only(run_report: tuple[dict, bytes]) -> None:
@@ -69,6 +95,11 @@ def test_values_use_the_governance_labels_only(run_report: tuple[dict, bytes]) -
     assert b"timeout_profile" not in data and b"attempt_idx" not in data
     for entry in value["entries"]:
         assert not {"percentiles", "histogram", "p50", "p95", "p99"} & set(entry)
+    rows = [*value["counters"], *(row for e in value["entries"] for row in (e.get("statistics") or {}).get("counters", []))]
+    assert rows
+    for row in rows:
+        assert row["name"] in metrics_vocabulary.COUNTERS
+        metrics_vocabulary.check_labels(row["labels"])
 
 
 def _remove(value: dict, path: str) -> dict:
@@ -94,6 +125,17 @@ def test_a_missing_field_is_refused_and_nothing_is_written(run_report: tuple[dic
     with pytest.raises(BenchRefusal) as refused:
         report.write_report(_remove(value, path), out, root=ROOT)
     assert refused.value.code == f"BENCH_REPORT_FIELD_MISSING:{path}"
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("path", list(report.conditional_entry_fields({"result": "PASS", "surface": "presenter_emission"})))
+def test_a_missing_statistics_field_of_a_passing_entry_is_refused(run_report: tuple[dict, bytes], tmp_path: Path, path: str) -> None:
+    value, _ = run_report
+    assert value["entries"][0]["surface"] == "presenter_emission" and value["entries"][0]["result"] == "PASS"
+    out = tmp_path / "bench_report.json"
+    with pytest.raises(BenchRefusal) as refused:
+        report.write_report(_remove(value, f"entries[0].{path}"), out, root=ROOT)
+    assert refused.value.code == f"BENCH_REPORT_FIELD_MISSING:entries[0].{path}"
     assert list(tmp_path.iterdir()) == []
 
 
@@ -141,3 +183,44 @@ def test_only_the_release_report_directory_is_accepted_inside_the_repository(tmp
         with pytest.raises(BenchRefusal) as refused:
             report.check_output_path(inside, root)
         assert refused.value.code == "BENCH_OUTPUT_PATH_IN_REPOSITORY"
+
+
+def test_inside_the_repository_an_existing_destination_is_refused(tmp_path: Path) -> None:
+    """WU-PR-04 (PF10 2.5 O-1): a run never replaces a path under ``artifacts/bench/``."""
+
+    root = tmp_path / "repository"
+    bench = root / "artifacts" / "bench"
+    bench.mkdir(parents=True)
+    release_id = "c" * 64
+    out = bench / f"bench_report_{release_id}.json"
+    report.check_run_outputs(out, root, release_id)
+    log_path, transport_dir = report.run_output_paths(out, release_id)
+    for existing in (out, log_path):
+        existing.write_bytes(b"tracked\n")
+        with pytest.raises(BenchRefusal) as refused:
+            report.check_run_outputs(out, root, release_id)
+        assert refused.value.code == "BENCH_OUTPUT_PATH_EXISTS"
+        existing.unlink()
+    transport_dir.mkdir()
+    with pytest.raises(BenchRefusal) as refused:
+        report.check_run_outputs(out, root, release_id)
+    assert refused.value.code == "BENCH_OUTPUT_PATH_EXISTS"
+    transport_dir.rmdir()
+    os.symlink(tmp_path, transport_dir)
+    with pytest.raises(BenchRefusal) as refused:
+        report.check_run_outputs(out, root, release_id)
+    assert refused.value.code == "BENCH_OUTPUT_PATH_EXISTS"
+    transport_dir.unlink()
+    transport_dir.write_bytes(b"x")
+    with pytest.raises(BenchRefusal) as refused:
+        report.check_run_outputs(out, root, release_id)
+    assert refused.value.code in {"BENCH_OUTPUT_PATH_EXISTS", "BENCH_OUTPUT_PATH_INVALID"}
+
+
+def test_outside_the_repository_an_existing_report_is_replaced(run_report: tuple[dict, bytes], tmp_path: Path) -> None:
+    value, data = run_report
+    out = tmp_path / "bench_report.json"
+    out.write_bytes(b"old\n")
+    report.check_run_outputs(out, ROOT, value["comparability"]["release_id"])
+    assert report.write_report(value, out, root=ROOT) == data
+    assert out.read_bytes() == data

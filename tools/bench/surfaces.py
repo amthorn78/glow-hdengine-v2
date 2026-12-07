@@ -9,6 +9,12 @@ Four governed surfaces (HDE Governance §6.1.1) and two microbenchmarks
 * ``check``: the outcome check against the pinned expectation, after the timer
   stops.  A failure raises ``CheckFailure``.
 
+HDE-EPIC044 WU-PR-04 adds, outside every timer: the Reader and Presenter units
+record the SHA-256 of every output that passed its check, per ordered pair
+(``observations()``), so the parent can require the bytes produced under load
+to equal the parity process's bytes; the Router unit adds a keys-only check.
+Each unit's ``extra_checks`` names the checks WU-PR-04 adds to its entry.
+
 No mode skips a step, omits a category, substitutes a cached partial result or
 alters weights: the Core surface calls ``evaluate_pair`` with no cache.
 """
@@ -16,12 +22,14 @@ alters weights: the Core surface calls ``evaluate_pair`` with no cache.
 from __future__ import annotations
 
 import hashlib
+import threading
 from pathlib import Path
 from typing import Any, Sequence
 
 from tools.bench.expected import Expectation, PairExpectation, load_chart, reader_query
 
 DIRECTIONS = ("a_to_b", "b_to_a")
+ROUTER_KEYS = frozenset({"personal_key", "shared_key"})
 
 
 class CheckFailure(Exception):
@@ -69,10 +77,23 @@ class Unit:
     name = ""
     kind = ""
     check_name = ""
+    extra_checks: tuple[str, ...] = ()
 
     def __init__(self) -> None:
         self.expectation: Expectation | None = None
         self.items: tuple[Any, ...] = ()
+        self._observed: dict[str, set[str]] = {}
+        self._observed_lock = threading.Lock()
+
+    def observe(self, item: PairExpectation, digest: str) -> None:
+        """Record the SHA-256 of an output that passed its check (outside the timer)."""
+
+        with self._observed_lock:
+            self._observed.setdefault(f"{item.a}|{item.b}", set()).add(digest)
+
+    def observations(self) -> dict[str, list[str]]:
+        with self._observed_lock:
+            return {key: sorted(values) for key, values in sorted(self._observed.items())}
 
     def prepare(self, root: Path, expectation: Expectation, workers: int) -> None:
         self.expectation = expectation
@@ -127,6 +148,7 @@ class PresenterEmission(Unit):
     name = "presenter_emission"
     kind = "governed_surface"
     check_name = "presenter_bytes_digest"
+    extra_checks = ("presenter_canonical_bytes",)
 
     def prepare(self, root: Path, expectation: Expectation, workers: int) -> None:
         super().prepare(root, expectation, workers)
@@ -138,14 +160,17 @@ class PresenterEmission(Unit):
         return self._emit(item.compat_result)
 
     def check(self, item: PairExpectation, output: Any) -> None:
-        if not isinstance(output, bytes) or _sha256(output) != item.compat_result_sha256:
+        digest = _sha256(output) if isinstance(output, bytes) else ""
+        if digest != item.compat_result_sha256:
             raise self.outcome_failure()
+        self.observe(item, digest)
 
 
 class ReaderDevHarness(Unit):
     name = "reader_dev_harness"
     kind = "governed_surface"
     check_name = "reader_v1_status_and_body_digest"
+    extra_checks = ("parity_bytes_identity",)
 
     def prepare(self, root: Path, expectation: Expectation, workers: int) -> None:
         super().prepare(root, expectation, workers)
@@ -160,14 +185,17 @@ class ReaderDevHarness(Unit):
 
     def check(self, item: PairExpectation, output: Any) -> None:
         status, body = output
-        if status != 200 or _sha256(body) != item.reader_v1_sha256:
+        digest = _sha256(body)
+        if status != 200 or digest != item.reader_v1_sha256:
             raise self.outcome_failure()
+        self.observe(item, digest)
 
 
 class NarrativeSelectionRouter(Unit):
     name = "narrative_selection_router"
     kind = "governed_surface"
     check_name = "router_keys"
+    extra_checks = ("router_keys_only",)
 
     def prepare(self, root: Path, expectation: Expectation, workers: int) -> None:
         super().prepare(root, expectation, workers)
@@ -195,6 +223,11 @@ class NarrativeSelectionRouter(Unit):
                 or hi.get("personal_key") != row["personal_hi_to_lo_key"]
             ):
                 raise self.outcome_failure()
+        # HDE Governance §6.2, the Router budget's hard condition: the
+        # observation is keys-only (WU-PR-04).
+        for keys in output:
+            if set(keys) != ROUTER_KEYS:
+                raise CheckFailure("BENCH_CORRECTNESS_FAIL:router_keys_only", "router_keys_only")
 
 
 class MicrobenchCompatCoreComputation(Unit):

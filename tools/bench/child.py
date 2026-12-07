@@ -16,6 +16,10 @@ makes its first invocation, writes the first-result line the moment the
 invocation returns (the parent's timer stops there), then runs the same checks
 and writes one record line.
 
+The record also carries the unit's observations (HDE-EPIC044 WU-PR-04): the
+SHA-256 of every Reader or Presenter output that passed its check, per ordered
+pair, taken outside the timer.
+
 Exit 0: a record was written (its result may be a failure).  Exit 3: a warm
 invocation exceeded its timeout; the record was written and the process left
 at once, so no stuck thread survives.
@@ -55,7 +59,10 @@ def describe_item(item: Any, index: int, units: Sequence[Any]) -> dict[str, obje
 
 
 def new_counts() -> dict[str, Any]:
-    return {"warmup_done": 0, "collected": 0, "failed": 0, "timeouts": 0, "failure": None, "samples_ns": []}
+    return {
+        "warmup_done": 0, "collected": 0, "failed": 0, "timeouts": 0, "failure": None, "samples_ns": [],
+        "observations": {},
+    }
 
 
 def _default_on_timeout(counts: dict[str, Any]) -> None:  # pragma: no cover - exercised in a subprocess
@@ -74,6 +81,7 @@ def _record_body(counts: dict[str, Any]) -> dict[str, object]:
             "failed": counts["failed"],
             "failure": counts["failure"],
             "guard_attempts": guard.attempts(),
+            "observations": dict(counts.get("observations") or {}),
             "samples_ns": list(counts["samples_ns"]),
             "timeouts": counts["timeouts"],
             "warmup_done": counts["warmup_done"],
@@ -269,6 +277,7 @@ def warm(args: argparse.Namespace, root: Path) -> int:
         concurrency=args.concurrency,
         timeout_ns=args.timeout_ms * 1_000_000,
     )
+    counts["observations"] = unit.observations()
     emit(_record_body(counts))
     return 0
 
@@ -318,6 +327,7 @@ def cold(args: argparse.Namespace, root: Path) -> int:
                 "index": args.process_index,
                 "phase": "measure",
             }
+    counts["observations"] = unit.observations()
     emit(_record_body(counts))
     return 0
 
