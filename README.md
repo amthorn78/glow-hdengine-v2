@@ -251,6 +251,30 @@ SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/score_distributi
 - Owner test: `tests/tools/test_score_distribution.py`. CI selects it for the tool's files and for the scoring configuration and code (`ci/checks/classify_ci_changes.py`); its reference run is the gate on the frozen baseline.
 - Nonclaim: a report proves only the distribution it measures. It is not a QA verdict. `cut` computes maxima and commits nothing: maxima become governed only when a release cut freezes them into `math/thresholds.json`. An `observation` report on the synthetic population cannot show how real people fall.
 
+## Bench harness (HDE-EPIC044 WU-PR-03)
+
+`tools/bench/` is the HDE Governance §6.1 bench harness. It measures four governed surfaces separately (the Compat Engine Core through `evaluate_pair`, Presenter emission of an already computed result, the dev Reader `GET /reader` through the application's WSGI interface with no socket, and the Narrative Selection Router's key selection, keys only) and two microbenchmarks (the pure core `compute_core` and one narrative key lookup). It runs them in the six run shapes of `tools/bench/governance_table.py`, the one table of Governance numbers, which its owner test compares with the Governance text. The corpus is `fixtures/charts/alice.json` and `fixtures/charts/bob.json`, fixed by `tools/bench/fixture_manifest.json`. Run it from the repository root under closed rails:
+
+```bash
+# the small profile for every unit, warm and cold; the report goes to a path you name outside the repository
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python -m tools.bench run --profile small --out <path outside the repository>/bench_report_<release_id>.json
+# check the pinned expected results against the release, through the product's own path (read-only)
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC APP_ENV=dev python -m tools.bench expected --check
+# regenerate them, only in the pull request of a release cut
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC APP_ENV=dev python -m tools.bench expected --write
+```
+
+- `run` options: `--profile {small,default,long}` (required), `--temperature {warm,cold,both}` (default `both`), `--unit <name>` (repeatable; default all six) and `--out <path>` (required; there is no default path).
+- Processes: one child process per warm replica and per cold start, one after another, warm before cold for each unit. A child gets only seven environment keys: the closed-rails pins, `APP_ENV=dev` and `PYTHONHASHSEED=0`. Client concurrency is that many threads in a replica. A cold sample runs from just before the process is spawned to its first result.
+- Correctness before timing: every output, warm-up included, is checked after its timer stops against `tools/bench/expected_results.json` (the ten categories in pinned order with their scores and bands, the Presenter bytes, the Reader body, the router keys). A wrong result, a timeout (a sample over its row's timeout) or an error fails the entry at once; nothing is retried or replaced.
+- Closed rails: an audit hook installed first in every process refuses and counts every socket connection, send, bind and name lookup; any attempt fails the entry.
+- Report: canonical JSON with every comparability field of HDE Governance §6.1.2, the sample counts, the correctness result per entry and an overall result. It holds no raw sample, no latency statistic, no payload and no secret. A missing field is refused and no file is written.
+- Exit status: `run` 0 when the report is written and every entry passes; 1 when it is written and one fails; 5 when it refuses (one value-free token on stderr, no report); 2 for a usage error. `expected` 0 when written or equal; 1 when stale (`BENCH_EXPECTATION_STALE`); 5 when it refuses.
+- Limits: host facts are read from Linux (`/proc`, `/etc/os-release`); elsewhere the run refuses. The audit hook sees CPython's socket layer, not a native library's own sockets; no process of a run carries a database or vendor key. A run of cold rows alone on a fresh checkout includes bytecode compilation in its first start. `expected_results.json` holds one release: after a release cut the run refuses until the cut regenerates it.
+- No bench artifact is committed by this tool's runs; nothing is written under `artifacts/bench/`.
+- Owner tests: `tests/tools/test_bench_governance_table.py`, `test_bench_corpus.py`, `test_bench_expected.py`, `test_bench_report.py` and `test_bench_harness.py`, whose business-case test runs the full `small` profile (about a minute). CI selects them for every file under `tools/bench/` (`ci/checks/classify_ci_changes.py`).
+- Nonclaim: a report on this corpus establishes no Human Design provenance, no production SLO attainment and no release admission; a local `PASS` is not a benchmark result.
+
 ## Evidence & QA (HDE-EPIC039 + historical epics)
 
 - EPIC037 governed evidence families: PR-01 field sufficiency (`artifacts/vendor/hdapi_v2/hde_epic037_field_sufficiency_proof.json`, `artifacts/vendor/hdapi_v2/hde_epic037_adapter_contract.snapshot.json`, `artifacts/vendor/hdapi_v2/hde_epic037_adapter_contract_nonclaims.json`), PR-02 adapter mapping (`artifacts/vendor/hdapi_v2/hde_epic037_adapter_mapping.snapshot.json`, `artifacts/vendor/hdapi_v2/hde_epic037_adapter_negative_fixtures.json`, `artifacts/vendor/hdapi_v2/hde_epic037_no_raw_payload_persistence.json`, `artifacts/vendor/hdapi_v2/hde_epic037_public_reader_no_change.json`), PR-03 resolver route/request/closed-rails/legacy-fallback snapshots, PR-04 v2-to-compat proofs, PO-produced OPS-01 evidence under `audit/ops/hde-epic037/ops-hde-epic037-001/`, and PR-05 parent binding under `docs/acceptance_map_epic037.json` plus `audit/qa/hde-epic037/`. These are governed evidence surfaces only; this docs sweep does not regenerate evidence or edit governed artifacts.

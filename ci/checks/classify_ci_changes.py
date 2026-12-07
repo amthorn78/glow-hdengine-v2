@@ -1198,6 +1198,27 @@ _SCORE_DISTRIBUTION_TOOL_TEST_OWNERS = {
     "tools/score_distribution/reference_corpus_v1.json": (_SCORE_DISTRIBUTION_OWNER_TEST,),
     "tools/score_distribution/score_distribution.py": (_SCORE_DISTRIBUTION_OWNER_TEST,),
 }
+# HDE-EPIC044 WU-PR-03 (HDE-DIST004.1): the HDE Governance §6.1 bench harness, its fixture
+# manifest and its pinned expected results. Not a release member and not on the production
+# path. Every file under the prefix, whatever its suffix, resolves to its owner tests or fails
+# closed: the two JSON files are harness inputs whose change must run their owners.
+_BENCH_TOOL_PREFIX = "tools/bench/"
+_BENCH_TOOL_LANES = frozenset({"product"})
+_BENCH_HARNESS_TEST = "tests/tools/test_bench_harness.py"
+_BENCH_TOOL_TEST_OWNERS = {
+    "tools/bench/__init__.py": (_BENCH_HARNESS_TEST,),
+    "tools/bench/__main__.py": (_BENCH_HARNESS_TEST,),
+    "tools/bench/child.py": (_BENCH_HARNESS_TEST,),
+    "tools/bench/corpus.py": ("tests/tools/test_bench_corpus.py", _BENCH_HARNESS_TEST),
+    "tools/bench/expected.py": ("tests/tools/test_bench_expected.py", _BENCH_HARNESS_TEST),
+    "tools/bench/expected_results.json": ("tests/tools/test_bench_expected.py", _BENCH_HARNESS_TEST),
+    "tools/bench/fixture_manifest.json": ("tests/tools/test_bench_corpus.py", _BENCH_HARNESS_TEST),
+    "tools/bench/governance_table.py": ("tests/tools/test_bench_governance_table.py", _BENCH_HARNESS_TEST),
+    "tools/bench/guard.py": (_BENCH_HARNESS_TEST,),
+    "tools/bench/harness.py": (_BENCH_HARNESS_TEST,),
+    "tools/bench/report.py": ("tests/tools/test_bench_report.py", _BENCH_HARNESS_TEST),
+    "tools/bench/surfaces.py": (_BENCH_HARNESS_TEST,),
+}
 # HDE-CRD-0003 S17: the owner tests of the PF tool inputs. The prefix is a full-validation
 # path, so these run with every full validation; registering them keeps them in it.
 _PF_TOOL_INPUT_TEST_OWNERS = {
@@ -1474,6 +1495,8 @@ def _registered_owner_test_paths() -> set[str]:
     for targets in _CI_TOOL_TEST_OWNERS.values():
         paths.update(targets)
     for targets in _SCORE_DISTRIBUTION_TOOL_TEST_OWNERS.values():
+        paths.update(targets)
+    for targets in _BENCH_TOOL_TEST_OWNERS.values():
         paths.update(targets)
     for targets in _PF_TOOL_INPUT_TEST_OWNERS.values():
         paths.update(targets)
@@ -1768,6 +1791,25 @@ def _score_distribution_tool_owner_targets(repo_root: Path, path: str) -> tuple[
         path,
         targets,
         error_code="CI_SCORE_DISTRIBUTION_OWNER_TEST_INVALID",
+    )
+
+
+def _bench_tool_owner_targets(repo_root: Path, path: str) -> tuple[str, ...]:
+    """Resolve the owners of every file under the bench harness (fail closed).
+
+    Every suffix is resolved: the fixture manifest and the expected results are
+    harness inputs whose change must run their owner tests (HDE-EPIC044 WU-PR-03).
+    """
+    if not path.startswith(_BENCH_TOOL_PREFIX):
+        return ()
+    targets = _BENCH_TOOL_TEST_OWNERS.get(path)
+    if targets is None:
+        raise ValueError(f"CI_BENCH_TOOL_OWNER_TEST_MISSING:{path}")
+    return _validated_owner_targets(
+        repo_root,
+        path,
+        targets,
+        error_code="CI_BENCH_TOOL_OWNER_TEST_INVALID",
     )
 
 
@@ -2342,6 +2384,7 @@ def changed_test_targets(repo_root: Path, paths: Iterable[str]) -> tuple[str, ..
         targets.update(_bodygraph_tool_owner_targets(repo_root, path))
         targets.update(_ci_tool_owner_targets(repo_root, path))
         targets.update(_score_distribution_tool_owner_targets(repo_root, path))
+        targets.update(_bench_tool_owner_targets(repo_root, path))
         targets.update(_promoted_member_owner_targets(repo_root, path))
         if (
             PurePosixPath(path).suffix.lower() in _UNKNOWN_SOURCE_SUFFIXES
@@ -2437,6 +2480,9 @@ def _lanes_for_path(path: str) -> set[str] | None:
 
     if path.startswith(_SCORE_DISTRIBUTION_TOOL_PREFIX):
         return set(_SCORE_DISTRIBUTION_TOOL_LANES)
+
+    if path.startswith(_BENCH_TOOL_PREFIX):
+        return set(_BENCH_TOOL_LANES)
 
     if path.startswith("tests/evidence/"):
         lanes = {"evidence"}
