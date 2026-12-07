@@ -341,17 +341,93 @@ def test_every_bench_file_is_classified_with_its_owner_tests() -> None:
     assert "tools/bench/process_guard/sitecustomize.py" in files
     assert files == sorted(classifier._BENCH_TOOL_TEST_OWNERS)
     for path in files:
-        assert classifier._lanes_for_path(path) == {"product"}, path
+        assert classifier._lanes_for_path(path) == {"product", "bench"}, path
         owners = classifier._bench_tool_owner_targets(ROOT, path)
         assert "tests/tools/test_bench_harness.py" in owners
         assert owners == tuple(classifier._BENCH_TOOL_TEST_OWNERS[path])
     with pytest.raises(ValueError, match="CI_BENCH_TOOL_OWNER_TEST_MISSING:tools/bench/notes.txt"):
         classifier._bench_tool_owner_targets(ROOT, "tools/bench/notes.txt")
     vocabulary = "engine/ops/metrics_vocabulary.py"
-    assert classifier._lanes_for_path(vocabulary) == {"product", "release"}
+    assert classifier._lanes_for_path(vocabulary) == {"product", "release", "bench"}
     assert classifier._product_owner_targets(ROOT, vocabulary) == (
         "tests/ops/test_metrics_vocabulary.py", "tests/tools/test_bench_stats.py", "tests/tools/test_bench_report.py",
     )
+
+
+CLOSURE_PROBE = r"""
+import atexit, json, os, sys
+root = os.path.realpath(os.getcwd())
+seen = set()
+def note(raw):
+    try:
+        path = os.path.realpath(os.fsdecode(raw))
+    except (TypeError, ValueError):
+        return
+    if path.startswith(root + os.sep):
+        seen.add(os.path.relpath(path, root))
+def hook(event, args):
+    if event == "open" and args and isinstance(args[0], (str, bytes, os.PathLike)):
+        note(args[0])
+sys.addaudithook(hook)
+def dump():
+    for module in list(sys.modules.values()):
+        if getattr(module, "__file__", None):
+            note(module.__file__)
+    with open(os.environ["HDE_CLOSURE_OUT"], "w", encoding="utf-8") as handle:
+        json.dump(sorted(seen), handle)
+atexit.register(dump)
+if sys.argv[1] == "parity":
+    from tools.bench import parity
+    parity.main(sys.argv[2:])
+else:
+    from tools.bench import child
+    child.main(sys.argv[2:])
+"""
+
+
+def test_the_bench_lane_covers_every_file_the_bench_loads(tmp_path: Path) -> None:
+    """HDE-EPIC044 WU-PR-05: a change that can move a measured surface selects the bench lane.
+
+    One real invocation of every unit and one real parity process each record every
+    repository file they open or import; each tracked one must select ``bench``.
+    The CLI processes the parity process starts are not observed; they run
+    ``engine.cli``, whose files lie under ``engine/``.
+    """
+
+    from engine.config.registry_loader import load_active_mechanics_bundle
+    from tools.bench import corpus
+
+    manifest = corpus.load_manifest(ROOT).sha256
+    release_id = load_active_mechanics_bundle().release_id
+    identity = ["--manifest-sha256", manifest, "--release-id", release_id]
+    runs = [["parity", *identity, "--profile", "small"]] + [
+        ["child", "--unit", unit, "--temperature", "warm", "--process-index", "0", *identity,
+         "--timeout-ms", "5000", "--warmup", "0", "--measured", "1", "--concurrency", "1"]
+        for unit in surfaces.UNIT_NAMES
+    ]
+    tracked = set(subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split())
+    loaded: set[str] = set()
+    for index, argv in enumerate(runs):
+        out = tmp_path / f"closure_{index}.json"
+        completed = subprocess.run(
+            [sys.executable, "-c", CLOSURE_PROBE, *argv], cwd=ROOT, env={**_env(), "HDE_CLOSURE_OUT": str(out)},
+            capture_output=True, text=True,
+        )
+        assert completed.returncode == 0, completed.stderr
+        loaded.update(json.loads(out.read_text(encoding="utf-8")))
+    loaded &= tracked
+    assert any(path.startswith("engine/") for path in loaded) and "tools/bench/child.py" in loaded
+    assert any(path.startswith("tools/evidence/") for path in loaded)
+    # A path the classifier refuses outright (``None``, today ``tools/__init__.py``) fails
+    # classification, so no change to it passes without a classifier edit, which selects
+    # every lane; every other loaded file must select the bench lane itself.
+    missing = sorted(
+        path for path in loaded
+        if classifier._lanes_for_path(path) is not None and "bench" not in classifier._lanes_for_path(path)
+    )
+    assert missing == []
+    for path in ("README.md", "tests/tools/test_bench_harness.py", "audit/qa/hde-epic044/pr-04/wu_pr_04_result.md"):
+        assert "bench" not in (classifier._lanes_for_path(path) or set()), path
 
 
 def test_business_case_measure_small_profile_for_every_unit(tmp_path: Path) -> None:

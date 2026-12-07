@@ -1,0 +1,84 @@
+name: release-bench
+
+# HDE-EPIC044 WU-PR-05 (HDE-DIST004.3; HDE Governance §6.1.3). The release
+# comparator: one job that runs nothing else. The harness and the corpus come from
+# this checkout; the code under test, its interpreter and its installed set come
+# from each published image, run by digest with networking disabled. A pull request
+# that changes this workflow or its driver runs repeatability against the published
+# image of its base commit; WU-PR-13 dispatches it with a candidate and a baseline.
+# A completed run is green whatever the comparisons found: their PASS or FAIL is a
+# recorded measurement, not a merge check.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/release-bench.yml'
+      - 'tools/ci/release_bench.py'
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Candidate image, ghcr.io/amthorn78/glow-hdengine-v2@sha256:<64 hex>
+        required: true
+        type: string
+      baseline:
+        description: Baseline image in the same form; empty for repeatability only
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-bench-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    env:
+      LC_ALL: C
+      LANG: C
+      TZ: UTC
+      SAFE_MODE: "1"
+      ALLOW_NETWORK: "0"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Check out the exact head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Check the container engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! docker info >/dev/null 2>&1; then
+            echo "TOOLING_BLOCKED:container_engine_unavailable"
+            exit 1
+          fi
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run the release bench
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CANDIDATE: ${{ inputs.candidate }}
+          BASELINE: ${{ inputs.baseline }}
+        run: python tools/ci/release_bench.py --output "$RUNNER_TEMP/release-bench"
+
+      - name: Upload the release bench record
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-bench-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-bench
+          retention-days: 90
+          if-no-files-found: ignore

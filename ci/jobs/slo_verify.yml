@@ -1,0 +1,15 @@
+name: slo_verify
+rails:
+  SAFE_MODE: "1"
+  ALLOW_NETWORK: "0"
+  LC_ALL: C
+  LANG: C
+  TZ: UTC
+scope: reusable-hde-slo-verify-closed-rails-report-against-governance-targets
+live_vendor_calls: forbidden
+steps:
+  - command: python -m tools.bench verify --report /tmp/hde-bench-math-transport/bench_report.json
+    proves:
+      - the report's overall result is the conjunction of its own decisive checks
+      - every budget and comparison the report carries passes and each absent one is stated as not applicable
+      - parity the transport spot checks and the closed-rails posture of the same run pass

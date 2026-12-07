@@ -13,6 +13,14 @@ an internal error -- is remapped so the distinct code can only ever mean the
 accepted outcome for a caller that checks the number.
 The acceptance is self-extinguishing: once the complete roster is admitted the
 probe returns a bundle and a non-zero step exit is an ordinary failure.
+
+HDE-EPIC044 WU-PR-05 (HDE-DIST004.3; HDE Governance Appendix C.6): the runner
+admits six identities in two closed groups, the three rails jobs and the three
+bench jobs.  An invocation names exactly one complete group, so neither group can
+run partly or mixed with the other.  Each identity keeps its exact rails and its
+exact argument tuples; nothing is substituted into an argument.  The bench jobs
+name fixed output directories under /tmp, each created by a plain ``mkdir`` step
+that fails when the directory already exists, so no earlier output is read.
 """
 from __future__ import annotations
 
@@ -28,7 +36,12 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-REQUIRED_IDENTITIES = {"rails_closed_refusal", "rails_open_conformance", "logs_keys_only_redaction"}
+RAILS_IDENTITIES = frozenset({"rails_closed_refusal", "rails_open_conformance", "logs_keys_only_redaction"})
+BENCH_IDENTITIES = frozenset({"bench_math_transport", "slo_verify", "bench_vendor_open"})
+# An invocation names exactly one complete group (HDE-EPIC044 WU-PR-05).
+IDENTITY_GROUPS = (RAILS_IDENTITIES, BENCH_IDENTITIES)
+ADMITTED_IDENTITIES = RAILS_IDENTITIES | BENCH_IDENTITIES
+GROUP_OK_MARKERS = {RAILS_IDENTITIES: "RAILS_JOB_DEFINITIONS_OK", BENCH_IDENTITIES: "BENCH_JOB_DEFINITIONS_OK"}
 # Distinct non-admitted exit code; tests pin it equal to
 # tools.evidence.run_sanity_pipeline.RELEASE_NOT_ADMITTED_EXIT_CODE.
 RELEASE_NOT_ADMITTED_EXIT_CODE = 3
@@ -42,10 +55,15 @@ RELEASE_NOT_ADMITTED_MARKER = "RAILS_JOB_DEFINITIONS:RELEASE_NOT_ADMITTED"
 REQUIRED_TOP_LEVEL = {"name", "rails", "scope", "live_vendor_calls", "steps"}
 RAIL_KEYS = {"SAFE_MODE", "ALLOW_NETWORK", "LC_ALL", "LANG", "TZ"}
 DETERMINISM = {"LC_ALL": "C", "LANG": "C", "TZ": "UTC"}
+CLOSED_RAILS = {"SAFE_MODE": "1", "ALLOW_NETWORK": "0", **DETERMINISM}
+OPEN_RAILS = {"SAFE_MODE": "0", "ALLOW_NETWORK": "1", **DETERMINISM}
 EXPECTED_RAILS = {
-    "rails_closed_refusal": {"SAFE_MODE": "1", "ALLOW_NETWORK": "0", **DETERMINISM},
-    "rails_open_conformance": {"SAFE_MODE": "0", "ALLOW_NETWORK": "1", **DETERMINISM},
-    "logs_keys_only_redaction": {"SAFE_MODE": "1", "ALLOW_NETWORK": "0", **DETERMINISM},
+    "rails_closed_refusal": CLOSED_RAILS,
+    "rails_open_conformance": OPEN_RAILS,
+    "logs_keys_only_redaction": CLOSED_RAILS,
+    "bench_math_transport": CLOSED_RAILS,
+    "slo_verify": CLOSED_RAILS,
+    "bench_vendor_open": OPEN_RAILS,
 }
 CREDENTIAL_KEYS = {"secrets", "secret", "credentials", "credential", "tokens", "token", "api_key", "apikey", "authorization", "password"}
 CREDENTIAL_ENV_NAMES = {"HD_API_KEY", "GEO_API_KEY", "HDAPI_BASE_URL", "HD_API_BASE_URL", "AUTHORIZATION", "API_KEY", "TOKEN", "SECRET"}
@@ -59,6 +77,18 @@ ALLOWED_ARGV = {
     "logs_keys_only_redaction": (
         ("python", "tools/evidence/generate_rails_gate_evidence.py", "--check"),
         ("python", "-m", "pytest", "tests/bodygraph/test_vendor_client.py", "tests/bodygraph/test_resolver_vendor.py", "-q"),
+    ),
+    # HDE-EPIC044 WU-PR-05: fixed temporary directories outside every checkout.
+    "bench_math_transport": (
+        ("mkdir", "/tmp/hde-bench-math-transport"),
+        ("python", "-m", "tools.bench", "run", "--profile", "small", "--out", "/tmp/hde-bench-math-transport/bench_report.json"),
+    ),
+    "slo_verify": (
+        ("python", "-m", "tools.bench", "verify", "--report", "/tmp/hde-bench-math-transport/bench_report.json"),
+    ),
+    "bench_vendor_open": (
+        ("mkdir", "/tmp/hde-bench-vendor-open"),
+        ("python", "-m", "tools.bench", "vendor-open", "--out", "/tmp/hde-bench-vendor-open/bench_vendor_open.json"),
     ),
 }
 
@@ -241,11 +271,11 @@ def validate(path: Path) -> dict[str, Any]:
     if _contains_secrets_ref(job):
         raise DefinitionError("GitHub secrets references are forbidden")
     name = job["name"]
-    if name not in REQUIRED_IDENTITIES:
+    if name not in ADMITTED_IDENTITIES:
         raise DefinitionError(f"unknown job identity: {name}")
     if not isinstance(job["scope"], str) or "hde-epic031" in job["scope"].lower():
         raise DefinitionError("scope must be reusable and non-EPIC031")
-    if name == "rails_open_conformance":
+    if EXPECTED_RAILS[name] == OPEN_RAILS:
         scope = job["scope"].lower()
         if not (("fixture-backed" in scope or "mocked" in scope) and "non-live" in scope):
             raise DefinitionError("open scope must state fixture-backed/mocked non-live posture")
@@ -348,8 +378,8 @@ def main(argv: list[str] | None = None) -> int:
             if job["name"] in seen:
                 raise DefinitionError(f"duplicate job identity: {job['name']}")
             seen.add(job["name"]); jobs.append(job)
-        if seen != REQUIRED_IDENTITIES:
-            raise DefinitionError(f"required identities mismatch: {sorted(REQUIRED_IDENTITIES - seen)}")
+        if seen not in IDENTITY_GROUPS:
+            raise DefinitionError(f"identity group mismatch: {sorted(seen)}")
     except Exception as exc:
         print(f"RAILS_JOB_DEFINITION_INVALID: {exc}", file=sys.stderr); return 2
     outcomes: list[str] = []
@@ -360,7 +390,7 @@ def main(argv: list[str] | None = None) -> int:
     if outcomes:
         print(RELEASE_NOT_ADMITTED_MARKER)
         return RELEASE_NOT_ADMITTED_EXIT_CODE
-    print("RAILS_JOB_DEFINITIONS_OK")
+    print(GROUP_OK_MARKERS[frozenset(seen)])
     return 0
 
 if __name__ == "__main__":

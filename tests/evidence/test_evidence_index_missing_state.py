@@ -2405,6 +2405,102 @@ def test_declared_families_are_complete_or_absent_and_refuse_partial_collision_a
     assert before != complete
 
 
+# --- the bench evidence family (HDE-EPIC044 WU-PR-05 criterion 5; Audit EC-16; R-04) ---
+
+SNAPSHOT_NAMES = ("reader_get_200", "reader_head_200", "reader_cond_304", "writer_no_store", "error_no_store")
+
+
+def _bench_members(release_id: str) -> list[tuple[str, str]]:
+    root = "artifacts/bench"
+    transport = f"{root}/transport_headers_{release_id}"
+    return [
+        (f"bench.bench_report_{release_id}_json", f"{root}/bench_report_{release_id}.json"),
+        (f"bench.parity_identity_{release_id}_log", f"{root}/parity_identity_{release_id}.log"),
+        *(
+            (f"bench.transport_headers_{release_id}.{name}_headers_txt", f"{transport}/{name}.headers.txt")
+            for name in SNAPSHOT_NAMES
+        ),
+    ]
+
+
+def test_the_bench_family_is_the_r01_and_r02_outputs_at_release_derived_paths():
+    from engine.config.registry_loader import load_active_mechanics_bundle
+    from tools.bench import parity, report as bench_report
+    from tools.evidence import update_evidence_index as writer
+
+    release_id = writer._bench_release_id()
+    assert release_id == hashlib.sha256((ROOT / "catalog/manifest.json").read_bytes()).hexdigest()
+    assert release_id == load_active_mechanics_bundle().release_id
+    families = writer.declared_evidence_families()
+    assert {family: tuple(members) for family, members in families.items() if family != "bench"} == DECLARED_FAMILY_TABLE
+    assert list(families["bench"]) == _bench_members(release_id)
+    # One source of the names: the bench writer's own.
+    names = bench_report.output_names(release_id)
+    paths = [path for _key, path in families["bench"]]
+    assert paths[0] == f"artifacts/bench/bench_report_{release_id}.json"
+    assert paths[1] == f"artifacts/bench/{names['parity_log']}"
+    assert {path.rsplit("/", 1)[0] + "/" for path in paths[2:]} == {f"artifacts/bench/{names['transport_headers']}"}
+    assert tuple(writer._BENCH_SNAPSHOTS) == tuple(parity.SNAPSHOTS) == SNAPSHOT_NAMES
+    assert not any((ROOT / path).exists() for path in paths)
+    rows = {row["discovered_physical_path"] for row in writer._load_human_index()}
+    assert not any(path.startswith("artifacts/bench/") for path in rows)
+
+
+def test_the_bench_family_is_complete_or_absent_and_refuses_partial_alias_and_collision(tmp_path: Path) -> None:
+    from tools.evidence import update_evidence_index as writer
+
+    repo = _copy_repo(tmp_path)
+    members = _bench_members(writer._bench_release_id())
+    paths = [path for _key, path in members]
+
+    # Absent: no rows, and a file beside the members is neither inspected nor indexed.
+    _write_record(repo, "artifacts/bench/notes.txt", "beside\n")
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+    (repo / "artifacts/bench/notes.txt").unlink()
+
+    # Partial: the report alone, then four of five snapshots, are refused.
+    _write_record(repo, paths[0], "{}\n")
+    _refused(repo, "DECLARED_FAMILY_INCOMPLETE:bench")
+    for path in paths[1:-1]:
+        _write_record(repo, path, "x\n")
+    _refused(repo, "DECLARED_FAMILY_INCOMPLETE:bench")
+
+    # Complete: seven rows of exactly key and path, with path proofs, written by the updater.
+    _write_record(repo, paths[-1], "x\n")
+    _success(_run(repo, "tools/evidence/update_evidence_index.py"))
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+    rows = _index_rows(repo)
+    for key, path in members:
+        assert rows[path] == {"artifact_key": key, "discovered_physical_path": path}
+        assert (repo / f"{path}.path_proof.txt").is_file()
+
+    # One member gone from an indexed family: partial; every member gone: indexed but absent.
+    (repo / paths[1]).unlink()
+    _refused(repo, "DECLARED_FAMILY_INCOMPLETE:bench", "--check")
+    for path in paths:
+        if (repo / path).exists():
+            (repo / path).unlink()
+    _refused(repo, "DECLARED_FAMILY_INDEXED_BUT_ABSENT:bench", "--check")
+    for path in paths:
+        _write_record(repo, path, "{}\n" if path == paths[0] else "x\n")
+    _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
+
+    # An aliased snapshot directory: refused.
+    transport = repo / paths[2].rsplit("/", 1)[0]
+    transport.rename(transport.with_name(transport.name + "-real"))
+    transport.symlink_to(transport.with_name(transport.name + "-real"), target_is_directory=True)
+    _refused(repo, "DECLARED_FAMILY_ALIASED:bench", "--check")
+    transport.unlink()
+    transport.with_name(transport.name + "-real").rename(transport)
+
+    # A retained row that differs from its declaration: refused.
+    index = repo / "docs/evidence/INDEX.json"
+    entries = json.loads(index.read_bytes())
+    entries.append({"artifact_key": members[0][0], "discovered_physical_path": "artifacts/bench/other.json"})
+    index.write_bytes((json.dumps(entries, separators=(",", ":"), sort_keys=True) + "\n").encode())
+    _refused(repo, "DECLARED_FAMILY_COLLISION:bench", "--check")
+
+
 def test_the_epic_registers_every_file_under_its_own_qa_root():
     from tools.evidence import update_evidence_index as writer
 

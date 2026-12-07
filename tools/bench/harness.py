@@ -644,14 +644,20 @@ def _require_pins() -> None:
 
 def run(
     *, profile: str, temperatures: Sequence[str], units: Sequence[str], out: Path, root: Path = ROOT,
-    command: Sequence[str] = (),
+    command: Sequence[str] = (), code_image: str | None = None, code_commit: str | None = None,
 ) -> int:
-    """Run the selected rows; write the report; 0 PASS, 1 FAIL, 5 refusal."""
+    """Run the selected rows; write the report; 0 PASS, 1 FAIL, 5 refusal.
+
+    ``code_image`` and ``code_commit`` (HDE-EPIC044 WU-PR-05) identify the image
+    whose tree is ``root`` when the release bench workflow runs the harness inside
+    it; the image holds no ``.git``, so its source identity comes from them.
+    """
 
     guard.install()
     try:
         _require_root(root)
         _require_pins()
+        code_under_test = report.code_under_test(code_image, code_commit)
         report.check_output_path(out, root)
         manifest = corpus.load_manifest(root)
         expectation = expected.load(root)
@@ -662,7 +668,8 @@ def run(
         report.check_run_outputs(out, root, release_id)
         env = child_environment()
         comparability = report.collect_comparability(
-            root, release_id=release_id, manifest_sha256=manifest.sha256, child_environment=env
+            root, release_id=release_id, manifest_sha256=manifest.sha256, child_environment=env,
+            code_under_test=code_under_test,
         )
     except BenchRefusal as refusal:
         print(refusal.code, file=sys.stderr)
@@ -690,6 +697,7 @@ def run(
         comparability, entries,
         parent_guard_attempts=parent_attempts, command=list(command),
         parity=parity_report, transport=transport_report, counters=run_counters(record, profile),
+        code_under_test=code_under_test,
     )
     snapshots = {} if record.get("failure") else dict(record.get("snapshots") or {})
     try:

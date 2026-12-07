@@ -243,6 +243,20 @@ jobs:
             tests/ops/test_evidence_index.py \
             tests/qa/test_epic020_qa_docs.py
 
+      - name: Run bench smoke lane
+        id: bench_lane
+        if: ${{ steps.classify.outputs.bench == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # HDE-EPIC044 WU-PR-05: the three bench job definitions, through the
+          # runner, as one group; their outputs stay in /tmp and are listed by digest.
+          python ci/checks/run_rails_job_definitions.py \
+            ci/jobs/bench_math_transport.yml \
+            ci/jobs/slo_verify.yml \
+            ci/jobs/bench_vendor_open.yml
+          find /tmp/hde-bench-math-transport /tmp/hde-bench-vendor-open -type f -print0 | sort -z | xargs -0 sha256sum
+
       - name: Run approved generic QA subsystem lane in isolation
         id: qa_lane
         if: ${{ steps.classify.outputs.qa == 'true' }}
@@ -373,6 +387,8 @@ jobs:
           QA_OUTCOME: ${{ steps.qa_lane.outcome }}
           RELEASE: ${{ steps.classify.outputs.release }}
           RELEASE_OUTCOME: ${{ steps.release_lane.outcome }}
+          BENCH: ${{ steps.classify.outputs.bench }}
+          BENCH_OUTCOME: ${{ steps.bench_lane.outcome }}
         run: |
           set -uo pipefail
           failed=0
@@ -409,6 +425,7 @@ jobs:
           require_outcome "$EVIDENCE" "$EVIDENCE_OUTCOME" evidence
           require_outcome "$QA" "$QA_OUTCOME" qa
           require_outcome "$RELEASE" "$RELEASE_OUTCOME" release
+          require_outcome "$BENCH" "$BENCH_OUTCOME" bench
 
           git diff --check || failed=1
           git diff --exit-code || failed=1
