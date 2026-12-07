@@ -135,7 +135,8 @@ def test_workflow_contains_one_conditional_closed_default_rails_lane() -> None:
     assert "  sanity-pipeline:" not in text
     assert "id: rails_lane" in text
     assert "if: ${{ steps.classify.outputs.rails == 'true' }}" in text
-    assert text.count("python ci/checks/run_rails_job_definitions.py") == 1
+    # HDE-EPIC044 WU-PR-05: one invocation per identity group, the rails lane's and the bench lane's.
+    assert text.count("python ci/checks/run_rails_job_definitions.py") == 2
     start = text.index("      - name: Run rails policy and secret-safety lane")
     end = text.index("      - name: Run governed evidence integrity lane", start)
     lane = text[start:end]
@@ -899,19 +900,19 @@ def test_closeout_validation_path_filter_admits_exactly_the_paths_its_selection_
         (["artifacts/runs/closed-run.json"], {"evidence"}, "selected_lanes"),
         (["artifacts/db_bridge/health.json"], {"evidence"}, "selected_lanes"),
         (["audit/qa/hde-epic039/00_meta/doc_deltas.md"], {"evidence"}, "selected_lanes"),
-        (["catalog/manifest.json"], {"release"}, "selected_lanes"),
-        (["engine/narratives/router.py"], {"product", "release"}, "selected_lanes"),
-        (["engine/db/adapter.py"], {"product", "db", "release"}, "selected_lanes"),
-        (["adapter/http_reader.py"], {"product", "compat", "db", "release"}, "selected_lanes"),
-        (["engine/bodygraph/vendor_client.py"], {"product", "rails", "release"}, "selected_lanes"),
+        (["catalog/manifest.json"], {"release", "bench"}, "selected_lanes"),
+        (["engine/narratives/router.py"], {"product", "release", "bench"}, "selected_lanes"),
+        (["engine/db/adapter.py"], {"product", "db", "release", "bench"}, "selected_lanes"),
+        (["adapter/http_reader.py"], {"product", "compat", "db", "release", "bench"}, "selected_lanes"),
+        (["engine/bodygraph/vendor_client.py"], {"product", "rails", "release", "bench"}, "selected_lanes"),
         (["tools/qa/qa_harness.py"], {"evidence", "qa"}, "selected_lanes"),
         (["tools/qa/run_hde_epic024_harness.py"], {"evidence", "qa"}, "selected_lanes"),
         (["tools/qa/generate_epic_close_pack.py"], {"evidence", "qa"}, "selected_lanes"),
-        (["tools/evidence/run_sanity_pipeline.py"], {"evidence", "release"}, "selected_lanes"),
+        (["tools/evidence/run_sanity_pipeline.py"], {"evidence", "release", "bench"}, "selected_lanes"),
         (["tools/evidence/update_evidence_index.py"], {"evidence", "release"}, "selected_lanes"),
         (["tools/evidence/generate_architecture_snapshot.py"], {"evidence", "product"}, "selected_lanes"),
         (["tests/evidence/test_architecture_snapshot.py"], {"evidence", "product"}, "selected_lanes"),
-        (["ci/checks/run_rails_job_definitions.py"], {"rails", "release"}, "selected_lanes"),
+        (["ci/checks/run_rails_job_definitions.py"], {"rails", "release", "bench"}, "selected_lanes"),
         (["tests/adapter/test_env_guard_prod_variants.py"], {"product", "compat", "release"}, "selected_lanes"),
         (["engine/canon/__init__.py.REMOVED.md"], set(), "documentation_only"),
         (["engine/config/provider_loader.bak2"], {"evidence"}, "selected_lanes"),
@@ -919,11 +920,11 @@ def test_closeout_validation_path_filter_admits_exactly_the_paths_its_selection_
         (["scripts/card_close.sh.bak"], {"evidence"}, "selected_lanes"),
         (["scripts/hdctl.backup.py"], {"evidence"}, "selected_lanes"),
         (["catalog/manifest.json.path_proof.txt"], {"evidence"}, "selected_lanes"),
-        (["schemas/hde_release_attestation.v1.json"], {"release"}, "selected_lanes"),
-        (["schemas/architecture_snapshot.keys_only.v1.json"], {"evidence"}, "selected_lanes"),
-        (["schemas/hde_epic038_direct_db_selection.v1.json"], {"db", "evidence", "release"}, "selected_lanes"),
-        (["schemas/hde_epic038_ops03_result_summary.v1.json"], {"evidence"}, "selected_lanes"),
-        (["schemas/epic_close_candidate_source.v1.json"], {"product", "compat", "release"}, "selected_lanes"),
+        (["schemas/hde_release_attestation.v1.json"], {"release", "bench"}, "selected_lanes"),
+        (["schemas/architecture_snapshot.keys_only.v1.json"], {"evidence", "bench"}, "selected_lanes"),
+        (["schemas/hde_epic038_direct_db_selection.v1.json"], {"db", "evidence", "release", "bench"}, "selected_lanes"),
+        (["schemas/hde_epic038_ops03_result_summary.v1.json"], {"evidence", "bench"}, "selected_lanes"),
+        (["schemas/epic_close_candidate_source.v1.json"], {"product", "compat", "release", "bench"}, "selected_lanes"),
         (["audit/gates/sanity_pipeline/sanity_pipeline.log.path_proof.txt"], {"evidence", "release"}, "selected_lanes"),
         (["tests/transport/headers/aux_text_200.snap.path_proof.txt"], {"evidence"}, "selected_lanes"),
         (["tests/README.md"], set(), "documentation_only"),
@@ -1091,7 +1092,7 @@ def test_pr01_channel_sources_select_complete_catalog_and_gate_owners(source: st
     if source in S16_TRIGGER_FILES:
         owners += (S16_OWNER_TEST,)
     assert classifier.changed_test_targets(ROOT, (source,)) == tuple(sorted(owners))
-    assert classifier._lanes_for_path(source) == {"product", "compat", "release"}
+    assert classifier._lanes_for_path(source) == {"product", "compat", "release", "bench"}
 
 
 # HDE-EPIC043 WU-PR-10: the v1 contract module retired with its subject at the v2 cut. The v1
@@ -1107,7 +1108,7 @@ def test_pr01_mechanics_sources_have_the_real_contract_owner(source: str) -> Non
     if source in S16_TRIGGER_FILES:
         owners += (S16_OWNER_TEST,)
     assert classifier.changed_test_targets(ROOT, (source,)) == owners
-    assert classifier._lanes_for_path(source) == {"product", "compat", "release"}
+    assert classifier._lanes_for_path(source) == {"product", "compat", "release", "bench"}
 
 
 def test_pr01_retired_v1_mechanics_schema_has_no_owner_and_fails_closed() -> None:
@@ -1128,7 +1129,7 @@ def test_v2_configuration_has_its_contract_loader_evidence_config_and_s16_owners
         "tests/evidence/test_hde_epic042_v2_contract_evidence.py",
         S16_OWNER_TEST,
     )
-    assert classifier._lanes_for_path(source) == {"product", "compat", "release"}
+    assert classifier._lanes_for_path(source) == {"product", "compat", "release", "bench"}
 
 
 # HDE-EPIC043 WU-PR-11: the typed-bundle consumer schemas and the v2 bundle-evidence writer.
@@ -2343,7 +2344,7 @@ def test_manifest_only_git_change_selects_release_owners(tmp_path: Path) -> None
     result = classifier.classify_git_change(
         repo, base, head, event_name="push"
     )
-    assert {lane for lane in classifier.LANES if result.flags[lane]} == {"release"}
+    assert {lane for lane in classifier.LANES if result.flags[lane]} == {"release", "bench"}
     assert result.test_targets == ()
     assert {
         lane
@@ -2351,7 +2352,7 @@ def test_manifest_only_git_change_selects_release_owners(tmp_path: Path) -> None
         if classifier.classify_paths(
             ("catalog/manifest.json", "catalog/manifest.json.path_proof.txt")
         ).flags[lane]
-    } == {"evidence", "release"}
+    } == {"evidence", "release", "bench"}
 
 
 def test_change_classifier_writes_changed_test_execution_contract(
@@ -2438,6 +2439,7 @@ def test_change_classifier_executes_against_exact_git_refs(tmp_path: Path) -> No
         "product",
         "db",
         "release",
+        "bench",
     }
     assert product.test_targets == ()
 
@@ -2507,6 +2509,7 @@ def test_change_classifier_executes_against_exact_git_refs(tmp_path: Path) -> No
         "product",
         "db",
         "release",
+        "bench",
     }
     assert rename.test_targets == ()
 
@@ -3347,3 +3350,189 @@ def test_a_pf_document_reader_change_runs_the_guard() -> None:
     assert _PF_TOOL_INPUT_OWNER_TEST in classifier.changed_test_targets(
         ROOT, ("tools/evidence/generate_narrative_registry_diff.py",)
     )
+
+
+# HDE-EPIC044 WU-PR-05 criterion 1 and its CI consequences: the runner admits six
+# identities in two closed groups with exact rails and exact argument lists; the
+# bench lane and the release bench workflow.
+BENCH_DEFS = {
+    "bench_math_transport": ROOT / "ci/jobs/bench_math_transport.yml",
+    "slo_verify": ROOT / "ci/jobs/slo_verify.yml",
+    "bench_vendor_open": ROOT / "ci/jobs/bench_vendor_open.yml",
+}
+ALL_DEFS = {path.stem: path for path in [*DEFS, *BENCH_DEFS.values()]}
+
+
+def test_the_runner_admits_exactly_six_identities_in_two_closed_groups() -> None:
+    assert runner.RAILS_IDENTITIES == {"rails_closed_refusal", "rails_open_conformance", "logs_keys_only_redaction"}
+    assert runner.BENCH_IDENTITIES == set(BENCH_DEFS)
+    assert runner.IDENTITY_GROUPS == (runner.RAILS_IDENTITIES, runner.BENCH_IDENTITIES)
+    assert runner.ADMITTED_IDENTITIES == set(ALL_DEFS) and len(runner.ADMITTED_IDENTITIES) == 6
+    assert set(runner.EXPECTED_RAILS) == set(runner.ALLOWED_ARGV) == runner.ADMITTED_IDENTITIES
+    assert runner.EXPECTED_RAILS["bench_math_transport"] == runner.EXPECTED_RAILS["slo_verify"] == {
+        "SAFE_MODE": "1", "ALLOW_NETWORK": "0", "LC_ALL": "C", "LANG": "C", "TZ": "UTC"}
+    assert runner.EXPECTED_RAILS["bench_vendor_open"] == {
+        "SAFE_MODE": "0", "ALLOW_NETWORK": "1", "LC_ALL": "C", "LANG": "C", "TZ": "UTC"}
+    assert runner.ALLOWED_ARGV["bench_math_transport"] == (
+        ("mkdir", "/tmp/hde-bench-math-transport"),
+        ("python", "-m", "tools.bench", "run", "--profile", "small", "--out", "/tmp/hde-bench-math-transport/bench_report.json"),
+    )
+    assert runner.ALLOWED_ARGV["slo_verify"] == (
+        ("python", "-m", "tools.bench", "verify", "--report", "/tmp/hde-bench-math-transport/bench_report.json"),
+    )
+    assert runner.ALLOWED_ARGV["bench_vendor_open"] == (
+        ("mkdir", "/tmp/hde-bench-vendor-open"),
+        ("python", "-m", "tools.bench", "vendor-open", "--out", "/tmp/hde-bench-vendor-open/bench_vendor_open.json"),
+    )
+
+
+def test_each_bench_definition_is_reusable_secret_free_and_exact() -> None:
+    for name, path in BENCH_DEFS.items():
+        job = runner.validate(path)
+        assert job["name"] == name and job["live_vendor_calls"] == "forbidden"
+        assert job["rails"] == runner.EXPECTED_RAILS[name]
+        assert [tuple(step["command"].split()) for step in job["steps"]] == list(runner.ALLOWED_ARGV[name])
+        assert all(step.get("proves") for step in job["steps"])
+        text = path.read_text(encoding="utf-8").lower()
+        assert "${{ secrets." not in text and "hde-epic" not in job["scope"].lower()
+    assert "mocked" in runner.validate(BENCH_DEFS["bench_vendor_open"])["scope"]
+    assert "non-live" in runner.validate(BENCH_DEFS["bench_vendor_open"])["scope"]
+
+
+def _variant(tmp_path: Path, name: str, old: str, new: str) -> Path:
+    text = ALL_DEFS[name].read_text(encoding="utf-8")
+    assert text.count(old) >= 1, (name, old)
+    path = tmp_path / f"{name}.yml"
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+    return path
+
+
+@pytest.mark.parametrize("name", sorted(ALL_DEFS))
+@pytest.mark.parametrize("key", ["SAFE_MODE", "ALLOW_NETWORK", "LC_ALL", "LANG", "TZ"])
+def test_any_changed_rails_value_is_refused(tmp_path: Path, name: str, key: str) -> None:
+    value = runner.EXPECTED_RAILS[name][key]
+    changed = {"0": "1", "1": "0", "C": "C.UTF-8", "UTC": "Etc/UTC"}[value]
+    quote = '"' if value in ("0", "1") else ""
+    line = f"  {key}: {quote}{value}{quote}"
+    with pytest.raises(runner.DefinitionError, match=f"rails values invalid for {name}"):
+        runner.validate(_variant(tmp_path, name, line, f"  {key}: {quote}{changed}{quote}"))
+
+
+@pytest.mark.parametrize(
+    ("name", "old", "new"),
+    [
+        ("bench_math_transport", "--profile small", "--profile default"),
+        ("bench_math_transport", "/tmp/hde-bench-math-transport/bench_report.json", "/tmp/other/bench_report.json"),
+        ("bench_math_transport", "mkdir /tmp/hde-bench-math-transport", "mkdir -p /tmp/hde-bench-math-transport"),
+        ("bench_math_transport", "--out /tmp", "--unit compat_engine_core --out /tmp"),
+        ("slo_verify", "verify --report", "verify --strict --report"),
+        ("slo_verify", "/tmp/hde-bench-math-transport/bench_report.json", "/tmp/hde-bench-vendor-open/bench_vendor_open.json"),
+        ("bench_vendor_open", "vendor-open --out", "run --profile small --out"),
+        ("bench_vendor_open", "mkdir /tmp/hde-bench-vendor-open", "env mkdir /tmp/hde-bench-vendor-open"),
+    ],
+)
+def test_any_changed_argument_list_is_refused(tmp_path: Path, name: str, old: str, new: str) -> None:
+    with pytest.raises(runner.DefinitionError):
+        runner.validate(_variant(tmp_path, name, old, new))
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("name: bench_math_transport", "name: bench_default_profile", "unknown job identity"),
+        ("live_vendor_calls: forbidden", "live_vendor_calls: allowed", "live_vendor_calls must equal forbidden"),
+        ("live_vendor_calls: forbidden", "live_vendor_calls: forbidden\ntimeout: 10", "unsupported nested key|unknown top-level"),
+        ("live_vendor_calls: forbidden", "live_vendor_calls: forbidden\nsecrets:", "credential declaration is forbidden"),
+    ],
+)
+def test_other_identities_keys_and_credentials_are_refused(tmp_path: Path, old: str, new: str, message: str) -> None:
+    with pytest.raises(runner.DefinitionError, match=message):
+        runner.validate(_variant(tmp_path, "bench_math_transport", old, new))
+
+
+def test_the_open_scope_rule_applies_to_every_open_identity(tmp_path: Path) -> None:
+    path = _variant(tmp_path, "bench_vendor_open", "-mocked-non-live", "-scripted")
+    with pytest.raises(runner.DefinitionError, match="open scope must state"):
+        runner.validate(path)
+
+
+@pytest.mark.parametrize(
+    "names",
+    [
+        ["bench_math_transport", "slo_verify"],
+        ["bench_math_transport", "slo_verify", "bench_vendor_open", "rails_closed_refusal"],
+        ["rails_closed_refusal", "rails_open_conformance", "bench_vendor_open"],
+        ["bench_math_transport", "slo_verify", "bench_vendor_open", "bench_vendor_open"],
+    ],
+)
+def test_an_invocation_must_name_exactly_one_complete_group(names: list[str], capsys: pytest.CaptureFixture[str]) -> None:
+    code = runner.main([str(ALL_DEFS[name].relative_to(ROOT)) for name in names])
+    assert code == 2
+    assert capsys.readouterr().err.startswith("RAILS_JOB_DEFINITION_INVALID:")
+
+
+def test_an_undeclared_exit_3_from_a_bench_step_is_remapped(monkeypatch: pytest.MonkeyPatch) -> None:
+    job = runner.validate(BENCH_DEFS["slo_verify"])
+    monkeypatch.setattr(runner.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 3))
+    assert runner.run_job(job) == runner.UNDECLARED_RELEASE_NOT_ADMITTED_EXIT_CODE
+
+
+def test_ci_runs_the_bench_group_in_its_own_gated_lane() -> None:
+    text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    start = text.index("      - name: Run bench smoke lane")
+    end = text.index("      - name: Run approved generic QA subsystem lane in isolation")
+    assert text.index("      - name: Run governed evidence integrity lane") < start < end
+    lane = text[start:end]
+    assert "id: bench_lane" in lane and "if: ${{ steps.classify.outputs.bench == 'true' }}" in lane
+    assert lane.count("python ci/checks/run_rails_job_definitions.py") == 1
+    order = [lane.index(f"ci/jobs/{name}.yml") for name in ("bench_math_transport", "slo_verify", "bench_vendor_open")]
+    assert order == sorted(order)
+    assert "find /tmp/hde-bench-math-transport /tmp/hde-bench-vendor-open -type f -print0 | sort -z | xargs -0 sha256sum" in lane
+    assert "secrets." not in lane and "ALLOW_NETWORK=1" not in text
+    assert "BENCH: ${{ steps.classify.outputs.bench }}" in text
+    assert "BENCH_OUTCOME: ${{ steps.bench_lane.outcome }}" in text
+    assert 'require_outcome "$BENCH" "$BENCH_OUTCOME" bench' in text
+    assert classifier.LANES == ("product", "compat", "db", "rails", "evidence", "qa", "release", "bench")
+
+
+def test_the_release_bench_workflow_is_one_isolated_job() -> None:
+    text = (ROOT / ".github/workflows/release-bench.yml").read_text(encoding="utf-8")
+    assert "on:\n  pull_request:\n    paths:\n      - '.github/workflows/release-bench.yml'\n      - 'tools/ci/release_bench.py'\n  workflow_dispatch:\n" in text
+    assert "      candidate:\n" in text and "      baseline:\n" in text and "required: true" in text
+    assert "permissions:\n  contents: read\n\n" in text and "packages:" not in text
+    assert text.count("\n    runs-on: ubuntu-latest") == 1 and "needs:" not in text
+    assert "matrix" not in text and "services:" not in text and "uses: ./" not in text
+    assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in text
+    assert "persist-credentials: false" in text
+    assert 'echo "TOOLING_BLOCKED:container_engine_unavailable"' in text
+    assert 'run: python tools/ci/release_bench.py --output "$RUNNER_TEMP/release-bench"' in text
+    assert "secrets." not in text and "auth login" not in text and "docker login" not in text
+    assert "actions/upload-artifact@v4" in text
+    for unchanged in ("image.yml", "image-build.yml", "epic-closeout-validation.yml"):
+        assert "release_bench" not in (ROOT / ".github/workflows" / unchanged).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("path", "selects"),
+    [
+        ("engine/compat/compute.py", True),
+        ("adapter/http_reader.py", True),
+        ("catalog/manifest.json", True),
+        ("fixtures/charts/alice.json", True),
+        ("narratives/example.json", True),
+        ("tools/bench/harness.py", True),
+        ("ci/jobs/bench_vendor_open.yml", True),
+        ("ci/checks/run_rails_job_definitions.py", True),
+        ("tools/evidence/generate_a7_transport_proofs.py", True),
+        (".github/workflows/release-bench.yml", True),
+        ("requirements.lock", True),
+        ("ci/jobs/rails_closed_refusal.yml", False),
+        ("tests/tools/test_bench_harness.py", False),
+        ("tools/ci/release_bench.py", False),
+        ("README.md", False),
+        ("audit/qa/hde-epic044/pr-05/wu_pr_05_result.md", False),
+        ("migrations/0001_example.sql", False),
+    ],
+)
+def test_the_bench_lane_is_selected_by_what_can_move_a_measured_surface(path: str, selects: bool) -> None:
+    assert ("bench" in (classifier._lanes_for_path(path) or set())) is selects

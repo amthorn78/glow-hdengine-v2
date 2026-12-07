@@ -1,0 +1,20 @@
+name: bench_vendor_open
+rails:
+  SAFE_MODE: "0"
+  ALLOW_NETWORK: "1"
+  LC_ALL: C
+  LANG: C
+  TZ: UTC
+scope: reusable-hde-bench-vendor-open-scripted-fixed-response-double-mocked-non-live
+live_vendor_calls: forbidden
+steps:
+  - command: mkdir /tmp/hde-bench-vendor-open
+    proves:
+      - the profile's output directory is new and outside the repository
+  - command: python -m tools.bench vendor-open --out /tmp/hde-bench-vendor-open/bench_vendor_open.json
+    proves:
+      - the vendor client runs its open-rails path with its transport replaced by a scripted fixed-response double
+      - the pinned timeout total-attempt and no-jitter backoff selection is applied and validated
+      - typed error mapping the attempt sequence and the backoff schedule equal the pinned expectations
+      - no outbound connection occurs counted by the guard and live vendor calls are forbidden
+      - the client's log holds bounded keys only and no placeholder value

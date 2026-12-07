@@ -144,6 +144,28 @@ def _git(root: Path, *args: str) -> str:
     return completed.stdout
 
 
+_IMAGE_REFERENCE = re.compile(r"[a-z0-9][a-z0-9.-]*(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}")
+_COMMIT = re.compile(r"[0-9a-f]{40}")
+
+
+def code_under_test(image: str | None, commit: str | None) -> dict[str, str] | None:
+    """The identity of the image whose tree is the code root, or ``None`` for a checkout run.
+
+    HDE-EPIC044 WU-PR-05: the release bench workflow mounts this checkout's
+    harness and corpus into a published image and runs there; the image's tree
+    holds no ``.git``, so its source identity is given, never read from ``git``.
+    """
+
+    if image is None and commit is None:
+        return None
+    if (
+        not isinstance(image, str) or not isinstance(commit, str)
+        or not _IMAGE_REFERENCE.fullmatch(image) or not _COMMIT.fullmatch(commit)
+    ):
+        raise BenchRefusal("BENCH_CODE_IMAGE_INVALID")
+    return {"image": image, "source_commit": commit}
+
+
 def source_identity(root: Path) -> dict[str, str]:
     commit = _git(root, "rev-parse", "HEAD").strip()
     if not _HEX40.fullmatch(commit):
@@ -204,7 +226,8 @@ def _cgroup(name: str) -> str:
 
 
 def collect_comparability(
-    root: Path, *, release_id: str, manifest_sha256: str, child_environment: Mapping[str, str]
+    root: Path, *, release_id: str, manifest_sha256: str, child_environment: Mapping[str, str],
+    code_under_test: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Every run-level comparability field of HDE Governance §6.1.2."""
 
@@ -235,7 +258,10 @@ def collect_comparability(
             "rails_state": "closed",
         },
         "release_id": release_id,
-        "source": source_identity(root),
+        "source": (
+            source_identity(root) if code_under_test is None
+            else {"commit": code_under_test["source_commit"], "tree": "image"}
+        ),
         "timer": {
             "clock": time.get_clock_info("perf_counter").implementation,
             "source": "time.perf_counter_ns",
@@ -401,6 +427,7 @@ def build_report(
     parity: Mapping[str, Any],
     transport: Mapping[str, Any],
     counters: Sequence[Mapping[str, Any]],
+    code_under_test: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     report: dict[str, Any] = {
         "budget_statement": BUDGET_STATEMENT,
@@ -418,6 +445,8 @@ def build_report(
         "statements": dict(STATEMENTS),
         "transport": dict(transport),
     }
+    if code_under_test is not None:
+        report["provenance"]["code_under_test"] = dict(code_under_test)
     report["overall_result"] = overall_result(report)
     return report
 

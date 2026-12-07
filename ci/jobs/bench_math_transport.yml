@@ -1,0 +1,19 @@
+name: bench_math_transport
+rails:
+  SAFE_MODE: "1"
+  ALLOW_NETWORK: "0"
+  LC_ALL: C
+  LANG: C
+  TZ: UTC
+scope: reusable-hde-bench-math-transport-closed-rails-small-smoke
+live_vendor_calls: forbidden
+steps:
+  - command: mkdir /tmp/hde-bench-math-transport
+    proves:
+      - the run's output directory is new and outside the repository so no output of an earlier run is read
+  - command: python -m tools.bench run --profile small --out /tmp/hde-bench-math-transport/bench_report.json
+    proves:
+      - the small profile runs every governed surface and microbenchmark warm and cold with exact sample counts under closed rails
+      - correctness and parity under load are checked before any latency is read
+      - the report the parity log and the five transport snapshots are written to the temporary directory and nothing is committed
+      - every process the run starts makes no network connection attempt counted by the guard

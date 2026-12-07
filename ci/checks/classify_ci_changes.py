@@ -22,7 +22,9 @@ from typing import Iterable, Sequence
 
 
 ROOT = Path(__file__).resolve().parents[2]
-LANES = ("product", "compat", "db", "rails", "evidence", "qa", "release")
+# HDE-EPIC044 WU-PR-05: ``bench`` runs the three bench job definitions (the
+# ``small`` profile as pull-request smoke) when a change can move a measured surface.
+LANES = ("product", "compat", "db", "rails", "evidence", "qa", "release", "bench")
 SHA_RE = re.compile(r"[0-9a-fA-F]{40,64}\Z")
 
 _FULL_VALIDATION_PREFIXES = (
@@ -1191,6 +1193,8 @@ _CI_TOOL_TEST_OWNERS = {
     "tools/ci/release_image.py": ("tests/tools/test_release_image.py",),
     "tools/ci/requirements_lock.py": ("tests/tools/test_requirements_lock.py",),
     "tools/ci/sbom.py": ("tests/tools/test_sbom.py",),
+    # HDE-EPIC044 WU-PR-05: the release bench workflow's driver.
+    "tools/ci/release_bench.py": ("tests/tools/test_release_bench.py",),
 }
 # HDE-CRD-0003 S16 (WU-PR-03): the score-distribution utility, its reference corpus and its
 # frozen baseline. Not a release member and it writes nothing. Every file under the prefix,
@@ -1231,6 +1235,9 @@ _BENCH_TOOL_TEST_OWNERS = {
     "tools/bench/parity.py": (_BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/process_guard/sitecustomize.py": (_BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/report.py": ("tests/tools/test_bench_report.py", _BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
+    # HDE-EPIC044 WU-PR-05: the slo_verify job's command and the vendor-open profile.
+    "tools/bench/slo_verify.py": ("tests/tools/test_bench_slo_verify.py", _BENCH_HARNESS_TEST),
+    "tools/bench/vendor_profile.py": ("tests/tools/test_bench_vendor_profile.py", _BENCH_HARNESS_TEST),
     "tools/bench/stats.py": ("tests/tools/test_bench_stats.py", _BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/surfaces.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST),
 }
@@ -2413,8 +2420,54 @@ def _contains_component(path: str, component: str) -> bool:
     return component in PurePosixPath(path).parts
 
 
+# HDE-EPIC044 WU-PR-05: what selects the bench lane, added to a path's other lanes.
+# These are the code and data the four governed surfaces, the two microbenchmarks
+# and the parity process load, the harness itself, the bench job definitions and
+# their runner. ``tests/tools/test_bench_harness.py`` records every repository file
+# a real invocation of each unit and the parity process opens or imports, and fails
+# unless each one selects this lane. Tests, documents and evidence records do not.
+_BENCH_LANE_PREFIXES = (
+    "adapter/",
+    "catalog/",
+    "config/",
+    "engine/",
+    "fixtures/charts/",
+    "math/",
+    "presenter/",
+    "schemas/",
+    _BENCH_TOOL_PREFIX,
+    _NARRATIVE_MOUNT_PREFIX,
+)
+_BENCH_LANE_PATHS = frozenset(
+    {
+        "ci/checks/run_rails_job_definitions.py",
+        "ci/jobs/bench_math_transport.yml",
+        "ci/jobs/bench_vendor_open.yml",
+        "ci/jobs/slo_verify.yml",
+        "tools/evidence/generate_a7_transport_proofs.py",
+        "tools/evidence/generate_determinism_gate_proofs.py",
+        # Imported by both proof builders the parity process reuses.
+        "tools/evidence/run_sanity_pipeline.py",
+    }
+)
+
+
+def _selects_bench(path: str) -> bool:
+    if path.endswith(".path_proof.txt") or _is_backup_record(path):
+        return False  # evidence bookkeeping and backups never run in a measured surface
+    return path.startswith(_BENCH_LANE_PREFIXES) or path in _BENCH_LANE_PATHS
+
+
 def _lanes_for_path(path: str) -> set[str] | None:
     """Return known lanes for one path, or ``None`` to fail classification."""
+    lanes = _base_lanes_for_path(path)
+    if lanes and _selects_bench(path):
+        lanes = set(lanes) | {"bench"}
+    return lanes
+
+
+def _base_lanes_for_path(path: str) -> set[str] | None:
+    """Return the lanes other than ``bench`` for one path, or ``None``."""
     if _is_full_validation_path(path):
         return set(LANES)
 

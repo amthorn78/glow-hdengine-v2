@@ -224,3 +224,73 @@ def test_outside_the_repository_an_existing_report_is_replaced(run_report: tuple
     report.check_run_outputs(out, ROOT, value["comparability"]["release_id"])
     assert report.write_report(value, out, root=ROOT) == data
     assert out.read_bytes() == data
+
+
+# HDE-EPIC044 WU-PR-05: the release bench workflow runs the harness inside a published
+# image, whose tree has no ``.git``; ``--code-image``/``--code-commit`` give its identity.
+IMAGE = "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d20ef1e6e9ab287b40750c7d04de11c800a920bd0a517cb3a98d02aa90754ef6"
+COMMIT = "06f1e671ac31caa6a7a39515cb19153b7e025b2a"
+
+
+def test_an_image_run_takes_its_source_identity_from_the_options_and_never_from_git(monkeypatch: pytest.MonkeyPatch) -> None:
+    def no_git(*_args: object) -> str:
+        raise AssertionError("git was called for an image run")
+
+    monkeypatch.setattr(report, "_git", no_git)
+    code_under_test = report.code_under_test(IMAGE, COMMIT)
+    assert code_under_test == {"image": IMAGE, "source_commit": COMMIT}
+    from engine.runtime.determinism_env import DETERMINISM_ENV_PINS
+
+    env = {**DETERMINISM_ENV_PINS, "APP_ENV": "dev", "PYTHONHASHSEED": "0"}
+    comparability = report.collect_comparability(
+        ROOT, release_id="0" * 64, manifest_sha256="1" * 64, child_environment=env, code_under_test=code_under_test,
+    )
+    assert comparability["source"] == {"commit": COMMIT, "tree": "image"}
+
+
+@pytest.mark.parametrize(
+    ("image", "commit"),
+    [
+        ("ghcr.io/amthorn78/glow-hdengine-v2:latest", COMMIT),
+        (IMAGE, COMMIT[:12]),
+        (IMAGE, None),
+        (None, COMMIT),
+    ],
+)
+def test_a_malformed_or_partial_identity_is_refused(image: str | None, commit: str | None) -> None:
+    with pytest.raises(BenchRefusal, match="BENCH_CODE_IMAGE_INVALID"):
+        report.code_under_test(image, commit)
+    assert report.code_under_test(None, None) is None
+
+
+def _bench_run(tmp_path: Path, *extra: str) -> subprocess.CompletedProcess[str]:
+    env = {"PATH": os.environ.get("PATH", ""), "LC_ALL": "C", "LANG": "C", "TZ": "UTC", "SAFE_MODE": "1", "ALLOW_NETWORK": "0"}
+    return subprocess.run(
+        [sys.executable, "-m", "tools.bench", "run", "--profile", "small", "--temperature", "warm",
+         "--unit", "narrative_selection_router", "--out", str(tmp_path / "bench_report.json"), *extra],
+        cwd=ROOT, env=env, capture_output=True, text=True,
+    )
+
+
+def test_the_options_reach_the_report_and_a_checkout_run_is_unchanged(tmp_path: Path) -> None:
+    (tmp_path / "image").mkdir()
+    (tmp_path / "checkout").mkdir()
+    image_run = _bench_run(tmp_path / "image", "--code-image", IMAGE, "--code-commit", COMMIT)
+    checkout_run = _bench_run(tmp_path / "checkout")
+    assert image_run.returncode in (0, 1) and checkout_run.returncode in (0, 1), image_run.stderr + checkout_run.stderr
+    image_report = json.loads((tmp_path / "image" / "bench_report.json").read_text(encoding="utf-8"))
+    checkout_report = json.loads((tmp_path / "checkout" / "bench_report.json").read_text(encoding="utf-8"))
+    assert image_report["comparability"]["source"] == {"commit": COMMIT, "tree": "image"}
+    assert image_report["provenance"]["code_under_test"] == {"image": IMAGE, "source_commit": COMMIT}
+    assert "code_under_test" not in checkout_report["provenance"]
+    assert set(checkout_report["provenance"]) == {"command", "generated_at_utc", "parent_guard_attempts"}
+    assert checkout_report["comparability"]["source"]["tree"] in ("clean", "modified")
+    assert set(image_report) == set(checkout_report)
+
+
+def test_a_malformed_option_is_refused_before_measuring_and_one_alone_is_a_usage_error(tmp_path: Path) -> None:
+    refused = _bench_run(tmp_path, "--code-image", "not-a-reference", "--code-commit", COMMIT)
+    assert refused.returncode == 5 and refused.stderr.strip() == "BENCH_CODE_IMAGE_INVALID"
+    assert not (tmp_path / "bench_report.json").exists()
+    usage = _bench_run(tmp_path, "--code-commit", COMMIT)
+    assert usage.returncode == 2 and "given together or not at all" in usage.stderr
