@@ -14,6 +14,13 @@
       "path": "audit/qa/hde-epic044/pr-02/wu_pr_02_result.md",
       "record_type": "hde_epic044_pr02_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr03.wu_pr_03_result",
+      "notes": "HDE-EPIC044 WU-PR-03 PR result record: bench harness, profiles, run shapes and surfaces (HDE-DIST004.1 advances); no benchmark result, SLO result, release admission, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-03/wu_pr_03_result.md",
+      "record_type": "hde_epic044_pr03_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"

@@ -1,5 +1,5 @@
 path: docs/evidence/INDEX.sha256
 size_bytes: 91
-sha256: c204487b8ab3a0e841c82abb701833ca3d333c74219661831d85d496a49cca3a
+sha256: 80ec9e87a851a8a3be7be2d9bd271eed61b74c2b6d64c15842304d790de4825e
 mtime_utc: 2026-07-23T05:18:44Z
 produced_at_utc: 2026-07-23T05:27:31Z
