@@ -92,7 +92,7 @@ def test_a_missing_field_is_refused_and_nothing_is_written(run_report: tuple[dic
     value, _ = run_report
     out = tmp_path / "bench_report.json"
     with pytest.raises(BenchRefusal) as refused:
-        report.write_report(_remove(value, path), out)
+        report.write_report(_remove(value, path), out, root=ROOT)
     assert refused.value.code == f"BENCH_REPORT_FIELD_MISSING:{path}"
     assert list(tmp_path.iterdir()) == []
 
@@ -106,3 +106,38 @@ def test_an_output_directory_that_does_not_exist_is_refused(tmp_path: Path) -> N
     assert completed.returncode == 5
     assert "BENCH_OUTPUT_PATH_INVALID" in completed.stderr
     assert not out.exists()
+
+
+def test_a_tracked_file_named_as_the_report_is_refused_and_left_unchanged() -> None:
+    """Review finding on amthorn78/glow-hdengine-v2#898: ``--out`` naming a
+    tracked file must not replace it with the report."""
+
+    pinned = ROOT / "tools" / "bench" / "expected_results.json"
+    before = pinned.read_bytes()
+    try:
+        completed = subprocess.run(
+            [sys.executable, "-m", "tools.bench", "run", "--profile", "small", "--unit", "presenter_emission",
+             "--temperature", "warm", "--out", "tools/bench/expected_results.json"],
+            cwd=ROOT, env=_env(), capture_output=True, text=True,
+        )
+        after = pinned.read_bytes()
+    finally:
+        if pinned.read_bytes() != before:
+            pinned.write_bytes(before)
+    assert completed.returncode == 5
+    assert completed.stderr.strip() == "BENCH_OUTPUT_PATH_IN_REPOSITORY"
+    assert after == before
+
+
+def test_only_the_release_report_directory_is_accepted_inside_the_repository(tmp_path: Path) -> None:
+    """WU-PR-13 commits its report at ``artifacts/bench/bench_report_<RELEASE_ID>.json``."""
+
+    root = tmp_path / "repository"
+    (root / "artifacts" / "bench").mkdir(parents=True)
+    (root / "tools").mkdir()
+    report.check_output_path(root / "artifacts" / "bench" / "bench_report.json", root)
+    report.check_output_path(tmp_path / "bench_report.json", root)
+    for inside in (root / "bench_report.json", root / "artifacts" / "bench_report.json", root / "tools" / "bench_report.json"):
+        with pytest.raises(BenchRefusal) as refused:
+            report.check_output_path(inside, root)
+        assert refused.value.code == "BENCH_OUTPUT_PATH_IN_REPOSITORY"

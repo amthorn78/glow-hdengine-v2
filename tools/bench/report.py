@@ -238,9 +238,28 @@ def first_missing(report: Mapping[str, Any]) -> str | None:
     return None
 
 
-def check_output_path(out: Path) -> None:
+#: The one directory inside the repository a caller may name: the release
+#: report's (WU-PR-13 commits ``artifacts/bench/bench_report_<RELEASE_ID>.json``).
+RELEASE_REPORT_DIRECTORY = ("artifacts", "bench")
+
+
+def check_output_path(out: Path, root: Path) -> None:
+    """Refuse a destination that is not a file in an existing directory, or that
+    lies inside the repository ``root`` other than under ``artifacts/bench/``.
+
+    The report's bytes land in ``out``'s directory (a temporary file there, then
+    ``os.replace``), so that directory is resolved, symlinked ancestors
+    included, before the comparison.
+    """
+
     if not out.parent.is_dir() or out.is_dir():
         raise BenchRefusal("BENCH_OUTPUT_PATH_INVALID")
+    repository = root.resolve()
+    destination = out.parent.resolve() / out.name
+    if destination.is_relative_to(repository) and not destination.is_relative_to(
+        repository.joinpath(*RELEASE_REPORT_DIRECTORY)
+    ):
+        raise BenchRefusal("BENCH_OUTPUT_PATH_IN_REPOSITORY")
 
 
 def build_report(
@@ -265,13 +284,13 @@ def build_report(
     }
 
 
-def write_report(report: Mapping[str, Any], out: Path) -> bytes:
-    """Refuse a missing field; otherwise write canonical bytes atomically."""
+def write_report(report: Mapping[str, Any], out: Path, *, root: Path) -> bytes:
+    """Refuse a missing field or a refused destination; otherwise write canonical bytes atomically."""
 
     missing = first_missing(report)
     if missing is not None:
         raise BenchRefusal(f"BENCH_REPORT_FIELD_MISSING:{missing}")
-    check_output_path(out)
+    check_output_path(out, root)
     data = corpus.canonical_bytes(report)
     temporary = out.with_name(f".{out.name}.{os.getpid()}.tmp")
     try:

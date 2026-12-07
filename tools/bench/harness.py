@@ -397,7 +397,7 @@ def run(
     try:
         _require_root(root)
         _require_pins()
-        report.check_output_path(out)
+        report.check_output_path(out, root)
         manifest = corpus.load_manifest(root)
         expectation = expected.load(root)
         from engine.config.registry_loader import load_active_mechanics_bundle
@@ -422,7 +422,7 @@ def run(
         parent_guard_attempts=guard.attempts(), command=list(command),
     )
     try:
-        report.write_report(rep, out)
+        report.write_report(rep, out, root=root)
     except BenchRefusal as refusal:
         print(refusal.code, file=sys.stderr)
         return EXIT_REFUSAL
