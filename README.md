@@ -320,6 +320,34 @@ SAFE_MODE=0 ALLOW_NETWORK=1 LC_ALL=C LANG=C TZ=UTC python -m tools.bench vendor-
 - Owner tests: `tests/evidence/test_rails_ci_workflow_integration.py` (the runner, the workflows and the lane), `tests/tools/test_bench_slo_verify.py`, `test_bench_vendor_profile.py`, `test_release_bench.py`, `test_bench_report.py` and `test_bench_harness.py`.
 - Nonclaim: no live provider call and no claim about the provider; no release result. The bench family (the report, the parity log and the five snapshots at `release_id`-derived paths) is declared in the evidence updater and stays absent until the release report is committed.
 
+## Release pre-flight (HDE-EPIC044 WU-PR-06)
+
+The pre-flight runs every failure class of HDE Build Checklist Subtask HDE-COAG003.2 on the exact candidate, whatever its last change touched, before its image is published (HDE Governance §5.2.3 to §5.2.5). It runs only existing checks, by name, and decides nothing they do not.
+
+```bash
+# run every class and compare the result with the tracked log; writes nothing in the repository
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/run_release_preflight.py --check
+# after a change to the class map, a stage name or an identity: rewrite the tracked log, then index it
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/run_release_preflight.py --write
+python tools/evidence/update_evidence_index.py
+```
+
+- Order and stopping rule: it first checks the process environment's closed pins; then it runs the release-sanity pipeline once, with its log in a temporary directory outside the repository, and reads each stage's result from that log; only after the pipeline passes, it runs each class's test files, one process per file, and stops at the first failing file. It exits non-zero on the first failure and names it (`RELEASE_PREFLIGHT:<summary>:<first failure>` on standard error).
+- The seven classes and their checks:
+  1. `cli_reader_parity`: stage 04; `tests/cli/test_showcompat_parity_and_identity.py`, `tests/adapter/test_compat_http_parity.py`, `tests/http/test_compat_endpoint_contract.py`, `tests/cli/test_errors_parity.py`, `tests/hdctl/test_cli_showcompat_parity.py`, `tests/qa/test_cli_admin_parity.py`;
+  2. `canonical_bytes`: stage 03; `tests/cli/test_cli_canonical_bytes.py`, `tests/infra/test_sercanon_bytes.py`, `tests/invariance/test_bytes_identity.py`;
+  3. `index_mirror_staleness`: stages 11 and 13;
+  4. `etag_a7`: stage 05; `tests/http/test_reader_a7_transport.py`, `tests/transport/test_a7_transport_proofs.py`, `tests/transport/test_writers_errors_headers.py`, `tests/compliance/test_reader_etag_and_conditional.py`, `tests/compliance/test_reader_etag_compression_invariance.py`;
+  5. `rails_posture`: stage 06;
+  6. `env_pins`: the entry check and stage 01;
+  7. `rate_limit_429`: stage 06 (its open-rails conformance job runs the vendor client's tests); `tests/bodygraph/test_vendor_client.py`, `tests/provider/test_hdapi_error_mapping.py`.
+- Results: a stage is `OK`, `FAIL`, `NOT_ADMITTED` or `NOT_EXECUTED`; a test file is `PASS` only when at least one of its tests passed and none failed (three showcompat tests skip under closed rails and count for nothing); a class is `FAIL`, `NOT_ADMITTED`, `NOT_EXECUTED` or `PASS`, in that precedence, and `PASS` only when every one of its checks ran and passed.
+- Exit status: 0 `PASS`; 1 `FAIL`, a stale tracked log under `--check` (`RELEASE_DRYRUN_LOG:STALE`) or a refused `--write`; 2 a refused `--log-path` (`RELEASE_DRYRUN_LOG_PATH_REFUSED:<code>`: inside the repository, through a symlink, missing parent, not a regular file) or a usage error; 3 `NOT_ADMITTED`, as the pipeline defines it.
+- The log, `audit/gates/ops/release_dryrun.log`: one line per stage, per test file and per class, then the first failure, the first failed class and the summary; no time, count, commit, path or host, so the clean tree's log is byte-stable. Only `--write` writes it, on `PASS` only; only the updater indexes it, through the declared `release_dryrun` family.
+- In the image workflow: `.github/workflows/image-build.yml` installs a separate environment as `ci.yml` does and runs `--check` on every pull request and every push to `main`, before the registry login, the build and publication; a failure stops the job, so nothing is published. The log is uploaded as `release-dryrun-<commit>-<attempt>` (90 days) and its SHA-256 goes to the step summary; on `main`, a published commit's log therefore equals the tracked log at that commit.
+- It is not the cutover guard (`scripts/m10_cutover_guard.py`), which it neither runs nor changes. It has no SDK to Reader class: no SDK exists.
+- Owner tests: `tests/evidence/test_release_preflight.py` (fast, injected runners) and `tests/evidence/test_release_preflight_defects.py` (real processes: one injected defect per class in a tracked-file copy, and the clean tree; about six minutes on four CPUs); the workflow pins in `tests/evidence/test_rails_ci_workflow_integration.py`.
+
 ## Evidence & QA (HDE-EPIC039 + historical epics)
 
 - EPIC037 governed evidence families: PR-01 field sufficiency (`artifacts/vendor/hdapi_v2/hde_epic037_field_sufficiency_proof.json`, `artifacts/vendor/hdapi_v2/hde_epic037_adapter_contract.snapshot.json`, `artifacts/vendor/hdapi_v2/hde_epic037_adapter_contract_nonclaims.json`), PR-02 adapter mapping (`artifacts/vendor/hdapi_v2/hde_epic037_adapter_mapping.snapshot.json`, `artifacts/vendor/hdapi_v2/hde_epic037_adapter_negative_fixtures.json`, `artifacts/vendor/hdapi_v2/hde_epic037_no_raw_payload_persistence.json`, `artifacts/vendor/hdapi_v2/hde_epic037_public_reader_no_change.json`), PR-03 resolver route/request/closed-rails/legacy-fallback snapshots, PR-04 v2-to-compat proofs, PO-produced OPS-01 evidence under `audit/ops/hde-epic037/ops-hde-epic037-001/`, and PR-05 parent binding under `docs/acceptance_map_epic037.json` plus `audit/qa/hde-epic037/`. These are governed evidence surfaces only; this docs sweep does not regenerate evidence or edit governed artifacts.

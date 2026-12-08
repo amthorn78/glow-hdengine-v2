@@ -518,6 +518,9 @@ def test_image_build_workflow_builds_once_verifies_then_publishes() -> None:
     verification_steps = (
         "Check the lock",
         "Check the SBOM regenerates byte for byte",
+        # HDE-EPIC044 WU-PR-06: the release pre-flight precedes publication.
+        "Install the release pre-flight environment",
+        "Run the release pre-flight",
         "Build the image once",
         "Verify a clean install from the lock alone with hashes required",
         "Verify the installed distribution set equals the lock",
@@ -539,6 +542,37 @@ def test_image_build_workflow_builds_once_verifies_then_publishes() -> None:
         assert "inputs.publish" in condition(by_name[name]), name
     for name in verification_steps:
         assert "inputs.publish" not in condition(by_name[name]), name
+
+    # HDE-EPIC044 WU-PR-06 (HDE-COAG003.2; plan criterion 3): the pre-flight runs on
+    # every call before the registry login and the build, and publication requires its
+    # success: the step has no condition, no step may continue on error, and the publish
+    # step keeps a condition that holds the implicit success().
+    preflight = by_name["Run the release pre-flight"]
+    for later in ("Log in to the registry", "Check whether the commit is already published", "Build the image once"):
+        assert names.index("Run the release pre-flight") < names.index(later), later
+    assert names.index("Install the release pre-flight environment") < names.index("Run the release pre-flight")
+    assert condition(preflight) == ""
+    assert "continue-on-error" not in text
+    publish_condition = condition(by_name["Publish the verified image"])
+    assert publish_condition == "        if: ${{ inputs.publish && steps.published.outputs.state != 'published' }}"
+    for override in ("always()", "failure()", "cancelled()"):
+        assert override not in publish_condition
+    assert 'export PATH="$RUNNER_TEMP/preflight/bin:$PATH"' in preflight
+    assert 'python tools/evidence/run_release_preflight.py --check --log-path "$log"' in preflight
+    assert 'log="$RUNNER_TEMP/release-dryrun/release_dryrun.log"' in preflight
+    install = by_name["Install the release pre-flight environment"]
+    assert 'python -m venv "$RUNNER_TEMP/preflight"' in install
+    assert f'"$RUNNER_TEMP/preflight/bin/python" -m pip install {_LOCK_INSTALL}' in install
+    assert "\"$RUNNER_TEMP/preflight/bin/python\" -m pip install 'setuptools>=68' wheel -r requirements-dev.txt -e ." in install
+    assert '"$RUNNER_TEMP/preflight/bin/python" tools/ci/requirements_lock.py installed --mode subset' in install
+    runtime_install = by_name["Install the runtime set from the lock with hashes required"]
+    assert runtime_install.splitlines()[1:] == ["        run: |", f"          python -m pip install {_LOCK_INSTALL}"]
+    upload = by_name["Upload the release pre-flight result"]
+    assert names.count("Upload the release pre-flight result") == 1
+    assert condition(upload) == "        if: ${{ always() && steps.preflight.outcome != 'skipped' }}"
+    assert "name: release-dryrun-${{ env.SOURCE_COMMIT }}-${{ github.run_attempt }}" in upload
+    assert "path: ${{ runner.temp }}/release-dryrun/release_dryrun.log" in upload
+    assert "retention-days: 90" in upload and "if-no-files-found: error" in upload
 
 
 def _closeout_selection_script() -> str:
@@ -1059,6 +1093,8 @@ def test_product_source_owner_policy_is_explicit_and_fail_closed() -> None:
     assert blocked
     assert "adapter/http_reader.py" in handled
     assert "engine/bodygraph/vendor_client.py" in handled
+    # HDE-EPIC044 WU-PR-06: the HDAPI client has its 429 owner test.
+    assert "engine/providers/vendor_http_hdapi.py" in handled
     assert "engine/serializer/canon.py" in handled
     assert "schemas/epic_close_candidate_source.v1.json" in handled
     assert "engine/errors/__init__.py" in blocked
@@ -1068,6 +1104,18 @@ def test_product_source_owner_policy_is_explicit_and_fail_closed() -> None:
     for rel in sorted(classifier._EVIDENCE_GENERATOR_TEST_OWNERS):
         assert (ROOT / rel).is_file()
         classifier._evidence_generator_owner_targets(ROOT, rel)
+
+
+def test_the_hdapi_client_selects_its_429_mapping_owner() -> None:
+    # HDE-EPIC044 WU-PR-06 (HDE-COAG003.2): a change to the HDAPI client runs the 429
+    # mapping test, which stays in the full-validation supplement as well.
+    source = "engine/providers/vendor_http_hdapi.py"
+    owner = "tests/provider/test_hdapi_error_mapping.py"
+    assert classifier.changed_test_targets(ROOT, (source,)) == (owner,)
+    flags = classifier.classify_paths((source,)).flags
+    assert {lane for lane in classifier.LANES if flags[lane]} == {"product", "release", "bench"}
+    assert owner in classifier._FULL_VALIDATION_SUPPLEMENTAL_TESTS
+    assert owner in classifier._full_validation_test_targets()
 
 
 @pytest.mark.parametrize("source", [
