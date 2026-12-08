@@ -42,6 +42,13 @@
       "path": "audit/qa/hde-epic044/pr-06/wu_pr_06_result.md",
       "record_type": "hde_epic044_pr06_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr07.wu_pr_07_result",
+      "notes": "HDE-EPIC044 WU-PR-07 PR result record: /internal/version proof tool from the production factory, refreshed bundle and identity-closure check (HDE-COAG001.4); no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-07/wu_pr_07_result.md",
+      "record_type": "hde_epic044_pr07_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"

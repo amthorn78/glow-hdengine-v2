@@ -1,5 +1,5 @@
 path: artifacts/ops/internal_version/request_chain_manifest.json
-size_bytes: 814
-sha256: 0444384cae7c71de96d98d3a13957876a3fa3735bc85b0d2bb123e01c3faae38
+size_bytes: 1277
+sha256: cf8ac3b7c80c49534bdc7042d78c414f15aad1ae188520dad2da541078bc1e13
 mtime_utc: 2026-07-11T19:13:56Z
 produced_at_utc: 2025-11-30T03:58:47Z

@@ -434,6 +434,10 @@ _SCORE_DISTRIBUTION_OWNER_TEST = "tests/tools/test_score_distribution.py"
 # joins the owners of the builder, the attestation schemas and math/thresholds.json. A
 # manifest-only change stays with the release lane, which builds the real bundle.
 _ATTESTATION_CONTRACT_TEST = "tests/tools/test_magic10_release_attestation_contract.py"
+# HDE-EPIC044 WU-PR-07 (HDE-COAG001.4): the owner test of the /internal/version evidence
+# tool. It also owns the identity module, whose constants are coupling sources, and the
+# identity closure, whose internal_version step runs the tool.
+_INTERNAL_VERSION_TOOL_TEST = "tests/tools/test_internal_version_artifacts.py"
 _PRODUCT_TEST_OWNER_PATHS = {
     # HDE-EPIC044 WU-PR-04 (HDE-DIST004.2): the one metrics vocabulary. Not a release member,
     # and nothing on the production path imports it in WU-PR-04.
@@ -665,6 +669,7 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/runtime/test_identity.py",
         "tests/transport/test_internal_version_contract.py",
         "tests/evidence/test_identity_provenance.py",
+        _INTERNAL_VERSION_TOOL_TEST,
     ),
     "engine/emit_public.py": ("tests/runtime/test_emit_public_legacy_helper.py",),
     "engine/config/__init__.py": (
@@ -1040,6 +1045,7 @@ _EVIDENCE_HELPER_TEST_OWNERS = {
         _EVIDENCE_HELPER_OWNERSHIP_TEST,
         "tests/evidence/test_internal_version_manifest_captures.py",
         "tests/evidence/test_aux_preview_identity_parity.py",
+        _INTERNAL_VERSION_TOOL_TEST,
     ),
     "tools/evidence/retained_evidence_safety.py": (
         "tests/evidence/test_retained_evidence_safety.py",
@@ -1253,6 +1259,18 @@ _BENCH_TOOL_TEST_OWNERS = {
 }
 # HDE-CRD-0003 S17: the owner tests of the PF tool inputs. The prefix is a full-validation
 # path, so these run with every full validation; registering them keeps them in it.
+# HDE-EPIC044 WU-PR-07 (HDE-COAG001.4): the /internal/version evidence tool, the only
+# writer of artifacts/ops/internal_version/ and the identity closure's internal_version
+# step. Every file under the prefix, whatever its suffix, resolves to its owner tests or
+# fails closed. The release lane is selected because the closure runs the tool.
+_OPS_TOOL_PREFIX = "tools/ops/"
+_OPS_TOOL_LANES = frozenset({"evidence", "release"})
+_OPS_TOOL_TEST_OWNERS = {
+    "tools/ops/internal_version_artifacts.py": (
+        _INTERNAL_VERSION_TOOL_TEST,
+        "tests/evidence/test_internal_version_manifest_captures.py",
+    ),
+}
 _PF_TOOL_INPUT_TEST_OWNERS = {
     "tools/pf_tool_inputs/": (
         "tests/tools/test_pf_tool_inputs.py",
@@ -1529,6 +1547,8 @@ def _registered_owner_test_paths() -> set[str]:
     for targets in _SCORE_DISTRIBUTION_TOOL_TEST_OWNERS.values():
         paths.update(targets)
     for targets in _BENCH_TOOL_TEST_OWNERS.values():
+        paths.update(targets)
+    for targets in _OPS_TOOL_TEST_OWNERS.values():
         paths.update(targets)
     for targets in _PF_TOOL_INPUT_TEST_OWNERS.values():
         paths.update(targets)
@@ -1842,6 +1862,24 @@ def _bench_tool_owner_targets(repo_root: Path, path: str) -> tuple[str, ...]:
         path,
         targets,
         error_code="CI_BENCH_TOOL_OWNER_TEST_INVALID",
+    )
+
+
+def _ops_tool_owner_targets(repo_root: Path, path: str) -> tuple[str, ...]:
+    """Resolve the owners of every file under tools/ops/ (fail closed).
+
+    HDE-EPIC044 WU-PR-07: the /internal/version evidence tool's owner tests.
+    """
+    if not path.startswith(_OPS_TOOL_PREFIX):
+        return ()
+    targets = _OPS_TOOL_TEST_OWNERS.get(path)
+    if targets is None:
+        raise ValueError(f"CI_OPS_TOOL_OWNER_TEST_MISSING:{path}")
+    return _validated_owner_targets(
+        repo_root,
+        path,
+        targets,
+        error_code="CI_OPS_TOOL_OWNER_TEST_INVALID",
     )
 
 
@@ -2417,6 +2455,7 @@ def changed_test_targets(repo_root: Path, paths: Iterable[str]) -> tuple[str, ..
         targets.update(_ci_tool_owner_targets(repo_root, path))
         targets.update(_score_distribution_tool_owner_targets(repo_root, path))
         targets.update(_bench_tool_owner_targets(repo_root, path))
+        targets.update(_ops_tool_owner_targets(repo_root, path))
         targets.update(_promoted_member_owner_targets(repo_root, path))
         if (
             PurePosixPath(path).suffix.lower() in _UNKNOWN_SOURCE_SUFFIXES
@@ -2561,6 +2600,9 @@ def _base_lanes_for_path(path: str) -> set[str] | None:
 
     if path.startswith(_BENCH_TOOL_PREFIX):
         return set(_BENCH_TOOL_LANES)
+
+    if path.startswith(_OPS_TOOL_PREFIX):
+        return set(_OPS_TOOL_LANES)
 
     if path.startswith("tests/evidence/"):
         lanes = {"evidence"}
