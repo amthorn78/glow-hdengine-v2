@@ -35,6 +35,13 @@
       "path": "audit/qa/hde-epic044/pr-05/wu_pr_05_result.md",
       "record_type": "hde_epic044_pr05_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr06.wu_pr_06_result",
+      "notes": "HDE-EPIC044 WU-PR-06 PR result record: release pre-flight with injected-defect proofs and the release dry-run log (HDE-COAG003.2 advances; the SDK to Reader gate stays open, TI-22); no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-06/wu_pr_06_result.md",
+      "record_type": "hde_epic044_pr06_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"

@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/pr-06/wu_pr_06_result.md
+size_bytes: 15354
+sha256: d0aae8956d399fcf59811bc2e0557abd5a23fe85467de1a7435fb2ccdea83c57
+mtime_utc: 2026-12-08T02:41:27Z
+produced_at_utc: 2026-11-20T05:17:35Z
