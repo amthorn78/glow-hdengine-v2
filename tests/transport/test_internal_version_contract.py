@@ -6,8 +6,6 @@ from pathlib import Path
 import pytest
 
 from engine.serializer import canon
-from tools.evidence import update_evidence_index
-from tools.ops.internal_version_artifacts import MANIFEST_NAME, ensure_request_chain_manifest
 
 os.environ.setdefault("DATABASE_URL", "postgresql://example")
 os.environ.setdefault("SAFE_MODE", "1")
@@ -29,69 +27,6 @@ _REQUIRED_KEYS = [
     "emitter_sha256",
     "release_id",
 ]
-_ARTIFACT_DIR = Path("artifacts/ops/internal_version")
-
-
-def _write_headers_artifact(path: Path, resp, *, body_len: int) -> None:
-    status_suffix = resp.status.split(" ", 1)[1] if " " in resp.status else ""
-    lines = [f"HTTP/1.0 {resp.status_code} {status_suffix}".rstrip()]
-    for key, value in sorted(resp.headers.items()):
-        lines.append(f"{key}: {value}")
-    if "ETag" not in resp.headers:
-        lines.append("ETag: <absent>")
-    lines.append(f"Body-Length: {body_len} bytes")
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def _write_two_run_log(
-    path: Path,
-    *,
-    digest: str,
-    digest_run2: str,
-    stored_digest: str,
-    payload: dict[str, str],
-    coupling_sources: dict[str, tuple[str, str]],
-    release_id_manifest: tuple[str, str],
-) -> None:
-    lines = [
-        "TWO_RUN_IDENTITY",
-        f"run1_sha256={digest}",
-        f"run2_sha256={digest_run2}",
-        f"artifact_sha256={stored_digest}",
-        f"identical={str(digest == digest_run2 == stored_digest).lower()}",
-        "",
-        "COUPLING_CHECKS",
-    ]
-
-    for key in _REQUIRED_KEYS:
-        source_path, expected = coupling_sources[key]
-        observed = payload.get(key, "")
-        status = "PASS" if observed == expected else "FAIL"
-        lines.append(f"{key}.source={source_path}")
-        lines.append(f"{key}.expected={expected}")
-        lines.append(f"{key}.observed={observed}")
-        lines.append(f"{key}.status={status}")
-
-    manifest_path, manifest_release_id = release_id_manifest
-    manifest_status = "PASS" if manifest_release_id == payload.get("release_id", "") else "FAIL"
-    lines.extend(
-        [
-            f"release_id_manifest.source={manifest_path}",
-            f"release_id_manifest.expected={manifest_release_id}",
-            f"release_id_manifest.observed={payload.get('release_id', '')}",
-            f"release_id_manifest.status={manifest_status}",
-        ]
-    )
-
-    lines.extend(
-        [
-            "",
-            "RAILS_PINS",
-            "audit/gates/determinism/env_pins.log (names-only reference)",
-        ]
-    )
-
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def test_internal_version_invariants_and_artifacts(monkeypatch):
@@ -158,70 +93,3 @@ def test_internal_version_invariants_and_artifacts(monkeypatch):
     digest1 = hashlib.sha256(get_resp1.data).hexdigest()
     digest2 = hashlib.sha256(get_resp2.data).hexdigest()
     assert digest1 == digest2
-
-    # Current evidence bytes are built only in the isolated release copy.
-    # Ordinary test runs prove runtime behavior without mutating the checkout.
-    if os.environ.get("HDE_ISOLATED_RELEASE_BUILD") != "1":
-        return
-
-    _ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
-    body_path = _ARTIFACT_DIR / "body_get.json"
-    body_path.write_bytes(get_resp1.data)
-    digest_path = _ARTIFACT_DIR / "body_get.sha256"
-    digest_path.write_text(digest1 + "\n", encoding="utf-8")
-    stored_digest = digest_path.read_text(encoding="utf-8").strip()
-    assert stored_digest == digest1
-
-    _write_headers_artifact(_ARTIFACT_DIR / "headers_get.txt", get_resp1, body_len=len(get_resp1.data))
-    _write_headers_artifact(_ARTIFACT_DIR / "headers_head.txt", head_resp, body_len=0)
-    _write_headers_artifact(
-        _ARTIFACT_DIR / "headers_cond_if_none_match.txt",
-        cond_resp_inm,
-        body_len=len(cond_resp_inm.data),
-    )
-    _write_headers_artifact(
-        _ARTIFACT_DIR / "headers_cond_if_modified_since.txt",
-        cond_resp_ims,
-        body_len=len(cond_resp_ims.data),
-    )
-    _write_two_run_log(
-        _ARTIFACT_DIR / "two_run_identity.log",
-        digest=digest1,
-        digest_run2=digest2,
-        stored_digest=stored_digest,
-        payload=payload1,
-        coupling_sources={
-            "engine_tag": ("artifacts/identity/service_identity.json", service_identity.get("engine_tag", "")),
-            "build_commit": ("catalog/manifest.json", build_commit),
-            "invocation_tag": ("artifacts/invocation.json", invocation.get("tag", "")),
-            "invocation_sha256": ("artifacts/invocation.json", invocation.get("sha256", "")),
-            "emitter_sha256": ("catalog/manifest.json", emitter_sha256),
-            "release_id": ("catalog/manifest.json", expected_release_id),
-        },
-        release_id_manifest=("catalog/manifest.json", expected_release_id),
-    )
-
-    manifest_path, proof_path, manifest_sha = ensure_request_chain_manifest(_ARTIFACT_DIR, allow_create=True)
-    manifest_rel = manifest_path.relative_to(Path(".").resolve()).as_posix()
-    manifest_obj = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert manifest_obj.get("artifact_root") == _ARTIFACT_DIR.as_posix()
-    assert manifest_obj.get("manifest_version") == 1
-    expected_steps = ["get", "head", "conditional_if_none_match", "conditional_if_modified_since"]
-    steps = manifest_obj.get("steps", [])
-    assert [step.get("name") for step in steps] == expected_steps
-    for step in steps:
-        artifacts = step.get("artifacts", {})
-        for filename in artifacts.values():
-            path = _ARTIFACT_DIR / filename
-            assert path.is_file(), f"Manifest references missing artifact: {path}"
-    two_run_entry = manifest_obj.get("two_run_identity", {})
-    assert two_run_entry == {"log": "two_run_identity.log"}
-
-    manifest_bytes = canon.sercanon(manifest_obj, sort_keys=True)
-    assert manifest_path.read_bytes() == manifest_bytes
-    assert hashlib.sha256(manifest_bytes).hexdigest() == manifest_sha
-
-    proof_data = update_evidence_index._load_existing_proof(proof_path)
-    assert proof_data.get("path") == manifest_rel
-    assert proof_data.get("sha256") == manifest_sha
-    assert int(proof_data.get("size_bytes", "-1")) == manifest_path.stat().st_size

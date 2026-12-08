@@ -1,5 +1,5 @@
 path: artifacts/ops/internal_version/body_get.json
-size_bytes: 347
-sha256: 2a111007468ad957b8457ba97338b0dc37ae340f1a4fb1b4ae2d3084ce346543
+size_bytes: 380
+sha256: 7dbedb143797d2a08856783418c08182919a7a82e42d446ababbae4c0477b735
 mtime_utc: 2025-12-30T02:32:16Z
 produced_at_utc: 2025-12-30T02:32:16Z

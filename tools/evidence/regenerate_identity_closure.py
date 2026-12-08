@@ -269,20 +269,12 @@ CLOSURE_STEPS = (
         ("tools/evidence/generate_v2_mapped_cache_evidence.py", "--check"),
         MAPPED_CACHE_OUTPUTS,
     ),
+    # HDE-EPIC044 WU-PR-07: the /internal/version evidence tool captures the
+    # production factory and compares its rendered bytes with the bundle.
     ClosureStep(
         "internal_version",
-        (
-            "-m",
-            "pytest",
-            "tests/transport/test_internal_version_contract.py",
-            "-q",
-        ),
-        (
-            "-m",
-            "pytest",
-            "tests/evidence/test_internal_version_manifest_captures.py",
-            "-q",
-        ),
+        ("tools/ops/internal_version_artifacts.py", "--write"),
+        ("tools/ops/internal_version_artifacts.py", "--check"),
         INTERNAL_VERSION_OUTPUTS,
     ),
     ClosureStep(
