@@ -74,6 +74,7 @@ _REGISTRATION_ENTRY_FIELDS = frozenset({
     "tokens",
 })
 _REGISTRATION_STRING_FIELDS = ("notes", "produced_at_utc", "record_type", "role", "schema_version")
+_REGISTRATION_AREA_LABELS = {"qa": "QA", "ops": "Ops"}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -108,7 +109,7 @@ def _registration_entry_row(
     index: int,
     *,
     rel_path: str,
-    qa_root: str,
+    root: str,
     change_id: str,
     identity_field: str,
     key_prefixes: tuple[str, ...],
@@ -142,7 +143,7 @@ def _registration_entry_row(
         path.startswith("/")
         or ".." in path.split("/")
         or os.path.normpath(path) != path
-        or not path.startswith(qa_root + "/")
+        or not path.startswith(root + "/")
     ):
         raise _registration_refusal("ENTRY_OUTSIDE_ROOT", rel_path, label)
     current = ROOT
@@ -171,25 +172,34 @@ def _registration_entry_row(
     return row
 
 
-def change_registration(change_dir: str) -> EvidenceRegistration | None:
-    """The change's admitted registration; None when the directory registers nothing.
-
-    A name that is not an identity form, a plain file, or a QA root without the
-    file registers nothing. A present file that is not admitted is refused.
-    """
+def _area_identity(change_dir: str, area: str) -> tuple[str, str, tuple[str, ...]] | None:
+    """(change ID, identity field, key prefixes) of an identity-form directory in one area."""
     identity = _registration_identity(change_dir)
+    if identity is None or area == "qa":
+        return identity
+    change_id, identity_field, _qa_prefixes = identity
+    return change_id, identity_field, ("audit.ops." + change_dir.replace("-", "_"),)
+
+
+def _admitted_registration(
+    change_dir: str, area: str
+) -> tuple[str, str, tuple[str, ...], str, tuple[dict[str, object], ...]] | None:
+    """One area's admitted registration as (change ID, root, prefixes, file, rows), or None."""
+    identity = _area_identity(change_dir, area)
     if identity is None:
         return None
     change_id, identity_field, key_prefixes = identity
-    qa_root = f"audit/qa/{change_dir}"
-    rel_path = f"{qa_root}/00_meta/evidence_registration.json"
-    root_path = ROOT / qa_root
+    root = f"audit/{area}/{change_dir}"
+    rel_path = f"{root}/00_meta/evidence_registration.json"
+    root_path = ROOT / root
     try:
         root_metadata = os.lstat(root_path)
     except FileNotFoundError:
         return None
     if _stat.S_ISLNK(root_metadata.st_mode):
-        raise _registration_refusal("NOT_REGULAR_FILE", rel_path, "the QA root is aliased")
+        raise _registration_refusal(
+            "NOT_REGULAR_FILE", rel_path, f"the {_REGISTRATION_AREA_LABELS[area]} root is aliased"
+        )
     if not _stat.S_ISDIR(root_metadata.st_mode):
         return None
     try:
@@ -230,7 +240,7 @@ def change_registration(change_dir: str) -> EvidenceRegistration | None:
             entry,
             index,
             rel_path=rel_path,
-            qa_root=qa_root,
+            root=root,
             change_id=change_id,
             identity_field=identity_field,
             key_prefixes=key_prefixes,
@@ -240,7 +250,17 @@ def change_registration(change_dir: str) -> EvidenceRegistration | None:
             raise _registration_refusal("DUPLICATE_KEY", rel_path, key)
         seen.add(key)
         rows.append(row)
-    return EvidenceRegistration(change_id, qa_root, key_prefixes, rel_path, tuple(rows))
+    return change_id, root, key_prefixes, rel_path, tuple(rows)
+
+
+def change_registration(change_dir: str) -> EvidenceRegistration | None:
+    """The change's admitted registration; None when the directory registers nothing.
+
+    A name that is not an identity form, a plain file, or a QA root without the
+    file registers nothing. A present file that is not admitted is refused.
+    """
+    admitted = _admitted_registration(change_dir, "qa")
+    return None if admitted is None else EvidenceRegistration(*admitted)
 
 
 def registered_changes() -> dict[str, EvidenceRegistration]:
@@ -288,6 +308,88 @@ def crd_qa_admission(crd_id: str) -> tuple[str, str]:
     if change_registration(crd_id.lower()) is None:
         raise ValueError(f"CRD_QA_NOT_ADMITTED:{crd_id}: no evidence registration")
     return _crd_root_and_prefix(crd_id)
+
+
+# Ops evidence registration by identity (HDE-EPIC044 WU-PR-15; HDE-COAG008 as HDE Build
+# Notes 2.11 R-1 extends it; CC-10). Beside its QA-root registration, a change registers
+# the evidence under its own Ops root from one tracked file,
+# audit/ops/<change-dir>/00_meta/evidence_registration.json, admitted by the rule of the
+# QA root above: the same strict-JSON schema and closed fields, the identity its directory
+# gives, every entry a regular file under that change's Ops root, and one key prefix,
+# audit.ops.hde_epicNNN. or audit.ops.hde_crd_NNNN. (no legacy form). Only the top level
+# of audit/ops/ is listed. Refusals are the QA root's EVIDENCE_REGISTRATION_* names with
+# the Ops file's path, and ROW_COLLISION for an entry whose key or path another of the
+# updater's row sources produces. No other source produces a key of the Ops form, so the
+# Index rows that carry one are this admission's own: each run claims them from the
+# retained Index and re-emits exactly the admitted entries. An Ops registration admits no
+# CRD to QA publication: registered_changes, admitted_crd_qa and crd_qa_admission never
+# read it.
+OPS_REGISTRATION_KEY_RE = re.compile(r"audit\.ops\.hde_(?:epic[0-9]{3}|crd_[0-9]{4,})\.")
+
+
+@dataclasses.dataclass(frozen=True)
+class OpsEvidenceRegistration:
+    """One admitted change's Ops registration: its identity, Ops root, key prefix and rows."""
+
+    change_id: str
+    ops_root: str
+    key_prefix: str
+    rel_path: str
+    entries: tuple[dict[str, object], ...]
+
+
+def ops_change_registration(change_dir: str) -> OpsEvidenceRegistration | None:
+    """The change's admitted Ops registration; None when the directory registers nothing."""
+    admitted = _admitted_registration(change_dir, "ops")
+    if admitted is None:
+        return None
+    change_id, ops_root, key_prefixes, rel_path, rows = admitted
+    return OpsEvidenceRegistration(change_id, ops_root, key_prefixes[0], rel_path, rows)
+
+
+def ops_registered_changes() -> dict[str, OpsEvidenceRegistration]:
+    """Every admitted Ops registration, read afresh at each call, keyed by change ID."""
+    try:
+        names = sorted(os.listdir(ROOT / "audit" / "ops"))
+    except (FileNotFoundError, NotADirectoryError):
+        return {}
+    registrations: dict[str, OpsEvidenceRegistration] = {}
+    for name in names:
+        registration = ops_change_registration(name)
+        if registration is not None:
+            registrations[registration.change_id] = registration
+    return registrations
+
+
+def _is_ops_registered_row(entry: Mapping[str, object]) -> bool:
+    """Whether a retained Index row carries the Ops key form, which only this admission writes."""
+    key = entry.get("artifact_key") or entry.get("title")
+    return isinstance(key, str) and OPS_REGISTRATION_KEY_RE.match(key) is not None
+
+
+def _ops_registered_rows(
+    registrations: Mapping[str, OpsEvidenceRegistration],
+    others: Iterable[Mapping[str, object]],
+) -> list[dict[str, object]]:
+    """Every admitted Ops entry's row; an entry whose key or path another source produces is refused."""
+    other_keys: set[str] = set()
+    other_paths: set[str] = set()
+    for row in others:
+        key = row.get("artifact_key") or row.get("title")
+        path = row.get("discovered_physical_path") or row.get("path")
+        if isinstance(key, str):
+            other_keys.add(key)
+        if isinstance(path, str):
+            other_paths.add(os.path.normpath(path))
+    rows: list[dict[str, object]] = []
+    for change_id in sorted(registrations):
+        registration = registrations[change_id]
+        for row in registration.entries:
+            key, path = str(row["artifact_key"]), str(row["discovered_physical_path"])
+            if key in other_keys or path in other_paths:
+                raise _registration_refusal("ROW_COLLISION", registration.rel_path, key)
+            rows.append(dict(row))
+    return rows
 
 # Epic close admission by identity (HDE-CRD-0003 S13; HDE Build Notes 2.8 R-1, R-2),
 # replacing the per-Epic table of HDE-EPIC041 CL-05: an Epic whose ID matches
@@ -4126,6 +4228,8 @@ def _load_human_index() -> list[dict[str, object]]:
     payload = [_strip_current_release_label(entry) for entry in payload]
     catalog_entries = _catalog_validation_entries(payload)
     registrations = registered_changes()
+    ops_registrations = ops_registered_changes()
+    payload = [entry for entry in payload if not _is_ops_registered_row(entry)]
     payload, crd_entries = _load_crd_qa_entries(payload, registrations)
     payload, crd_close_pack_entries = _crd_close_pack_entries(payload, registrations)
     payload, epic_close_entries = _epic_close_entries(payload)
@@ -4165,8 +4269,7 @@ def _load_human_index() -> list[dict[str, object]]:
         and (entry.get("artifact_key"), entry.get("discovered_physical_path"))
         not in EPIC038_PR06_SUPERSEDED_INDEX_KEYS
     ]
-    return _apply_current_release_label(_dedupe_entries(
-        [
+    rows = [
             *payload,
             *crd_entries,
             *crd_close_pack_entries,
@@ -4219,8 +4322,9 @@ def _load_human_index() -> list[dict[str, object]]:
             *COMPAT_PRIMARY_ARTIFACTS,
             *CLI_CONFORMANCE_ARTIFACTS,
             *CONJUNCTION_WRITER_ARTIFACTS,
-        ]
-    ), _current_release_labels(release_labels))
+    ]
+    rows.extend(_ops_registered_rows(ops_registrations, rows))
+    return _apply_current_release_label(_dedupe_entries(rows), _current_release_labels(release_labels))
 
 
 def _render_human_index(entries: Iterable[Mapping[str, object]]) -> bytes:

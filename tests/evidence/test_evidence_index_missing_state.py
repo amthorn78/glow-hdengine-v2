@@ -2516,3 +2516,348 @@ def test_the_epic_registers_every_file_under_its_own_qa_root():
     )
     assert files == sorted(str(row["discovered_physical_path"]) for row in registration.entries)
     assert files
+
+
+# --- Ops evidence registration by identity (HDE-EPIC044 WU-PR-15; HDE-COAG008 as extended) ---
+#
+# The Ops registration file, audit/ops/<change-dir>/00_meta/evidence_registration.json,
+# follows the QA-root rule above with the Ops root and the Ops key prefix
+# audit.ops.hde_epicNNN. / audit.ops.hde_crd_NNNN.; ROW_COLLISION refuses an entry whose
+# key or path another row source produces.
+
+UPDATER = "tools/evidence/update_evidence_index.py"
+OPS_EPIC_KEY = "audit.ops.hde_epic998.wu_ops_01.result"
+# Three real rows another source produces under an existing Ops root: a per-change
+# loader row, an HDE-EPIC043 smoke row and a static per-change row.
+OPS_COLLISION_ROWS = (
+    ("hde-epic037", "HDE-EPIC037", "audit/ops/hde-epic037/ops-hde-epic037-001/adapter_mapping_result_summary.json"),
+    ("hde-epic043", "HDE-EPIC043", "audit/ops/hde-epic043/wu-ops-01/smoke/body_get.json"),
+    ("hde-epic038", "HDE-EPIC038", "audit/ops/hde-epic038/ops-03/checksums.sha256"),
+)
+# The ten primaries of the WU-OPS-01 Ops Task Record v1.0, section 6 (placeholders only).
+WU_OPS_01_NAMES = (
+    "preflight.json",
+    "production-before.json",
+    "production-after.json",
+    "staging-posture.json",
+    "staging-identity.json",
+    "runtime-keys.json",
+    "platform-facts.json",
+    "actions.log",
+    "result.json",
+    "checksums.sha256",
+)
+
+
+def _write_ops_registration(repo: Path, change_dir: str, document: object) -> Path:
+    path = repo / "audit/ops" / change_dir / REGISTRATION_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = document if isinstance(document, str) else json.dumps(document, indent=2, sort_keys=True) + "\n"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _index_pairs(repo: Path) -> set[tuple[str, str]]:
+    return {
+        (row["artifact_key"], row["discovered_physical_path"])
+        for row in json.loads((repo / "docs/evidence/INDEX.json").read_bytes())
+    }
+
+
+@pytest.fixture
+def ops_repo(tmp_path: Path) -> Path:
+    repo = _copy_repo(tmp_path)
+    for change_dir in (NEW_EPIC_DIR, NEW_CRD_DIR, "hde-epic997", "hde-epic996"):
+        assert not (repo / "audit/ops" / change_dir).exists(), change_dir
+    return repo
+
+
+def test_a_new_epic_and_a_new_crd_register_ops_evidence_with_no_updater_edit(ops_repo: Path) -> None:
+    repo = ops_repo
+    updater_sha = _sha256(repo / UPDATER)
+    epic_file = f"audit/ops/{NEW_EPIC_DIR}/wu-ops-01/result.json"
+    crd_file = f"audit/ops/{NEW_CRD_DIR}/wu-ops-01/actions.log"
+    _write_record(repo, epic_file, '{"state": "fixture"}\n')
+    _write_record(repo, crd_file)
+    _write_ops_registration(repo, NEW_EPIC_DIR, _registration("HDE-EPIC998", [{
+        "artifact_key": OPS_EPIC_KEY,
+        "path": epic_file,
+        "record_type": "fixture_ops_record",
+        "schema_version": "1.0",
+    }]))
+    _write_ops_registration(repo, NEW_CRD_DIR, _registration("HDE-CRD-9998", [{
+        "artifact_key": "audit.ops.hde_crd_9998.wu_ops_01.actions_log",
+        "path": crd_file,
+    }]))
+
+    _success(_run(repo, UPDATER))
+    rows = _index_by_key(repo)
+    assert rows[OPS_EPIC_KEY] == {
+        "artifact_key": OPS_EPIC_KEY,
+        "discovered_physical_path": epic_file,
+        "epic_id": "HDE-EPIC998",
+        "record_type": "fixture_ops_record",
+        "schema_version": "1.0",
+    }
+    assert rows["audit.ops.hde_crd_9998.wu_ops_01.actions_log"] == {
+        "artifact_key": "audit.ops.hde_crd_9998.wu_ops_01.actions_log",
+        "crd_id": "HDE-CRD-9998",
+        "discovered_physical_path": crd_file,
+    }
+    mirror = (repo / "artifacts/evidence_index.jsonl").read_text(encoding="utf-8")
+    for path in (epic_file, crd_file):
+        assert mirror.count(f'"discovered_physical_path":"{path}"') == 1
+        assert (repo / f"{path}.path_proof.txt").is_file()
+    # The registration file is an input, never a row.
+    assert not [pair for pair in _index_pairs(repo) if pair[1].endswith(REGISTRATION_REL) and "/ops/" in pair[1]]
+    _checks(repo)
+    before = _snapshot(repo)
+    _success(_run(repo, UPDATER))
+    assert _snapshot(repo) == before
+    assert _sha256(repo / UPDATER) == updater_sha
+
+
+def test_no_listing_infers_an_ops_row(ops_repo: Path) -> None:
+    repo = ops_repo
+    before = _snapshot(repo)
+    for relative in (
+        "audit/ops/hde-epic043/wu-ops-99/unregistered.txt",  # an existing Ops root without the file
+        "audit/ops/hde-epic997/wu-ops-01/unregistered.txt",  # an identity-form Ops root without the file
+        f"audit/ops/{NEW_EPIC_DIR}/wu-ops-01/unregistered.txt",  # beside a registration with no entries
+    ):
+        _write_record(repo, relative)
+    _write_ops_registration(repo, NEW_EPIC_DIR, _registration("HDE-EPIC998", []))
+    _success(_run(repo, UPDATER))
+    assert _snapshot(repo) == before
+    _success(_run(repo, UPDATER, "--check"))
+
+
+def test_ops_registration_refusals_are_named_and_leave_the_tree_unchanged(ops_repo: Path) -> None:
+    repo = ops_repo
+    before = _snapshot(repo)
+    record = f"audit/ops/{NEW_EPIC_DIR}/wu-ops-01/result.json"
+    qa_record = f"audit/qa/{NEW_EPIC_DIR}/pr-01/record.txt"
+    _write_record(repo, record)
+    _write_record(repo, qa_record)
+    good = {"artifact_key": OPS_EPIC_KEY, "path": record}
+    rel = f"audit/ops/{NEW_EPIC_DIR}/{REGISTRATION_REL}"
+
+    def refused(name: str, document: object, *, write: bool = False) -> None:
+        _write_ops_registration(repo, NEW_EPIC_DIR, document)
+        args = () if write else ("--check",)
+        _refused(repo, f"EVIDENCE_REGISTRATION_{name}:{rel}: ", *args)
+        assert _snapshot(repo) == before
+
+    refused("NOT_STRICT_JSON", "{not json")
+    refused("NOT_STRICT_JSON", '{"change_id": "HDE-EPIC998", "change_id": "HDE-EPIC998"}')
+    refused("INVALID_DOCUMENT", [good])
+    refused("INVALID_DOCUMENT", {"change_id": "HDE-EPIC998", "schema_version": "evidence_registration.v1"})
+    refused("INVALID_DOCUMENT", {**_registration("HDE-EPIC998", []), "entries": {}})
+    refused("SCHEMA_VERSION", {**_registration("HDE-EPIC998", [good]), "schema_version": "evidence_registration.v2"})
+    refused("FOREIGN_CHANGE", _registration("HDE-EPIC044", [good]))
+    refused("UNKNOWN_FIELD", {**_registration("HDE-EPIC998", [good]), "note": "x"})
+    for field in ("epic_id", "crd_id", "sha256", "size_bytes", "discovered_physical_path"):
+        refused("UNKNOWN_FIELD", _registration("HDE-EPIC998", [{**good, field: "x"}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", ["not an object"]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{"artifact_key": OPS_EPIC_KEY}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{**good, "artifact_key": ""}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{**good, "notes": True}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{**good, "tokens": [""]}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{**good, "path": rel}]))
+    refused("INVALID_ENTRY", _registration("HDE-EPIC998", [{**good, "path": f"{record}.path_proof.txt"}]))
+    for path in (
+        "/etc/passwd",
+        f"audit/ops/{NEW_EPIC_DIR}/../hde-epic043/README.md",
+        f"audit/ops/{NEW_EPIC_DIR}/./wu-ops-01/result.json",
+        qa_record,  # under the change's own QA root
+        "audit/ops/hde-epic043/wu-ops-01/smoke/body_get.json",  # under another change's Ops root
+    ):
+        refused("ENTRY_OUTSIDE_ROOT", _registration("HDE-EPIC998", [{**good, "path": path}]))
+    refused("ENTRY_NOT_REGULAR_FILE", _registration("HDE-EPIC998", [{**good, "path": f"audit/ops/{NEW_EPIC_DIR}/wu-ops-01/absent.json"}]))
+    refused("ENTRY_NOT_REGULAR_FILE", _registration("HDE-EPIC998", [{**good, "path": f"audit/ops/{NEW_EPIC_DIR}/wu-ops-01"}]))
+    link = repo / f"audit/ops/{NEW_EPIC_DIR}/wu-ops-01/link.json"
+    link.symlink_to(repo / record)
+    refused("ENTRY_NOT_REGULAR_FILE", _registration("HDE-EPIC998", [{**good, "path": f"audit/ops/{NEW_EPIC_DIR}/wu-ops-01/link.json"}]))
+    link.unlink()
+    aliased_dir = repo / f"audit/ops/{NEW_EPIC_DIR}/aliased"
+    aliased_dir.symlink_to(repo / f"audit/ops/{NEW_EPIC_DIR}/wu-ops-01", target_is_directory=True)
+    refused("ENTRY_NOT_REGULAR_FILE", _registration("HDE-EPIC998", [{**good, "path": f"audit/ops/{NEW_EPIC_DIR}/aliased/result.json"}]))
+    aliased_dir.unlink()
+    for key in (
+        "audit.qa.hde_epic998.wu_ops_01.result",  # the QA-root prefix
+        "epic998.wu_ops_01.result",  # the QA root's legacy form
+        "audit.ops.hde_epic043.wu_ops_01.result",  # another change's Ops prefix
+        "audit.ops.hde_epic998.",
+        "audit.ops.hde_epic998",
+        "hde_epic998.wu_ops_01.result",
+    ):
+        refused("FOREIGN_KEY_PREFIX", _registration("HDE-EPIC998", [{**good, "artifact_key": key}]))
+    refused("DUPLICATE_KEY", _registration("HDE-EPIC998", [good, {**good}]), write=True)
+    registration = _write_ops_registration(repo, NEW_EPIC_DIR, _registration("HDE-EPIC998", [good]))
+    registration.unlink()
+    registration.mkdir()
+    _refused(repo, f"EVIDENCE_REGISTRATION_NOT_REGULAR_FILE:{rel}: ", "--check")
+    registration.rmdir()
+    registration.symlink_to(repo / "audit/qa/hde-epic044" / REGISTRATION_REL)
+    _refused(repo, f"EVIDENCE_REGISTRATION_NOT_REGULAR_FILE:{rel}: ", "--check")
+    registration.unlink()
+    assert _snapshot(repo) == before
+
+
+def test_an_aliased_ops_root_or_00_meta_is_refused_and_a_plain_file_is_not_a_change(ops_repo: Path) -> None:
+    repo = ops_repo
+    before = _snapshot(repo)
+    root = repo / "audit/ops" / NEW_EPIC_DIR
+    rel = f"audit/ops/{NEW_EPIC_DIR}/{REGISTRATION_REL}"
+    root.write_text("not a change\n", encoding="utf-8")
+    _success(_run(repo, UPDATER, "--check"))
+    root.unlink()
+    root.symlink_to(repo / "audit/ops/hde-epic043", target_is_directory=True)
+    _refused(repo, f"EVIDENCE_REGISTRATION_NOT_REGULAR_FILE:{rel}: the Ops root is aliased", "--check")
+    root.unlink()
+    root.mkdir()
+    (root / "00_meta").symlink_to(repo / "audit/qa/hde-epic044/00_meta", target_is_directory=True)
+    _refused(repo, f"EVIDENCE_REGISTRATION_NOT_REGULAR_FILE:{rel}: 00_meta", "--check")
+    (root / "00_meta").unlink()
+    assert _snapshot(repo) == before
+
+
+def test_an_ops_entry_another_row_source_produces_is_refused(ops_repo: Path) -> None:
+    repo = ops_repo
+    before = _snapshot(repo)
+    indexed = {path for _key, path in _index_pairs(repo)}
+    for change_dir, change_id, path in OPS_COLLISION_ROWS:
+        assert path in indexed and (repo / path).is_file(), path
+        key = "audit.ops." + change_dir.replace("-", "_") + ".collision"
+        registration = _write_ops_registration(repo, change_dir, _registration(change_id, [{"artifact_key": key, "path": path}]))
+        for args in (("--check",), ()):
+            _refused(repo, f"EVIDENCE_REGISTRATION_ROW_COLLISION:audit/ops/{change_dir}/{REGISTRATION_REL}: {key}", *args)
+            assert _snapshot(repo) == before
+        shutil.rmtree(registration.parent)
+    _success(_run(repo, UPDATER, "--check"))
+
+
+def test_an_ops_registration_admits_no_crd_to_qa_publication(ops_repo: Path) -> None:
+    repo = ops_repo
+    actions = f"audit/ops/{NEW_CRD_DIR}/wu-ops-01/actions.log"
+    _write_record(repo, actions)
+    _write_ops_registration(repo, NEW_CRD_DIR, _registration("HDE-CRD-9998", [{
+        "artifact_key": "audit.ops.hde_crd_9998.wu_ops_01.actions_log",
+        "path": actions,
+    }]))
+    _success(_crd_program(repo, '''
+assert "HDE-CRD-9998" in writer.ops_registered_changes()
+assert "HDE-CRD-9998" not in writer.registered_changes()
+assert "HDE-CRD-9998" not in writer.admitted_crd_qa()
+try:
+    writer.crd_qa_admission("HDE-CRD-9998")
+except ValueError as exc:
+    assert str(exc) == "CRD_QA_NOT_ADMITTED:HDE-CRD-9998: no evidence registration", exc
+else:
+    raise AssertionError("an Ops registration admitted a CRD to QA publication")
+'''))
+    (repo / "audit/qa" / NEW_CRD_DIR).mkdir()
+    result = _crd_program(repo, '''
+second = qa.HarnessConfig(crd_id="HDE-CRD-9998", repo_root=writer.ROOT)
+writer.publish_crd_check_family(second, (observed(),), captured_at_utc=timestamp)
+''')
+    assert result.returncode != 0
+    assert "governed CRD publication admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004; refused HDE-CRD-9998" in result.stderr
+
+
+def test_the_epic044_ops_registration_admits_the_ten_wu_ops_01_paths(ops_repo: Path) -> None:
+    repo = ops_repo
+    entries = []
+    for name in WU_OPS_01_NAMES:
+        path = f"audit/ops/hde-epic044/wu-ops-01/{name}"
+        _write_record(repo, path, "placeholder\n")
+        entries.append({
+            "artifact_key": "audit.ops.hde_epic044.wu_ops_01." + name.replace(".", "_").replace("-", "_"),
+            "path": path,
+        })
+    _write_ops_registration(repo, "hde-epic044", _registration("HDE-EPIC044", entries))
+    _success(_run(repo, UPDATER))
+    pairs = _index_pairs(repo)
+    for entry in entries:
+        assert (entry["artifact_key"], entry["path"]) in pairs
+        assert (repo / f"{entry['path']}.path_proof.txt").is_file()
+    assert len([pair for pair in pairs if pair[0].startswith("audit.ops.hde_epic044.")]) == len(WU_OPS_01_NAMES)
+    _checks(repo)
+
+
+def test_ops_rows_are_the_admitted_entries_on_every_run(ops_repo: Path) -> None:
+    repo = ops_repo
+    record = f"audit/ops/{NEW_EPIC_DIR}/wu-ops-01/result.json"
+    _write_record(repo, record)
+    _write_ops_registration(repo, NEW_EPIC_DIR, _registration("HDE-EPIC998", [{"artifact_key": OPS_EPIC_KEY, "path": record}]))
+    _success(_run(repo, UPDATER))
+    first = _snapshot(repo)
+    _success(_run(repo, UPDATER))  # the earlier run's row is this registration's own, not a collision
+    assert _snapshot(repo) == first
+    _success(_run(repo, UPDATER, "--check"))
+
+    _write_ops_registration(repo, NEW_EPIC_DIR, _registration("HDE-EPIC998", [{
+        "artifact_key": OPS_EPIC_KEY, "path": record, "notes": "amended", "tokens": ["B_TOKEN", "A_TOKEN"],
+    }]))
+    _success(_run(repo, UPDATER))  # an amended entry replaces its row
+    assert _index_by_key(repo)[OPS_EPIC_KEY]["notes"] == "amended"
+    amended = _snapshot(repo)
+    _success(_run(repo, UPDATER))
+    assert _snapshot(repo) == amended
+    _success(_run(repo, UPDATER, "--check"))
+
+    _write_ops_registration(repo, NEW_EPIC_DIR, _registration("HDE-EPIC998", []))
+    _success(_run(repo, UPDATER))  # a removed entry loses its row and Mirror line
+    assert not [pair for pair in _index_pairs(repo) if pair[0].startswith("audit.ops.hde_epic998.")]
+    assert f'"discovered_physical_path":"{record}"' not in (repo / "artifacts/evidence_index.jsonl").read_text(encoding="utf-8")
+    _checks(repo)
+
+
+def test_no_other_row_source_produces_an_ops_key():
+    from tools.evidence import update_evidence_index as writer
+
+    form = writer.OPS_REGISTRATION_KEY_RE
+    ops_pairs = {
+        (str(row["artifact_key"]), str(row["discovered_physical_path"]))
+        for registration in writer.ops_registered_changes().values()
+        for row in registration.entries
+    }
+    others = [
+        row for row in writer._load_human_index()
+        if (row["artifact_key"], row["discovered_physical_path"]) not in ops_pairs
+    ]
+    assert others
+    assert not [row["artifact_key"] for row in others if form.match(str(row["artifact_key"]))]
+    static = [
+        row
+        for name in dir(writer)
+        if name.endswith("_ARTIFACTS") or name in ("BASELINE_ENTRIES", "CATALOG_VALIDATION_ENTRIES")
+        if isinstance(getattr(writer, name), (list, tuple))
+        for row in getattr(writer, name)
+        if isinstance(row, dict)
+    ]
+    assert static
+    assert not [row["artifact_key"] for row in static if form.match(str(row.get("artifact_key")))]
+    members = [member for family in writer.declared_evidence_families().values() for member in family]
+    assert members
+    assert not [key for key, _path in members if form.match(key)]
+    assert not [path for _key, path in members if path.startswith("audit/ops/")]
+    tokens = json.loads((ROOT / "docs/acceptance_map_epic020.json").read_text(encoding="utf-8"))["token_status"]
+    assert tokens
+    assert not [token for token in tokens if form.match(token)]
+
+
+def test_the_index_ops_rows_are_exactly_the_admitted_entries():
+    from tools.evidence import update_evidence_index as writer
+
+    indexed = {
+        (row["artifact_key"], row["discovered_physical_path"])
+        for row in json.loads(writer.HUMAN_INDEX.read_bytes())
+        if writer.OPS_REGISTRATION_KEY_RE.match(row["artifact_key"])
+    }
+    admitted = {
+        (str(row["artifact_key"]), str(row["discovered_physical_path"]))
+        for registration in writer.ops_registered_changes().values()
+        for row in registration.entries
+    }
+    assert indexed == admitted
