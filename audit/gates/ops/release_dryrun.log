@@ -1,0 +1,49 @@
+run:release-preflight
+preflight_identity:hde-release-preflight-v1
+pipeline_identity:hde-release-sanity-v1
+env:ALLOW_NETWORK=0,LANG=C,LC_ALL=C,SAFE_MODE=1,TZ=UTC
+pipeline_command:python -m tools.evidence.run_sanity_pipeline --log-path <temporary file outside the repository>
+test_command:python -m pytest -q -p no:cacheprovider --junitxml=<temporary file outside the repository> -- <test file>
+entry_environment:OK
+stage 01 Environment pins:OK
+stage 02 Identity and release provenance:OK
+stage 03 Canonical JSON:OK
+stage 04 Reader-to-CLI, AB-to-BA, two-run, and preimage checks:OK
+stage 05 A7 Catalog transport:OK
+stage 06 CI rails:OK
+stage 07 Direct DB selection contract:OK
+stage 08 Direct DB posture artifacts:OK
+stage 09 BodyGraph policy:OK
+stage 10 Configured-v2 mapped-cache behavior:OK
+stage 11 Human Index and Machine Mirror refresh:OK
+stage 12 Evidence-path validation:OK
+stage 13 Mirror schema and index/mirror hash validation:OK
+stage 14 Topology orientation validation:OK
+stage 15 Final-LF validation:OK
+sanity_pipeline:PASS
+test tests/cli/test_showcompat_parity_and_identity.py:PASS
+test tests/adapter/test_compat_http_parity.py:PASS
+test tests/http/test_compat_endpoint_contract.py:PASS
+test tests/cli/test_errors_parity.py:PASS
+test tests/hdctl/test_cli_showcompat_parity.py:PASS
+test tests/qa/test_cli_admin_parity.py:PASS
+test tests/cli/test_cli_canonical_bytes.py:PASS
+test tests/infra/test_sercanon_bytes.py:PASS
+test tests/invariance/test_bytes_identity.py:PASS
+test tests/http/test_reader_a7_transport.py:PASS
+test tests/transport/test_a7_transport_proofs.py:PASS
+test tests/transport/test_writers_errors_headers.py:PASS
+test tests/compliance/test_reader_etag_and_conditional.py:PASS
+test tests/compliance/test_reader_etag_compression_invariance.py:PASS
+test tests/bodygraph/test_vendor_client.py:PASS
+test tests/provider/test_hdapi_error_mapping.py:PASS
+class 1 cli_reader_parity:PASS stages=04 tests=tests/cli/test_showcompat_parity_and_identity.py,tests/adapter/test_compat_http_parity.py,tests/http/test_compat_endpoint_contract.py,tests/cli/test_errors_parity.py,tests/hdctl/test_cli_showcompat_parity.py,tests/qa/test_cli_admin_parity.py
+class 2 canonical_bytes:PASS stages=03 tests=tests/cli/test_cli_canonical_bytes.py,tests/infra/test_sercanon_bytes.py,tests/invariance/test_bytes_identity.py
+class 3 index_mirror_staleness:PASS stages=11,13 tests=none
+class 4 etag_a7:PASS stages=05 tests=tests/http/test_reader_a7_transport.py,tests/transport/test_a7_transport_proofs.py,tests/transport/test_writers_errors_headers.py,tests/compliance/test_reader_etag_and_conditional.py,tests/compliance/test_reader_etag_compression_invariance.py
+class 5 rails_posture:PASS stages=06 tests=none
+class 6 env_pins:PASS entry=environment stages=01 tests=none
+class 7 rate_limit_429:PASS stages=06 tests=tests/bodygraph/test_vendor_client.py,tests/provider/test_hdapi_error_mapping.py
+first_failure:NONE
+first_failed_class:NONE
+summary:PASS

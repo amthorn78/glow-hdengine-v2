@@ -716,6 +716,9 @@ _PRODUCT_TEST_OWNER_PATHS = {
     "engine/bodygraph/vendor_audit.py": ("tests/bodygraph/test_vendor_prod_override.py",),
     # HDE-CRD-0003 WU-PR-06 (S06 X-03): the two exact-value rails readers.
     "engine/providers/vendor_http.py": ("tests/provider/test_vendor_call_rails_and_config.py",),
+    # HDE-EPIC044 WU-PR-06 (HDE-COAG003.2): the HDAPI client's 429 mapping test, which
+    # the release pre-flight also runs by name on every candidate.
+    "engine/providers/vendor_http_hdapi.py": ("tests/provider/test_hdapi_error_mapping.py",),
     "scripts/bodygraph/run_refresh_worker.py": ("tests/provider/test_vendor_call_rails_and_config.py",),
     "scripts/cut_release_manifest.py": ("tests/scripts/test_cut_release_manifest.py",),
     "scripts/dev_start_reader.sh": ("tests/scripts/test_dev_start_reader.py",),
@@ -1044,6 +1047,13 @@ _EVIDENCE_HELPER_TEST_OWNERS = {
     ),
     "tools/evidence/run_canonical_json_gate.py": (
         "tests/evidence/test_canonical_json_gate_check_outputs.py",
+        _EVIDENCE_HELPER_OWNERSHIP_TEST,
+    ),
+    # HDE-EPIC044 WU-PR-06 (HDE-COAG003.2): the release pre-flight; the second owner
+    # runs the real pipeline and class files on injected-defect copies.
+    "tools/evidence/run_release_preflight.py": (
+        "tests/evidence/test_release_preflight.py",
+        "tests/evidence/test_release_preflight_defects.py",
         _EVIDENCE_HELPER_OWNERSHIP_TEST,
     ),
     "tools/evidence/run_sanity_pipeline.py": (

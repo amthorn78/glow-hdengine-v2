@@ -73,6 +73,48 @@ jobs:
       - name: Check the SBOM regenerates byte for byte
         run: '"$RUNNER_TEMP/build-tools/bin/python" tools/ci/sbom.py --check'
 
+      # HDE-EPIC044 WU-PR-06 (HDE-COAG003.2): the release pre-flight runs every failure
+      # class on this exact commit before the registry login, the build and publication.
+      # Its interpreter is a separate environment installed as ci.yml installs, so the
+      # job's own runtime set and the image are unchanged. It has no condition, so a
+      # failure stops the job and nothing is published.
+      - name: Install the release pre-flight environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/preflight"
+          "$RUNNER_TEMP/preflight/bin/python" -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+          "$RUNNER_TEMP/preflight/bin/python" -m pip install 'setuptools>=68' wheel -r requirements-dev.txt -e .
+          "$RUNNER_TEMP/preflight/bin/python" tools/ci/requirements_lock.py installed --mode subset
+
+      - name: Run the release pre-flight
+        id: preflight
+        shell: bash
+        run: |
+          set -uo pipefail
+          export PATH="$RUNNER_TEMP/preflight/bin:$PATH"
+          mkdir "$RUNNER_TEMP/release-dryrun"
+          log="$RUNNER_TEMP/release-dryrun/release_dryrun.log"
+          rc=0
+          python tools/evidence/run_release_preflight.py --check --log-path "$log" || rc=$?
+          if [[ -f "$log" ]]; then
+            {
+              echo "### Release pre-flight"
+              echo "release_dryrun.log SHA-256: $(sha256sum "$log" | cut -d' ' -f1)"
+              echo "$(tail -n 1 "$log")"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$rc"
+
+      - name: Upload the release pre-flight result
+        if: ${{ always() && steps.preflight.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-dryrun-${{ env.SOURCE_COMMIT }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-dryrun/release_dryrun.log
+          retention-days: 90
+          if-no-files-found: error
+
       - name: Install crane
         shell: bash
         run: |
