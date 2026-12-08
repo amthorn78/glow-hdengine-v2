@@ -49,6 +49,13 @@
       "path": "audit/qa/hde-epic044/pr-07/wu_pr_07_result.md",
       "record_type": "hde_epic044_pr07_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr15.wu_pr_15_result",
+      "notes": "HDE-EPIC044 WU-PR-15 PR result record: Ops evidence registration by identity under a change's own Ops root (HDE-COAG008 as extended; HDE-COAG003.4 advances); no Ops action, Ops evidence, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-15/wu_pr_15_result.md",
+      "record_type": "hde_epic044_pr15_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"
