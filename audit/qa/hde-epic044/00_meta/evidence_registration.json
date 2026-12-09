@@ -56,6 +56,13 @@
       "path": "audit/qa/hde-epic044/pr-15/wu_pr_15_result.md",
       "record_type": "hde_epic044_pr15_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr08.wu_pr_08_result",
+      "notes": "HDE-EPIC044 WU-PR-08 PR result record: environment allow-list, keys-only logging, redaction and error no-store in the production factory (HDE-COAG001.2 satisfies; HDE-COAG001.6 advances, two clauses); no deployment, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-08/wu_pr_08_result.md",
+      "record_type": "hde_epic044_pr08_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"
