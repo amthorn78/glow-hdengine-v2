@@ -392,6 +392,34 @@ python tools/evidence/update_evidence_index.py
 - Owner tests: `tests/adapter/test_env_allow_list.py`, `tests/adapter/test_env_read_scan.py` (every environment read under `adapter/` and `engine/` is classified), `tests/http/test_production_no_store_matrix.py`, `tests/compliance/test_production_log_redaction.py`, `tests/ops/test_production_start_posture.py` (a real Gunicorn start), `tests/tools/test_production_posture_proofs.py`.
 - Limits: output not written through `logging` is not redacted; a handler added after the factory starts is not filtered; payload text inside an exception message is not recognized as PII. The deployed service's own capture is HDE-EPIC044 WU-OPS-02's.
 
+## Liveness and readiness probes and the stopping state (HDE-EPIC044 WU-PR-09)
+
+The production factory, `adapter.factory:create_app()`, answers `GET /healthz` (liveness) and `GET /readyz` (readiness), and a worker stopping on SIGTERM reports it (HDE Build Checklist Subtask HDE-COAG001.8, advanced; the image-level proof is HDE-EPIC044 WU-PR-10's).
+
+- Routes: `adapter/probes.py`, a blueprint the factory registers without a prefix; `GET` only, with Flask's automatic `HEAD` and `OPTIONS`. Every probe response carries `Content-Type: application/json; charset=utf-8` and `Cache-Control: no-store`, and no `ETag`. They touch no Engine Core, vendor or database at request time. The alternate factory's constant `/internal/healthz` and `/internal/readyz` are unchanged.
+- Bodies, rendered once by the shared presenter (canonical, numeric-free; schemas `adapter/schemas/healthz_v2.schema.json` and `adapter/schemas/readyz_v2.schema.json`):
+  - `/healthz`: `{"status":"ok"}` (200), or `{"status":"stopping"}` (200) once the worker is stopping;
+  - `/readyz`: the four flags `emitter`, `manifest`, `pack` and `rails` and a `status`: `ok` (200) when all four are true, `not_ready` (503) when one is false, `stopping` (503) once the worker is stopping.
+- Readiness is computed once per `create_app` call, so once in each Gunicorn worker process, and held on that application:
+  - `emitter`: the presenter returns its canonical bytes for a fixed object;
+  - `pack`: release admission succeeded and is held (`engine.compat.compute.admitted_bundle()`), and the narratives pack loaded (`engine.narratives.state.get_pack()`, which reads `catalog/narratives` under the working directory);
+  - `manifest`: the admitted release's `release_id` equals the runtime identity's;
+  - `rails`: `SAFE_MODE` and `ALLOW_NETWORK` are set to `0` or `1` in the environment the allow-list checked. In a deployed mode the allow-list refuses anything else at start, so `rails` is true there; outside one, unset rails give `rails` false and `/readyz` 503.
+  - A false prerequisite never stops the factory. A not-ready build writes one keys-only line, the `/readyz` body, to the process's standard error; a ready build writes nothing.
+- Stopping state: `adapter/probe_hooks.py` holds two Gunicorn server hooks and no start setting. `post_worker_init` binds the worker's `alive` flag, which Gunicorn's own SIGTERM handler clears, so probes the worker still serves answer `stopping`; `worker_exit` writes the worker's final readiness snapshot, `{"emitter":true,"manifest":true,"pack":true,"rails":true,"status":"stopping"}`, once per worker that booted, after its in-flight requests completed. Draining stays Gunicorn's. A start loads the hooks with `--config python:adapter.probe_hooks`; the single start definition that does so is HDE-EPIC044 WU-PR-10's, and a start without it has the probes but no stopping state or line.
+
+```bash
+# the six probe artifacts: compare with the tracked files (writes nothing), or rewrite all six only when every check passed
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/ops/probe_artifacts.py --check
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/ops/probe_artifacts.py --write
+python tools/evidence/update_evidence_index.py
+```
+
+- Outputs: `artifacts/ops/probes/healthz_200.json`, `readyz_200.json` and `readyz_not_ready_503.json` (bodies as served) and their `.headers.txt` (status line and sorted headers). The ready pair is captured under the production posture; the 503 pair from a non-deployed process with no rails set (`rails` false). Exit status: 0 `PROBE_ARTIFACTS:PASS` or `:WRITTEN`; 1 `:FAIL:<checks>` or `:STALE:<files>`; 2 `:FAIL_TOOLING:<reason>` or a usage error. A failed run writes nothing. The updater indexes the six together as the declared family `probes`.
+- Endpoint Catalog: two `ops` rows, `GET /healthz` and `GET /readyz`, `blueprint_module` `adapter.probes`, written by `tools/evidence/generate_a7_transport_proofs.py` (under `HDE_WRITE_A7_PROOFS=1`).
+- Owner tests: `tests/http/test_production_probes.py` (bodies, schemas, each prerequisite forced missing), `tests/ops/test_production_probe_shutdown.py` (a real Gunicorn process with requests in flight across SIGTERM; two workers; a refused boot; the hook module states no start setting), `tests/tools/test_probe_artifacts.py`, `tests/http/test_endpoint_catalog.py`.
+- Limits: a worker killed after Gunicorn's graceful timeout writes no stopping line; `stopping` is visible over HTTP only on requests the worker accepted before SIGTERM. The platform's healthcheck path and draining time are Ops settings (HDE-EPIC044 WU-OPS-02).
+
 ## Evidence & QA (HDE-EPIC039 + historical epics)
 
 - EPIC037 governed evidence families: PR-01 field sufficiency (`artifacts/vendor/hdapi_v2/hde_epic037_field_sufficiency_proof.json`, `artifacts/vendor/hdapi_v2/hde_epic037_adapter_contract.snapshot.json`, `artifacts/vendor/hdapi_v2/hde_epic037_adapter_contract_nonclaims.json`), PR-02 adapter mapping (`artifacts/vendor/hdapi_v2/hde_epic037_adapter_mapping.snapshot.json`, `artifacts/vendor/hdapi_v2/hde_epic037_adapter_negative_fixtures.json`, `artifacts/vendor/hdapi_v2/hde_epic037_no_raw_payload_persistence.json`, `artifacts/vendor/hdapi_v2/hde_epic037_public_reader_no_change.json`), PR-03 resolver route/request/closed-rails/legacy-fallback snapshots, PR-04 v2-to-compat proofs, PO-produced OPS-01 evidence under `audit/ops/hde-epic037/ops-hde-epic037-001/`, and PR-05 parent binding under `docs/acceptance_map_epic037.json` plus `audit/qa/hde-epic037/`. These are governed evidence surfaces only; this docs sweep does not regenerate evidence or edit governed artifacts.

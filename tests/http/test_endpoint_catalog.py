@@ -85,6 +85,33 @@ def test_tracked_catalog_carries_the_production_reader_row():
     assert mirror == cat
 
 
+# --- HDE-EPIC044 WU-PR-09 acceptance item 4: the production factory's probes are cataloged ---
+
+
+def _assert_probe_rows(cat):
+    from adapter.probes import blueprint as probes_blueprint
+
+    rows = {e["path"]: e for e in cat["endpoints"] if e["path"] in ("/healthz", "/readyz")}
+    assert sorted(rows) == ["/healthz", "/readyz"]
+    for row in rows.values():
+        assert row["method"] == "GET"
+        assert row["blueprint_module"] == probes_blueprint.import_name == "adapter.probes"
+        assert row["classification"] == "ops"
+        assert row["internal"] is True
+        assert row["a7_eligible"] is False
+        assert row["rails_profile"] == "ops-only no-store"
+    assert [e for e in cat["endpoints"] if e["path"] in ("/internal/healthz", "/internal/readyz")] == [
+        e for e in cat["endpoints"] if e.get("blueprint_module") == "adapter.wsgi"
+    ]
+
+
+def test_authored_and_tracked_catalogs_list_the_production_probes():
+    _assert_probe_rows(catalog_obj())
+    cat = _catalog()
+    _assert_probe_rows(cat)
+    assert json.loads(Path("artifacts/audit/ENDPOINTS_CATALOG.json").read_text(encoding="utf-8")) == cat
+
+
 def test_production_reader_route_refuses_get_with_the_governed_405(monkeypatch):
     monkeypatch.setenv("APP_ENV", "dev")
     app = create_app()
@@ -128,9 +155,11 @@ _EXCLUDED_PAIRS = {
             "/dev/reader/conjunction",
             "/dev/sampler/conjunction",
             "/dev/writer/conjunction",
+            "/healthz",
             "/internal/healthz",
             "/internal/readyz",
             "/ops/rails/refusal",
+            "/readyz",
         )
         for m in ("HEAD", "OPTIONS")
     },

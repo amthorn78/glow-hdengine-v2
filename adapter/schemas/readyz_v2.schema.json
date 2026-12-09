@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "readyz_v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["emitter", "manifest", "pack", "rails", "status"],
+  "properties": {
+    "emitter": { "type": "boolean" },
+    "manifest": { "type": "boolean" },
+    "pack": { "type": "boolean" },
+    "rails": { "type": "boolean" },
+    "status": { "type": "string", "enum": ["not_ready", "ok", "stopping"] }
+  }
+}

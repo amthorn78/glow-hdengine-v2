@@ -57,7 +57,10 @@ def catalog_obj():
  {'a7_eligible':False,'blueprint_module':'adapter.http_reader','classification':'ops','description':'Rails-closed refusal diagnostic (no I/O)','env_gate':'operator-network-only','internal':True,'method':'GET','path':'/ops/rails/refusal','rails_profile':'ops diagnostic no-io writer no-store'},
  {'a7_eligible':False,'blueprint_module':'adapter.http_reader','classification':'ops','description':'Rails-closed refusal diagnostic (no I/O)','env_gate':'operator-network-only','internal':True,'method':'POST','path':'/ops/rails/refusal','rails_profile':'ops diagnostic no-io writer no-store'},
  {'a7_eligible':False,'blueprint_module':'adapter.wsgi','classification':'ops','description':'Liveness probe (adapter.wsgi factory only)','env_gate':'operator-network-only','internal':True,'method':'GET','path':'/internal/healthz','rails_profile':'ops-only no-store'},
- {'a7_eligible':False,'blueprint_module':'adapter.wsgi','classification':'ops','description':'Readiness probe (adapter.wsgi factory only)','env_gate':'operator-network-only','internal':True,'method':'GET','path':'/internal/readyz','rails_profile':'ops-only no-store'},]
+ {'a7_eligible':False,'blueprint_module':'adapter.wsgi','classification':'ops','description':'Readiness probe (adapter.wsgi factory only)','env_gate':'operator-network-only','internal':True,'method':'GET','path':'/internal/readyz','rails_profile':'ops-only no-store'},
+ # HDE-EPIC044 WU-PR-09: the production factory's probes (HDE Mechanics Guide §32.3; TI-04).
+ {'a7_eligible':False,'blueprint_module':'adapter.probes','classification':'ops','description':'Liveness probe (production factory adapter.factory)','env_gate':'operator-network-only','internal':True,'method':'GET','path':'/healthz','rails_profile':'ops-only no-store'},
+ {'a7_eligible':False,'blueprint_module':'adapter.probes','classification':'ops','description':'Readiness probe (production factory adapter.factory; 503 names the missing prerequisite)','env_gate':'operator-network-only','internal':True,'method':'GET','path':'/readyz','rails_profile':'ops-only no-store'},]
  return {'endpoints':eps,'generated_at_utc':TS,'success_endpoints':[{'method':'GET','path':'/reader'}]}
 def validate_catalog(cat):
  if set(cat)!={'endpoints','generated_at_utc','success_endpoints'}: raise ValueError('catalog top-level keys invalid')

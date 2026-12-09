@@ -606,6 +606,25 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/http/test_production_no_store_matrix.py",
         "tests/compliance/test_production_log_redaction.py",
         "tests/ops/test_production_start_posture.py",
+        # HDE-EPIC044 WU-PR-09: the probes, readiness initialization and the stopping state.
+        "tests/http/test_production_probes.py",
+        "tests/ops/test_production_probe_shutdown.py",
+    ),
+    # HDE-EPIC044 WU-PR-09: the probe module, its server hooks and the two v2 body schemas.
+    "adapter/probes.py": (
+        "tests/http/test_production_probes.py",
+        "tests/ops/test_production_probe_shutdown.py",
+        "tests/tools/test_probe_artifacts.py",
+        "tests/http/test_endpoint_catalog.py",
+    ),
+    "adapter/probe_hooks.py": ("tests/ops/test_production_probe_shutdown.py",),
+    "adapter/schemas/healthz_v2.schema.json": (
+        "tests/http/test_production_probes.py",
+        "tests/tools/test_probe_artifacts.py",
+    ),
+    "adapter/schemas/readyz_v2.schema.json": (
+        "tests/http/test_production_probes.py",
+        "tests/tools/test_probe_artifacts.py",
     ),
     # HDE-EPIC044 WU-PR-08: the environment allow-list (adapter/env_guard.py), its
     # tracked key table, and the process logging and boundary redaction.
@@ -1301,6 +1320,8 @@ _OPS_TOOL_TEST_OWNERS = {
     ),
     # HDE-EPIC044 WU-PR-08: the writer of the two production posture proofs.
     "tools/ops/production_posture_proofs.py": ("tests/tools/test_production_posture_proofs.py",),
+    # HDE-EPIC044 WU-PR-09: the writer of the six probe artifacts.
+    "tools/ops/probe_artifacts.py": ("tests/tools/test_probe_artifacts.py",),
 }
 _PF_TOOL_INPUT_TEST_OWNERS = {
     "tools/pf_tool_inputs/": (
