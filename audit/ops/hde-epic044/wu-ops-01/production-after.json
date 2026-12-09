@@ -1,5 +1,5 @@
 {
-  "SC-1": "PENDING",
+  "SC-1": "observed",
   "active": [
     {
       "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
@@ -25,9 +25,199 @@
   "environment": "a06b149a-2876-40bf-84a0-7880feaf8b67",
   "immediate_read_utc": "2026-12-09T00:11:22.368469+00:00",
   "new_deployments_in_immediate_read": 0,
-  "pending_observation": "Correlate a trigger-eligible engine main merge with settled production deployment history. At snapshot, watch patterns were empty and Wait for CI was off.",
+  "new_production_deployments_attributable_to_merge": 0,
+  "observation_interval": {
+    "first_post_merge_read_utc": "2026-12-09T03:35:49.057888+00:00",
+    "hold_effect_utc": "2026-12-09T00:11:21.159252+00:00",
+    "last_post_merge_read_utc": "2026-12-09T03:36:37.294990+00:00",
+    "merge_utc": "2026-12-09T03:35:06Z",
+    "seconds_from_merge_to_last_read": 91.29499
+  },
+  "post_merge_history": [
+    {
+      "active": [
+        {
+          "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+          "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+          "instances": [
+            {
+              "id": "73224991-9d8c-4701-b017-037f2acd6341",
+              "status": "RUNNING"
+            }
+          ],
+          "status": "SUCCESS",
+          "statusUpdatedAt": "2026-12-08T21:19:15.818Z"
+        }
+      ],
+      "checked_utc": "2026-12-09T03:35:49.057888+00:00",
+      "deployment_history_rows": 1294,
+      "enabled": false,
+      "environment_id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+      "history_all_statuses_include_deleted": true,
+      "history_newest": {
+        "createdAt": "2026-12-08T21:18:42.774Z",
+        "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+        "status": "SUCCESS",
+        "statusUpdatedAt": "2026-12-08T21:19:15.818Z"
+      },
+      "history_oldest": {
+        "createdAt": "2025-10-25T01:20:47.329Z",
+        "id": "1ea910d7-2854-4e23-8e8b-2b6a9bb81a51",
+        "status": "REMOVED",
+        "statusUpdatedAt": "2025-10-25T01:22:48.924Z"
+      },
+      "new_deployments_since_before_hold": [],
+      "observed_from_utc": "2026-12-09T00:10:57.116433+00:00",
+      "pages": 13,
+      "service_id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+      "settled_activity_since_prehold": [],
+      "sorted_history_id_set_sha256": "3716f6ff12ce25f96ba73c1693d4471185a91a0613b9f10a9ae747fd90d91934"
+    },
+    {
+      "active": [
+        {
+          "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+          "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+          "instances": [
+            {
+              "id": "73224991-9d8c-4701-b017-037f2acd6341",
+              "status": "RUNNING"
+            }
+          ],
+          "status": "SUCCESS",
+          "statusUpdatedAt": "2026-12-08T21:19:15.818Z"
+        }
+      ],
+      "checked_utc": "2026-12-09T03:36:37.294990+00:00",
+      "deployment_history_rows": 1294,
+      "enabled": false,
+      "environment_id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+      "history_all_statuses_include_deleted": true,
+      "history_newest": {
+        "createdAt": "2026-12-08T21:18:42.774Z",
+        "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+        "status": "SUCCESS",
+        "statusUpdatedAt": "2026-12-08T21:19:15.818Z"
+      },
+      "history_oldest": {
+        "createdAt": "2025-10-25T01:20:47.329Z",
+        "id": "1ea910d7-2854-4e23-8e8b-2b6a9bb81a51",
+        "status": "REMOVED",
+        "statusUpdatedAt": "2025-10-25T01:22:48.924Z"
+      },
+      "new_deployments_since_before_hold": [],
+      "observed_from_utc": "2026-12-09T00:10:57.116433+00:00",
+      "pages": 13,
+      "service_id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+      "settled_activity_since_prehold": [],
+      "sorted_history_id_set_sha256": "3716f6ff12ce25f96ba73c1693d4471185a91a0613b9f10a9ae747fd90d91934"
+    }
+  ],
+  "pre_merge_history": {
+    "active": [
+      {
+        "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+        "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+        "instances": [
+          {
+            "id": "73224991-9d8c-4701-b017-037f2acd6341",
+            "status": "RUNNING"
+          }
+        ],
+        "status": "SUCCESS",
+        "statusUpdatedAt": "2026-12-08T21:19:15.818Z"
+      }
+    ],
+    "checked_utc": "2026-12-09T00:24:48.627059+00:00",
+    "deployment_history_rows": 1294,
+    "enabled": false,
+    "environment_id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+    "history_all_statuses_include_deleted": true,
+    "history_newest": {
+      "createdAt": "2026-12-08T21:18:42.774Z",
+      "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+      "status": "SUCCESS",
+      "statusUpdatedAt": "2026-12-08T21:19:15.818Z"
+    },
+    "history_oldest": {
+      "createdAt": "2025-10-25T01:20:47.329Z",
+      "id": "1ea910d7-2854-4e23-8e8b-2b6a9bb81a51",
+      "status": "REMOVED",
+      "statusUpdatedAt": "2025-10-25T01:22:48.924Z"
+    },
+    "new_deployments_since_before_hold": [],
+    "observed_from_utc": "2026-12-09T00:10:57.116433+00:00",
+    "pages": 13,
+    "service_id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+    "settled_activity_since_prehold": [],
+    "sorted_history_id_set_sha256": "3716f6ff12ce25f96ba73c1693d4471185a91a0613b9f10a9ae747fd90d91934"
+  },
+  "prior_trigger_timing_context": {
+    "rows": [
+      {
+        "delay_to_creation_seconds": 2.774,
+        "deployment_created_at": "2026-12-08T21:18:42.774Z",
+        "merge": 903,
+        "merged_at": "2026-12-08T21:18:40Z"
+      },
+      {
+        "delay_to_creation_seconds": 2.721,
+        "deployment_created_at": "2026-12-08T09:48:13.721Z",
+        "merge": 902,
+        "merged_at": "2026-12-08T09:48:11Z"
+      },
+      {
+        "delay_to_creation_seconds": 2.444,
+        "deployment_created_at": "2026-12-08T03:41:33.444Z",
+        "merge": 901,
+        "merged_at": "2026-12-08T03:41:31Z"
+      },
+      {
+        "delay_to_creation_seconds": 2.846,
+        "deployment_created_at": "2026-12-07T17:41:10.846Z",
+        "merge": 900,
+        "merged_at": "2026-12-07T17:41:08Z"
+      },
+      {
+        "delay_to_creation_seconds": 2.691,
+        "deployment_created_at": "2026-12-07T10:53:26.691Z",
+        "merge": 899,
+        "merged_at": "2026-12-07T10:53:24Z"
+      }
+    ],
+    "use": "Historical creation latencies are context only. The post-merge comparison is bounded by the two observation timestamps.",
+    "utc": "2026-12-09T03:36:10.154306+00:00"
+  },
   "project": "ce01529f-679f-4f52-a979-23113299a59b",
-  "qualifying_merge": null,
+  "qualifying_merge": {
+    "checks_at_read": [
+      {
+        "conclusion": "SUCCESS",
+        "name": "test",
+        "status": "COMPLETED"
+      },
+      {
+        "conclusion": "SUCCESS",
+        "name": "verify / image",
+        "status": "COMPLETED"
+      },
+      {
+        "conclusion": "SKIPPED",
+        "name": "publish",
+        "status": "COMPLETED"
+      }
+    ],
+    "eligible_path_count": 31,
+    "first_parent": "fa038fd7f03f109365b93363aa2d70beead2d762",
+    "head": "1eb2ac5caa5ecd68a27f1807d9820d83c1760e59",
+    "independent_suppression": "No watch patterns were configured. Wait for CI was off. This was the first engine main merge after the hold.",
+    "merge_commit": "edf13d3ab11100066f9dbe6778327e6183e5bbd7",
+    "merged_at": "2026-12-09T03:35:06Z",
+    "merged_by": "amthorn78",
+    "number": 904,
+    "source_repository": "amthorn78/glow-hdengine-v2",
+    "url": "https://github.com/amthorn78/glow-hdengine-v2/pull/904"
+  },
   "remaining_deployment_trigger_rows": 0,
   "same_active_deployment_commit_instance_status_since": true,
   "service": "62e7b993-6d30-48b4-9059-c1884b16e90b"
