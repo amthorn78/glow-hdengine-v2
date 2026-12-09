@@ -1,0 +1,121 @@
+{
+  "application_instance": "424aa083-988e-4939-bb40-10db31611d9a",
+  "application_public_domains": {
+    "customDomains": [],
+    "serviceDomains": []
+  },
+  "application_service": {
+    "id": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+    "name": "glow-hdengine-v2-staging"
+  },
+  "database": {
+    "distinct_from_production": true,
+    "observed_at": "2026-12-09T00:13:25.948337+00:00",
+    "staging": {
+      "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+      "id": "749ed713-79c9-4306-9deb-cdd61b651aae",
+      "latestDeployment": {
+        "id": "ae4308df-e8e0-446e-920a-1a897fb1aed6",
+        "status": "SUCCESS"
+      },
+      "serviceId": "6c42bdd6-6069-41ed-95a1-c8bac8c7b156",
+      "serviceName": "hde-staging-postgres",
+      "source": {
+        "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+        "repo": null
+      }
+    },
+    "staging_db_instance_absent_in_production": true,
+    "staging_volumes": {
+      "edges": [
+        {
+          "node": {
+            "id": "8cb9bcd5-b0bf-45f7-b6d0-305c1881dca6",
+            "mountPath": "/var/lib/postgresql/data",
+            "serviceId": "6c42bdd6-6069-41ed-95a1-c8bac8c7b156",
+            "volumeId": "542e3f90-31d1-4682-a0e9-8a24c6bdfafb"
+          }
+        }
+      ]
+    }
+  },
+  "environment": {
+    "id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+    "isEphemeral": false,
+    "name": "staging",
+    "projectId": "ce01529f-679f-4f52-a979-23113299a59b",
+    "utc": "2026-12-09T00:11:48.346023+00:00"
+  },
+  "pins": {
+    "ALLOW_NETWORK": "0",
+    "APP_ENV": "prod",
+    "ENGINE_ENV": null,
+    "LANG": "C",
+    "LC_ALL": "C",
+    "SAFE_MODE": "1",
+    "TZ": "UTC"
+  },
+  "private_networking": {
+    "public_tcp_proxies": 0,
+    "template_networking": {},
+    "verified_by": "Railway list_tcp_proxies and PostgreSQL template staging preview"
+  },
+  "project": "ce01529f-679f-4f52-a979-23113299a59b",
+  "runtime_reference": {
+    "observed_app_binding": {
+      "host_matches_staging_private_domain": true,
+      "role": "hde_runtime",
+      "rows": 0,
+      "search_path": "hde, public",
+      "utc": "2026-12-09T00:18:34.276915+00:00"
+    },
+    "setting": "DATABASE_URL",
+    "source_environment_id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+    "source_service": "hde-staging-postgres",
+    "source_variable": "HDE_RUNTIME_URL"
+  },
+  "secret_presence": {
+    "DATABASE_URL": "SET",
+    "GEO_API_KEY": "UNSET",
+    "HDE_RUNTIME_PASSWORD": "UNSET",
+    "HD_API_BASE_URL": "UNSET",
+    "HD_API_KEY": "UNSET",
+    "POSTGRES_PASSWORD": "UNSET"
+  },
+  "server_version_num": 180007,
+  "sql_privileges_before_migrations": "ddl_preflight|railway|postgres|180007|t|t|t|t|t|t",
+  "sql_setup": {
+    "migration_owner_verification": "hde_migrator|postgres",
+    "migrator": "hde_migrator, NOLOGIN, used by an authenticated staging administrator through SET ROLE",
+    "migrator_retains_schema_create_and_lacks_table_dml": true,
+    "runtime": "hde_runtime, LOGIN, no role administration or DDL",
+    "runtime_grants": [
+      "USAGE on hde",
+      "SELECT on hde.meta, hde.body_graphs and both body graph views",
+      "SELECT, INSERT, DELETE on hde.public_results"
+    ],
+    "runtime_query_and_results": {
+      "result": "hde, public\nhde_runtime|0|0|0|1\nt|t|t|t|t|t",
+      "sql": "SHOW search_path;\nSELECT current_user, (SELECT count(*) FROM hde.body_graphs), (SELECT count(*) FROM hde.body_graphs_current), (SELECT count(*) FROM public.hde_body_graphs_current), (SELECT count(*) FROM hde.meta);\nSELECT NOT rolsuper AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication AND NOT rolbypassrls,\nNOT has_database_privilege(current_user,current_database(),'CREATE'), NOT has_database_privilege(current_user,current_database(),'TEMPORARY'),\nNOT EXISTS(SELECT 1 FROM pg_namespace WHERE has_schema_privilege(current_user,oid,'CREATE')),\nNOT pg_has_role(current_user,'hde_migrator','MEMBER'),\nhas_table_privilege(current_user,'hde.public_results','SELECT') AND has_table_privilege(current_user,'hde.public_results','INSERT') AND has_table_privilege(current_user,'hde.public_results','DELETE')\nFROM pg_roles WHERE rolname=current_user;\n"
+    },
+    "search_path": "hde, public, role level on both roles",
+    "table_counts": {
+      "body_graphs": 0,
+      "chart_snapshot": 0,
+      "idempotent_writes": 0,
+      "meta": 1,
+      "pair_evaluation": 0,
+      "pair_evaluation_pcur": 0,
+      "public_results": 0,
+      "public_results_pcur": 0
+    },
+    "views": [
+      "hde.body_graphs_current",
+      "public.hde_body_graphs_current"
+    ],
+    "views_owner": "pg_database_owner"
+  },
+  "user_or_vendor_rows_inserted": 0,
+  "vendor_operations_by_executor": 0,
+  "verification_utc": "2026-12-09T00:17:13.660938+00:00"
+}

@@ -1,0 +1,270 @@
+{
+  "P-1": {
+    "proof": "staging-identity.json; pinned input accepted, active deployment digest matched.",
+    "state": "observed"
+  },
+  "P-2": {
+    "proof": "Anonymous GHCR manifest read and staging SUCCESS with no registry credential supplied. Private-image eligibility unevaluated.",
+    "state": "observed"
+  },
+  "P-3": {
+    "proof": "GitHub image workflow run 48163722638 completed successfully on fa038fd7f03f109365b93363aa2d70beead2d762; artifact 16219846268 was downloaded and its five fields matched task \u00a71.",
+    "state": "observed",
+    "url": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/48163722638"
+  },
+  "capability_assessment": [
+    {
+      "basis": "Railway deployment metadata and the staging internal version response both returned values. No staging dashboard widget presents either value.",
+      "capability": "Active artifact and manifest release ID",
+      "downstream_owner": "WU-PR-08 / whole-change IA",
+      "state": "supported separately"
+    },
+    {
+      "basis": "The staging dashboard has zero widgets. The edge request control provides status classes and path/method filters, but the inspected service returned no samples. Required eligibility and budget are not present.",
+      "capability": "Eligible Reader volume, availability, remaining error budget and burn",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "unobservable"
+    },
+    {
+      "basis": "The HTTP response-time control accepts a method, exact status and path. The observed private service returned zero edge samples. Its dashboard exposes no configured percentile series or fixed bucket boundaries.",
+      "capability": "Successful and failed latency, p50/p95/p99 and fixed histogram buckets",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "unobservable"
+    },
+    {
+      "basis": "Method and path are filterable on edge metrics. A conditional request and the bounded refusal population need additional distinctions. No widget, span, or series showing all these distinctions was observed.",
+      "capability": "Reader full, conditional and HEAD; Compat; internal version; refusals",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "unobservable"
+    },
+    {
+      "basis": "The built-in service measurements enumerate resource usage; there are no configured application budget, baseline or bench items.",
+      "capability": "Core, Presenter, Reader and Narrative Selection Router budgets and last-known-good comparisons",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "unobservable"
+    },
+    {
+      "basis": "An HTTP status class is available in edge metrics. No application class mapping or populated trace was observed.",
+      "capability": "Bounded error classes",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "unobservable"
+    },
+    {
+      "basis": "Both CPU_USAGE and MEMORY_USAGE_GB were returned by get_service_metrics on the application.",
+      "capability": "CPU and memory pressure",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "supported"
+    },
+    {
+      "basis": "No matching native service measurement or populated application trace, dashboard item or monitor was observed.",
+      "capability": "Worker, DB-pool and queue pressure",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "unobservable"
+    },
+    {
+      "basis": "Railway accepted the explicit CPU metrics time range. Newly created staging cannot supply a full historical SLO window.",
+      "capability": "1h resource metric window",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "supported"
+    },
+    {
+      "basis": "Railway accepted the explicit CPU metrics time range. Newly created staging cannot supply a full historical SLO window.",
+      "capability": "28d resource metric window",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "supported"
+    },
+    {
+      "basis": "Railway accepted the explicit CPU metrics time range. Newly created staging cannot supply a full historical SLO window.",
+      "capability": "30m resource metric window",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "supported"
+    },
+    {
+      "basis": "Railway accepted the explicit CPU metrics time range. Newly created staging cannot supply a full historical SLO window.",
+      "capability": "3d resource metric window",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "supported"
+    },
+    {
+      "basis": "Railway accepted the explicit CPU metrics time range. Newly created staging cannot supply a full historical SLO window.",
+      "capability": "5m resource metric window",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "supported"
+    },
+    {
+      "basis": "Railway accepted the explicit CPU metrics time range. Newly created staging cannot supply a full historical SLO window.",
+      "capability": "6h resource metric window",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "supported"
+    },
+    {
+      "basis": "Deployment history exposes deployment events and times. The dashboard and monitor lists are empty. None of the four policy annotations was visible.",
+      "capability": "Promotion, canary, rollback and target-version annotations",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "unobservable"
+    },
+    {
+      "basis": "Dashboard item config exposes query and visualization; no configured target-line item or rendered policy line was present. Above/below monitor thresholds have separate semantics.",
+      "capability": "Policy target reference lines",
+      "downstream_owner": "Nathan / Q-05, with WU-PR-11 and the whole-change IA",
+      "state": "unobservable"
+    }
+  ],
+  "dashboard_controls": {
+    "dashboard": {
+      "items": {
+        "count": 0,
+        "fields": [],
+        "names": []
+      }
+    },
+    "deployments": [
+      {
+        "canRedeploy": true,
+        "canRollback": true,
+        "id": "c6e4618a-d3c3-4eab-8c88-d53765ca9f68",
+        "status": "SUCCESS"
+      }
+    ],
+    "latency": {
+      "environment": [
+        "id",
+        "name"
+      ],
+      "samples": {
+        "count": 0,
+        "fields": [],
+        "names": []
+      },
+      "service": [
+        "id",
+        "name"
+      ],
+      "slowestBucket": null,
+      "window": [
+        "hoursBack",
+        "bucketCount"
+      ]
+    },
+    "metrics": {
+      "environment": [
+        "id",
+        "name"
+      ],
+      "metrics": {
+        "count": 2,
+        "fields": [
+          "measurement",
+          "current",
+          "average",
+          "min",
+          "max",
+          "sampleCount"
+        ],
+        "names": [
+          "CPU_USAGE",
+          "MEMORY_USAGE_GB"
+        ]
+      },
+      "service": [
+        "id",
+        "name"
+      ]
+    },
+    "monitors": {
+      "monitors": {
+        "count": 0,
+        "fields": [],
+        "names": []
+      }
+    },
+    "requests": {
+      "environment": [
+        "id",
+        "name"
+      ],
+      "samples": {
+        "count": 0,
+        "fields": [],
+        "names": []
+      },
+      "service": [
+        "id",
+        "name"
+      ],
+      "totals": [
+        "2xx",
+        "3xx",
+        "4xx",
+        "5xx",
+        "total"
+      ],
+      "window": [
+        "hoursBack",
+        "bucketCount"
+      ]
+    },
+    "target": {
+      "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+      "projectId": "ce01529f-679f-4f52-a979-23113299a59b",
+      "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa"
+    },
+    "tracing": {
+      "environment": [
+        "id",
+        "name"
+      ],
+      "kinds": {
+        "count": 0,
+        "fields": [],
+        "names": []
+      },
+      "lastSpanAt": null,
+      "scopes": {
+        "count": 0,
+        "fields": [],
+        "names": []
+      },
+      "service": [
+        "id",
+        "name"
+      ],
+      "spanCount": 0,
+      "systems": {
+        "count": 0,
+        "fields": [],
+        "names": []
+      },
+      "window": [
+        "start",
+        "end"
+      ]
+    },
+    "utc": "2026-12-09T00:17:33.613Z"
+  },
+  "monitoring_changes": 0,
+  "observed_at": "2026-12-09T00:17:33.613Z",
+  "rollback": {
+    "available_control": [
+      {
+        "canRedeploy": true,
+        "canRollback": true,
+        "id": "c6e4618a-d3c3-4eab-8c88-d53765ca9f68",
+        "status": "SUCCESS"
+      }
+    ],
+    "documented_retention_hours_after_removal": 120,
+    "documented_scope": "Prior successful image and custom variables within retention. DB and volume restoration were not observed.",
+    "rollback_exercised": false,
+    "sources": [
+      "https://docs.railway.com/deployments/deployment-actions",
+      "https://docs.railway.com/pricing/plans#image-retention-policy"
+    ],
+    "subscribed_plan": "PRO"
+  },
+  "source_coverage": [
+    "Railway staging dashboard, monitor list, tracing coverage, HTTP request and latency filters, metrics query and live schema",
+    "https://docs.railway.com/observability",
+    "https://docs.railway.com/observability/metrics"
+  ]
+}

@@ -1,0 +1,589 @@
+{
+  "active": [
+    {
+      "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+      "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+      "instances": [
+        {
+          "id": "73224991-9d8c-4701-b017-037f2acd6341",
+          "status": "RUNNING"
+        }
+      ],
+      "status": "SUCCESS",
+      "statusUpdatedAt": "2026-12-08T21:19:15.818Z"
+    }
+  ],
+  "autodeploy_enabled": true,
+  "configured_replica_count": null,
+  "declared_variable_names": [
+    "ALLOW_NETWORK",
+    "APP_ENV",
+    "DATABASE_URL",
+    "GEO_API_KEY",
+    "HD_API_BASE_URL",
+    "HD_API_KEY",
+    "LANG",
+    "LC_ALL",
+    "SAFE_MODE",
+    "TZ"
+  ],
+  "environment": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+  "history": [
+    {
+      "created_at": "2026-12-08T21:18:42.774Z",
+      "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+      "status": "SUCCESS"
+    },
+    {
+      "created_at": "2026-12-08T09:48:13.721Z",
+      "id": "26c9acad-e2e9-44c5-82dd-a94e51bea5aa",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-08T03:41:33.444Z",
+      "id": "c3554f8e-40e2-450c-bfad-384c5d2986ff",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-07T17:41:10.846Z",
+      "id": "582942a3-dc23-46a2-9dad-e197ad426a97",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-07T10:53:26.691Z",
+      "id": "b399c037-b0cc-471b-97e7-d2fe92bd5627",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-07T06:46:33.764Z",
+      "id": "18e86a48-f721-442c-9235-359f503a78f8",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-07T00:39:05.369Z",
+      "id": "1416ac36-f5ee-4a87-a872-7541b218565b",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-06T20:14:59.851Z",
+      "id": "76af4fb1-6f2a-4388-81df-6c8fa9200460",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-05T06:23:22.785Z",
+      "id": "abcac782-9236-4cea-8ae7-8c0dc107091e",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-05T03:38:22.648Z",
+      "id": "85f25de1-a1de-4c81-bec5-67f579d5fdd7",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-05T01:59:35.949Z",
+      "id": "d99020df-c2d3-46c1-8db4-fe700cf1bf6a",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-04T19:44:22.760Z",
+      "id": "e0f0a078-e648-47ac-b001-5bd4b94cea4c",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-04T13:00:59.740Z",
+      "id": "ed6e0a68-b1f0-4204-be1e-9268effdc8de",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-04T07:57:29.804Z",
+      "id": "b736fec8-8130-4b6d-b36d-cec6f52d3bf9",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-04T01:47:23.418Z",
+      "id": "78ea2dab-f6e4-4505-ba90-dd31dc35dc4f",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-04T00:35:44.678Z",
+      "id": "a810c900-17d8-4be0-856a-670531524d57",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-03T23:45:09.197Z",
+      "id": "a880497a-e112-4650-b255-21efd312878f",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-02T20:23:23.377Z",
+      "id": "84e9a016-bc4f-462d-a763-2c7cb7c7c583",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-02T08:18:59.174Z",
+      "id": "0001d608-e72b-4afb-921f-316d7d4622d2",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-01T20:08:11.499Z",
+      "id": "861ad83d-b88a-40f4-a5e6-c33338a97221",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-01T12:05:01.772Z",
+      "id": "9fd18890-82ee-4865-8d78-70c89a4470f9",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-01T07:43:38.742Z",
+      "id": "503c906a-bac1-4115-a796-9c97d4b9e208",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-01T04:04:01.830Z",
+      "id": "0d22473a-3a44-4d91-8b9f-306fcb00e66d",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-29T18:35:19.666Z",
+      "id": "c92119ed-ce55-4c67-83cd-10ad0a687903",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-29T09:31:46.247Z",
+      "id": "de147fbd-e3cd-4a8f-9dcf-043426988a85",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-27T07:07:41.832Z",
+      "id": "55740b9a-7496-4412-ac75-cb431d140974",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-27T05:24:35.097Z",
+      "id": "f41d3fd2-a76a-4000-8bba-4261e416165a",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-26T20:16:27.981Z",
+      "id": "b1a9378d-cd3d-47ae-b480-395b152be5bd",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-26T18:55:56.610Z",
+      "id": "f6a06d45-5375-4cc8-8580-d72a0e4d22fc",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-26T06:23:54.669Z",
+      "id": "c2a017a7-fcac-40bf-b39f-5b9f6cad456c",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-18T22:58:28.854Z",
+      "id": "c68577f9-1031-4b1a-9d08-299ee55ec6e4",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-18T19:51:22.052Z",
+      "id": "4b55cba9-3967-4266-944e-516363833e87",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-18T16:02:56.659Z",
+      "id": "f0f76503-4b32-4176-b439-69d14e5eb034",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-17T22:55:40.970Z",
+      "id": "2edd927e-c856-4196-9a76-3a535fe8f33f",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-17T19:03:35.674Z",
+      "id": "d0241fdc-af75-4548-8ebd-590bf5fc2994",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-17T14:15:22.179Z",
+      "id": "68899b45-c127-4632-94b1-2525f61126c6",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-17T08:14:06.676Z",
+      "id": "f8a01f1d-70af-49e9-8a93-4010f08e17e8",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-16T23:04:27.566Z",
+      "id": "ce24cec1-5294-4c45-ae09-5ebfa431bd84",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-16T03:24:24.746Z",
+      "id": "702b54f9-3f4e-4c35-8819-0fb92ac0d898",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-16T02:47:52.360Z",
+      "id": "f9084251-60ff-4242-b802-346899396b0f",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-16T02:09:16.944Z",
+      "id": "bcfd3b87-8e7d-4c05-9a28-5c1383d168af",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-15T22:32:36.302Z",
+      "id": "b9660641-4dbc-4f3d-abf3-cb531ece4c1e",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-15T17:04:29.364Z",
+      "id": "a489d129-47d3-43ac-a123-bd9ad6125f91",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-15T04:24:33.675Z",
+      "id": "e5b55eeb-d279-455d-bcaa-8e65bd41c844",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-15T03:05:10.305Z",
+      "id": "dd3db4bb-a982-47b6-9a61-67f32b517f09",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-15T00:40:13.782Z",
+      "id": "796f68ba-6651-4f23-a072-053ab0660282",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-14T15:01:03.170Z",
+      "id": "3b84776f-61db-4131-95d2-1b7971e4988f",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-13T18:08:47.025Z",
+      "id": "1c856762-0690-4821-9bf4-f0ed944e3b85",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-12T04:11:55.175Z",
+      "id": "f3e08147-c88d-428b-904c-6bef845aa065",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-12T03:39:46.186Z",
+      "id": "91bcc482-1c8c-4ac8-8da0-70abd106acb2",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-12T00:35:05.731Z",
+      "id": "a2c46837-b0a5-487e-8927-a31a3c49605c",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-11T16:52:25.447Z",
+      "id": "d6959bb0-2a9c-4c5c-807d-3970173c2a2b",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-11T15:23:48.154Z",
+      "id": "406834e1-b191-49ea-8043-43e8977e672c",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-11T12:25:14.403Z",
+      "id": "28dd5aad-c405-4bd4-b511-61944ad0f69b",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-11T00:09:55.840Z",
+      "id": "a76c5780-6e74-4af7-a053-f6a8e44f1498",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-10T22:21:57.077Z",
+      "id": "5e4a8e6a-a585-49e2-a7ce-56b43a74c099",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-10T17:17:12.094Z",
+      "id": "486bff00-72a6-412d-a991-18c0d073d610",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-10T13:20:30.776Z",
+      "id": "f11a65ad-456d-4b9d-8d38-e450ada968cf",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-10T03:21:23.342Z",
+      "id": "b25ed6f6-0f22-4487-966c-84f4c9a32317",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-09T23:46:05.230Z",
+      "id": "7d7ae48f-a21a-4955-9984-f8a9d9036f29",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-09T18:16:32.993Z",
+      "id": "21ca4069-12fe-42b8-b1d4-acc04839bc0d",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-09T15:41:48.508Z",
+      "id": "3d307bcb-646f-4b45-a067-41d9730fdc0a",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-09T05:49:18.711Z",
+      "id": "eb70f282-5d7d-46af-98f6-beffea46d33c",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-09T02:03:52.845Z",
+      "id": "8b76f425-32f1-4901-a110-d229858507bf",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-08T07:28:05.025Z",
+      "id": "a5afefd9-919e-460a-82a9-e6d4cc46ceaf",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-08T07:24:04.799Z",
+      "id": "37628e12-33ad-4fee-ad61-f161a93680ab",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-04T20:42:16.438Z",
+      "id": "d9bcc459-12ae-4049-9dbc-5aa7736f20fd",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-03T01:01:24.501Z",
+      "id": "7a6b039e-33d4-4ba0-975f-0f143dcbbfa7",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-02T13:24:57.703Z",
+      "id": "f065245e-b41c-4e9b-918d-d2107272e5d5",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-02T13:04:07.351Z",
+      "id": "2561e6e1-d2df-4ead-aca3-397c5e0ad057",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-02T03:41:10.967Z",
+      "id": "d9e5bbef-884c-4a97-b089-20d5f1557552",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-02T03:36:42.745Z",
+      "id": "baf01bc7-6073-488b-85c4-154aa01debd6",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-02T03:27:48.690Z",
+      "id": "d9c5b2aa-6a6c-4d0b-a810-e50426e663ef",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-02T03:27:32.495Z",
+      "id": "1133a37a-11e2-4651-9569-9d152e01a56f",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-02T03:27:06.294Z",
+      "id": "cd25c2d3-f417-44c5-942e-23a75909fe53",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T23:53:52.658Z",
+      "id": "6b01f527-7642-469a-935f-84857d3889b6",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T23:41:01.061Z",
+      "id": "c9e5b75f-83c7-4c9a-97e0-06370911f2bf",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T23:06:12.318Z",
+      "id": "f7928415-7830-4aea-82bf-57f63fada03a",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T21:42:40.583Z",
+      "id": "8582b217-ca9a-48a5-bb63-0e72c49bbd92",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T20:58:11.151Z",
+      "id": "fd554a2d-fe46-44eb-b122-0d1227223104",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T20:54:43.271Z",
+      "id": "4712c358-0445-42f8-8df7-88a088c60459",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T19:54:04.052Z",
+      "id": "384a2bc3-fdb0-471c-a473-2e4eb4840afa",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T19:38:13.072Z",
+      "id": "bc975e8e-177f-436f-808f-9a39703f3513",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T19:18:52.700Z",
+      "id": "b454b509-e8ae-434a-b229-1478da6a3d41",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T19:12:02.017Z",
+      "id": "d160dc24-0d35-4efe-96c2-76337394af5a",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T18:56:25.819Z",
+      "id": "069c4b64-87cb-4634-9e4e-c9c7657f3099",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T18:47:42.775Z",
+      "id": "3cc7b51e-65c6-4e19-9c12-d8f491cfe527",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T18:29:24.675Z",
+      "id": "6d1242f9-c03c-4170-92a1-665dc4c502c6",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T18:16:26.664Z",
+      "id": "b1d5c17b-61e5-48fc-88ce-dd21fbda6aa6",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T18:01:40.577Z",
+      "id": "11970b2c-c02c-4118-a220-7d88f4e42819",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T17:44:57.816Z",
+      "id": "a48805a4-eaeb-47da-a5d5-92aea1340882",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T17:37:51.477Z",
+      "id": "c6de2d16-88fc-4ec3-8c0d-0416cc2ea34c",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T17:14:12.788Z",
+      "id": "44bb2b8d-b066-471e-9515-344c3a09ff12",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T16:56:35.946Z",
+      "id": "b56ad219-bac9-4ac7-9995-0b4684779b56",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T16:03:11.105Z",
+      "id": "b1ca179a-4e4f-4b9a-8c27-3b96aee0b73e",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T15:50:12.438Z",
+      "id": "62bc3176-9bc7-46f6-941e-ae9482b82970",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T15:49:36.854Z",
+      "id": "4c835b24-cd9b-4c4c-9416-5131173ee5f3",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T15:29:06.050Z",
+      "id": "03305eea-1c82-414a-8c2a-1e31e4a7e419",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T13:21:47.153Z",
+      "id": "963255a1-5b91-411b-8c9b-6a1b53ccba82",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-11-01T13:20:38.158Z",
+      "id": "e874ba9d-c45b-4e96-9c74-2cba180447a1",
+      "status": "REMOVED"
+    }
+  ],
+  "history_limit": 100,
+  "immediate_read_utc": "2026-12-09T00:10:57.116433+00:00",
+  "names": [
+    "ample-illumination",
+    "production",
+    "glow-hdengine-v2"
+  ],
+  "observed_running_replicas": 1,
+  "older_history_exists": true,
+  "project": "ce01529f-679f-4f52-a979-23113299a59b",
+  "recent_history_include_deleted": true,
+  "service": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+  "settings": {
+    "activeDeployments": [
+      {
+        "createdAt": "2026-12-08T21:18:42.774Z",
+        "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+        "status": "SUCCESS",
+        "statusUpdatedAt": "2026-12-08T21:19:15.818Z"
+      }
+    ],
+    "buildCommand": null,
+    "builder": "RAILPACK",
+    "domains": {
+      "customDomains": [],
+      "serviceDomains": [
+        {
+          "domain": "glow-hdengine-v2-production.up.railway.app",
+          "targetPort": 8080
+        }
+      ]
+    },
+    "drainingSeconds": null,
+    "healthcheckPath": null,
+    "healthcheckTimeout": null,
+    "id": "d4a11592-bd2a-4aab-92a5-2ae1a84db8fc",
+    "numReplicas": null,
+    "overlapSeconds": null,
+    "rootDirectory": "",
+    "serviceName": "glow-hdengine-v2",
+    "source": {
+      "image": null,
+      "repo": "amthorn78/glow-hdengine-v2"
+    },
+    "startCommand": "python -m pip install --no-cache-dir -r requirements.txt && python -m gunicorn 'adapter.factory:create_app()' --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30",
+    "watchPatterns": []
+  },
+  "settings_as_of": "2026-12-09T00:01:20.799183+00:00",
+  "source": "Railway production service settings, get_service_config (names only), activeDeployments, deployment metadata, deploymentTriggers, serviceInstanceAutoDeployStatus and deployments.",
+  "source_trigger": {
+    "branch": "main",
+    "checkSuites": false,
+    "repository": "amthorn78/glow-hdengine-v2"
+  },
+  "staged_changes": 0,
+  "volume_ids": []
+}

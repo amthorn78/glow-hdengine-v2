@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-01/platform-facts.json
+size_bytes: 9539
+sha256: 5a66b2419b9703801dd5a266804dea6ecf097599e55c0641ece1f44183b96621
+mtime_utc: 2026-12-09T00:21:01Z
+produced_at_utc: 2026-12-09T00:21:01Z

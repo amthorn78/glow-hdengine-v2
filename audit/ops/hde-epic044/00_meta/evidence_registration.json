@@ -1,0 +1,56 @@
+{
+  "change_id": "HDE-EPIC044",
+  "entries": [
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_01.actions_log",
+      "path": "audit/ops/hde-epic044/wu-ops-01/actions.log",
+      "produced_at_utc": "2026-12-09T00:21:36Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_01.checksums_sha256",
+      "path": "audit/ops/hde-epic044/wu-ops-01/checksums.sha256",
+      "produced_at_utc": "2026-12-09T00:21:36Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_01.platform_facts_json",
+      "path": "audit/ops/hde-epic044/wu-ops-01/platform-facts.json",
+      "produced_at_utc": "2026-12-09T00:21:01Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_01.preflight_json",
+      "path": "audit/ops/hde-epic044/wu-ops-01/preflight.json",
+      "produced_at_utc": "2026-12-09T00:21:01Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_01.production_after_json",
+      "path": "audit/ops/hde-epic044/wu-ops-01/production-after.json",
+      "produced_at_utc": "2026-12-09T00:21:01Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_01.production_before_json",
+      "path": "audit/ops/hde-epic044/wu-ops-01/production-before.json",
+      "produced_at_utc": "2026-12-09T00:21:01Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_01.result_json",
+      "path": "audit/ops/hde-epic044/wu-ops-01/result.json",
+      "produced_at_utc": "2026-12-09T00:21:01Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_01.runtime_keys_json",
+      "path": "audit/ops/hde-epic044/wu-ops-01/runtime-keys.json",
+      "produced_at_utc": "2026-12-09T00:21:01Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_01.staging_identity_json",
+      "path": "audit/ops/hde-epic044/wu-ops-01/staging-identity.json",
+      "produced_at_utc": "2026-12-09T00:21:01Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_01.staging_posture_json",
+      "path": "audit/ops/hde-epic044/wu-ops-01/staging-posture.json",
+      "produced_at_utc": "2026-12-09T00:21:01Z"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}
