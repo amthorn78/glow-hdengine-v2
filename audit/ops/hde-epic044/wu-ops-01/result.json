@@ -1,12 +1,12 @@
 {
   "actor": "Codex, directly delegated by Nathan in this session",
-  "as_of_utc": "2026-12-09T00:21:01.283681+00:00",
+  "as_of_utc": "2026-12-09T03:36:45.373229+00:00",
   "change_id": "HDE-EPIC044",
-  "classification": "Pending qualifying merge and governed publication",
+  "classification": "Mechanism and production hold observed; second evidence publication pending landing.",
   "criteria": {
     "SC-1": {
-      "evidence": "production-before.json and production-after.json; hold observed, first eligible merge outstanding",
-      "state": "PENDING"
+      "evidence": "production-before.json and production-after.json; qualifying PR #904 and two post-merge observations of all production deployment statuses and settled environment activity",
+      "state": "observed"
     },
     "SC-2": {
       "evidence": "staging-posture.json, runtime-keys.json, actions.log",
@@ -21,11 +21,16 @@
       "state": "observed with itemized platform visibility gaps"
     },
     "SC-5": {
-      "evidence": "Ten primaries prepared for first evidence PR. Requires both engine evidence PRs on main and canonical validation.",
-      "state": "PENDING"
+      "evidence": "First evidence PR landed on engine main. The second evidence PR carries the observed hold and refreshed checksum ledger. Final landed checks and both PRs belong in the OPS-20 execution result.",
+      "state": "PENDING_SECOND_PR_LANDING"
     }
   },
   "execution_state": "PARTIAL",
+  "first_evidence_pr": {
+    "merge_commit": "edf13d3ab11100066f9dbe6778327e6183e5bbd7",
+    "merged_at": "2026-12-09T03:35:06Z",
+    "url": "https://github.com/amthorn78/glow-hdengine-v2/pull/904"
+  },
   "not_performed": [
     "production promotion, restart or rollback",
     "vendor acquisition or user-data seeding",
@@ -33,11 +38,11 @@
     "Build Checklist movement, release or Epic closure"
   ],
   "ops_unit_id": "WU-OPS-01",
-  "recovery": "Nathan owns any reversal under task \u00a75. Recheck WU-PR-08 merge state before any reversal. Resume at publication and observation; retain prior operational changes.",
+  "recovery": "Retain the approved production hold and the running staging resources. Resume at evidence publication until SC-5 can be checked on main. Nathan owns any reversal under task \u00a75.",
   "remaining_owners": [
-    "Nathan controls each merge and any scope decision",
-    "Codex observes qualifying engine merge and publishes the second evidence PR",
-    "Whole-change IA owns OPS-30 receipt"
+    "Nathan controls the merge of the second evidence PR.",
+    "The executing operator verifies SC-5 on engine main and writes the OPS-20 result.",
+    "The HDE-EPIC044 whole-change IA reviews the OPS-30 receipt."
   ],
   "residual_state": "Production autodeploy is disabled. The existing production deployment is active. A private PostgreSQL database and digest-pinned application are running in staging.",
   "task": "amthorn78/glow-docs:docs/ephemeral/HDE-EPIC044-WU-OPS-01-ops-task-v1.1.md"
