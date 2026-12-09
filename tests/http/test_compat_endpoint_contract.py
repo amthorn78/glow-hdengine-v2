@@ -5,7 +5,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from adapter.factory import create_app
+# HDE-EPIC044 WU-PR-08: the production factory with a controlled guard environment.
+from tests.support.deployed_env import create_production_app as create_app
 from engine.bodygraph.ingest import resolve_db_user_id
 from engine.bodygraph.resolver import ResolvedCompatChart
 from engine.bodygraph.vendor_client import VendorError

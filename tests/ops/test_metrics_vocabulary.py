@@ -158,8 +158,10 @@ PRODUCTION_PROBE = (
 def test_nothing_on_the_production_path_imports_the_vocabulary() -> None:
     """INV-4: the production factory under APP_ENV=prod loads no vocabulary module."""
 
-    env = dict(os.environ)
-    env.update({"LC_ALL": "C", "LANG": "C", "TZ": "UTC", "SAFE_MODE": "1", "ALLOW_NETWORK": "0", "APP_ENV": "prod"})
+    # HDE-EPIC044 WU-PR-08: a deployed child process holds only admitted keys.
+    from tests.support.deployed_env import deployed_environ
+
+    env = deployed_environ("prod", PATH=os.environ.get("PATH", "/usr/bin:/bin"), HOME=os.environ.get("HOME", "/tmp"))
     completed = subprocess.run([sys.executable, "-c", PRODUCTION_PROBE], cwd=ROOT, env=env, capture_output=True, text=True)
     assert completed.returncode == 0, completed.stderr
     assert completed.stdout.strip().splitlines()[-1] == "False"

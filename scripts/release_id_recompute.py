@@ -115,10 +115,16 @@ def _refresh_manifest_entries(manifest_path: Path) -> None:
 
 
 def _env_pins_bytes() -> bytes:
+    # PORT_BINDING (HDE-EPIC044 WU-PR-08; PF09.7 HDE-COAG001.2; HDE Mechanics Guide
+    # §32.1A): the binding rule in effect for the artifact, written literally. The
+    # image starts Gunicorn on adapter.factory:create_app() with no --bind, so it
+    # binds 0.0.0.0:$PORT from the environment; no port value exists where this
+    # writer runs, so none is recorded.
     pins = [
         ("ALLOW_NETWORK", "0"),
         ("LANG", "C"),
         ("LC_ALL", "C"),
+        ("PORT_BINDING", "0.0.0.0:$PORT"),
         ("SAFE_MODE", "1"),
         ("TZ", "UTC"),
     ]

@@ -1,0 +1,20 @@
+schema: hde.production_log_redaction.v1
+factory: adapter.factory:create_app
+handler: root logger to the process's standard error (file descriptor 2); one redaction filter on every handler present at installation
+planted_class: environment HD_API_KEY
+planted_class: environment GEO_API_KEY
+planted_class: environment DATABASE_URL (whole value and password)
+planted_class: environment HD_API_BASE_URL
+planted_class: header Authorization (Bearer)
+planted_class: header Proxy-Authorization (Basic)
+planted_class: header X-Api-Key
+planted_class: header Cookie
+planted_class: exception message (environment secret, bearer token, database URL)
+planted_class: Reader request body values
+stream: process standard error (file descriptor 2): request lines and Flask's exception record
+requests: 4
+request_lines: 4
+exception_records: 1
+correlation_id_echoed: 0
+started_service_streams: tests/ops/test_production_start_posture.py
+result: PASS found=0

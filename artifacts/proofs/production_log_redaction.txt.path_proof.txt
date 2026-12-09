@@ -1,0 +1,5 @@
+path: artifacts/proofs/production_log_redaction.txt
+size_bytes: 938
+sha256: 4abda66e34a870faa5c0eb21d5f727e2cf537833976a1552a49148d672559c88
+mtime_utc: 2026-12-09T05:47:26Z
+produced_at_utc: 2026-11-20T05:17:35Z

@@ -1,0 +1,258 @@
+{
+  "capture": {
+    "compared_environment": "development",
+    "path": "artifacts/proofs/env_pins.txt",
+    "port_binding": "0.0.0.0:$PORT",
+    "port_binding_source": "HDE Mechanics Guide §32.1A; ci/image/Containerfile start definition (no --bind; Gunicorn binds 0.0.0.0:$PORT)"
+  },
+  "expected_posture": {
+    "environments": {
+      "development": {
+        "ALLOW_NETWORK": "0",
+        "APP_ENV": "dev",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "PORT": "8000",
+        "SAFE_MODE": "1",
+        "TZ": "UTC"
+      },
+      "production": {
+        "ALLOW_NETWORK": "1",
+        "APP_ENV": "prod",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "SAFE_MODE": "0",
+        "TZ": "UTC"
+      },
+      "qa": {
+        "ALLOW_NETWORK": "0",
+        "APP_ENV": "dev",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "SAFE_MODE": null,
+        "TZ": "UTC"
+      }
+    },
+    "notes": {
+      "qa": "SAFE_MODE: the inventory provides no general QA default value"
+    },
+    "source": "Glow Infrastructure v2.3.9 §2.4 Env Deployment Inventory"
+  },
+  "non_deployed_modes": [
+    "dev",
+    "local",
+    "test"
+  ],
+  "platform_keys": {
+    "exact": [
+      "GPG_KEY",
+      "HOME",
+      "HOSTNAME",
+      "PATH",
+      "PWD",
+      "PYTHONDONTWRITEBYTECODE",
+      "PYTHON_SHA256",
+      "PYTHON_VERSION",
+      "RAILWAY_DEPLOYMENT_ID",
+      "RAILWAY_DURABLE_SESSION_NAME",
+      "RAILWAY_ENVIRONMENT",
+      "RAILWAY_ENVIRONMENT_ID",
+      "RAILWAY_ENVIRONMENT_NAME",
+      "RAILWAY_GIT_REPO_OWNER",
+      "RAILWAY_PRIVATE_DOMAIN",
+      "RAILWAY_PROJECT_ID",
+      "RAILWAY_PROJECT_NAME",
+      "RAILWAY_REPLICA_ID",
+      "RAILWAY_REPLICA_INCARNATION",
+      "RAILWAY_REPLICA_REGION",
+      "RAILWAY_SERVICE_ID",
+      "RAILWAY_SERVICE_NAME",
+      "RAILWAY_SNAPSHOT_ID",
+      "SHLVL",
+      "_"
+    ],
+    "prefixes": [
+      "RAILWAY_"
+    ],
+    "server_set": [
+      "SERVER_SOFTWARE"
+    ],
+    "server_set_source": "Gunicorn 21.2.0 (requirements.lock), gunicorn/arbiter.py Arbiter.__init__: os.environ[\"SERVER_SOFTWARE\"] is set in the server's own process before any worker loads the factory; the image starts the factory under Gunicorn (ci/image/Containerfile)",
+    "source": {
+      "blob": "eca69366fc607f3d2a4b6d6c54c7baad2534c91f",
+      "path": "audit/ops/hde-epic044/wu-ops-01/runtime-keys.json"
+    }
+  },
+  "refused_code_read_keys": [
+    {
+      "name": "CI",
+      "reason": "test-runner marker (engine/providers/internal_engine.py); never set in a deployed process"
+    },
+    {
+      "name": "COPY_OVERRIDE",
+      "reason": "deny-list key read by validate_or_fail (adapter/env_guard.py)"
+    },
+    {
+      "name": "DB_ALLOW_BRIDGE_IN_PROD",
+      "reason": "retired database transport key (engine/db/adapter.py RETIRED_DB_TRANSPORT_KEYS)"
+    },
+    {
+      "name": "DB_BRIDGE_URL",
+      "reason": "retired database transport key (engine/db/adapter.py RETIRED_DB_TRANSPORT_KEYS)"
+    },
+    {
+      "name": "DB_FORCE_BRIDGE",
+      "reason": "retired database transport key (engine/db/adapter.py RETIRED_DB_TRANSPORT_KEYS)"
+    },
+    {
+      "name": "DB_REQUIRED",
+      "reason": "development database switch (adapter/db_access.py)"
+    },
+    {
+      "name": "ENGINE_ENV",
+      "reason": "legacy mode key; a deployed process names its mode in APP_ENV"
+    },
+    {
+      "name": "ENGINE_PRESETS_DIRS",
+      "reason": "development override of preset directories"
+    },
+    {
+      "name": "ENGINE_PROVIDER",
+      "reason": "development override of the provider; deny-list key read by validate_or_fail"
+    },
+    {
+      "name": "ENGINE_SECRETS_DIR",
+      "reason": "development override of the secrets directory; deny-list key read by validate_or_fail"
+    },
+    {
+      "name": "FEATURE_TOGGLES",
+      "reason": "deny-list key read by validate_or_fail (adapter/env_guard.py)"
+    },
+    {
+      "name": "HDE_FORCE_DB_UNAVAILABLE",
+      "reason": "CLI test switch (engine/cli/main.py)"
+    },
+    {
+      "name": "HDE_KEYS_ONLY_LOG_PATH",
+      "reason": "development log path override (engine/ops/http_log.py)"
+    },
+    {
+      "name": "HDE_TEST_TOKEN_ADMIN",
+      "reason": "test-only token of the development writer routes"
+    },
+    {
+      "name": "HDE_TEST_TOKEN_NONE",
+      "reason": "test-only token of the development writer routes"
+    },
+    {
+      "name": "HDE_VENDOR_OVERRIDE_AUDIT_PATH",
+      "reason": "vendor override audit path for development runs"
+    },
+    {
+      "name": "HD_ADMIN",
+      "reason": "deny-list key read by validate_or_fail (adapter/env_guard.py)"
+    },
+    {
+      "name": "INGEST_TEST_BIRTHDATE",
+      "reason": "ingestion test input (engine/bodygraph/ingest.py)"
+    },
+    {
+      "name": "INGEST_TEST_BIRTHTIME",
+      "reason": "ingestion test input (engine/bodygraph/ingest.py)"
+    },
+    {
+      "name": "INGEST_TEST_LOCATION",
+      "reason": "ingestion test input (engine/bodygraph/ingest.py)"
+    },
+    {
+      "name": "INGEST_TEST_USER_ID",
+      "reason": "ingestion test input (engine/bodygraph/ingest.py)"
+    },
+    {
+      "name": "KEEP_REAL_SECRETS",
+      "reason": "deny-list key read by validate_or_fail (adapter/env_guard.py)"
+    },
+    {
+      "name": "PRESET_OVERRIDE",
+      "reason": "deny-list key read by validate_or_fail (adapter/env_guard.py)"
+    },
+    {
+      "name": "PYTEST_CURRENT_TEST",
+      "reason": "test-runner marker (engine/providers/internal_engine.py); never set in a deployed process"
+    },
+    {
+      "name": "RELEASE_ID",
+      "reason": "identity override read by the vendor client (engine/bodygraph/vendor_client.py)"
+    },
+    {
+      "name": "RESTART_PROBE_TOKEN",
+      "reason": "token of the canon-retired /ops/probe/env route"
+    },
+    {
+      "name": "VENDOR_HTTP_API_KEY",
+      "reason": "legacy vendor client configuration (engine/providers/vendor_http.py)"
+    },
+    {
+      "name": "VENDOR_HTTP_BASE_URL",
+      "reason": "legacy vendor client configuration (engine/providers/vendor_http.py)"
+    },
+    {
+      "name": "XDG_STATE_HOME",
+      "reason": "state directory of the vendor override audit (engine/bodygraph/vendor_audit.py)"
+    }
+  ],
+  "runtime_keys": {
+    "ALLOW_NETWORK": {
+      "domain": "rail",
+      "redact": false
+    },
+    "APP_ENV": {
+      "domain": "mode",
+      "redact": false
+    },
+    "DATABASE_URL": {
+      "domain": "opaque",
+      "redact": true
+    },
+    "GEO_API_KEY": {
+      "domain": "opaque",
+      "redact": true
+    },
+    "HDAPI_BASE_URL": {
+      "domain": "base_url",
+      "redact": true
+    },
+    "HD_API_BASE_URL": {
+      "domain": "base_url",
+      "redact": true
+    },
+    "HD_API_KEY": {
+      "domain": "opaque",
+      "redact": true
+    },
+    "LANG": {
+      "domain": "pin",
+      "redact": false,
+      "value": "C"
+    },
+    "LC_ALL": {
+      "domain": "pin",
+      "redact": false,
+      "value": "C"
+    },
+    "PORT": {
+      "domain": "port",
+      "redact": false
+    },
+    "SAFE_MODE": {
+      "domain": "rail",
+      "redact": false
+    },
+    "TZ": {
+      "domain": "pin",
+      "redact": false,
+      "value": "UTC"
+    }
+  },
+  "schema_version": "env_key_table.v1"
+}

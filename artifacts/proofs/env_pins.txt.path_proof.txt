@@ -1,5 +1,5 @@
 path: artifacts/proofs/env_pins.txt
-size_bytes: 51
-sha256: 56bd2092773c33cbd61c9cfb1cc9981b31980f4f547ff598a8a24e6b6b7a02d6
+size_bytes: 78
+sha256: 422f1ee60bd8654de49adcf268367e6360948f47e527f2473bdc49ec97d48f67
 mtime_utc: 2026-12-06T08:45:09Z
 produced_at_utc: 2026-11-20T05:17:35Z
