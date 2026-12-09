@@ -63,6 +63,13 @@
       "path": "audit/qa/hde-epic044/pr-08/wu_pr_08_result.md",
       "record_type": "hde_epic044_pr08_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr09.wu_pr_09_result",
+      "notes": "HDE-EPIC044 WU-PR-09 PR result record: liveness and readiness probes and the stopping state on the production factory (HDE-COAG001.8 advances); no deployment, image proof, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-09/wu_pr_09_result.md",
+      "record_type": "hde_epic044_pr09_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"
