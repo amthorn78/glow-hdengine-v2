@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-01/staging-posture.json
+size_bytes: 4715
+sha256: fd5a4eb3a026260526fa4986b98d9fcb143f47eb37259a12f89b32dade57aa56
+mtime_utc: 2026-12-09T00:21:01Z
+produced_at_utc: 2026-12-09T00:21:01Z

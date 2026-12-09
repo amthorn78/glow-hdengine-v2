@@ -1,0 +1,34 @@
+{
+  "SC-1": "PENDING",
+  "active": [
+    {
+      "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+      "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+      "instances": [
+        {
+          "id": "73224991-9d8c-4701-b017-037f2acd6341",
+          "status": "RUNNING"
+        }
+      ],
+      "status": "SUCCESS",
+      "statusUpdatedAt": "2026-12-08T21:19:15.818Z"
+    }
+  ],
+  "autodeploy_enabled": false,
+  "changed_setting": "GitHub autodeploy enabled \u2192 disabled",
+  "configured_source_binding": {
+    "branch": "main",
+    "repo": "amthorn78/glow-hdengine-v2",
+    "source": "Railway get_service_config read back after Disable"
+  },
+  "effect_time_utc": "2026-12-09T00:11:21.159252+00:00",
+  "environment": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+  "immediate_read_utc": "2026-12-09T00:11:22.368469+00:00",
+  "new_deployments_in_immediate_read": 0,
+  "pending_observation": "Correlate a trigger-eligible engine main merge with settled production deployment history. At snapshot, watch patterns were empty and Wait for CI was off.",
+  "project": "ce01529f-679f-4f52-a979-23113299a59b",
+  "qualifying_merge": null,
+  "remaining_deployment_trigger_rows": 0,
+  "same_active_deployment_commit_instance_status_since": true,
+  "service": "62e7b993-6d30-48b4-9059-c1884b16e90b"
+}

@@ -1,0 +1,67 @@
+{
+  "application": {
+    "id": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+    "name": "glow-hdengine-v2-staging"
+  },
+  "digest_equal": true,
+  "digest_source": "Railway deployment.meta.imageDigest on the SUCCESS deployment with a RUNNING instance",
+  "environment": {
+    "id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+    "scope": "specific"
+  },
+  "http": {
+    "deployment_id": "c6e4618a-d3c3-4eab-8c88-d53765ca9f68",
+    "expected_release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+    "method": "GET",
+    "observed_release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+    "observed_utc": "2026-12-09T00:17:13.660938+00:00",
+    "path": "/internal/version",
+    "port": "8080",
+    "redirects": false,
+    "status": 200,
+    "target": "127.0.0.1 on the active staging deployment"
+  },
+  "independent_deployment_observation": {
+    "activeDeployments": [
+      {
+        "id": "c6e4618a-d3c3-4eab-8c88-d53765ca9f68",
+        "status": "SUCCESS"
+      }
+    ],
+    "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+    "id": "424aa083-988e-4939-bb40-10db31611d9a",
+    "latestDeployment": {
+      "id": "c6e4618a-d3c3-4eab-8c88-d53765ca9f68",
+      "instances": [
+        {
+          "id": "1fe0caef-dab9-5538-b425-de175588e96c",
+          "status": "RUNNING"
+        }
+      ],
+      "observed_image_digest": "sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+      "status": "SUCCESS",
+      "statusUpdatedAt": "2026-12-09T00:16:40.554Z"
+    },
+    "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+    "utc": "2026-12-09T00:16:44.289928+00:00"
+  },
+  "project": "ce01529f-679f-4f52-a979-23113299a59b",
+  "release_id_equal": true,
+  "requested_image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+  "source_config": {
+    "buildCommand": null,
+    "domains": {
+      "customDomains": [],
+      "serviceDomains": []
+    },
+    "id": "424aa083-988e-4939-bb40-10db31611d9a",
+    "preDeployCommand": null,
+    "source": {
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+      "repo": null
+    },
+    "startCommand": null,
+    "utc": "2026-12-09T00:19:08.555042+00:00"
+  },
+  "source_metadata_artifact_id": 16219846268
+}

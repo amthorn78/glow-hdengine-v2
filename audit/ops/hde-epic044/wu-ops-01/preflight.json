@@ -1,0 +1,88 @@
+{
+  "authority_sources": {
+    "PF04 HDE Governance": "\u00a7\u00a75.2.1\u20135.2.5, 6.2 and 10.5, release identity and required observation",
+    "PF07 Glow Infrastructure": "\u00a7\u00a72.2\u20132.4, 3.1, 4.1, 7.0\u20137.2, 9.1\u20139.2, 10.1, production inventory and role separation",
+    "PF10 HDE Build Notes": "v15.1.7, addenda 2.1, 2.4, 2.11\u20132.13, dispatch and Ops evidence route",
+    "PF27 Plan Templates": "\u00a73, execution authority, controlled execution and evidence",
+    "Spec and Plan": "HDE-EPIC044 Specification v1.1 and Implementation Plan v1.1 with approved deltas 01, 02 v1.1 and 03; R-14 / AC-14 / HDE-COAG003.10; task \u00a7\u00a71, 7\u20138."
+  },
+  "captured_through_utc": "2026-12-09T00:21:01.277954+00:00",
+  "change_id": "HDE-EPIC044",
+  "decisions_after_initial_preflight": {
+    "permitted_metadata": "Allow only the metadata singleton inserted by the complete migration 005. User-data tables must be empty.",
+    "recorded_at_utc": "2026-12-09T00:10:56.214995+00:00",
+    "source": "Nathan, executing session, reply \u201cyes and yes\u201d to the two enumerated database preflight decisions",
+    "sql_gate": "Confirmed Railway workspace ADMIN role and registered SSH key may establish the private access route. Confirm live DDL, role and grant privileges on the isolated DB immediately after creation and before migrations."
+  },
+  "gate_observations": {
+    "Dependency and image": {
+      "engine_main": "fa038fd7f03f109365b93363aa2d70beead2d762",
+      "metadata": {
+        "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+        "lock_sha256": "ae7ade4935059428acb244b315e696a66174034a71fa1ff1b2bf6b9855e9ec0b",
+        "packaged_manifest_sha256": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+        "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+        "source_commit": "fa038fd7f03f109365b93363aa2d70beead2d762"
+      },
+      "registry": {
+        "http": 200,
+        "observed_digest": "sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+        "registry_digest": "sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+        "utc": "2026-12-08T23:57:52.942123+00:00"
+      },
+      "source": "WU-PR-15 lineage review v1.0 ACCEPT, decisions Q-01, Q-02 and Q-08, Actions run 48163722638 artifact 16219846268 (all five fields match), GHCR anonymous manifest GET",
+      "state": "observed"
+    },
+    "Evidence and observation": {
+      "later_observation": "staging-identity.json records the independent runtime result. SC-1 awaits its qualifying merge.",
+      "source": "Repository admission function ops_registered_changes is present at fa038fd7; no existing Epic Ops registration. Railway history is visible and the active production deployment supplies meta.imageDigest. Staging runtime identity and the qualifying post-hold merge have not been observed.",
+      "state": "observed for preflight"
+    },
+    "Scope of control": {
+      "active_deployment": "72300631-b0fd-4c15-8689-ff6640f93958",
+      "observed_at": "2026-12-09T00:01:20.799183+00:00",
+      "observed_environments": [
+        {
+          "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+          "name": "production"
+        }
+      ],
+      "production_autodeploy": true,
+      "production_service": {
+        "id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+        "name": "glow-hdengine-v2"
+      },
+      "project": "ce01529f-679f-4f52-a979-23113299a59b",
+      "source": "Railway authenticated API, configuration and deployment history; no WU-PR-08 merge since the selected commit.",
+      "source_commit": "fa038fd7f03f109365b93363aa2d70beead2d762",
+      "staged_changes": 0,
+      "state": "observed for reads and documented controls only",
+      "workspace_role": [
+        "ADMIN"
+      ]
+    },
+    "Staging database": {
+      "initial_state": "unavailable for live confirmation",
+      "live_confirmation": {
+        "client_exit": 0,
+        "diagnostic": "",
+        "output": "ddl_preflight|railway|postgres|180007|t|t|t|t|t|t",
+        "query": "SELECT 'ddl_preflight',current_database(),current_user,current_setting('server_version_num'),r.rolsuper,r.rolcreaterole,has_database_privilege(current_user,current_database(),'CREATE'),has_schema_privilege(current_user,'public','CREATE'),to_regnamespace('hde') IS NULL, NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname IN ('hde_runtime','hde_migrator')) FROM pg_roles r WHERE r.rolname=current_user;",
+        "scope_guard": "test \"$RAILWAY_ENVIRONMENT_ID\" = 5554a578-a695-489b-b6b9-59b65caf7a36 && test \"$RAILWAY_SERVICE_ID\" = 6c42bdd6-6069-41ed-95a1-c8bac8c7b156 && PGHOST=127.0.0.1 psql -X -qAt --no-password -v ON_ERROR_STOP=1 -f -",
+        "utc": "2026-12-09T00:14:01.404432+00:00"
+      },
+      "resolution": "Access route authorized and verified for preflight. Live check due immediately after DB creation and before migration.",
+      "source": "Project inventory returned production only. Local operator public key matches one registered with Railway. The new staging DB has no existing SQL session or grants to inspect. No SQL was executed. Section 3 requires confirmation before the hold. Section 4.3 requires complete migration 005, lines 93\u201395 insert a metadata singleton, while sections 2 and 5 state no rows. Nathan was asked for a bounded decision on both.",
+      "state": "observed"
+    },
+    "Task authority": {
+      "source": "Nathan answered yes to approval of \u00a7\u00a71\u20132, delegation of this task in ample-illumination to this session, and committing the exact \u00a76 paths in the engine evidence PRs. PR #465 was merged by amthorn78 at 2026-12-08T23:55:32Z.",
+      "state": "observed"
+    }
+  },
+  "initial_read_utc": "2026-12-09T00:02:04.002090+00:00",
+  "operator": "Codex session directly delegated by Nathan",
+  "ops_unit_id": "WU-OPS-01",
+  "task_source": "amthorn78/glow-docs@da5eeb02df4b38afb6ab9befa396ba14da278aa0:docs/ephemeral/HDE-EPIC044-WU-OPS-01-ops-task-v1.1.md",
+  "task_version": "1.1"
+}
