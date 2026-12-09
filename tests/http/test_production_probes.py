@@ -145,6 +145,13 @@ def test_a_working_directory_without_the_narratives_pack_makes_pack_false(monkey
     _assert_not_ready(_ready_app(monkeypatch), {"pack"})
 
 
+def test_the_rails_keys_are_the_key_tables_rail_domain():
+    from adapter.env_guard import load_env_key_table
+
+    table = load_env_key_table()
+    assert set(probes.RAIL_KEYS) == {name for name, key in table.runtime.items() if key.domain == "rail"}
+
+
 @pytest.mark.parametrize("rails", [{}, {"SAFE_MODE": "1"}, {"ALLOW_NETWORK": "0"}])
 def test_unset_rails_outside_a_deployed_mode_make_rails_false(monkeypatch, rails):
     monkeypatch.setenv("APP_ENV", "dev")
@@ -194,7 +201,6 @@ def test_the_probes_recompute_nothing_at_request_time(monkeypatch):
         (compute, "admitted_bundle"),
         (narratives_state, "get_pack"),
         (probes, "emit_public"),
-        (probes, "load_env_key_table"),
         (probes, "identity_meta"),
     ]:
         monkeypatch.setattr(owner, name, boom)

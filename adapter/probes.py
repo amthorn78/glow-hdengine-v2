@@ -39,7 +39,7 @@ from typing import Callable, Mapping, Optional
 
 from flask import Blueprint, Response, current_app
 
-from adapter.env_guard import _RAIL_VALUES, load_env_key_table
+from adapter.env_guard import _RAIL_VALUES
 from adapter.logging_filter import _emit_line
 from engine.compat import compute as _compute
 from engine.narratives import state as _narratives
@@ -52,6 +52,10 @@ STATUS_OK = "ok"
 STATUS_NOT_READY = "not_ready"
 STATUS_STOPPING = "stopping"
 CONTENT_TYPE = "application/json; charset=utf-8"
+# The keys config/env_key_table_v1.json gives the "rail" domain (WU-PR-08's table);
+# tests/http/test_production_probes.py pins this tuple to the table. A module-level
+# tuple keeps the read resolvable by tests/adapter/test_env_read_scan.py.
+RAIL_KEYS = ("ALLOW_NETWORK", "SAFE_MODE")
 
 # The presenter's canonical bytes for one fixed object: sorted keys, compact,
 # UTF-8 without BOM, exactly one LF (HDE Mechanics Guide §32.3 "Probe bytes").
@@ -82,14 +86,10 @@ def _pack_loaded() -> bool:
 
 
 def _rails_read(environ: Mapping[str, str]) -> bool:
-    """Both rails keys of the environment key table are set to a value the guard
-    admits, in the mapping the guard checked. No value is derived or assumed (CC-3)."""
+    """Both rails keys are set to a value the guard admits, in the mapping the
+    guard checked. No value is derived or assumed (CC-3)."""
 
-    try:
-        names = sorted(name for name, key in load_env_key_table().runtime.items() if key.domain == "rail")
-    except Exception:
-        return False
-    return bool(names) and all(environ.get(name) in _RAIL_VALUES for name in names)
+    return all(environ.get(name) in _RAIL_VALUES for name in RAIL_KEYS)
 
 
 @dataclass
