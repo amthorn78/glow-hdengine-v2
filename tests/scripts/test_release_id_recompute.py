@@ -94,3 +94,15 @@ def test_recompute_rewrites_and_succeeds_after_fix(tmp_path, monkeypatch):
         check=True,
     )
     assert exit_code_clean_check == 0
+
+
+def test_tracked_env_pins_equals_the_writer_output():
+    """HDE-EPIC044 WU-PR-08: the tracked capture is the writer's own bytes.
+
+    The attestation accepts a rewritten capture in its isolated copy without
+    comparing it with the tracked file, so this owner test is the check that the
+    tracked artifacts/proofs/env_pins.txt is current with _env_pins_bytes().
+    """
+    from scripts import release_id_recompute as writer
+
+    assert Path("artifacts/proofs/env_pins.txt").read_bytes() == writer._env_pins_bytes()

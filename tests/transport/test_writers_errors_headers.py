@@ -41,7 +41,8 @@ def _headers(resp):
     return headers
 
 
-def test_writers_errors_headers(monkeypatch):
+@pytest.mark.parametrize("factory_name", ["http_reader", "production_factory"])
+def test_writers_errors_headers(monkeypatch, factory_name):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     for name in RETIRED_DB_TRANSPORT_KEYS:
         monkeypatch.delenv(name, raising=False)
@@ -55,7 +56,14 @@ def test_writers_errors_headers(monkeypatch):
         monkeypatch.setenv(key, value)
 
     snapshot = _load_snapshot()
-    client = app.test_client()
+    if factory_name == "http_reader":
+        client = app.test_client()
+    else:
+        # HDE-EPIC044 WU-PR-08 (item 8): the same writer success and error snapshot on
+        # the production factory, whose central step keeps writer responses no-store.
+        from adapter.factory import create_app as create_production_app
+
+        client = create_production_app().test_client()
 
     ok_resp = client.post(
         "/ops/writer/diagnostic",

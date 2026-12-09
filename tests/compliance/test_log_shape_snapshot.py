@@ -1,5 +1,6 @@
 import json, hashlib
-from adapter.wsgi import create_app
+# HDE-EPIC044 WU-PR-08 (item 8): re-pointed to the production factory.
+from adapter.factory import create_app
 from engine.stable.sercanon import serialize
 from tests.support.pr04_fixtures import build_bundle, build_pack, inject_seams
 

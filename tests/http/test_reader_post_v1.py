@@ -10,7 +10,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from adapter import factory, http_reader, wsgi
+from adapter import http_reader, wsgi
+from tests.support.deployed_env import create_production_app  # HDE-EPIC044 WU-PR-08: controlled guard environment
 from engine.compat.errors import error_envelope
 from engine.presenter.emitter import emit_public
 from engine.compat import compute
@@ -470,7 +471,7 @@ def test_dev_get_bytes_for_the_fixture_pair_are_unchanged(bundle):
 # ERR_READER_INVALID_INPUT, never an unhandled 500 (PF05 §5.2.3), on every app factory ---------------
 
 _S19_NESTED_BODIES = {"array": b"[" * 32_768, "object": b'{"a_id":' + b"[" * 20_000}  # inside the 32 KiB limit
-_S19_FACTORIES = {"factory": factory.create_app, "http_reader": http_reader.create_app, "wsgi": wsgi.create_app}
+_S19_FACTORIES = {"factory": create_production_app, "http_reader": http_reader.create_app, "wsgi": wsgi.create_app}
 
 
 @pytest.mark.parametrize("factory_name", sorted(_S19_FACTORIES))

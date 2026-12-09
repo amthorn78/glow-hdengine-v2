@@ -106,9 +106,12 @@ def real_app():
         patch.setenv("ALLOW_NETWORK", "0")
         patch.delenv("DATABASE_URL", raising=False)
         from adapter.factory import create_app
+        from tests.support.deployed_env import deployed_environ
 
-        # Production posture is decided when the blueprint registers.
-        yield create_app()
+        # Production posture is decided when the blueprint registers. The guard
+        # receives a controlled deployed environment (HDE-EPIC044 WU-PR-08): this
+        # process holds test-runner keys a deployed process may not.
+        yield create_app(environ=deployed_environ("prod"))
 
 
 @contextmanager

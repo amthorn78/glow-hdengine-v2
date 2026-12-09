@@ -225,8 +225,8 @@ _NOT_FOUND_BODY = b'{"code":"ERR_NOT_FOUND","error":"not found","ok":false,"sche
 def _factories():
     # Bind each factory function directly: another test may reload the
     # ``adapter`` package, after which its submodule attributes are unset.
-    from adapter.factory import create_app as production_app
     from adapter.wsgi import create_app as wsgi_app
+    from tests.support.deployed_env import create_production_app as production_app  # HDE-EPIC044 WU-PR-08
 
     return {
         "factory": production_app,

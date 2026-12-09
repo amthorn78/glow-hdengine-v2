@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from adapter import factory as _factory
 from adapter import http_reader as _http_reader
 from adapter import wsgi as _wsgi
+from tests.support.deployed_env import create_production_app  # HDE-EPIC044 WU-PR-08: controlled guard environment
 from adapter.http_reader import create_app
 from engine.compat.categories import CATEGORIES_ORDER_V1
 from engine.http import compat_handler as _compat_handler
@@ -85,7 +85,7 @@ def test_dev_compat_minimal_valid_payload_success_behavior(bundle):
 
 _ROOT = Path(__file__).resolve().parents[2]
 _FACTORIES = {
-    "factory": _factory.create_app,
+    "factory": create_production_app,
     "http_reader": _http_reader.create_app,
     "wsgi": _wsgi.create_app,
 }

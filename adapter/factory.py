@@ -1,5 +1,10 @@
+import os
+from collections.abc import Mapping
+
 from flask import Flask, Response, request as _req
+from adapter.env_guard import check_process_environment, load_env_key_table
 from adapter.http_reader import api_bp, bp  # dev/internal blueprint and the production Reader blueprint
+from adapter.logging_filter import configure_process_logging, install as install_request_logging
 from engine.compat.errors import error_envelope
 from engine.presenter.emitter import emit_public
 from engine.http.compat_handler import (
@@ -8,8 +13,51 @@ from engine.http.compat_handler import (
     is_compat_request_path,
 )
 
-def create_app():
+# HDE-EPIC044 WU-PR-08 (HDE Governance §2.3 "Writers and errors: no-store; no ETag";
+# PF09.7 HDE-COAG001.6): the writer-classified endpoints are those of the two writer
+# route IDs in adapter/http_reader.py, ops.writer.diagnostic.v1 (POST, HEAD, OPTIONS on
+# /ops/writer/diagnostic) and dev.writer.conjunction.v1 (/dev/writer/conjunction). No
+# Reader, compat, aux or /internal/version endpoint is a writer: their 200 and HEAD
+# cache headers are fixed by HDE Governance §2.3 and stay outside this step.
+WRITER_ENDPOINTS = frozenset(
+    {
+        "reader_v1.diagnostic_writer",
+        "reader_v1.diagnostic_writer_head",
+        "reader_v1.diagnostic_writer_options",
+        "reader_v1.dev_writer_conjunction",
+    }
+)
+
+
+def create_app(environ: Mapping[str, str] | None = None):
+    """The production app factory (``adapter.factory:create_app()``).
+
+    HDE-EPIC044 WU-PR-08: its first act is the environment allow-list
+    (``adapter.env_guard.check_process_environment``) on the real process
+    environment; a refusal raises before anything is configured or served. A
+    Python caller may pass ``environ`` to check a controlled mapping instead; no
+    process environment can reach that argument. Then process logging with
+    boundary redaction, keys-only request logging (no correlation-ID echo), and
+    one step that sets ``no-store`` and removes ETag on every response with status
+    400 or above and on every writer-classified endpoint, changing no body.
+    """
+    check_process_environment(os.environ if environ is None else environ)
+    configure_process_logging(load_env_key_table().redact_keys)
     app = Flask(__name__)
+    # Registration order matters: Flask runs app after_request functions in reverse,
+    # so the existing _strip_etag_on_internal (registered last, below) runs first,
+    # then the no-store step on the final response, then the request line.
+    install_request_logging(app, echo_correlation_id=False)
+
+    @app.after_request
+    def _no_store_on_errors_and_writers(resp):
+        if resp.status_code >= 400 or _req.endpoint in WRITER_ENDPOINTS:
+            if resp.headers.getlist("Cache-Control") != ["no-store"]:
+                resp.headers["Cache-Control"] = "no-store"
+            if "ETag" in resp.headers:
+                del resp.headers["ETag"]
+        return resp
+
     app.register_blueprint(bp, url_prefix="")  # mount at /
     app.register_blueprint(api_bp, url_prefix="/api")  # production Reader: POST /api/reader (PF05 §5.4)
     app.register_blueprint(compat_blueprint)

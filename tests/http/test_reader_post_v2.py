@@ -10,7 +10,8 @@ import jsonschema
 import pytest
 from flask import Flask
 
-from adapter import factory, http_reader, wsgi
+from adapter import http_reader, wsgi
+from tests.support.deployed_env import create_production_app  # HDE-EPIC044 WU-PR-08: controlled guard environment
 from engine.bodygraph.resolver import resolve_compat_chart
 from engine.categories.registry import FROZEN_MAGIC10_ORDER
 from engine.compat import compute
@@ -244,7 +245,7 @@ def test_non_post_methods_on_the_production_route_are_the_governed_405(db, metho
     assert db.queries == []
 
 
-@pytest.mark.parametrize("create_app", [factory.create_app, http_reader.create_app, wsgi.create_app], ids=["factory", "http_reader", "wsgi"])
+@pytest.mark.parametrize("create_app", [create_production_app, http_reader.create_app, wsgi.create_app], ids=["factory", "http_reader", "wsgi"])
 @pytest.mark.parametrize("method", ["GET", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE", "CONNECT", "PROPFIND", "QUERY"])
 def test_every_non_post_method_is_the_same_governed_405_on_every_app_factory(db, create_app, method):
     # TRACE, CONNECT and extension methods match no rule, so routing refuses them before
@@ -287,7 +288,7 @@ def test_unprefixed_post_reader_is_the_governed_405(db):
 
 # --- 8. mounts -----------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("create_app", [factory.create_app, http_reader.create_app, wsgi.create_app], ids=["factory", "http_reader", "wsgi"])
+@pytest.mark.parametrize("create_app", [create_production_app, http_reader.create_app, wsgi.create_app], ids=["factory", "http_reader", "wsgi"])
 def test_every_app_factory_mounts_the_production_reader_under_api(create_app):
     app = create_app()
     rules = {}
@@ -381,7 +382,7 @@ def test_production_app_env_serves_v2_and_forbids_the_dev_get(db, monkeypatch):
 # ERR_READER_INVALID_INPUT, never an unhandled 500 (PF05 §5.2.3), on every app factory ---------------
 
 _S19_NESTED_BODIES = {"array": b"[" * 32_768, "object": b'{"a_id":' + b"[" * 20_000}  # inside the 32 KiB limit
-_S19_FACTORIES = {"factory": factory.create_app, "http_reader": http_reader.create_app, "wsgi": wsgi.create_app}
+_S19_FACTORIES = {"factory": create_production_app, "http_reader": http_reader.create_app, "wsgi": wsgi.create_app}
 
 
 @pytest.mark.parametrize("factory_name", sorted(_S19_FACTORIES))

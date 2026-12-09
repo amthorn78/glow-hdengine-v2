@@ -27,3 +27,27 @@ def test_failure_is_idempotent_and_keys_sorted():
     k2 = e2.value.details["forbidden_keys"]
     assert k1 == sorted(k1) and k2 == sorted(k2)
     assert k1 == k2
+
+
+# --- HDE-EPIC044 WU-PR-08 (item 8): the allow-list is silent and repeatable --------
+
+from adapter.env_guard import check_process_environment  # noqa: E402
+from tests.support.deployed_env import deployed_environ  # noqa: E402
+
+
+def test_allow_list_success_is_silent(caplog):
+    caplog.clear()
+    check_process_environment(deployed_environ())
+    check_process_environment({"APP_ENV": "dev", "CI": "true"})
+    assert len(caplog.records) == 0
+
+
+def test_allow_list_refusal_is_repeatable_with_sorted_keys():
+    env = deployed_environ() | {"HD_ADMIN": "1", "CI": "true", "LANG": "x"}
+    details = []
+    for _ in range(2):
+        with pytest.raises(EnvGuardError) as e:
+            check_process_environment(env)
+        details.append(e.value.details)
+    assert details[0] == details[1]
+    assert details[0]["unknown_keys"] == ["CI", "HD_ADMIN"] and details[0]["malformed_keys"] == ["LANG"]

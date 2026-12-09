@@ -28,3 +28,9 @@ def test_env_guard_import_is_pure(monkeypatch):
 
 def test_wsgi_import_collects():
     import adapter.wsgi  # noqa: F401
+
+
+def test_production_factory_import_collects():
+    # HDE-EPIC044 WU-PR-08 (item 8): the production factory imports the guard; the
+    # guard's table is read on first use, never at import (the purity test above).
+    import adapter.factory  # noqa: F401

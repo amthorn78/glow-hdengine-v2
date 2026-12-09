@@ -387,6 +387,8 @@ _HTTP_READER_TEST_OWNERS = (
     "tests/cli/test_aux_preview.py",
     "tests/compat/test_abba_parity.py",
     "tests/compliance/test_logging_filter_keys_only_and_redactions.py",
+    # HDE-EPIC044 WU-PR-08: both force the 500 through adapter.http_reader's payload seam.
+    "tests/compliance/test_production_log_redaction.py",
     "tests/db/test_conn_env_only.py",
     "tests/db/test_no_import_time_connect.py",
     "tests/evidence/test_hdapi_v2_contract_inventory.py",
@@ -394,6 +396,7 @@ _HTTP_READER_TEST_OWNERS = (
     "tests/http/test_compat_endpoint_contract.py",
     "tests/http/test_dev_conjunction_http.py",
     "tests/http/test_endpoint_catalog.py",
+    "tests/http/test_production_no_store_matrix.py",
     "tests/http/test_reader_a7_transport.py",
     "tests/http/test_reader_post_v1.py",
     "tests/http/test_reader_post_v2.py",
@@ -597,6 +600,32 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/http/test_reader_post_v2.py",
         "tests/http/test_endpoint_catalog.py",
         "tests/evidence/test_hdapi_v2_contract_inventory.py",
+        # HDE-EPIC044 WU-PR-08: the allow-list, the central no-store step, process
+        # logging and redaction, and the real Gunicorn start of the production factory.
+        "tests/adapter/test_env_allow_list.py",
+        "tests/http/test_production_no_store_matrix.py",
+        "tests/compliance/test_production_log_redaction.py",
+        "tests/ops/test_production_start_posture.py",
+    ),
+    # HDE-EPIC044 WU-PR-08: the environment allow-list (adapter/env_guard.py), its
+    # tracked key table, and the process logging and boundary redaction.
+    "adapter/env_guard.py": (
+        "tests/adapter/test_env_guard_forbidden_matrix.py",
+        "tests/adapter/test_env_guard_import.py",
+        "tests/adapter/test_env_guard_import_purity.py",
+        "tests/adapter/test_env_guard_prod_variants.py",
+        "tests/adapter/test_env_guard_silence_and_idempotence.py",
+        "tests/adapter/test_env_allow_list.py",
+        "tests/adapter/test_env_read_scan.py",
+    ),
+    "config/env_key_table_v1.json": (
+        "tests/adapter/test_env_allow_list.py",
+        "tests/adapter/test_env_read_scan.py",
+    ),
+    "adapter/logging_filter.py": (
+        "tests/compliance/test_logging_filter_keys_only_and_redactions.py",
+        "tests/compliance/test_log_shape_snapshot.py",
+        "tests/compliance/test_production_log_redaction.py",
     ),
     "adapter/wsgi.py": (
         "tests/http/test_reader_post_v1.py",
@@ -1270,6 +1299,8 @@ _OPS_TOOL_TEST_OWNERS = {
         _INTERNAL_VERSION_TOOL_TEST,
         "tests/evidence/test_internal_version_manifest_captures.py",
     ),
+    # HDE-EPIC044 WU-PR-08: the writer of the two production posture proofs.
+    "tools/ops/production_posture_proofs.py": ("tests/tools/test_production_posture_proofs.py",),
 }
 _PF_TOOL_INPUT_TEST_OWNERS = {
     "tools/pf_tool_inputs/": (
@@ -1299,6 +1330,22 @@ _FIXTURE_TEST_OWNER_PREFIXES = (
     ),
 )
 _TEST_SUPPORT_OWNER_PATHS = {
+    # HDE-EPIC044 WU-PR-08: the controlled environment for tests that build the
+    # production factory in a deployed mode.
+    "tests/support/deployed_env.py": (
+        "tests/adapter/test_env_allow_list.py",
+        "tests/http/test_production_no_store_matrix.py",
+        "tests/compliance/test_production_log_redaction.py",
+        "tests/ops/test_production_start_posture.py",
+        "tests/ops/test_post_deploy_smoke.py",
+        "tests/http/test_endpoint_catalog.py",
+        "tests/http/test_compat_endpoint_contract.py",
+        "tests/adapter/test_compat_http_dev.py",
+        "tests/http/test_reader_post_v1.py",
+        "tests/http/test_reader_post_v2.py",
+        "tests/adapter/test_dev_sampler_http.py",
+        "tests/ops/test_metrics_vocabulary.py",
+    ),
     # HDE-EPIC040-PR04 shared support: complete-chart builders and the fixture
     # bundle/pack seams consumed by the converted consumer tests.
     "tests/support/pr04_fixtures.py": (
