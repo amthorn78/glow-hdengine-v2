@@ -96,7 +96,12 @@ def test_the_six_files_are_indexed_with_their_path_proofs():
     rows = [json.loads(line) for line in (ROOT / "artifacts/evidence_index.jsonl").read_text(encoding="utf-8").splitlines()]
     probe_rows = {row["artifact_key"]: row for row in rows if str(row.get("artifact_key", "")).startswith("ops.probes.")}
     expected = {f"ops.probes.{name.replace('.', '_')}": f"{tool.ARTIFACT_DIR.as_posix()}/{name}" for name in tool.NAMES}
-    assert {key: row["discovered_physical_path"] for key, row in probe_rows.items()} == expected
+    # HDE-EPIC044 WU-PR-10: the namespace also holds the one file of the declared
+    # ``shutdown`` family, the image SIGTERM proof's log; nothing else.
+    from tools.evidence.update_evidence_index import DECLARED_EVIDENCE_FAMILIES
+
+    shutdown = dict(DECLARED_EVIDENCE_FAMILIES["shutdown"])
+    assert {key: row["discovered_physical_path"] for key, row in probe_rows.items()} == expected | shutdown
     for path in expected.values():
         proof = (ROOT / f"{path}.path_proof.txt").read_text(encoding="utf-8")
         assert proof.splitlines()[0] == f"path: {path}"

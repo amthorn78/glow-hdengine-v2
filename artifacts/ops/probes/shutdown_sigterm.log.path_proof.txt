@@ -1,0 +1,5 @@
+path: artifacts/ops/probes/shutdown_sigterm.log
+size_bytes: 730
+sha256: b8c846f35f1342bdee87e13a9b96020e302427dce0fc2c48d9ee5ad67d74a50a
+mtime_utc: 2026-12-10T03:37:33Z
+produced_at_utc: 2026-11-20T05:17:35Z

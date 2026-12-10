@@ -108,7 +108,7 @@ The server will start on `http://127.0.0.1:5000` by default.
 **Contains**:
 - Python 3.11.14 interpreter
 - Flask 3.1.2 and dependencies
-- All project-specific packages from `requirements.txt`
+- The runtime set from `requirements.lock`
 - Pip and setuptools
 
 **Activation**:
@@ -383,7 +383,8 @@ Press `CTRL+C` in the terminal running Flask.
 cd /workspaces/glow-hdengine-v2
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+python -m pip install 'setuptools>=68' wheel -r requirements-dev.txt -e .
 ```
 
 ### Issue 2: Port Already in Use

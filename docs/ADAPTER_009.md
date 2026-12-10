@@ -40,7 +40,7 @@ Bodies are minified JSON with stable key order and one trailing newline. Respons
 *Note (EPIC-005): proofs captured in repo artifacts do not use Bearer.*
 
 ## Readiness rules
-/internal/readyz is registered only by `adapter.wsgi:create_app()`, exposed as `adapter.app:app` for `flask --app adapter.app run`. The production app (`adapter.factory:create_app()`, started by `Procfile`) and the dev Reader (`python -m adapter.http_reader`) do not register it and answer 404.
+/internal/readyz is registered only by `adapter.wsgi:create_app()`, exposed as `adapter.app:app` for `flask --app adapter.app run`. The production app (`adapter.factory:create_app()`, started by the image definition's start, `ci/image/Containerfile`) and the dev Reader (`python -m adapter.http_reader`) do not register it and answer 404.
 It returns 200 with `{"ok":true,"schema":"v1"}` and the header set above, unconditionally. It checks no dependency, runs no smoke and performs no override check, so a 200 shows only that the process answers.
 
 ## Env vars
@@ -135,17 +135,19 @@ Bind: http://127.0.0.1:8000 (`$PORT` when set)  ·  Env: APP_ENV=dev SAFE_MODE=1
 
 ---
 
-## RUN — Production start (repository `Procfile`)
+## RUN — Production start (image definition `ci/image/Containerfile`)
 
-The repository's start command is the `Procfile` line:
+The repository's one start definition is the image definition's exec-form `CMD` (HDE-EPIC044 WU-PR-10):
 
-```bash
-/app/.venv/bin/python -m gunicorn 'adapter.factory:create_app()' --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30
+```
+CMD ["/opt/venv/bin/python", "-m", "gunicorn", "adapter.factory:create_app()", "--config", "python:adapter.probe_hooks", "--workers", "2", "--threads", "4", "--timeout", "30"]
 ```
 
-This states the repository's start command only, not the live service's settings.
+No `--bind` is given: Gunicorn binds `0.0.0.0:$PORT` from the environment. `--config python:adapter.probe_hooks` loads the probe server hooks, which state no start setting.
 
-Evidence: `artifacts/validation/service_cmd.txt` *(deferred to HDE-EPIC-006 if not yet captured)*
+This states the artifact's start definition only, not the live service's settings.
+
+Evidence: `artifacts/proofs/start_command_capture.txt`, written by `tools/ci/start_command_capture.py`.
 
 # Reader — HTTP Transport Evidence (Acceptance)
 

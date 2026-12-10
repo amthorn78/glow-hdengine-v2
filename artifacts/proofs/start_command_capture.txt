@@ -1,0 +1,1 @@
+["/opt/venv/bin/python","-m","gunicorn","adapter.factory:create_app()","--config","python:adapter.probe_hooks","--workers","2","--threads","4","--timeout","30"]

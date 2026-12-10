@@ -450,6 +450,8 @@ def test_image_definition_is_pinned_locked_non_root_and_exec_form() -> None:
     assert len(cmds) == 1
     assert json.loads(cmds[0][len("CMD "):]) == [
         "/opt/venv/bin/python", "-m", "gunicorn", "adapter.factory:create_app()",
+        # HDE-EPIC044 WU-PR-10: the start loads the probe hooks (server hooks only).
+        "--config", "python:adapter.probe_hooks",
         "--workers", "2", "--threads", "4", "--timeout", "30",
     ]
     assert "# syntax=" not in text
@@ -526,6 +528,8 @@ def test_image_build_workflow_builds_once_verifies_then_publishes() -> None:
         "Verify the installed distribution set equals the lock",
         "Verify the start definition contains no install step",
         "Verify the process is not root and the image starts with a read-only root filesystem and a temporary directory",
+        # HDE-EPIC044 WU-PR-10: the SIGTERM proof on the image precedes publication.
+        "Verify SIGTERM on the image started by its own definition",
         "Rehearse the digest-preserving copy",
         "Write the release metadata record",
     )
@@ -573,6 +577,71 @@ def test_image_build_workflow_builds_once_verifies_then_publishes() -> None:
     assert "name: release-dryrun-${{ env.SOURCE_COMMIT }}-${{ github.run_attempt }}" in upload
     assert "path: ${{ runner.temp }}/release-dryrun/release_dryrun.log" in upload
     assert "retention-days: 90" in upload and "if-no-files-found: error" in upload
+
+
+# HDE-EPIC044 WU-PR-10 (HDE-COAG001.1, HDE-COAG001.8): the image proof, the single start
+# definition and the installers.
+def test_image_build_workflow_proves_sigterm_on_the_image_before_publication() -> None:
+    text = _without_comment_lines(_IMAGE_BUILD_WORKFLOW.read_text(encoding="utf-8"))
+    names = re.findall(r"(?m)^      - name: (.+)$", text)
+    steps = {step.split("\n", 1)[0]: step for step in text.split("\n      - name: ")[1:]}
+    proof = steps["Verify SIGTERM on the image started by its own definition"]
+    upload = steps["Upload the image SIGTERM proof"]
+    assert names.count("Upload the image SIGTERM proof") == 1
+    order = [
+        "Verify the process is not root and the image starts with a read-only root filesystem and a temporary directory",
+        "Verify SIGTERM on the image started by its own definition",
+        "Upload the image SIGTERM proof",
+        "Rehearse the digest-preserving copy",
+        "Publish the verified image",
+    ]
+    assert [names.index(name) for name in order] == sorted(names.index(name) for name in order)
+    assert "        id: shutdown\n" in proof
+    assert "        if: ${{ steps.published.outputs.state != 'published' }}\n" in proof
+    assert 'log="$RUNNER_TEMP/shutdown-sigterm/shutdown_sigterm.log"' in proof
+    assert 'python tools/ops/image_shutdown_proof.py --image "$IMAGE" --check --log-path "$log"' in proof
+    assert "        if: ${{ always() && steps.shutdown.outcome != 'skipped' }}\n" in upload
+    assert "name: shutdown-sigterm-${{ env.SOURCE_COMMIT }}-${{ github.run_attempt }}" in upload
+    assert "path: ${{ runner.temp }}/shutdown-sigterm/shutdown_sigterm.log" in upload
+    assert "retention-days: 90" in upload and "if-no-files-found: error" in upload
+    for step in (proof, upload):
+        assert "inputs.publish" not in step and "continue-on-error" not in step
+
+
+def test_the_image_definition_is_the_only_start_definition_and_its_capture_is_current() -> None:
+    completed = subprocess.run(
+        [sys.executable, "tools/ci/start_command_capture.py", "--check"],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert completed.stdout == "START_COMMAND_CAPTURE:PASS\n"
+
+
+_REQUIREMENTS_TXT_INSTALL = re.compile(r"\bpip3?\s+install\b[^\n]*?(?:-r|--requirement)[ =]\s*\S*requirements\.txt\b")
+
+
+def test_nothing_installs_from_requirements_txt() -> None:
+    from tools.ci import start_command_capture as start
+
+    tracked = start.tracked_paths(ROOT)
+    image_definitions = [
+        path for path in tracked
+        if start.start_form(path, (ROOT / path).read_text(encoding="utf-8", errors="replace")) == "image_definition"
+    ]
+    surfaces = [
+        *(path for path in tracked if path.startswith((".github/workflows/", ".devcontainer/"))),
+        *image_definitions,
+        *(path for path in tracked if path.endswith(".md") and (path.count("/") == 0 or (path.startswith("docs/") and path.count("/") == 1))),
+    ]
+    assert ".github/workflows/image-build.yml" in surfaces and "ci/image/Containerfile" in surfaces
+    assert "FLASK_AUTO_RUN_GUIDE.md" in surfaces and "docs/ADAPTER_009.md" in surfaces
+    installers = [
+        path for path in surfaces
+        if _REQUIREMENTS_TXT_INSTALL.search((ROOT / path).read_text(encoding="utf-8", errors="replace"))
+    ]
+    assert installers == []
+    assert _REQUIREMENTS_TXT_INSTALL.search("pip install -r requirements.txt")
+    assert _REQUIREMENTS_TXT_INSTALL.search("python -m pip install --no-cache-dir --requirement=requirements.txt")
 
 
 def _closeout_selection_script() -> str:
