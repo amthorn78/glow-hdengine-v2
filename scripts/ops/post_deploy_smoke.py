@@ -3,24 +3,38 @@
 
 Runs the governed post-deploy checks against one deployed HD Engine service and
 writes the capture set into one evidence directory, with a retained-path
-manifest (HDE-EPIC043 Specification delta 01, D14 and C-16; PF10 addendum 2.8).
+manifest (HDE-EPIC043 Specification delta 01, D14; PF10 addendum 2.8). HDE-EPIC044
+WU-PR-11 (HDE-COAG003.10) added the drill checks: the two probes, the served
+``release_id`` against a release metadata record, and the deployed image digest
+against that record.
 
-* Seven fixed read-only probes; no credential, chart, identity or valid Reader
-  request is ever sent, and no request writes.
-* The three A7 success-route proofs ``success_get.txt``, ``success_head.txt``
-  and ``success_304.txt`` are never captured (Product Owner waiver C-16). The
-  production refusal of the catalog's A7 route ``GET /reader`` is captured in
-  their place.
+* Eleven fixed read-only probes; no credential, chart, identity or valid Reader
+  request is ever sent, and no request writes. The harness makes no platform
+  call: the release metadata record (``--release-metadata``, the
+  ``release_metadata.json`` the image workflow uploads) and the digest the
+  platform reports (``--deployed-digest``, from the Ops record) are operator
+  inputs, given together or not at all.
+* The catalog's A7 success route ``GET /reader`` is refused in a deployed
+  posture, so its three success-route proofs ``success_get.txt``,
+  ``success_head.txt`` and ``success_304.txt`` are not captured; the refusal is
+  captured. The capture decides nothing about A7: whether the refusal record
+  stands as A7 evidence is decided by the change that runs the smoke.
 * A read-only DB posture spot-check through ``engine.db.DBAccess`` compares the
   live introspection results with the governed ``artifacts/db/*`` posture files.
 * Logs are keys-only; the files carry only the governed posture headers, the
-  public ``/internal/version`` body and hashes. Every file is scanned before
-  anything is written. A precondition refusal writes nothing.
+  public ``/internal/version`` body, the public record and digest, fixed words
+  and hashes. Every file is scanned before anything is written. A precondition
+  refusal writes nothing.
 * The harness writes no path proof, Evidence Index row or Machine Mirror row;
   the evidence updater indexes the capture in the Ops evidence pull request.
 
+Run result: ``PASS`` when every check passed; ``FAIL`` when any check failed or
+was refused; otherwise ``INCOMPLETE``, when the identity and digest checks did
+not run because the two inputs were not given. ``INCOMPLETE`` is never a pass.
+
 Exit codes: 0 PASS; 2 usage error; 3 precondition refusal; 4 completed with a
-FAIL or a refused check; 5 secret scan refused the files; 6 write failure.
+FAIL or a refused check; 5 secret scan refused the files; 6 write failure;
+7 INCOMPLETE.
 """
 from __future__ import annotations
 
@@ -49,6 +63,8 @@ from engine.db import DBAccess  # noqa: E402
 from engine.db.adapter import retired_db_transport_keys_present  # noqa: E402
 from engine.db.errors import AdapterError  # noqa: E402
 from engine.serializer.canon import sercanon  # noqa: E402
+# WU-PR-02's record validator, reused rather than restated (HDE-EPIC044 WU-PR-11).
+from tools.ci.release_image import ReleaseImageError, _validate_record  # noqa: E402
 from tools.evidence.retained_evidence_safety import validate_retained_text_safety  # noqa: E402
 
 HARNESS_REL = "scripts/ops/post_deploy_smoke.py"
@@ -76,15 +92,27 @@ OPS_TASK_REF_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{2,127}\Z")
 ERROR_CODE_RE = re.compile(r"ERR_[A-Z0-9_]+\Z")
 RECORDABLE_HEADER_RE = re.compile(r"[A-Za-z0-9 ;=/,._+-]{1,128}\Z")
 TARGET_APP_ENVS = ("prod",)
+# The digest the platform reports (Railway deployment ``meta.imageDigest``), as the
+# Ops record holds it; no other form is accepted and nothing is normalized.
+DEPLOYED_DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}\Z")
+# The image workflow's record is 433 bytes for the baseline image; anything larger
+# than this bound is not a release metadata record.
+RELEASE_METADATA_MAX_BYTES = 4096
+# The probe bodies of adapter/schemas/healthz_v2.schema.json and readyz_v2.schema.json.
+READINESS_FLAGS = ("emitter", "manifest", "pack", "rails")
+PROBE_STATUS_WORDS = ("ok", "not_ready", "stopping")
 
 EXIT_PASS = 0
 EXIT_REFUSED = 3
 EXIT_FAIL = 4
 EXIT_UNSAFE = 5
 EXIT_WRITE_FAILED = 6
+EXIT_INCOMPLETE = 7
 
-# The capture set, in write order. ``HDE_EPIC043_SMOKE_FILES`` in
-# tools/evidence/update_evidence_index.py registers exactly these names.
+# The capture set, in write order. The first twelve names are those
+# ``HDE_EPIC043_SMOKE_FILES`` in tools/evidence/update_evidence_index.py registers
+# for HDE-EPIC043's capture; a later change registers its capture through its Ops
+# registration file (HDE-EPIC044 WU-PR-15). The four drill-check files follow.
 CAPTURE_FILES = (
     "env_pins.txt",
     "headers_get.txt",
@@ -97,11 +125,22 @@ CAPTURE_FILES = (
     "success_writers_errors.txt",
     "reader_refusal_get.txt",
     "db_posture_spot_check.json",
+    "probe_healthz.txt",
+    "probe_readyz.txt",
+    "release_identity.txt",
+    "digest_binding.txt",
     "retained_path_manifest.json",
 )
 WAIVED_PROOFS = ("success_304.txt", "success_get.txt", "success_head.txt")
-REFUSAL_DELIVERABLE = "production refusal of GET /reader"
+REFUSAL_DELIVERABLE = "deployed refusal of GET /reader"
 DB_DELIVERABLE = "DB posture spot-check result"
+# Why the three success-route proofs are not captured: a fact of the deployed
+# posture, not a waiver (HDE-EPIC044 WU-PR-11; the A7 decision is the change's own).
+NOT_CAPTURED_BASIS = "NO_A7_SUCCESS_ROUTE_IN_DEPLOYED_POSTURE"
+MANIFEST_VERSION = 2
+RUN_RESULTS = ("PASS", "FAIL", "INCOMPLETE")
+MANIFEST_SOURCES = ("HDE-COAG003.5", "HDE-COAG003.10", "D14")
+DRILL_CHECKS = ("H-10", "H-11", "H-12", "H-13")
 
 MANIFEST_KEYS = frozenset(
     {
@@ -130,14 +169,15 @@ ENTRY_KEYS = frozenset(
         "substitute_for",
     }
 )
-STATUSES = frozenset({"CAPTURED", "EQUIVALENT_BY_MAPPING", "NOT_CAPTURED_UNDER_C16"})
+STATUSES = frozenset({"CAPTURED", "EQUIVALENT_BY_MAPPING", "NOT_CAPTURED"})
 CHECK_RESULTS = frozenset({"PASS", "FAIL", "REFUSED", "NOT_RUN"})
 NONCLAIMS = (
     "no QA verdict",
     "no acceptance",
     "no PF09 status movement",
-    "no production A7 success-route behaviour",
-    "no comparison of the deployed release_id with an expected value",
+    "no A7 success-route behaviour and no A7 decision",
+    "no A3 or A4 check",
+    "no platform call: the release metadata record and the deployed image digest are operator inputs",
     "no path proof, Evidence Index row or Machine Mirror row",
     "server rails not observed",
 )
@@ -184,6 +224,11 @@ PROBES: tuple[Probe, ...] = (
     Probe("P-6", "H-06", "POST", "/api/reader?v=9", _JSON_POST, b"{}", "POST /api/reader?v=9 body=unsupported_version"),
     # The catalog's A7 route with the minimal valid version (the refusal needs v=1).
     Probe("P-7", "H-07", "GET", READER_A7_ROUTE + "?v=1", _IDENTITY, None, "GET /reader?v=1"),
+    # The two probes (WU-PR-09), each with HEAD parity.
+    Probe("P-8", "H-10", "GET", "/healthz", _IDENTITY, None, "GET /healthz"),
+    Probe("P-9", "H-10", "HEAD", "/healthz", _IDENTITY, None, "HEAD /healthz"),
+    Probe("P-10", "H-11", "GET", "/readyz", _IDENTITY, None, "GET /readyz"),
+    Probe("P-11", "H-11", "HEAD", "/readyz", _IDENTITY, None, "HEAD /readyz"),
 )
 
 
@@ -209,6 +254,15 @@ class Response:
     headers: tuple[tuple[str, str], ...]
     body: bytes
     error: str | None = None
+
+
+@dataclass(frozen=True)
+class IdentityInputs:
+    """The operator's release metadata record and the digest the platform reports."""
+
+    record: dict[str, str]
+    record_sha256: str
+    deployed_digest: str
 
 
 # --- preconditions -----------------------------------------------------------
@@ -331,7 +385,37 @@ def _read_references() -> tuple[dict[str, bytes], bytes]:
     return references, catalog_bytes
 
 
-def _preflight(args: argparse.Namespace, environ: Mapping[str, str]) -> tuple[Target, Path, dict[str, bytes], bytes]:
+def _identity_inputs(args: argparse.Namespace) -> IdentityInputs | None:
+    """Read and validate the two drill inputs, or refuse; ``None`` when neither is given."""
+    if (args.release_metadata is None) != (args.deployed_digest is None):
+        raise Refusal("IDENTITY_INPUTS_INCOMPLETE")
+    if args.release_metadata is None:
+        return None
+    path = Path(args.release_metadata)
+    try:
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > RELEASE_METADATA_MAX_BYTES:
+            raise Refusal("RELEASE_METADATA_UNREADABLE")
+        data = path.read_bytes()
+    except OSError:
+        raise Refusal("RELEASE_METADATA_UNREADABLE") from None
+    try:
+        record = _strict_json(data)
+    except (UnicodeDecodeError, ValueError):
+        raise Refusal("RELEASE_METADATA_NOT_JSON") from None
+    if not isinstance(record, dict) or not all(isinstance(value, str) for value in record.values()):
+        raise Refusal("RELEASE_METADATA_NOT_JSON")
+    try:
+        _validate_record(record)
+    except ReleaseImageError as exc:
+        raise Refusal(str(exc)) from None
+    if not DEPLOYED_DIGEST_RE.fullmatch(args.deployed_digest):
+        raise Refusal("DEPLOYED_DIGEST_FORM")
+    return IdentityInputs(record, _sha256(data), args.deployed_digest)
+
+
+def _preflight(
+    args: argparse.Namespace, environ: Mapping[str, str]
+) -> tuple[Target, Path, dict[str, bytes], bytes, IdentityInputs | None]:
     if (environ.get("LC_ALL"), environ.get("LANG"), environ.get("TZ")) != ("C", "C", "UTC"):
         raise Refusal("LOCALE_PINS")
     target = _base_target(args.base_url)
@@ -346,7 +430,8 @@ def _preflight(args: argparse.Namespace, environ: Mapping[str, str]) -> tuple[Ta
         raise Refusal("TARGET_APP_ENV_UNSUPPORTED")
     target = _with_proxy(target, environ)
     references, catalog_bytes = _read_references()
-    return target, evidence_dir, references, catalog_bytes
+    identity_inputs = _identity_inputs(args)
+    return target, evidence_dir, references, catalog_bytes, identity_inputs
 
 
 # --- probes --------------------------------------------------------------------
@@ -535,6 +620,92 @@ def _classify_error(response: Response, *, expected_code: str | None) -> tuple[O
     if not canonical:
         reasons.append("body_not_canonical")
     return Outcome("FAIL" if reasons else "PASS", reasons), code, numeric_free, canonical
+
+
+def _probe_body(body: bytes, keys: tuple[str, ...]) -> dict[str, Any] | None:
+    """The probe object if ``body`` is the canonical v2 shape with ``keys``, else ``None``.
+
+    HDE Mechanics Guide §32.3: minimal, numeric-free, canonical JSON (sorted keys,
+    compact, one LF), which is the shared presenter's output.
+    """
+    try:
+        obj = _strict_json(body)
+    except (UnicodeDecodeError, ValueError):
+        return None
+    if not isinstance(obj, dict) or set(obj) != set(keys) or sercanon(obj) != body:
+        return None
+    if obj["status"] not in PROBE_STATUS_WORDS:
+        return None
+    if any(not isinstance(obj[name], bool) for name in keys if name != "status"):
+        return None
+    return obj
+
+
+def _classify_probe(get: Response, head: Response, *, readiness: bool) -> tuple[Outcome, dict[str, Any] | None]:
+    """H-10 (``readiness`` false) or H-11: a ready deployment's probe, GET and HEAD."""
+    keys = READINESS_FLAGS + ("status",) if readiness else ("status",)
+    reasons: list[str] = []
+    obj = None
+    if get.status is None:
+        reasons.append("no_response")
+    else:
+        if get.status != 200:
+            reasons.append("status")
+        reasons.extend(_governed_posture(get))
+        if _content_length(get) != len(get.body):
+            reasons.append("content_length")
+        obj = _probe_body(get.body, keys)
+        if obj is None:
+            reasons.append("body_not_canonical")
+        else:
+            if obj["status"] != "ok":
+                reasons.append("body_status_" + obj["status"])
+            if readiness:
+                reasons.extend("flag_false_" + name for name in READINESS_FLAGS if obj[name] is not True)
+    if head.status is None:
+        reasons.append("head_no_response")
+    else:
+        if head.status != 200:
+            reasons.append("head_status")
+        if head.body:
+            reasons.append("head_body_present")
+        reasons.extend("head_" + reason for reason in _governed_posture(head))
+        if get.status is None or _content_length(head) != len(get.body):
+            reasons.append("head_content_length")
+    return Outcome("FAIL" if reasons else "PASS", reasons), obj
+
+
+def _classify_identity(inputs: IdentityInputs | None, identity: dict[str, str] | None) -> Outcome:
+    """H-12: the canonical /internal/version body's ``release_id`` against the record's."""
+    if inputs is None:
+        return Outcome("NOT_RUN", ["no_release_metadata"])
+    if identity is None:
+        return Outcome("FAIL", ["served_identity_unavailable"])
+    if identity["release_id"] != inputs.record["release_id"]:
+        return Outcome("FAIL", ["release_id_differs"])
+    return Outcome("PASS", [])
+
+
+def _record_digest(inputs: IdentityInputs) -> str:
+    return inputs.record["image"].rsplit("@", 1)[1]
+
+
+def _classify_digest(inputs: IdentityInputs | None) -> Outcome:
+    """H-13: the digest the platform reports against the record's image digest (CC-1)."""
+    if inputs is None:
+        return Outcome("NOT_RUN", ["no_deployed_digest"])
+    if _record_digest(inputs) != inputs.deployed_digest:
+        return Outcome("FAIL", ["digest_differs"])
+    return Outcome("PASS", [])
+
+
+def _run_result(check_results: Mapping[str, str]) -> str:
+    values = check_results.values()
+    if any(value in ("FAIL", "REFUSED") for value in values):
+        return "FAIL"
+    if any(value == "NOT_RUN" for value in values):
+        return "INCOMPLETE"
+    return "PASS"
 
 
 # --- DB posture spot-check (H-08) ---------------------------------------------
@@ -800,6 +971,62 @@ def _error_block(
     return lines
 
 
+def _reasons_line(outcome: Outcome) -> str:
+    return "Reasons: " + (",".join(outcome.reasons) or "none")
+
+
+def _probe_text(
+    get_probe: Probe,
+    get: Response,
+    head_probe: Probe,
+    head: Response,
+    outcome: Outcome,
+    obj: Mapping[str, Any] | None,
+    *,
+    readiness: bool,
+) -> bytes:
+    """``probe_healthz.txt`` or ``probe_readyz.txt``: headers, fixed words and hashes only."""
+    get_lines = _headers_text(get_probe, get, outcome).decode("utf-8").splitlines()[:-1]
+    head_lines = _headers_text(head_probe, head, outcome).decode("utf-8").splitlines()[:-1]
+    body_lines = ["Body-Status: " + (obj["status"] if obj is not None else "<unparsed>")]
+    if readiness:
+        flags = " ".join(f"{name}={'true' if obj[name] else 'false'}" for name in READINESS_FLAGS) if obj is not None else "<unparsed>"
+        body_lines.append("Body-Flags: " + flags)
+    lines = get_lines + body_lines + head_lines + [_reasons_line(outcome), f"Result: {outcome.result}"]
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
+def _release_identity_text(inputs: IdentityInputs | None, identity: Mapping[str, str] | None, outcome: Outcome) -> bytes:
+    lines = ["Check: H-12 served release_id against the release metadata record"]
+    if inputs is None:
+        lines.append("Record: not supplied")
+    else:
+        lines += [
+            "Record: supplied",
+            f"Record-SHA256: {inputs.record_sha256}",
+            f"Record-Image: {inputs.record['image']}",
+            f"Record-Release-ID: {inputs.record['release_id']}",
+            f"Record-Source-Commit: {inputs.record['source_commit']}",
+        ]
+    served = identity["release_id"] if identity is not None else "not available: GET /internal/version body not canonical"
+    lines += [f"Served-Release-ID: {served}", _reasons_line(outcome), f"Result: {outcome.result}"]
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
+def _digest_binding_text(inputs: IdentityInputs | None, outcome: Outcome) -> bytes:
+    lines = ["Check: H-13 deployed image digest against the release metadata record"]
+    if inputs is None:
+        lines.append("Deployed-Digest: not supplied")
+    else:
+        lines += [
+            f"Deployed-Digest: {inputs.deployed_digest}",
+            "Deployed-Digest-Source: operator input from the Ops record; no platform call",
+            f"Record-Image-Digest: {_record_digest(inputs)}",
+        ]
+    lines += [_reasons_line(outcome), f"Result: {outcome.result}"]
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
 def _python_version() -> str:
     return ".".join(str(part) for part in sys.version_info[:3])
 
@@ -831,7 +1058,7 @@ def validate_manifest(obj: Any) -> None:
     """Raise ``ValueError`` unless ``obj`` is a manifest of the closed shape."""
     if not isinstance(obj, dict) or set(obj) != MANIFEST_KEYS:
         raise ValueError("manifest keys")
-    if obj["manifest_version"] != 1 or obj["run_result"] not in ("PASS", "FAIL"):
+    if obj["manifest_version"] != MANIFEST_VERSION or obj["run_result"] not in RUN_RESULTS:
         raise ValueError("manifest header")
     if not isinstance(obj["harness"], dict) or set(obj["harness"]) != {"path", "sha256"}:
         raise ValueError("manifest harness")
@@ -850,19 +1077,19 @@ def validate_manifest(obj: Any) -> None:
             raise ValueError("manifest entry keys")
         if entry["status"] not in STATUSES or entry["check_result"] not in CHECK_RESULTS:
             raise ValueError("manifest entry vocabulary")
-        if entry["source"] not in ("HDE-COAG003.5", "D14"):
+        if entry["source"] not in MANIFEST_SOURCES:
             raise ValueError("manifest entry source")
-        waived = entry["status"] == "NOT_CAPTURED_UNDER_C16"
-        if waived != (entry["retained_path"] is None):
-            raise ValueError("manifest waived entry path")
-        if waived and (
-            entry["basis"] != "C-16"
+        not_captured = entry["status"] == "NOT_CAPTURED"
+        if not_captured != (entry["retained_path"] is None):
+            raise ValueError("manifest not-captured entry path")
+        if not_captured and (
+            entry["basis"] != NOT_CAPTURED_BASIS
             or entry["check"] is not None
             or entry["check_result"] != "NOT_RUN"
             or entry["sha256"] is not None
             or entry["size_bytes"] is not None
         ):
-            raise ValueError("manifest waived entry")
+            raise ValueError("manifest not-captured entry")
         names.append(entry["deliverable"])
     expected = sorted(
         [name for name in CAPTURE_FILES if name not in {"db_posture_spot_check.json", "reader_refusal_get.txt", "retained_path_manifest.json"}]
@@ -894,7 +1121,16 @@ def _manifest(
         "success_writers_errors.txt": "H-06",
         "reader_refusal_get.txt": "H-07",
         "db_posture_spot_check.json": "H-08",
+        "probe_healthz.txt": "H-10",
+        "probe_readyz.txt": "H-11",
+        "release_identity.txt": "H-12",
+        "digest_binding.txt": "H-13",
     }
+
+    def source(check: str, status: str) -> str:
+        if status == "EQUIVALENT_BY_MAPPING":
+            return "D14"
+        return "HDE-COAG003.10" if check in DRILL_CHECKS else "HDE-COAG003.5"
 
     def captured(deliverable: str, name: str, status: str, basis: str | None, substitute_for: list[str] | None) -> dict[str, Any]:
         check = checks_by_file[name]
@@ -906,7 +1142,7 @@ def _manifest(
             "retained_path": name,
             "sha256": _sha256(files[name]),
             "size_bytes": len(files[name]),
-            "source": "D14" if status == "EQUIVALENT_BY_MAPPING" else "HDE-COAG003.5",
+            "source": source(check, status),
             "status": status,
             "substitute_for": substitute_for,
         }
@@ -917,12 +1153,11 @@ def _manifest(
         if name not in {"db_posture_spot_check.json", "reader_refusal_get.txt"}
     ]
     entries.append(captured(DB_DELIVERABLE, "db_posture_spot_check.json", "EQUIVALENT_BY_MAPPING", None, None))
-    entries.append(
-        captured(REFUSAL_DELIVERABLE, "reader_refusal_get.txt", "EQUIVALENT_BY_MAPPING", "C-16", list(WAIVED_PROOFS))
-    )
+    # The refusal record is captured in its own right; it substitutes for nothing here.
+    entries.append(captured(REFUSAL_DELIVERABLE, "reader_refusal_get.txt", "CAPTURED", None, None))
     entries += [
         {
-            "basis": "C-16",
+            "basis": NOT_CAPTURED_BASIS,
             "check": None,
             "check_result": "NOT_RUN",
             "deliverable": name,
@@ -930,7 +1165,7 @@ def _manifest(
             "sha256": None,
             "size_bytes": None,
             "source": "HDE-COAG003.5",
-            "status": "NOT_CAPTURED_UNDER_C16",
+            "status": "NOT_CAPTURED",
             "substitute_for": None,
         }
         for name in WAIVED_PROOFS
@@ -940,7 +1175,7 @@ def _manifest(
         "entries": sorted(entries, key=lambda entry: entry["deliverable"]),
         "evidence_dir": _evidence_dir_label(evidence_dir),
         "harness": {"path": HARNESS_REL, "sha256": _sha256(Path(__file__).read_bytes())},
-        "manifest_version": 1,
+        "manifest_version": MANIFEST_VERSION,
         "nonclaims": list(NONCLAIMS),
         "ops_task_ref": ops_task_ref,
         "reference_inputs": reference_inputs,
@@ -1006,6 +1241,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--evidence-dir", required=True)
     parser.add_argument("--ops-task-ref", required=True)
     parser.add_argument("--target-app-env", required=True)
+    # Optional, given together: the image workflow's release_metadata.json and the
+    # digest the platform reports for the active deployment, from the Ops record.
+    parser.add_argument("--release-metadata")
+    parser.add_argument("--deployed-digest")
     return parser
 
 
@@ -1023,7 +1262,7 @@ def main(
     env = os.environ if environ is None else environ
     args = _parser().parse_args(argv)
     try:
-        target, evidence_dir, references, catalog_bytes = _preflight(args, env)
+        target, evidence_dir, references, catalog_bytes, identity_inputs = _preflight(args, env)
     except Refusal as refusal:
         return _refuse(refusal.token)
 
@@ -1041,6 +1280,10 @@ def main(
     h06 = Outcome("PASS" if all(block[0].result == "PASS" for block in h06_blocks) else "FAIL", [])
     h07, h07_code, h07_numeric, h07_canonical = _classify_error(responses["P-7"], expected_code="ERR_READER_FORBIDDEN")
     db_record = _db_check(env, references, db_reader)
+    h10, healthz_obj = _classify_probe(responses["P-8"], responses["P-9"], readiness=False)
+    h11, readyz_obj = _classify_probe(responses["P-10"], responses["P-11"], readiness=True)
+    h12 = _classify_identity(identity_inputs, identity)
+    h13 = _classify_digest(identity_inputs)
 
     check_results = {
         "H-01": "PASS",
@@ -1051,8 +1294,12 @@ def main(
         "H-06": h06.result,
         "H-07": h07.result,
         "H-08": db_record["check_result"],
+        "H-10": h10.result,
+        "H-11": h11.result,
+        "H-12": h12.result,
+        "H-13": h13.result,
     }
-    run_result = "PASS" if all(value == "PASS" for value in check_results.values()) else "FAIL"
+    run_result = _run_result(check_results)
 
     reference_inputs = sorted(
         [{"path": "docs/ENDPOINTS_CATALOG.json", "sha256": _sha256(catalog_bytes)}]
@@ -1117,11 +1364,13 @@ def main(
                 "",
                 *[f"- {row['path']} sha256 {row['sha256']}" for row in reference_inputs],
                 "",
-                "## C-16",
+                "## A7",
                 "",
-                "The three A7 success-route proofs (success_get.txt, success_head.txt, success_304.txt)"
-                " are not captured, under the Product Owner's waiver C-16. The production refusal of"
-                " GET /reader is captured in their place in reader_refusal_get.txt.",
+                "The catalog's A7 success route GET /reader is refused in a deployed posture (H-07,"
+                " reader_refusal_get.txt), so its three success-route proofs (success_get.txt,"
+                " success_head.txt, success_304.txt) are not captured. This capture decides nothing"
+                " about A7: whether the refusal record stands as A7 evidence is decided by the change"
+                " that runs the smoke, in its Ops Task Record.",
                 "",
                 "## Nonclaims",
                 "",
@@ -1150,6 +1399,14 @@ def main(
         + "\n"
     ).encode("utf-8")
     files["db_posture_spot_check.json"] = sercanon(db_record)
+    files["probe_healthz.txt"] = _probe_text(
+        by_id["P-8"], responses["P-8"], by_id["P-9"], responses["P-9"], h10, healthz_obj, readiness=False
+    )
+    files["probe_readyz.txt"] = _probe_text(
+        by_id["P-10"], responses["P-10"], by_id["P-11"], responses["P-11"], h11, readyz_obj, readiness=True
+    )
+    files["release_identity.txt"] = _release_identity_text(identity_inputs, identity, h12)
+    files["digest_binding.txt"] = _digest_binding_text(identity_inputs, h13)
     files["retained_path_manifest.json"] = _manifest(
         files=files,
         check_results=check_results,
@@ -1167,13 +1424,13 @@ def main(
     if not _write_all(evidence_dir, files):
         return _refuse("EVIDENCE_WRITE_FAILED", EXIT_WRITE_FAILED)
 
-    for check in ("H-01", "H-02", "H-03", "H-04", "H-05", "H-06", "H-07", "H-08"):
-        print(f"SMOKE_CHECK:{check}:{check_results[check]}")
-    print("SMOKE_CHECK:H-09:PASS")
+    # H-09 is the retained-path manifest: written, so it passed.
+    for check in sorted({*check_results, "H-09"}):
+        print(f"SMOKE_CHECK:{check}:{'PASS' if check == 'H-09' else check_results[check]}")
     print(f"SMOKE_RESULT:{run_result}")
     print(f"SMOKE_FILES:{len(CAPTURE_FILES)}")
     print(f"SMOKE_MANIFEST_SHA256:{_sha256(files['retained_path_manifest.json'])}")
-    return EXIT_PASS if run_result == "PASS" else EXIT_FAIL
+    return {"PASS": EXIT_PASS, "FAIL": EXIT_FAIL, "INCOMPLETE": EXIT_INCOMPLETE}[run_result]
 
 
 if __name__ == "__main__":

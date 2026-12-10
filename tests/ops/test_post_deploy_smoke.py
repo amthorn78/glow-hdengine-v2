@@ -1,4 +1,5 @@
-"""Owner tests of scripts/ops/post_deploy_smoke.py (HDE-EPIC043 WU-PR-06; HDE-COAG003.5).
+"""Owner tests of scripts/ops/post_deploy_smoke.py (HDE-EPIC043 WU-PR-06; HDE-COAG003.5;
+HDE-EPIC044 WU-PR-11, HDE-COAG003.10).
 
 The harness runs against the repository's own app, ``adapter.factory.create_app()``
 under production posture (``APP_ENV=prod``), served on a loopback socket by a
@@ -7,6 +8,11 @@ hosted service. A deviating response used for a FAIL case stands for a response
 the hosted edge or a deployment can return. Every test runs under closed rails;
 the only socket is loopback. No test needs, accepts or contacts a database, and
 none constructs a database provider.
+
+The drill checks (HDE-EPIC044 WU-PR-11) take pinned inputs and emulate no platform
+(Implementation Plan review note N-7): the baseline image's release metadata record,
+with ``release_id`` read from this tree's packaged manifest, and digests the image
+workflow and the platform actually reported.
 """
 from __future__ import annotations
 
@@ -25,13 +31,33 @@ import pytest
 from werkzeug.serving import make_server
 
 from engine.db.adapter import RETIRED_DB_TRANSPORT_KEYS
+from adapter import probes
 from engine.db.errors import PrimaryUnavailable
+from engine.runtime.identity import identity_meta
 from engine.serializer.canon import sercanon
 from scripts.ops import post_deploy_smoke as smoke
 
 ROOT = Path(__file__).resolve().parents[2]
 OPS_TASK_REF = "HDE-EPIC043-WU-OPS-01-ops-task-v1.0"
-ALL_CHECKS = ("H-01", "H-02", "H-03", "H-04", "H-05", "H-06", "H-07", "H-08")
+ALL_CHECKS = ("H-01", "H-02", "H-03", "H-04", "H-05", "H-06", "H-07", "H-08", "H-10", "H-11", "H-12", "H-13")
+
+# The baseline image's release metadata record (image workflow run 48491708283,
+# artifact release-metadata-adbf0af6...; HDE-EPIC044 PF10 addendum 2.17). release_id is
+# read from this tree's packaged manifest, equal to the baseline's while no release cut
+# occurs, so a later cut does not break the PASS case.
+BASELINE_DIGEST = "sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6"
+BASELINE_RECORD = {
+    "image": "ghcr.io/amthorn78/glow-hdengine-v2@" + BASELINE_DIGEST,
+    "lock_sha256": "ae7ade4935059428acb244b315e696a66174034a71fa1ff1b2bf6b9855e9ec0b",
+    "packaged_manifest_sha256": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+    "release_id": identity_meta()["release_id"],
+    "source_commit": "adbf0af6f56333a1202b5b2d90f3be52d1bf656e",
+}
+# The image WU-OPS-01 deployed to staging (audit/ops/hde-epic044/wu-ops-01/staging-identity.json):
+# the same release_id as the baseline, another digest (CC-1).
+STAGING_DIGEST = "sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a"
+# Release 2.0.0's release_id, an earlier real release (AGENTS.md, HDE-EPIC040 posture).
+RELEASE_2_0_0_ID = "be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0"
 
 # Pinned DB introspection results, shaped like the current
 # engine/db/providers/psycopg_provider.py return values (the real input of the
@@ -96,6 +122,36 @@ def _closed_rails(monkeypatch):
         monkeypatch.setenv(name, value)
     for name in ("DATABASE_URL", "HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy", *RETIRED_DB_TRANSPORT_KEYS):
         monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(scope="module")
+def record_path(tmp_path_factory):
+    path = tmp_path_factory.mktemp("release-metadata") / "release_metadata.json"
+    path.write_bytes(sercanon(BASELINE_RECORD))
+    return path
+
+
+@pytest.fixture(autouse=True)
+def _drill_inputs(monkeypatch, record_path):
+    # Every run supplies the drill inputs unless a test overrides them.
+    monkeypatch.setattr(sys.modules[__name__], "_RECORD_PATH", record_path)
+
+
+_RECORD_PATH: Path | None = None
+
+
+def _deployed_app(**patches):
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("APP_ENV", "prod")
+        patch.setenv("SAFE_MODE", "1")
+        patch.setenv("ALLOW_NETWORK", "0")
+        patch.delenv("DATABASE_URL", raising=False)
+        for name, value in patches.items():
+            patch.setattr(probes, name, value)
+        from adapter.factory import create_app
+        from tests.support.deployed_env import deployed_environ
+
+        return create_app(environ=deployed_environ("prod"))
 
 
 @pytest.fixture(scope="module")
@@ -174,14 +230,23 @@ def _is(environ, method, path, *, query="", header=None):
 
 
 def _argv(base, evidence_dir, **overrides):
+    """The command line; the drill inputs are supplied unless an override sets one to None."""
     values = {
         "--base-url": base,
         "--evidence-dir": str(evidence_dir),
         "--ops-task-ref": OPS_TASK_REF,
         "--target-app-env": "prod",
+        "--release-metadata": str(_RECORD_PATH),
+        "--deployed-digest": BASELINE_DIGEST,
     }
     values.update(overrides)
-    return [part for pair in values.items() for part in pair]
+    return [part for pair in values.items() if pair[1] is not None for part in pair]
+
+
+def _write_record(tmp_path, name, record=None, raw=None):
+    path = tmp_path / name
+    path.write_bytes(raw if raw is not None else sercanon(record))
+    return path
 
 
 def _manifest(evidence_dir):
@@ -217,8 +282,8 @@ def test_full_run_passes_against_the_real_app_under_production_posture(real_app,
     out = capsys.readouterr().out.splitlines()
     assert rc == smoke.EXIT_PASS
     assert sorted(path.name for path in evidence.iterdir()) == sorted(smoke.CAPTURE_FILES)
-    assert out[:9] == [f"SMOKE_CHECK:{check}:PASS" for check in (*ALL_CHECKS, "H-09")]
-    assert out[9:11] == ["SMOKE_RESULT:PASS", "SMOKE_FILES:12"]
+    assert out[:13] == [f"SMOKE_CHECK:H-{number:02d}:PASS" for number in range(1, 14)]
+    assert out[13:15] == ["SMOKE_RESULT:PASS", "SMOKE_FILES:16"]
     assert set(_check_results(evidence).values()) == {"PASS"}
     assert _manifest(evidence)["run_result"] == "PASS"
 
@@ -298,7 +363,7 @@ def _h02_no_response(environ, status, headers, body):
     [
         (_h02_etag, {"H-02", "H-05"}),
         (_h02_cache_control, {"H-02", "H-05"}),
-        (_h02_sorted_body, {"H-02", "H-04", "H-05"}),
+        (_h02_sorted_body, {"H-02", "H-04", "H-05", "H-12"}),
         (_h02_duplicate_cache_control, {"H-02", "H-05"}),
         (_h03_content_length, {"H-03"}),
         (_h04_not_modified, {"H-04"}),
@@ -306,7 +371,7 @@ def _h02_no_response(environ, status, headers, body):
         (_h06_accepted, {"H-06"}),
         (_h07_served, {"H-07"}),
         (_h07_wrong_code, {"H-07"}),
-        (_h02_no_response, {"H-02", "H-03", "H-04", "H-05"}),
+        (_h02_no_response, {"H-02", "H-03", "H-04", "H-05", "H-12"}),
     ],
     ids=lambda value: getattr(value, "__name__", ""),
 )
@@ -369,16 +434,30 @@ def test_manifest_maps_every_deliverable(real_app, tmp_path):
     assert sercanon(manifest) == raw
     smoke.validate_manifest(manifest)
     entries = {entry["deliverable"]: entry for entry in manifest["entries"]}
-    assert len(entries) == 14
+    assert len(entries) == 18
+    assert manifest["manifest_version"] == 2
     for name in smoke.WAIVED_PROOFS:
         entry = entries[name]
-        assert entry["status"] == "NOT_CAPTURED_UNDER_C16" and entry["basis"] == "C-16"
+        assert entry["status"] == "NOT_CAPTURED" and entry["basis"] == smoke.NOT_CAPTURED_BASIS
         assert entry["retained_path"] is entry["sha256"] is entry["size_bytes"] is entry["check"] is None
         assert entry["check_result"] == "NOT_RUN"
         assert not (evidence / name).exists()
     refusal = entries[smoke.REFUSAL_DELIVERABLE]
-    assert refusal["status"] == "EQUIVALENT_BY_MAPPING" and refusal["basis"] == "C-16"
-    assert refusal["substitute_for"] == list(smoke.WAIVED_PROOFS)
+    assert refusal["deliverable"] == "deployed refusal of GET /reader"
+    assert refusal["status"] == "CAPTURED" and refusal["basis"] is None and refusal["substitute_for"] is None
+    for name, check in (
+        ("probe_healthz.txt", "H-10"),
+        ("probe_readyz.txt", "H-11"),
+        ("release_identity.txt", "H-12"),
+        ("digest_binding.txt", "H-13"),
+    ):
+        entry = entries[name]
+        assert (entry["status"], entry["source"], entry["check"], entry["check_result"]) == (
+            "CAPTURED",
+            "HDE-COAG003.10",
+            check,
+            "PASS",
+        )
     assert entries[smoke.DB_DELIVERABLE]["retained_path"] == "db_posture_spot_check.json"
     for entry in manifest["entries"]:
         if entry["retained_path"] is not None:
@@ -388,7 +467,9 @@ def test_manifest_maps_every_deliverable(real_app, tmp_path):
     assert manifest["ops_task_ref"] == OPS_TASK_REF
 
 
-@pytest.mark.parametrize("deviation", ["added_key", "removed_key", "unknown_status"])
+@pytest.mark.parametrize(
+    "deviation", ["added_key", "removed_key", "unknown_status", "version_1", "run_result", "c16_status"]
+)
 def test_validate_manifest_refuses_a_deviating_shape(real_app, tmp_path, deviation):
     evidence = tmp_path / "smoke"
     with _serve(real_app) as base:
@@ -398,6 +479,14 @@ def test_validate_manifest_refuses_a_deviating_shape(real_app, tmp_path, deviati
         manifest["extra"] = True
     elif deviation == "removed_key":
         del manifest["nonclaims"]
+    elif deviation == "version_1":
+        manifest["manifest_version"] = 1
+    elif deviation == "run_result":
+        manifest["run_result"] = "PARTIAL"
+    elif deviation == "c16_status":
+        # HDE-EPIC043's waiver vocabulary is not this harness's (HDE-EPIC044 WU-PR-11).
+        waived = next(entry for entry in manifest["entries"] if entry["status"] == "NOT_CAPTURED")
+        waived["status"] = "NOT_CAPTURED_UNDER_C16"
     else:
         manifest["entries"][0]["status"] = "PARTIAL"
     with pytest.raises(ValueError):
@@ -772,6 +861,10 @@ def test_the_probe_set_is_closed():
         ("P-5", "H-06", "POST", "/api/reader?v=1", b"{"),
         ("P-6", "H-06", "POST", "/api/reader?v=9", b"{}"),
         ("P-7", "H-07", "GET", "/reader?v=1", None),
+        ("P-8", "H-10", "GET", "/healthz", None),
+        ("P-9", "H-10", "HEAD", "/healthz", None),
+        ("P-10", "H-11", "GET", "/readyz", None),
+        ("P-11", "H-11", "HEAD", "/readyz", None),
     ]
     for probe in smoke.PROBES:
         assert {name.lower() for name, _ in probe.headers} <= {
@@ -815,3 +908,243 @@ def test_connection_target_and_proxy_selection():
         with pytest.raises(smoke.Refusal) as refusal:
             smoke._connection_target(f"https://{host}", {"HTTPS_PROXY": proxy})
         assert refusal.value.token == "PROXY_FORM"
+
+
+# --- 11. the drill checks: probes, identity and digest (HDE-EPIC044 WU-PR-11) -----------
+
+
+def _probe_is(environ, method, path):
+    return environ["REQUEST_METHOD"] == method and environ["PATH_INFO"] == path
+
+
+def _healthz_etag(environ, status, headers, body):
+    if _probe_is(environ, "GET", "/healthz"):
+        headers = headers + [("ETag", '"abc"')]
+    return status, headers, body
+
+
+def _readyz_cache_control(environ, status, headers, body):
+    if _probe_is(environ, "GET", "/readyz"):
+        headers = _replace_header(headers, "Cache-Control", "max-age=60")
+    return status, headers, body
+
+
+def _healthz_head_length(environ, status, headers, body):
+    if _probe_is(environ, "HEAD", "/healthz"):
+        length = dict((key.lower(), value) for key, value in headers)["content-length"]
+        headers = _replace_header(headers, "Content-Length", str(int(length) - 1))
+    return status, headers, body
+
+
+def _readyz_added_key(environ, status, headers, body):
+    # A body that is canonical but not the closed v2 shape.
+    if _probe_is(environ, "GET", "/readyz"):
+        body = sercanon({**json.loads(body), "version": "v2"})
+        headers = _replace_header(headers, "Content-Length", str(len(body)))
+    return status, headers, body
+
+
+@pytest.mark.parametrize(
+    ("mutate", "failing"),
+    [
+        (_healthz_etag, {"H-10"}),
+        (_readyz_cache_control, {"H-11"}),
+        (_healthz_head_length, {"H-10"}),
+        (_readyz_added_key, {"H-11"}),
+    ],
+    ids=lambda value: getattr(value, "__name__", ""),
+)
+def test_each_probe_deviation_fails_its_probe_check(real_app, tmp_path, mutate, failing):
+    evidence = tmp_path / "smoke"
+    with _serve(_Deviate(real_app, mutate)) as base:
+        rc = smoke.main(_argv(base, evidence), db_reader=_pinned())
+    results = _check_results(evidence)
+    assert rc == smoke.EXIT_FAIL
+    assert {check for check, result in results.items() if result == "FAIL"} == failing
+    assert {check for check, result in results.items() if result == "PASS"} == set(ALL_CHECKS) - failing
+
+
+def test_a_not_ready_deployment_fails_readiness_only_with_the_flags_as_fixed_words(tmp_path):
+    # The real view serving the presenter's 503 body for a failed pack prerequisite.
+    app = _deployed_app(_pack_loaded=lambda: False)
+    evidence = tmp_path / "smoke"
+    with _serve(app) as base:
+        rc = smoke.main(_argv(base, evidence), db_reader=_pinned())
+    results = _check_results(evidence)
+    assert rc == smoke.EXIT_FAIL
+    assert {check for check, result in results.items() if result != "PASS"} == {"H-11"}
+    lines = (evidence / "probe_readyz.txt").read_text().splitlines()
+    assert "Status: 503" in lines
+    assert "Body-Status: not_ready" in lines
+    assert "Body-Flags: emitter=true manifest=true pack=false rails=true" in lines
+    assert lines[-2:] == ["Reasons: status,body_status_not_ready,flag_false_pack,head_status", "Result: FAIL"]
+
+
+def test_a_stopping_deployment_fails_both_probe_checks(tmp_path):
+    # The real stopping state: the server's stopping predicate bound true, as the hooks bind it.
+    app = _deployed_app()
+    probes.bind_server_stopping(app, lambda: True)
+    evidence = tmp_path / "smoke"
+    with _serve(app) as base:
+        rc = smoke.main(_argv(base, evidence), db_reader=_pinned())
+    results = _check_results(evidence)
+    assert rc == smoke.EXIT_FAIL
+    assert {check for check, result in results.items() if result != "PASS"} == {"H-10", "H-11"}
+    assert "Reasons: body_status_stopping" in (evidence / "probe_healthz.txt").read_text().splitlines()
+    assert "Body-Status: stopping" in (evidence / "probe_readyz.txt").read_text().splitlines()
+
+
+def test_the_probe_captures_record_a_ready_deployment(real_app, tmp_path):
+    evidence = tmp_path / "smoke"
+    with _serve(real_app) as base:
+        assert smoke.main(_argv(base, evidence), db_reader=_pinned()) == smoke.EXIT_PASS
+    healthz = (evidence / "probe_healthz.txt").read_text().splitlines()
+    readyz = (evidence / "probe_readyz.txt").read_text().splitlines()
+    for lines in (healthz, readyz):
+        assert lines.count("Cache-Control: no-store") == 2 and lines.count("ETag: <absent>") == 2
+        assert lines[-2:] == ["Reasons: none", "Result: PASS"]
+    assert ["Request: GET /healthz", "Status: 200"] == healthz[:2] and "Body-Status: ok" in healthz
+    assert "Body-Flags: emitter=true manifest=true pack=true rails=true" in readyz
+
+
+def test_a_record_of_another_release_fails_the_identity_check_only(real_app, tmp_path):
+    record = _write_record(tmp_path, "release_2_0_0.json", {**BASELINE_RECORD, "release_id": RELEASE_2_0_0_ID})
+    evidence = tmp_path / "smoke"
+    with _serve(real_app) as base:
+        rc = smoke.main(_argv(base, evidence, **{"--release-metadata": str(record)}), db_reader=_pinned())
+    results = _check_results(evidence)
+    assert rc == smoke.EXIT_FAIL
+    assert {check for check, result in results.items() if result != "PASS"} == {"H-12"}
+    lines = (evidence / "release_identity.txt").read_text().splitlines()
+    assert f"Record-Release-ID: {RELEASE_2_0_0_ID}" in lines
+    assert lines[-2:] == ["Reasons: release_id_differs", "Result: FAIL"]
+
+
+def test_another_image_with_the_same_release_id_fails_the_digest_check_only(real_app, tmp_path):
+    # CC-1: the baseline and the staging image share one release_id; only the digest differs.
+    evidence = tmp_path / "smoke"
+    with _serve(real_app) as base:
+        rc = smoke.main(_argv(base, evidence, **{"--deployed-digest": STAGING_DIGEST}), db_reader=_pinned())
+    results = _check_results(evidence)
+    assert rc == smoke.EXIT_FAIL
+    assert results["H-12"] == "PASS"
+    assert {check for check, result in results.items() if result != "PASS"} == {"H-13"}
+    lines = (evidence / "digest_binding.txt").read_text().splitlines()
+    assert lines[1:4] == [
+        f"Deployed-Digest: {STAGING_DIGEST}",
+        "Deployed-Digest-Source: operator input from the Ops record; no platform call",
+        f"Record-Image-Digest: {BASELINE_DIGEST}",
+    ]
+    assert lines[-2:] == ["Reasons: digest_differs", "Result: FAIL"]
+
+
+def test_without_the_drill_inputs_the_run_is_incomplete_never_pass(real_app, tmp_path, capsys):
+    evidence = tmp_path / "smoke"
+    with _serve(real_app) as base:
+        rc = smoke.main(
+            _argv(base, evidence, **{"--release-metadata": None, "--deployed-digest": None}), db_reader=_pinned()
+        )
+    out = capsys.readouterr().out.splitlines()
+    results = _check_results(evidence)
+    assert rc == smoke.EXIT_INCOMPLETE == 7
+    assert "SMOKE_RESULT:INCOMPLETE" in out
+    assert {"SMOKE_CHECK:H-12:NOT_RUN", "SMOKE_CHECK:H-13:NOT_RUN"} <= set(out)
+    assert {check for check, result in results.items() if result != "PASS"} == {"H-12", "H-13"}
+    assert results["H-12"] == results["H-13"] == "NOT_RUN"
+    assert _manifest(evidence)["run_result"] == "INCOMPLETE"
+    assert (evidence / "release_identity.txt").read_text().splitlines()[1] == "Record: not supplied"
+    assert (evidence / "digest_binding.txt").read_text().splitlines()[1] == "Deployed-Digest: not supplied"
+
+
+def _identity_refusal_overrides(tmp_path, case):
+    good = str(_RECORD_PATH)
+    if case == "record_only":
+        return {"--deployed-digest": None}
+    if case == "digest_only":
+        return {"--release-metadata": None}
+    if case == "symlink":
+        link = tmp_path / "link.json"
+        link.symlink_to(good)
+        return {"--release-metadata": str(link)}
+    if case == "directory":
+        return {"--release-metadata": str(tmp_path)}
+    if case == "too_large":
+        return {"--release-metadata": str(_write_record(tmp_path, "big.json", raw=b" " * 4097))}
+    if case == "duplicate_key":
+        return {"--release-metadata": str(_write_record(tmp_path, "dup.json", raw=b'{"image":"a","image":"b"}\n'))}
+    if case == "added_field":
+        return {"--release-metadata": str(_write_record(tmp_path, "x.json", {**BASELINE_RECORD, "extra": "x"}))}
+    if case == "tag_reference":
+        tagged = {**BASELINE_RECORD, "image": "ghcr.io/amthorn78/glow-hdengine-v2:latest"}
+        return {"--release-metadata": str(_write_record(tmp_path, "tag.json", tagged))}
+    if case == "uppercase_digest":
+        return {"--deployed-digest": BASELINE_DIGEST.upper()}
+    if case == "bare_digest":
+        return {"--deployed-digest": BASELINE_DIGEST.removeprefix("sha256:")}
+    raise AssertionError(case)
+
+
+@pytest.mark.parametrize(
+    ("case", "token"),
+    [
+        ("record_only", "IDENTITY_INPUTS_INCOMPLETE"),
+        ("digest_only", "IDENTITY_INPUTS_INCOMPLETE"),
+        ("symlink", "RELEASE_METADATA_UNREADABLE"),
+        ("directory", "RELEASE_METADATA_UNREADABLE"),
+        ("too_large", "RELEASE_METADATA_UNREADABLE"),
+        ("duplicate_key", "RELEASE_METADATA_NOT_JSON"),
+        ("added_field", "RELEASE_METADATA_FIELDS"),
+        ("tag_reference", "RELEASE_METADATA_FORM:image"),
+        ("uppercase_digest", "DEPLOYED_DIGEST_FORM"),
+        ("bare_digest", "DEPLOYED_DIGEST_FORM"),
+    ],
+)
+def test_each_drill_input_refusal_refuses_before_any_request_or_write(real_app, tmp_path, capsys, case, token):
+    counter = _Deviate(real_app, _unchanged)
+    evidence = tmp_path / "smoke"
+    with _serve(counter) as base:
+        rc = smoke.main(_argv(base, evidence, **_identity_refusal_overrides(tmp_path, case)), db_reader=_pinned())
+    captured = capsys.readouterr()
+    assert rc == smoke.EXIT_REFUSED
+    assert captured.err.splitlines() == [f"OPS_REFUSED:{token}"]
+    assert captured.out == ""
+    assert counter.calls == 0
+    assert not evidence.exists()
+
+
+def test_a_run_makes_no_platform_call(real_app, tmp_path):
+    # Only the eleven fixed probes reach the network, all to the service under test (N-7).
+    seen = []
+
+    def record(environ, status, headers, body):
+        seen.append((environ["REQUEST_METHOD"], environ["PATH_INFO"]))
+        return status, headers, body
+
+    evidence = tmp_path / "smoke"
+    with _serve(_Deviate(real_app, record)) as base:
+        assert smoke.main(_argv(base, evidence), db_reader=_pinned()) == smoke.EXIT_PASS
+    assert len(seen) == len(smoke.PROBES) == 11
+    assert {path for _, path in seen} == {"/internal/version", "/api/reader", "/reader", "/healthz", "/readyz"}
+
+
+def test_the_capture_claims_no_waiver_and_decides_nothing_about_a7(real_app, tmp_path):
+    evidence = tmp_path / "smoke"
+    with _serve(real_app) as base:
+        assert smoke.main(_argv(base, evidence), db_reader=_pinned()) == smoke.EXIT_PASS
+    for name in smoke.CAPTURE_FILES:
+        assert b"C-16" not in (evidence / name).read_bytes(), name
+    note = (evidence / "provenance_note.md").read_text()
+    assert "## A7" in note and "This capture decides nothing about A7" in note
+    assert "- no A7 success-route behaviour and no A7 decision" in note
+    assert "- no A3 or A4 check" in note
+
+
+def test_the_drill_inputs_are_never_logged(real_app, tmp_path, capsys):
+    evidence = tmp_path / "smoke"
+    with _serve(real_app) as base:
+        assert smoke.main(_argv(base, evidence), db_reader=_pinned()) == smoke.EXIT_PASS
+    logs = capsys.readouterr()
+    for value in (BASELINE_DIGEST, BASELINE_RECORD["image"], BASELINE_RECORD["release_id"], BASELINE_RECORD["source_commit"]):
+        assert value not in logs.out + logs.err
+    for name in ("release_identity.txt", "digest_binding.txt", "probe_healthz.txt", "probe_readyz.txt"):
+        assert smoke.validate_retained_text_safety(Path(name), (evidence / name).read_bytes()) == ()
