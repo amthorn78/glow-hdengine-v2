@@ -77,6 +77,13 @@
       "path": "audit/qa/hde-epic044/pr-10/wu_pr_10_result.md",
       "record_type": "hde_epic044_pr10_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr11.wu_pr_11_result",
+      "notes": "HDE-EPIC044 WU-PR-11 PR result record: the release runbook rewritten to promotion and rollback by digest, and the post-deploy smoke tool extended with the probe, identity and digest checks (HDE-COAG003.10 and HDE-COAG003.4 advances); no drill, deployment, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-11/wu_pr_11_result.md",
+      "record_type": "hde_epic044_pr11_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"

@@ -1,10 +1,12 @@
 # Build, verify, release and rollback
 
-Operator runbook for the HD Engine release flow (HDE Build Checklist — Coagulation, HDE-COAG003.1). It names only commands that exist in this repository. Where canon is silent, the step is marked **unknown here** and belongs to the Ops Task Record of the authorized deployment.
+Operator runbook for the HD Engine release flow: build once, promote by digest, roll back by digest (HDE Governance §5.2; HDE Build Checklist — Coagulation, HDE-COAG003.10 and HDE-COAG003.1). It names only commands that exist in this repository. A platform step that is not a repository command is stated with the recorded platform fact it rests on and that fact's evidence path; where no fact is recorded, the step is marked **unknown here** and belongs to the Ops Task Record of the authorized deployment.
+
+A deployment, a promotion, a rollback, a drill and a smoke run each run only under a separately approved Ops Task Record, executed by the operator that record names. Production changes only by promotion of a verified image digest inside such a record.
 
 ## Before you start
 
-Run every command from the repository root, under closed rails, after installing what CI installs:
+Run every repository command from the repository root, under closed rails, after installing what CI installs:
 
 ```bash
 export LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0
@@ -13,11 +15,11 @@ python -m pip install 'setuptools>=68' wheel -r requirements-dev.txt -e .
 python -m pytest --version
 ```
 
-Never hard-code a `release_id`, version or build commit into a command or a note: read them from the tools below. Never put a secret, token or connection string on a command line or into a file. The database is reached only through the single configured database URL, `DATABASE_URL`.
+Never hard-code a `release_id`, version or build commit into a command: read them from the tools below and from the image's release metadata record. Never put a secret, token or connection string on a command line or into a file. The database is reached only through the single configured database URL, `DATABASE_URL`.
 
-## Build: release identity
+## Identity of a release
 
-`release_id` is the SHA-256 of the canonical bytes of `catalog/manifest.json`. Validate the manifest and its declared inputs:
+`release_id` is the SHA-256 of the canonical bytes of `catalog/manifest.json`, derived inside the artifact at runtime. Validate the manifest and its declared inputs:
 
 ```bash
 python scripts/release_id_recompute.py --check-manifest-only
@@ -32,6 +34,17 @@ A new manifest is cut only in a pull request, after the admission constants in `
 python scripts/cut_release_manifest.py --version <version> --built-at-utc <UTC timestamp>
 python scripts/cut_release_manifest.py --version <version> --built-at-utc <UTC timestamp> --check
 ```
+
+Operators select and roll back by the image digest, then verify `release_id` inside that image (HDE Governance §5.2.1). Selecting by `release_id` alone is insufficient: two images built from different commits with the same manifest report the same `release_id`, and only the digest tells them apart.
+
+## Build once: the image and its release metadata record
+
+`.github/workflows/image-build.yml` builds one image per commit from `ci/image/Containerfile` and `requirements.lock`. It verifies that image (the release pre-flight, the start, runtime and install checks, and the SIGTERM proof) and writes its release metadata record with `tools/ci/release_image.py`. On a push to `main` it publishes exactly that image to ghcr.io/amthorn78/glow-hdengine-v2 and uploads the record as the workflow artifact `release-metadata-<source commit>`, file `release_metadata.json`.
+
+* The record has five fields: the image reference with its digest, the source commit, the packaged manifest's SHA-256, `release_id`, and the lock's SHA-256.
+* Nothing rebuilds an image for staging, promotion or rollback. The image a step selects is the published image, by digest.
+* The record artifact expires after 90 days. Store the record of every image you verify, promote or keep as last-known-good as Ops evidence before it expires.
+* **Retention.** A promotion does not begin unless the candidate and the last-known-good images are retained and addressable (HDE Governance §5.2.4). An anonymous read of an image manifest by digest succeeded for the image WU-OPS-01 deployed (P-2 in `audit/ops/hde-epic044/wu-ops-01/platform-facts.json`). The registry's own retention settings for the package are **unknown here**.
 
 ## Verify: evidence
 
@@ -51,7 +64,7 @@ python tools/evidence/generate_bodygraph_policy_proofs.py --check
 
 A failing check is repaired in a pull request by its owning generator in write mode, under that evidence work's own authorization. Never edit a generated artifact by hand.
 
-## Release
+## Release identity closure and indexing
 
 1. **Attestation**, with the bundle outside the repository (the identity closure):
 
@@ -71,7 +84,7 @@ A failing check is repaired in a pull request by its owning generator in write m
 
    Never edit `docs/evidence/INDEX.json`, `artifacts/evidence_index.jsonl`, their sentinels or any path proof by hand.
 
-3. **Cutover guard**, before the deploy of a release that changes the active Magic10 configuration. Run it from the root of a checkout, over a clean checkout of the release candidate and the prior release's commit, which is the head of `main` before promotion:
+3. **Cutover guard**, before the deploy of a release that changes the active Magic10 configuration. Run it from the root of a checkout, over a clean checkout of the release candidate and the prior release's commit: the source commit in the release metadata record of the image production runs.
 
    ```bash
    LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 PYTHONDONTWRITEBYTECODE=1 python scripts/m10_cutover_guard.py --candidate <candidate checkout root> --prior <prior release commit>
@@ -88,44 +101,99 @@ A failing check is repaired in a pull request by its owning generator in write m
 
    Any exit other than 0 stops the deployment. At the cutover the guard runs over the frozen candidate as the Ops Task Record's preflight, and the record captures its stdout report.
 
-4. **Deploy.** Commits landing on `main` of the HD Engine repository (amthorn78/glow-hdengine-v2) are the deploy source. The Railway redeploy procedure, its delegation and its authorization are **unknown here**: the Ops Task Record states them.
+## Verify the candidate in staging, by digest
 
-5. **Post-deploy smoke**, immediately after the deploy. Set `SAFE_MODE` and `ALLOW_NETWORK` (each `0` or `1`), and set `DATABASE_URL` to the read-only database URL the Ops Task Record supplies; never echo it.
+The staging environment `staging` runs the HD Engine service glow-hdengine-v2-staging from an image pinned by digest, with no repository connection and no build, pre-deploy or start command, its own PostgreSQL database, `APP_ENV=prod` and closed rails. It has no public domain and no TCP proxy. Evidence: `audit/ops/hde-epic044/wu-ops-01/staging-posture.json` and `audit/ops/hde-epic044/wu-ops-01/staging-identity.json`.
+
+1. **Deploy the candidate digest to staging.** Set the staging service's source to the candidate image by digest, with no repository and no start command, and deploy. Recorded fact: WU-OPS-01 connected the service's source to its image digest verbatim, with repository and branch unset and no build, pre-deploy or start command, and committed the staged change; the deployment succeeded with a running instance (`audit/ops/hde-epic044/wu-ops-01/actions.log`; P-1 in `audit/ops/hde-epic044/wu-ops-01/platform-facts.json`). The operator invocation for a later deployment is the Ops Task Record's.
+2. **Read the deployment's digest.** Read Railway's deployment metadata `meta.imageDigest` on the SUCCESS deployment with a RUNNING instance, as WU-OPS-01 read it (`digest_source` in `audit/ops/hde-epic044/wu-ops-01/staging-identity.json`), and record it in the Ops record.
+3. **Run the smoke with the candidate's record and that digest.** The route the recorded facts support is inside the deployment: over Railway SSH attached to the instance, against loopback. WU-OPS-01 read `/internal/version` there on port 8080 (`audit/ops/hde-epic044/wu-ops-01/actions.log`). The image holds this repository's tracked tree in its working directory `/app` and the runtime interpreter `/opt/venv/bin/python`:
 
    ```bash
-   LC_ALL=C LANG=C TZ=UTC python scripts/ops/post_deploy_smoke.py --base-url <base URL> --evidence-dir <evidence directory the Ops Task Record assigns> --ops-task-ref <Ops Task Record ID> --target-app-env prod
+   cd /app && LC_ALL=C LANG=C TZ=UTC /opt/venv/bin/python scripts/ops/post_deploy_smoke.py --base-url http://127.0.0.1:<PORT> --evidence-dir <new directory on a writable path> --ops-task-ref <Ops Task Record ID> --target-app-env prod --release-metadata <release_metadata.json of the candidate> --deployed-digest <digest read in step 2>
    ```
 
-   | Exit | Meaning |
-   | :- | :- |
-   | 0 | every check passed; the capture set and its retained-path manifest are written |
-   | 3 | a precondition refused (`OPS_REFUSED:<token>` on stderr); nothing was written |
-   | 4 | the smoke failed: a check failed or the DB spot-check was refused; the capture shows which |
-   | 5 | the secret scan refused the capture; nothing was written |
-   | 6 | a write failed; the files of the run were removed |
+   * **Unknown here:** a writable evidence directory inside the deployment (the runtime user cannot write under `/app`; whether `/tmp` is writable on the platform was not observed); how the record file is placed inside the deployment; and how the capture is retrieved into the Ops evidence pull request.
+   * Which `DATABASE_URL` the DB spot-check uses is the Ops Task Record's. Inside the deployment the session's environment holds the service's own `DATABASE_URL`, the runtime role's (`audit/ops/hde-epic044/wu-ops-01/runtime-keys.json`), not a read-only URL.
+   * Any other route is an address the Ops Task Record establishes; establishing one is a platform setting.
+4. **A3, A4 and A7 on staging** (HDE Governance §5.2.2 step 3). The smoke performs none of them. A3 and A4 need stored identities in the environment's database. In a deployed posture the catalog's A7 success route is refused, and the smoke records that refusal. How A7 is established for a release is decided by the change that promotes it, in its Ops Task Record. This runbook claims no A3, A4 or A7 result.
+5. A promotion requires the smoke's exit 0 (`PASS`). Exit 7 (`INCOMPLETE`) is not a pass.
 
-   Exit 4 is a failed deployment smoke: the deployment decision rests on it, and the rollback section applies. The capture is indexed by running the updater (step 2) in the Ops evidence pull request.
+## Promote to production, by digest
 
-   The smoke records the three A7 success-route proofs as not captured under the Product Owner's waiver (C-16) and captures the production refusal of `GET /reader` in their place. It claims no production A7 success-route behaviour.
+1. **Preconditions.** The candidate passed staging by this exact digest. The candidate and the last-known-good images are retained and addressable, and their records are stored as Ops evidence. If the last-known-good is not retained and addressable, do not begin (HDE Governance §5.2.4).
+2. **The current production posture**, recorded by WU-OPS-01 (`audit/ops/hde-epic044/wu-ops-01/production-after.json`): automatic deploys from `main` disabled; the repository binding to `main` preserved; a start-command override set; the active deployment built from the repository, not an image selected by digest.
+3. **Promote.** Set the production service's source to the candidate image by digest, with no repository connection and no start command, so the image's own start definition runs, and deploy. The platform settings the runtime needs, the healthcheck path and the draining time, are the Ops Task Record's. **Unknown here:** the exact operator invocation for production, which WU-OPS-01 did not exercise there.
+4. **The first promotion** is of the baseline image ghcr.io/amthorn78/glow-hdengine-v2@sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6 (source commit adbf0af6f56333a1202b5b2d90f3be52d1bf656e). It has no digest-addressed last-known-good, because production's current deployment was built from the repository: the known deviation the HDE-COAG001.1 note names. Its only fallback is the platform's own rollback (see "Rollback"). Record it so.
+5. **Verify.** Read the active deployment's ID and its `meta.imageDigest`, then run the smoke with the promoted image's record and that digest. For production the route is the base URL over https from an operator checkout, as the HDE-EPIC043 deployment ran it (`audit/ops/hde-epic043/wu-ops-01/smoke/provenance_note.md`), or inside the deployment as for staging. Set `SAFE_MODE` and `ALLOW_NETWORK` (each `0` or `1`), and set `DATABASE_URL` to the read-only database URL the Ops Task Record supplies; never echo it.
+
+   ```bash
+   LC_ALL=C LANG=C TZ=UTC python scripts/ops/post_deploy_smoke.py --base-url <base URL> --evidence-dir <evidence directory the Ops Task Record assigns> --ops-task-ref <Ops Task Record ID> --target-app-env prod --release-metadata <release_metadata.json of the promoted image> --deployed-digest <digest the platform reports>
+   ```
+
+6. **Record the deployment record** (HDE Governance §5.2.2 step 6) as separate fields: the active artifact identity (the image reference with its digest, and the platform deployment ID) and the `release_id` the service serves. Glow Infrastructure names no home for the deployment record yet, so the Ops evidence holds it; the canon record is the Product Owner's.
+7. Once accepted, the promoted image is the last-known-good for the next promotion.
+
+### The post-deploy smoke
+
+`scripts/ops/post_deploy_smoke.py` runs eleven fixed read-only requests against the service and writes its capture set and a retained-path manifest into a new, empty evidence directory. It makes no platform call: the release metadata record (`--release-metadata`) and the digest the platform reports (`--deployed-digest`) are operator inputs, given together or not at all. The capture is indexed by running the updater in the Ops evidence pull request, through the change's Ops registration file.
+
+| Check | What it checks |
+| :- | :- |
+| H-01 | The run's environment pins and key presence, never a value, recorded in `env_pins.txt` |
+| H-02 to H-04 | `/internal/version`: GET, HEAD and the two conditional GETs, with the governed `no-store`, no-ETag, JSON posture and a canonical body |
+| H-05 | The served identity recorded in `provenance_note.md` |
+| H-06 | Two invalid Reader requests answer typed, numeric-free, `no-store` errors |
+| H-07 | The catalog's A7 route `GET /reader` is refused in the deployed posture (`ERR_READER_FORBIDDEN`) |
+| H-08 | The read-only DB posture spot-check through `DATABASE_URL` |
+| H-09 | The retained-path manifest |
+| H-10 | `/healthz`, GET and HEAD: 200, the canonical body with status `ok`, `no-store`, no ETag |
+| H-11 | `/readyz`, GET and HEAD: 200, the canonical body with the four flags true and status `ok`; a `not_ready` or `stopping` body fails, with the false flags named |
+| H-12 | The `release_id` the service serves equals the release metadata record's |
+| H-13 | The digest the platform reports equals the record's image digest |
+
+| Exit | Meaning |
+| :- | :- |
+| 0 | every check passed; the capture set and its retained-path manifest are written |
+| 3 | a precondition refused (`OPS_REFUSED:<token>` on stderr), including a malformed or incomplete record or digest input; nothing was written |
+| 4 | the smoke failed: a check failed or the DB spot-check was refused; the capture shows which |
+| 5 | the secret scan refused the capture; nothing was written |
+| 6 | a write failed; the files of the run were removed |
+| 7 | incomplete: every check that ran passed, but H-12 and H-13 did not run because no record and digest were given; not a pass for a promotion or a rollback |
+
+Exit 4 is a failed deployment smoke: the deployment decision rests on it, and the rollback section applies.
+
+The catalog's A7 success route is refused in a deployed posture, so the smoke captures that refusal and not the three success-route proofs. The capture decides nothing about A7: whether the refusal record stands as A7 evidence is decided by the change that runs the smoke, in its Ops Task Record.
 
 ## Rollback
 
-* **Target.** One complete prior release whose code, catalog, configuration, schema and manifest bytes are mutually compatible. If that target is unavailable, or its identity cannot be reproduced, the affected surface fails closed. Never mix prior code with current configuration or current schemas (HDE Schemas and Artifacts, "Release rollback coupling").
-* **Pattern.** Use the "pointer-flip" rollback pattern, by title.
+* **Pattern.** Use the "pointer-flip" rollback pattern, by title. Here the pointer is the production service's image reference, and the flip sets it back to the recorded last-known-good image by digest. `release_id` is verified after the flip and never used to select (HDE Governance §5.2.1 and §5.2.4).
+* **Target.** The exact last-known-good image, by the digest recorded at its accepted promotion, with its release metadata record. The image is one complete release, so its code, catalog, configuration, schemas and manifest bytes stay mutually compatible; never mix prior code with current configuration or current schemas (HDE Schemas and Artifacts, "Release rollback coupling"). If the exact last-known-good image is unavailable, there is no proven rollback: stop, record rollback readiness as failed, and claim no rollback. A source checkout, branch, tag or rebuild is not a substitute (HDE Governance §5.2.3 and §5.2.5).
+* **Redeploy without mutation.** Set the service's source to the last-known-good digest and deploy, with no rebuild and no other setting changed. **Unknown here:** the exact operator invocation, which has not been exercised.
+* **Verify.** Read the active deployment's `meta.imageDigest` and run the smoke with the last-known-good's record and that digest: H-12 verifies the restored `release_id`, H-13 the deployment's digest, H-10 and H-11 the probes. Re-run the applicable A3, A4 and A7 checks as the Ops Task Record states.
+* **The platform's own rollback is not exact-artifact rollback.** Railway's deployment rollback control restores "the prior successful image and custom variables within retention", 120 hours after removal on the Pro plan; database and volume restoration were not observed; the control was not exercised (`rollback` in `audit/ops/hde-epic044/wu-ops-01/platform-facts.json`). It is the time-limited fallback for a promotion that has no digest-addressed last-known-good, the baseline's first promotion. Its effect beyond the documented scope is **unknown here**.
 * **Data safety.** A rollback rewrites no stored record and no user identity into a result.
 * **After the rollback, check:**
-  * the release identity served: run the post-deploy smoke again and read its `provenance_note` capture;
+  * the identity served: H-12 and H-13 of the smoke, as above;
   * no stale cache entry: cache keys carry the configuration in their prefix (`magic10:v1:` and `magic10:v2:` are disjoint) and the `pair_key` under each `config_id` (HDE Schemas and Artifacts §2.9), so a rolled-back configuration reads only its own entries. The production method for inspecting the cache is **unknown here** and belongs to the Ops Task Record;
-  * no A7 breakage: the local A7 transport proofs at the release candidate, and the smoke's refusal capture in production. Production serves no A7-eligible route, so the production method for "no A7 breakage" on a rollback is an open obligation of the Ops Task Record; this runbook claims none.
+  * no A7 breakage: the local A7 transport proofs at the release candidate, and the smoke's refusal capture in the deployed environment. Production serves no A7-eligible route; the method for A7 on a rollback is decided by the change and stated in its Ops Task Record. This runbook claims none.
+* **Record and investigate.** Record the rollback in the Change Log with a one-line reason, the time, the prior and restored artifact identities and their `release_id` values. Preserve the failed candidate; do not re-promote it until the investigation fixes it (HDE Governance §5.2.3).
 
-## Where canon is silent
+## Platform facts and what remains unknown
 
-The Railway redeploy and rollback steps, their delegation and authorization, and the behaviour of Railway's edge are **unknown here** and routed to the Ops Task Record. The only target facts this runbook states are those of HDE Glow Infrastructure:
+The target names come from Glow Infrastructure: provider Railway; project ample-illumination; HD Engine service glow-hdengine-v2; base URL https://glow-hdengine-v2-production.up.railway.app. The staging environment `staging` and its service glow-hdengine-v2-staging come from WU-OPS-01's evidence. Glow Infrastructure's "deploy source: commits landing on `main`" has not been the posture since WU-OPS-01: production is held and staging runs by digest.
 
-* provider: Railway;
-* project: ample-illumination;
-* HD Engine service: glow-hdengine-v2;
-* base URL: https://glow-hdengine-v2-production.up.railway.app;
-* deploy source: commits landing on `main` of amthorn78/glow-hdengine-v2.
+| Step | Recorded fact | Evidence | Still unknown here |
+| :- | :- | :- | :- |
+| Set a service's source to an image by digest | Done for staging: digest accepted verbatim; repository, branch, build, pre-deploy and start unset (P-1 observed) | `audit/ops/hde-epic044/wu-ops-01/actions.log`; `audit/ops/hde-epic044/wu-ops-01/staging-identity.json` | The invocation for production |
+| Deploy the change | The staging deployment succeeded with a running instance | `audit/ops/hde-epic044/wu-ops-01/staging-identity.json` | The invocation for production |
+| Read the active image digest | `meta.imageDigest` on the SUCCESS deployment with a RUNNING instance; production's active deployment also supplies it | `audit/ops/hde-epic044/wu-ops-01/staging-identity.json`; `audit/ops/hde-epic044/wu-ops-01/preflight.json` | — |
+| Reach the service for the smoke | Staging: no public domain or TCP proxy; loopback inside the deployment over Railway SSH, port 8080. Production: the base URL over https | `audit/ops/hde-epic044/wu-ops-01/staging-posture.json`; `audit/ops/hde-epic043/wu-ops-01/smoke/provenance_note.md` | A writable directory, the record's placement and the capture's retrieval inside a deployment |
+| Keep images retained and addressable | Anonymous manifest read by digest (P-2) | `audit/ops/hde-epic044/wu-ops-01/platform-facts.json` | The registry's retention settings |
+| Promote to production by digest | Automatic deploys from `main` disabled; repository binding kept; start-command override set | `audit/ops/hde-epic044/wu-ops-01/production-after.json` | The invocation; the healthcheck path and draining time are the Ops Task Record's |
+| Redeploy the last-known-good by digest | The same mechanism as the staging deployment | — | The invocation for production |
+| The platform's rollback control | Available, not exercised; prior successful image and custom variables within 120 h on the Pro plan; database and volume restoration not observed | `audit/ops/hde-epic044/wu-ops-01/platform-facts.json` | Its effect beyond the documented scope |
+| The deployment record's home | Glow Infrastructure names none | — | Its canon home (the Product Owner's record) |
+| Railway's edge behaviour | Not observed | — | Its behaviour |
 
 Incidents: see `docs/runbooks/incidents.md`.
