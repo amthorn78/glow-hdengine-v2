@@ -290,6 +290,11 @@ _WORKFLOW_CONTROL_PATH_LANES = {
     # HDE-EPIC044 WU-PR-02: the image definition and the devcontainer's install
     # script are pinned by the rails lane's workflow integration test.
     "ci/image/Containerfile": {"rails"},
+    # HDE-EPIC044 WU-PR-10: two removed start declarations. A change to either path selects
+    # the rails lane, whose workflow integration test asserts that the image definition is
+    # the only start definition and that its capture is current.
+    "Procfile": {"rails"},
+    "validation/service_cmd.txt": {"rails"},
     ".devcontainer/scripts/post-create.sh": {"rails"},
 }
 _RAILS_MARKERS = (
@@ -894,6 +899,10 @@ _PRODUCT_TEST_OWNER_PATHS = {
     # import; the cutover guard's owner test asserts them absent.
     "engine/compat/thresholds.py": ("tests/scripts/test_m10_cutover_guard.py",),
     "engine/magic10/thresholds.py": ("tests/scripts/test_m10_cutover_guard.py",),
+    # HDE-EPIC044 WU-PR-10 (HDE-COAG001.1): two removed start declarations; the single start
+    # definition test asserts them absent.
+    "adapter/gunicorn.conf.py": ("tests/tools/test_start_command_capture.py",),
+    "scripts/start_web.sh": ("tests/tools/test_start_command_capture.py",),
 }
 _PRODUCT_TEST_OWNER_PREFIXES = (
     ("catalog/narratives/", _NARRATIVE_TEST_OWNERS),
@@ -1259,6 +1268,8 @@ _CI_TOOL_TEST_OWNERS = {
     "tools/ci/sbom.py": ("tests/tools/test_sbom.py",),
     # HDE-EPIC044 WU-PR-05: the release bench workflow's driver.
     "tools/ci/release_bench.py": ("tests/tools/test_release_bench.py",),
+    # HDE-EPIC044 WU-PR-10: the single start definition and its capture.
+    "tools/ci/start_command_capture.py": ("tests/tools/test_start_command_capture.py",),
 }
 # HDE-CRD-0003 S16 (WU-PR-03): the score-distribution utility, its reference corpus and its
 # frozen baseline. Not a release member and it writes nothing. Every file under the prefix,
@@ -1322,6 +1333,8 @@ _OPS_TOOL_TEST_OWNERS = {
     "tools/ops/production_posture_proofs.py": ("tests/tools/test_production_posture_proofs.py",),
     # HDE-EPIC044 WU-PR-09: the writer of the six probe artifacts.
     "tools/ops/probe_artifacts.py": ("tests/tools/test_probe_artifacts.py",),
+    # HDE-EPIC044 WU-PR-10: the SIGTERM proof on the built image and its log.
+    "tools/ops/image_shutdown_proof.py": ("tests/tools/test_image_shutdown_proof.py",),
 }
 _PF_TOOL_INPUT_TEST_OWNERS = {
     "tools/pf_tool_inputs/": (

@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/pr-10/wu_pr_10_result.md
+size_bytes: 14605
+sha256: 38490e71527468b2c12939617ad9f389aa6fa06b09d882eda4029c3b985d147e
+mtime_utc: 2026-12-10T04:16:57Z
+produced_at_utc: 2026-11-20T05:17:35Z

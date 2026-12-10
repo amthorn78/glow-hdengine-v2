@@ -237,6 +237,38 @@ jobs:
             --expect-release-id "$release_id" \
             | tee "$RUNNER_TEMP/image-record/verification/runtime.json"
 
+      # HDE-EPIC044 WU-PR-10 (HDE-COAG001.8 on the artifact): the image built here,
+      # started by its own start definition, receives SIGTERM with requests in flight;
+      # the rendering is compared with the tracked artifacts/ops/probes/shutdown_sigterm.log.
+      - name: Verify SIGTERM on the image started by its own definition
+        id: shutdown
+        if: ${{ steps.published.outputs.state != 'published' }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir "$RUNNER_TEMP/shutdown-sigterm"
+          log="$RUNNER_TEMP/shutdown-sigterm/shutdown_sigterm.log"
+          rc=0
+          python tools/ops/image_shutdown_proof.py --image "$IMAGE" --check --log-path "$log" || rc=$?
+          if [[ -f "$log" ]]; then
+            {
+              echo "### Image SIGTERM proof"
+              echo "image: $IMAGE"
+              echo "shutdown_sigterm.log SHA-256: $(sha256sum "$log" | cut -d' ' -f1)"
+              echo "$(tail -n 1 "$log")"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$rc"
+
+      - name: Upload the image SIGTERM proof
+        if: ${{ always() && steps.shutdown.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: shutdown-sigterm-${{ env.SOURCE_COMMIT }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/shutdown-sigterm/shutdown_sigterm.log
+          retention-days: 90
+          if-no-files-found: error
+
       - name: Rehearse the digest-preserving copy
         if: ${{ steps.published.outputs.state != 'published' }}
         shell: bash

@@ -394,7 +394,7 @@ python tools/evidence/update_evidence_index.py
 
 ## Liveness and readiness probes and the stopping state (HDE-EPIC044 WU-PR-09)
 
-The production factory, `adapter.factory:create_app()`, answers `GET /healthz` (liveness) and `GET /readyz` (readiness), and a worker stopping on SIGTERM reports it (HDE Build Checklist Subtask HDE-COAG001.8, advanced; the image-level proof is HDE-EPIC044 WU-PR-10's).
+The production factory, `adapter.factory:create_app()`, answers `GET /healthz` (liveness) and `GET /readyz` (readiness), and a worker stopping on SIGTERM reports it (HDE Build Checklist Subtask HDE-COAG001.8; the image-level proof is in "Single start definition and the image SIGTERM proof (HDE-EPIC044 WU-PR-10)").
 
 - Routes: `adapter/probes.py`, a blueprint the factory registers without a prefix; `GET` only, with Flask's automatic `HEAD` and `OPTIONS`. Every probe response carries `Content-Type: application/json; charset=utf-8` and `Cache-Control: no-store`, and no `ETag`. They touch no Engine Core, vendor or database at request time. The alternate factory's constant `/internal/healthz` and `/internal/readyz` are unchanged.
 - Bodies, rendered once by the shared presenter (canonical, numeric-free; schemas `adapter/schemas/healthz_v2.schema.json` and `adapter/schemas/readyz_v2.schema.json`):
@@ -406,7 +406,7 @@ The production factory, `adapter.factory:create_app()`, answers `GET /healthz` (
   - `manifest`: the admitted release's `release_id` equals the runtime identity's;
   - `rails`: `SAFE_MODE` and `ALLOW_NETWORK` are set to `0` or `1` in the environment the allow-list checked. In a deployed mode the allow-list refuses anything else at start, so `rails` is true there; outside one, unset rails give `rails` false and `/readyz` 503.
   - A false prerequisite never stops the factory. A not-ready build writes one keys-only line, the `/readyz` body, to the process's standard error; a ready build writes nothing.
-- Stopping state: `adapter/probe_hooks.py` holds two Gunicorn server hooks and no start setting. `post_worker_init` binds the worker's `alive` flag, which Gunicorn's own SIGTERM handler clears, so probes the worker still serves answer `stopping`; `worker_exit` writes the worker's final readiness snapshot, `{"emitter":true,"manifest":true,"pack":true,"rails":true,"status":"stopping"}`, once per worker that booted, after its in-flight requests completed. Draining stays Gunicorn's. A start loads the hooks with `--config python:adapter.probe_hooks`; the single start definition that does so is HDE-EPIC044 WU-PR-10's, and a start without it has the probes but no stopping state or line.
+- Stopping state: `adapter/probe_hooks.py` holds two Gunicorn server hooks and no start setting. `post_worker_init` binds the worker's `alive` flag, which Gunicorn's own SIGTERM handler clears, so probes the worker still serves answer `stopping`; `worker_exit` writes the worker's final readiness snapshot, `{"emitter":true,"manifest":true,"pack":true,"rails":true,"status":"stopping"}`, once per worker that booted, after its in-flight requests completed. Draining stays Gunicorn's. A start loads the hooks with `--config python:adapter.probe_hooks`; the image's start definition (`ci/image/Containerfile`) loads them, and a start without it has the probes but no stopping state or line.
 
 ```bash
 # the six probe artifacts: compare with the tracked files (writes nothing), or rewrite all six only when every check passed
@@ -419,6 +419,40 @@ python tools/evidence/update_evidence_index.py
 - Endpoint Catalog: two `ops` rows, `GET /healthz` and `GET /readyz`, `blueprint_module` `adapter.probes`, written by `tools/evidence/generate_a7_transport_proofs.py` (under `HDE_WRITE_A7_PROOFS=1`).
 - Owner tests: `tests/http/test_production_probes.py` (bodies, schemas, each prerequisite forced missing), `tests/ops/test_production_probe_shutdown.py` (a real Gunicorn process with requests in flight across SIGTERM; two workers; a refused boot; the hook module states no start setting), `tests/tools/test_probe_artifacts.py`, `tests/http/test_endpoint_catalog.py`.
 - Limits: a worker killed after Gunicorn's graceful timeout writes no stopping line; `stopping` is visible over HTTP only on requests the worker accepted before SIGTERM. The platform's healthcheck path and draining time are Ops settings (HDE-EPIC044 WU-OPS-02).
+
+## Single start definition and the image SIGTERM proof (HDE-EPIC044 WU-PR-10)
+
+The image definition's `CMD` in `ci/image/Containerfile` is the service's one start definition (HDE Build Checklist Subtasks HDE-COAG001.1 and HDE-COAG001.8; Implementation Plan review notes N-3 and N-4). `Procfile`, `validation/service_cmd.txt`, `adapter/gunicorn.conf.py` and `scripts/start_web.sh` are removed.
+
+```
+CMD ["/opt/venv/bin/python", "-m", "gunicorn", "adapter.factory:create_app()", "--config", "python:adapter.probe_hooks", "--workers", "2", "--threads", "4", "--timeout", "30"]
+```
+
+- Exec form, no entrypoint, no shell and no install step, so Gunicorn's master is process 1 and receives SIGTERM; it runs as `10001:10001`.
+- `$PORT`: no `--bind` is given, and an exec-form start expands nothing; Gunicorn binds `0.0.0.0:$PORT` itself when `PORT` is set (`artifacts/proofs/env_pins.txt`, `PORT_BINDING=0.0.0.0:$PORT`).
+- The hook module `adapter/probe_hooks.py` states only Gunicorn server hooks, so it is not part of the definition. A `--config` module that bound any other Gunicorn setting would be, and the capture tool refuses it.
+- What counts as a start definition (`tools/ci/start_command_capture.py`, `start_definitions`): a tracked image definition (`Dockerfile` or `Containerfile`, with a `.` prefix or suffix allowed) with a `CMD` or `ENTRYPOINT`; a `Procfile`, `railway.json`, `railway.toml`, `nixpacks.toml` or `railpack.json`; a `gunicorn.conf.py`; a shell script, or a one-line command file, that runs Gunicorn. Documents describe a start and state none. Records are not declarations: a Human Evidence Index row (the capture itself included), or a path under the CI classifier's historical prefixes and paths (`.audit_src/` among them).
+
+```bash
+# the capture: compare with the tracked file (writes nothing), or rewrite it only when every check passed
+python tools/ci/start_command_capture.py --check
+python tools/ci/start_command_capture.py --write
+python tools/evidence/update_evidence_index.py
+```
+
+- Output: `artifacts/proofs/start_command_capture.txt`, the canonical JSON array of the `CMD` argument list (UTF-8, compact, one trailing LF). It records the artifact's start definition, not a platform's start-command override. A newly written capture counts as a command file until the updater makes it an Index row, so run the updater before `--check`.
+- Refusals: `START_DEFINITION_COUNT:<paths>` (not exactly the image definition), `START_NOT_EXEC_FORM`, `START_INSTALL_STEP:<argument>`, `START_ENTRYPOINT_SET`, `START_USER:<user>`, `START_CONFIG_UNRESOLVED:<value>`, `START_CONFIG_STATES_SETTINGS:<path>:<settings>`, `START_CAPTURE_VALUE` (an argument holding `$` or `=`), `CAPTURE_TARGET_NOT_REGULAR`. Exit status: 0 `START_COMMAND_CAPTURE:PASS` or `:WRITTEN`; 1 `:FAIL:<refusals>` or `:STALE:<path>`; 2 `:FAIL_TOOLING:<reason>` or a usage error.
+- The image SIGTERM proof: `.github/workflows/image-build.yml` runs `tools/ops/image_shutdown_proof.py --image "$IMAGE" --check --log-path <file outside the repository>` on the image it built, on every pull request and every push to `main`, after the existing verifications and before publication; a failure stops the job, so nothing is published. The tool starts the image with no command override (read-only root filesystem, `/tmp` tmpfs, `PORT=8080`, closed rails, `APP_ENV=prod`, published on `127.0.0.1:18081`), holds a Reader request and a `/readyz` request in flight, sends SIGTERM to process 1 with `docker kill --signal TERM`, and asserts: the in-flight request completes with its uninterrupted status, the held probe answers 503 `stopping`, a new connection gets no HTTP response, the exit status is 0, `gthread` with two workers writes exactly two stopping lines, and no planted secret value reaches the log. The step summary carries the log's SHA-256; the log is uploaded as `shutdown-sigterm-<commit>-<attempt>` (90 days).
+
+```bash
+python tools/ops/image_shutdown_proof.py --image <image> --check --log-path <file outside the repository>
+python tools/ops/image_shutdown_proof.py --image <image> --write   # writes the tracked log on PASS only
+python tools/ops/image_shutdown_proof.py --expected                # prints the PASS rendering; runs nothing
+```
+
+- Output: `artifacts/ops/probes/shutdown_sigterm.log`, 19 lines of keys and fixed words, no time, PID, port value, digest or commit, so every PASS run of an image built from the tree renders the same bytes; the updater indexes it as the declared family `shutdown`. The tracked file is the PASS rendering; the evidence of a proof is the image workflow's run at that commit. Exit status: 0 `IMAGE_SHUTDOWN_PROOF:PASS` or `:WRITTEN`; 1 `:FAIL …`; 2 `TOOLING_BLOCKED:container_engine_unavailable`, `:FAIL_TOOLING:<reason>` (a `--log-path` inside the repository included) or a usage error.
+- Owner tests: `tests/tools/test_start_command_capture.py` (exactly one start definition, planted second declarations of every form, records, the capture and its refusals), `tests/tools/test_image_shutdown_proof.py` (the rendering, the FAIL path of every assertion, the refusals before any container starts), and in `tests/evidence/test_rails_ci_workflow_integration.py` the `CMD` pin, the workflow steps, the start check and the absence of any install from `requirements.txt` in workflows, image definitions, the devcontainer and the root and top-level `docs/` documents.
+- Limits: a start stated in another form (a Python launcher, a make target) is not found. Through Docker's userland proxy a new connection after SIGTERM is accepted and reset rather than refused, so "refused" is read as "not served". A worker that has not finished booting when SIGTERM arrives writes no stopping line; the proof waits for every worker and settles 3 s, and a lower count fails. The platform's start-command override, healthcheck path and draining time are Ops settings (HDE-EPIC044 WU-OPS-02); production runs the override until then.
 
 ## Evidence & QA (HDE-EPIC039 + historical epics)
 

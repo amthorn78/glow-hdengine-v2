@@ -1,4 +1,4 @@
-# The HD Engine runtime image (HDE-EPIC044 WU-PR-02; HDE-COAG001.1 step one).
+# The HD Engine runtime image (HDE-EPIC044 WU-PR-02; HDE-COAG001.1).
 #
 # Built once per commit by .github/workflows/image-build.yml, from a build context
 # that is the exact commit's tracked tree (git archive). It is not named
@@ -6,8 +6,15 @@
 # never reads it. Dependencies are installed at build from the hashed lock alone
 # into a virtual environment without pip; nothing installs at start. The
 # application runs from source at /app as uid 10001 and writes nothing under /app
-# or /opt/venv. One start definition: exec form, no shell, no install step;
-# Gunicorn binds 0.0.0.0:$PORT from the environment because no --bind is given.
+# or /opt/venv.
+#
+# The CMD below is the service's one start definition (HDE-EPIC044 WU-PR-10): exec
+# form, no shell, no install step, so Gunicorn's master is process 1 and receives
+# SIGTERM. It loads the probe hooks with --config python:adapter.probe_hooks, a
+# module of Gunicorn server hooks only, which states no start setting. Gunicorn
+# binds 0.0.0.0:$PORT from the environment because no --bind is given. Its capture
+# is artifacts/proofs/start_command_capture.txt, written by
+# tools/ci/start_command_capture.py.
 FROM python:3.12.16-slim-trixie@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217
 ENV LC_ALL=C LANG=C TZ=UTC PYTHONDONTWRITEBYTECODE=1
 RUN groupadd --system --gid 10001 hde \
@@ -17,4 +24,4 @@ RUN python -m venv --without-pip /opt/venv \
  && python -m pip --disable-pip-version-check --no-input --python /opt/venv/bin/python install --no-cache-dir --require-hashes --only-binary=:all: -r /app/requirements.lock
 WORKDIR /app
 USER 10001:10001
-CMD ["/opt/venv/bin/python", "-m", "gunicorn", "adapter.factory:create_app()", "--workers", "2", "--threads", "4", "--timeout", "30"]
+CMD ["/opt/venv/bin/python", "-m", "gunicorn", "adapter.factory:create_app()", "--config", "python:adapter.probe_hooks", "--workers", "2", "--threads", "4", "--timeout", "30"]

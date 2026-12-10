@@ -29,7 +29,7 @@
 
 ## Routing and mounts
 - Reader/Compat routes are registered from `adapter/`. Three app factories mount the same blueprints: the dev/internal blueprint at `/`, the production Reader blueprint under `/api` (`POST /api/reader`) and the compat blueprint at `/api/compat/v1`.
-  - `adapter/factory.py::create_app` — the production app (`Procfile`, gunicorn)
+  - `adapter/factory.py::create_app` — the production app, started by the image definition `ci/image/Containerfile` (Gunicorn)
   - `adapter/wsgi.py::create_app` — adds `/internal/healthz` and `/internal/readyz`
   - `adapter/http_reader.py::create_app` — the dev runner (`python -m adapter.http_reader`, started by `scripts/dev_start_reader.sh`)
 - The route inventory is `docs/ENDPOINTS_CATALOG.json`, written by `tools/evidence/generate_a7_transport_proofs.py`

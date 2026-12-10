@@ -1,0 +1,19 @@
+run:image-sigterm-proof
+proof_identity:hde-image-sigterm-v1
+start:image definition CMD; no command override; no entrypoint
+posture:read-only root filesystem; tmpfs /tmp; APP_ENV=prod; SAFE_MODE=1; ALLOW_NETWORK=0; LC_ALL=C; LANG=C; TZ=UTC; PORT set
+start_is_definition:true
+worker_class:gthread
+workers_booted:2
+ready_before_signal:true
+signal:SIGTERM to process 1
+in_flight_request:POST /api/reader?v=1 status=422 completed=true
+in_flight_probe:GET /readyz stopping=true
+new_connection_served:false
+exit_status:0
+stopping_lines:2 expected=2
+stopping_line:{"emitter":true,"manifest":true,"pack":true,"rails":true,"status":"stopping"}
+gunicorn_signal_handled:true
+gunicorn_master_shut_down:true
+planted_values_in_log:0
+result:PASS
