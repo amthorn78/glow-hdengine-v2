@@ -84,6 +84,13 @@
       "path": "audit/qa/hde-epic044/pr-11/wu_pr_11_result.md",
       "record_type": "hde_epic044_pr11_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr12.wu_pr_12_result",
+      "notes": "HDE-EPIC044 WU-PR-12 PR result record: the production request line's bounded labels and the seven alert files and dashboard definition validated against HDE Governance §6.2 (HDE-COAG003.3 and HDE-COAG003.4 advances); no facility object, deployment, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-12/wu_pr_12_result.md",
+      "record_type": "hde_epic044_pr12_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"
