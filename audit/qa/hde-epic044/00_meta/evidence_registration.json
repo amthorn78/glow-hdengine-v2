@@ -70,6 +70,13 @@
       "path": "audit/qa/hde-epic044/pr-09/wu_pr_09_result.md",
       "record_type": "hde_epic044_pr09_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr10.wu_pr_10_result",
+      "notes": "HDE-EPIC044 WU-PR-10 PR result record: the image definition as the single start definition, its capture, and SIGTERM on the built image (HDE-COAG001.1 and HDE-COAG001.8 satisfies); no deployment, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-10/wu_pr_10_result.md",
+      "record_type": "hde_epic044_pr10_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"
