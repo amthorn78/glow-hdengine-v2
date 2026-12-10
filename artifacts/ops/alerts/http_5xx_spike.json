@@ -1,0 +1,35 @@
+{
+  "alert_class": "http_5xx_spike",
+  "canon": [
+    "PF09.7 HDE-COAG003.3, Alerts: Unexpected spikes in 5xx and 429",
+    "PF04 HDE Governance §6.2, Error budget and alert policy"
+  ],
+  "condition": {
+    "kind": "policy_reference",
+    "policy_file": "reader_availability_burn_rate.json",
+    "scope": "the burn-rate policy of the Reader availability objective, applied to the 5xx failures it counts, from the facility's own HTTP metrics; they do not depend on the service's line and, where the facility's edge records them, count answers the line cannot see (L-2)"
+  },
+  "labels": [],
+  "nonclaims": [
+    "No alert rule exists on any facility; WU-OPS-03 creates it.",
+    "HDE Governance §6.2 gives no 5xx spike threshold; no number is set here (C-05).",
+    "A 5xx on another route has no Governance availability objective; the dashboard's error-class item shows it with no alert."
+  ],
+  "preconditions": [
+    "P-2: the facility's own HTTP metrics give request totals by status class and latency percentiles, filtered by path, method and status (Audit RO-6)"
+  ],
+  "reason": null,
+  "schema": "hde_alert_definition.v1",
+  "signal": {
+    "measure": {
+      "eligible": "requests outside status class 4xx",
+      "failure": "requests in status class 5xx"
+    },
+    "selector": {
+      "method": "POST",
+      "path": "/api/reader"
+    },
+    "source": "platform_http_metrics"
+  },
+  "state": "wired"
+}

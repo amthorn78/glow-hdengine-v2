@@ -1,0 +1,355 @@
+{
+  "canon": [
+    "PF04 HDE Governance §6.2, Required dashboard binding",
+    "PF04 HDE Governance §6.2, Initial service SLO target matrix",
+    "PF09.7 HDE-COAG003.3, Surfaces and dashboards"
+  ],
+  "dashboard": "dashboard_hde_production",
+  "environment": "production",
+  "insufficient_data": "When a production population has fewer than its minimum observations, report `insufficient data`, neither `PASS` nor `FAIL`.",
+  "items": [
+    {
+      "governance_text": "the active deployment artifact reference and manifest-derived `release_id` as separate values;",
+      "item": "1",
+      "reason": "The request line's release_id is empty in production, so the line is not a source.",
+      "sources": [
+        {
+          "fields": [
+            "image reference",
+            "image digest"
+          ],
+          "selector": {
+            "service": "production"
+          },
+          "source": "platform_deployment"
+        },
+        {
+          "fields": [
+            "release_id"
+          ],
+          "selector": {
+            "route": "/internal/version"
+          },
+          "source": "internal_version"
+        }
+      ],
+      "state": "available"
+    },
+    {
+      "governance_text": "Reader eligible-request volume, availability, error-budget remaining, and burn rate;",
+      "item": "2",
+      "reason": "Below its minimum data the population reads insufficient data; production volume keeps it there (RK-15).",
+      "reference": "reader_availability_burn_rate.json",
+      "sources": [
+        {
+          "fields": [
+            "outcome",
+            "status"
+          ],
+          "selector": {
+            "route": "/api/reader"
+          },
+          "source": "service_request_line"
+        }
+      ],
+      "state": "available"
+    },
+    {
+      "governance_text": "successful and failed request latency separately, with p50, p95, p99, and the §6.1 fixed histogram buckets;",
+      "histogram_edges_ref": "engine/ops/metrics_vocabulary.py HISTOGRAM_EDGES_MS",
+      "item": "3",
+      "reason": "duration_ms is whole milliseconds, so it cannot resolve the sub-millisecond edges; the facility's fixed buckets were unobservable on staging (Q-05 decision record, G-2).",
+      "sources": [
+        {
+          "fields": [
+            "latency percentiles"
+          ],
+          "selector": {
+            "split": "status class"
+          },
+          "source": "platform_http_metrics"
+        },
+        {
+          "fields": [
+            "duration_ms"
+          ],
+          "selector": {
+            "split": "outcome"
+          },
+          "source": "service_request_line"
+        }
+      ],
+      "state": "partial"
+    },
+    {
+      "governance_text": "Reader full-success, conditional and HEAD, Compat, `/internal/version`, and refusal populations separately;",
+      "item": "4",
+      "reason": "Reader conditional and HEAD success and Compat success are not served in production; see populations.",
+      "sources": [
+        {
+          "fields": [
+            "route",
+            "status",
+            "duration_ms"
+          ],
+          "selector": {
+            "split": "route"
+          },
+          "source": "service_request_line"
+        }
+      ],
+      "state": "partial"
+    },
+    {
+      "bench_report": {
+        "budgets_ref": "tools/bench/governance_table.py RELEASE_BUDGETS",
+        "path_pattern": "artifacts/bench/bench_report_<RELEASE_ID>.json",
+        "schema": "hde_bench_report.v2",
+        "surfaces": [
+          "compat_engine_core",
+          "presenter_emission",
+          "reader_dev_harness",
+          "narrative_selection_router"
+        ]
+      },
+      "governance_text": "Engine Core, Presenter, Reader, and Narrative Selection Router benchmark budgets and last-known-good comparisons;",
+      "item": "5",
+      "reason": "The release bench report does not exist yet (WU-PR-13); the definition names its path and fields, not values.",
+      "sources": [
+        {
+          "fields": [
+            "entries[].surface",
+            "entries[].profile",
+            "entries[].cache_temperature",
+            "entries[].statistics.percentiles.p95.ms",
+            "entries[].statistics.percentiles.p99.ms",
+            "entries[].budget.result",
+            "entries[].budget.p95.result",
+            "entries[].budget.p99.result",
+            "comparisons[].result",
+            "overall_result"
+          ],
+          "selector": {
+            "cache_temperature": "warm",
+            "profile": "default"
+          },
+          "source": "bench_report"
+        }
+      ],
+      "state": "available"
+    },
+    {
+      "governance_text": "error classes using bounded enums;",
+      "item": "6",
+      "reason": null,
+      "sources": [
+        {
+          "fields": [
+            "outcome"
+          ],
+          "selector": {
+            "split": "route"
+          },
+          "source": "service_request_line"
+        },
+        {
+          "fields": [
+            "status class"
+          ],
+          "selector": {
+            "split": "path"
+          },
+          "source": "platform_http_metrics"
+        }
+      ],
+      "state": "available"
+    },
+    {
+      "governance_text": "saturation signals available from the selected infrastructure, including worker, CPU, memory, database-pool, or queue pressure where available, without fabricating an unavailable signal;",
+      "item": "7",
+      "reason": "No worker, database-pool or queue pressure signal exists in the service or on the facility (Q-05 decision record, G-6); none is fabricated.",
+      "sources": [
+        {
+          "fields": [
+            "CPU_USAGE",
+            "MEMORY_USAGE_GB"
+          ],
+          "selector": {
+            "service": "production"
+          },
+          "source": "platform_service_metrics"
+        }
+      ],
+      "state": "partial"
+    },
+    {
+      "governance_text": "the 5-minute, 30-minute, 1-hour, 6-hour, 3-day, and rolling 28-day views used by the burn policy; and",
+      "item": "8",
+      "reason": "The views every item uses; the burn-rate windows are reader_availability_burn_rate.json's.",
+      "sources": [],
+      "state": "available",
+      "views": [
+        "5m",
+        "30m",
+        "1h",
+        "6h",
+        "3d",
+        "28d"
+      ]
+    },
+    {
+      "annotations": [
+        "promotions",
+        "canary changes",
+        "rollbacks",
+        "target-version changes"
+      ],
+      "governance_text": "annotations for promotions, canary changes, rollbacks, and target-version changes.",
+      "item": "9",
+      "reason": "WU-OPS-03 creates the annotations from the deployment events (its third step); none is invented here.",
+      "sources": [
+        {
+          "fields": [
+            "deployment events"
+          ],
+          "selector": {
+            "service": "production"
+          },
+          "source": "platform_deployment"
+        }
+      ],
+      "state": "available"
+    }
+  ],
+  "nonclaims": [
+    "No dashboard or panel exists on any facility; WU-OPS-03 creates them.",
+    "Controlled bench evidence does not establish production SLO attainment (C-05)."
+  ],
+  "panels_not_available": [
+    {
+      "panel": "server_cache",
+      "reason": "Not available in production: no server cache exists (Audit F-11, Specification E-9)."
+    },
+    {
+      "panel": "circuit_breaker",
+      "reason": "Not available in production: no circuit breaker exists under adapter/ or engine/ (Audit F-11)."
+    },
+    {
+      "panel": "a7_header_health",
+      "reason": "Not available in production: no A7-eligible route is served there (Audit F-10); how A7 is established is Product Owner decision Q-03."
+    },
+    {
+      "panel": "core_presenter_router_production_timing",
+      "reason": "Not available in production: separate Engine Core, Presenter and Router timing needs instrumenting release members (Audit F-02); the benchmark values are in the bench report item."
+    },
+    {
+      "panel": "rate_limit_outcomes",
+      "reason": "Not available in production: the engine emits no 429 of its own and the production service performs no vendor call."
+    },
+    {
+      "panel": "bodygraph_ingest",
+      "reason": "Not available in production: BodyGraph ingest runs on vendor acquisition, which the production service does not perform."
+    }
+  ],
+  "populations": [
+    {
+      "failure_counted_as": "Timeout, 5xx, malformed success, wrong or incomplete compatibility result, or missing required response bytes. Client-caused validation and authorization failures are excluded.",
+      "minimum_data": null,
+      "population": "Valid eligible Reader requests reaching the service",
+      "reason": null,
+      "reference": "reader_availability_burn_rate.json",
+      "selector": null,
+      "state": "served",
+      "targets": null,
+      "window": null
+    },
+    {
+      "failure_counted_as": "Successful response over the applicable latency target. Errors are tracked separately and never used to make latency appear faster.",
+      "minimum_data": {
+        "count": "1000",
+        "unit": "successful responses"
+      },
+      "population": "Reader full success response",
+      "reason": null,
+      "reference": null,
+      "selector": {
+        "route": "/api/reader",
+        "status": "200"
+      },
+      "state": "served",
+      "targets": {
+        "p95_ms": "300",
+        "p99_ms": "750"
+      },
+      "window": "Rolling 28 days and per-release canary"
+    },
+    {
+      "failure_counted_as": null,
+      "minimum_data": null,
+      "population": "Reader conditional `304` and `HEAD` success",
+      "reason": "Production serves no conditional or HEAD Reader success: POST /api/reader is non-conditional (PF05 §5.3) and the catalog route GET /reader is refused in production (Audit F-10).",
+      "reference": null,
+      "selector": null,
+      "state": "not_served",
+      "targets": null,
+      "window": null
+    },
+    {
+      "failure_counted_as": null,
+      "minimum_data": null,
+      "population": "Internal Compat success surface",
+      "reason": "Production refuses Compat with the governed not-found answer, and Governance reads this population only where it is enabled, otherwise in a controlled environment. Refusals are visible at route /api/compat/v1 with outcome usage.",
+      "reference": null,
+      "selector": null,
+      "state": "not_served",
+      "targets": null,
+      "window": null
+    },
+    {
+      "failure_counted_as": "Successful response over target or identity mismatch.",
+      "minimum_data": {
+        "count": "1000",
+        "unit": "successful responses"
+      },
+      "population": "`/internal/version` success",
+      "reason": null,
+      "reference": null,
+      "selector": {
+        "route": "/internal/version",
+        "status": "200"
+      },
+      "state": "served",
+      "targets": {
+        "p95_ms": "50",
+        "p99_ms": "100"
+      },
+      "window": "Rolling 28 days"
+    },
+    {
+      "failure_counted_as": "Refusal over target, external-I/O attempt, malformed typed refusal, or nonconforming seven-key log.",
+      "minimum_data": {
+        "count": "1000",
+        "unit": "refusals for SLO status"
+      },
+      "population": "Closed-rails refusal at the canonical refusal probe",
+      "reason": "Production refusal lines carry six keys, without correlation_id, the gap HDE Governance §3.2's own posture names; by this failure clause every exercised refusal counts as a failure until the gap's owner closes it.",
+      "reference": null,
+      "selector": {
+        "route": "/ops/rails/refusal",
+        "status": "503"
+      },
+      "state": "served",
+      "targets": {
+        "p95_ms": "50",
+        "p99_ms": "100"
+      },
+      "window": "Rolling 28 days where exercised; otherwise controlled evidence run"
+    }
+  ],
+  "preconditions": [
+    "P-1: the facility derives counts and latency distributions from the service's keys-only request lines, grouped by route, outcome and status; WU-OPS-01 did not record whether it can",
+    "P-2: the facility's own HTTP metrics give request totals by status class and latency percentiles, filtered by path, method and status (Audit RO-6)",
+    "P-3: the facility can show reference lines and deployment annotations; both were unobservable on staging (Q-05 decision record, G-7 and G-8)"
+  ],
+  "schema": "hde_dashboard_definition.v1"
+}

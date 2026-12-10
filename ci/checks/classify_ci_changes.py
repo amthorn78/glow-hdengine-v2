@@ -394,6 +394,8 @@ _HTTP_READER_TEST_OWNERS = (
     "tests/compliance/test_logging_filter_keys_only_and_redactions.py",
     # HDE-EPIC044 WU-PR-08: both force the 500 through adapter.http_reader's payload seam.
     "tests/compliance/test_production_log_redaction.py",
+    # HDE-EPIC044 WU-PR-12: forces the transport-outcome 500 through the same payload seam.
+    "tests/compliance/test_production_request_line_labels.py",
     "tests/db/test_conn_env_only.py",
     "tests/db/test_no_import_time_connect.py",
     "tests/evidence/test_hdapi_v2_contract_inventory.py",
@@ -447,12 +449,15 @@ _ATTESTATION_CONTRACT_TEST = "tests/tools/test_magic10_release_attestation_contr
 # identity closure, whose internal_version step runs the tool.
 _INTERNAL_VERSION_TOOL_TEST = "tests/tools/test_internal_version_artifacts.py"
 _PRODUCT_TEST_OWNER_PATHS = {
-    # HDE-EPIC044 WU-PR-04 (HDE-DIST004.2): the one metrics vocabulary. Not a release member,
-    # and nothing on the production path imports it in WU-PR-04.
+    # HDE-EPIC044 WU-PR-04 (HDE-DIST004.2): the one metrics vocabulary. Not a release member.
+    # HDE-EPIC044 WU-PR-12: the production request line imports its route classes and label
+    # values, and the alert and dashboard definitions' test reads them.
     "engine/ops/metrics_vocabulary.py": (
         "tests/ops/test_metrics_vocabulary.py",
         "tests/tools/test_bench_stats.py",
         "tests/tools/test_bench_report.py",
+        "tests/compliance/test_production_request_line_labels.py",
+        "tests/ops/test_alert_definitions.py",
     ),
     "engine/core/core.py": (
         "tests/core/test_engine_core_purity.py",
@@ -614,6 +619,8 @@ _PRODUCT_TEST_OWNER_PATHS = {
         # HDE-EPIC044 WU-PR-09: the probes, readiness initialization and the stopping state.
         "tests/http/test_production_probes.py",
         "tests/ops/test_production_probe_shutdown.py",
+        # HDE-EPIC044 WU-PR-12: the request line's labels and the rails state it reads.
+        "tests/compliance/test_production_request_line_labels.py",
     ),
     # HDE-EPIC044 WU-PR-09: the probe module, its server hooks and the two v2 body schemas.
     "adapter/probes.py": (
@@ -650,6 +657,8 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/compliance/test_logging_filter_keys_only_and_redactions.py",
         "tests/compliance/test_log_shape_snapshot.py",
         "tests/compliance/test_production_log_redaction.py",
+        # HDE-EPIC044 WU-PR-12: the production request line's bounded labels.
+        "tests/compliance/test_production_request_line_labels.py",
     ),
     "adapter/wsgi.py": (
         "tests/http/test_reader_post_v1.py",
@@ -1361,6 +1370,13 @@ _FIXTURE_TEST_OWNER_PREFIXES = (
             "tests/reader_v1/test_goldens.py",
             "tests/reader_v1/test_release_pack.py",
         ),
+    ),
+    # HDE-EPIC044 WU-PR-12 (HDE-COAG003.3): the declared alerts family, the seven alert files
+    # and the dashboard definition, resolves to the test that validates them against HDE
+    # Governance §6.2's text (INV-11). The prefix keeps its own lanes (evidence, release).
+    (
+        "artifacts/ops/alerts/",
+        ("tests/ops/test_alert_definitions.py",),
     ),
 )
 _TEST_SUPPORT_OWNER_PATHS = {

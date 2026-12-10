@@ -1,0 +1,17 @@
+{
+  "alert_class": "a7_header_health",
+  "canon": [
+    "PF09.7 HDE-COAG003.3, Alerts: A7 invariant failures or degraded A7 headers health"
+  ],
+  "condition": null,
+  "labels": [],
+  "nonclaims": [
+    "No alert rule exists on any facility; WU-OPS-03 creates it.",
+    "No A7 result, pass or waiver is claimed."
+  ],
+  "preconditions": [],
+  "reason": "No A7-eligible route is served in production (Audit F-10). How A7 is established is Product Owner decision Q-03, not decided here (CC-5).",
+  "schema": "hde_alert_definition.v1",
+  "signal": null,
+  "state": "not_wired"
+}

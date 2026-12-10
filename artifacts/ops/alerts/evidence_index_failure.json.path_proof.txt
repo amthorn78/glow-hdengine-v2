@@ -1,0 +1,5 @@
+path: artifacts/ops/alerts/evidence_index_failure.json
+size_bytes: 1168
+sha256: 68f9b18f5f56f4abf46d97cd6f01a5f4c929860f19d3683303214b0bcbcb9782
+mtime_utc: 2026-12-10T22:25:37Z
+produced_at_utc: 2026-11-20T05:17:35Z

@@ -1,0 +1,67 @@
+{
+  "alert_class": "reader_availability_burn_rate",
+  "canon": [
+    "PF04 HDE Governance §6.2, Initial service SLO target matrix: Valid eligible Reader requests reaching the service",
+    "PF04 HDE Governance §6.2, Error budget and alert policy",
+    "PF09.7 HDE-COAG003.3, Alerts: error and latency health in a bounded, non-PII way"
+  ],
+  "condition": {
+    "error_budget_percent": "0.5",
+    "kind": "burn_rate",
+    "minimum_data": {
+      "below": "insufficient data",
+      "count": "1000",
+      "unit": "eligible requests"
+    },
+    "objective": {
+      "availability_percent": "99.5",
+      "window": "28d"
+    },
+    "rules": [
+      {
+        "action": "urgent page or automated canary stop",
+        "burn_rate": "14.4",
+        "confirmation_window": "5m",
+        "window": "1h"
+      },
+      {
+        "action": "urgent page",
+        "burn_rate": "6",
+        "confirmation_window": "30m",
+        "window": "6h"
+      },
+      {
+        "action": "investigation ticket",
+        "burn_rate": "1",
+        "confirmation_window": null,
+        "window": "3d"
+      }
+    ]
+  },
+  "labels": [
+    "outcome",
+    "route"
+  ],
+  "nonclaims": [
+    "No alert rule exists on any facility; WU-OPS-03 creates it.",
+    "A request whose worker is stopped before it answers writes no line (L-2); http_5xx_spike.json reads the facility's own HTTP metrics.",
+    "A malformed or wrong success reads ok on the line (L-3); hard-correctness violations are release gates under HDE Governance §6.2, not this signal.",
+    "No SLO attainment is claimed; production volume keeps the population below its minimum data (RK-15)."
+  ],
+  "preconditions": [
+    "P-1: the facility derives counts and latency distributions from the service's keys-only request lines, grouped by route, outcome and status; WU-OPS-01 did not record whether it can"
+  ],
+  "reason": null,
+  "schema": "hde_alert_definition.v1",
+  "signal": {
+    "measure": {
+      "eligible": "lines whose outcome is ok, typed or transport",
+      "failure": "lines whose outcome is typed or transport"
+    },
+    "selector": {
+      "route": "/api/reader"
+    },
+    "source": "service_request_line"
+  },
+  "state": "wired"
+}

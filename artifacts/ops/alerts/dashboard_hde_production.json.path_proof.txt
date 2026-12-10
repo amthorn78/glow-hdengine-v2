@@ -1,0 +1,5 @@
+path: artifacts/ops/alerts/dashboard_hde_production.json
+size_bytes: 12322
+sha256: 35914f0b14c599f5a434a8a5a371b087e82eb7917b33d0f5586134dd0fea1598
+mtime_utc: 2026-12-10T22:25:37Z
+produced_at_utc: 2026-11-20T05:17:35Z

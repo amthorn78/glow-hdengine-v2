@@ -1,0 +1,35 @@
+{
+  "alert_class": "evidence_index_failure",
+  "canon": [
+    "PF09.7 HDE-COAG003.3, Alerts: Evidence indexing failures (missing mirror records or proof_anchor mismatches)",
+    "PF09.7 HDE-COAG003.4, Runbook and ops indexing"
+  ],
+  "condition": {
+    "kind": "any_failure",
+    "scope": "evidence indexing failures: missing mirror records or proof_anchor mismatches"
+  },
+  "labels": [],
+  "nonclaims": [
+    "No alert rule exists on any facility; WU-OPS-03 creates it.",
+    "Not a runtime signal of the production service (Audit F-11): the facility Q-05 selected does not receive CI results, and WU-OPS-03 records that as drift.",
+    "The evidence lane runs only on a push whose changed paths select it."
+  ],
+  "preconditions": [],
+  "reason": null,
+  "schema": "hde_alert_definition.v1",
+  "signal": {
+    "measure": {
+      "failure": "a command exits non-zero"
+    },
+    "selector": {
+      "commands": [
+        "python tools/evidence/update_evidence_index.py --check",
+        "ci/checks/check_mirror_schema.sh"
+      ],
+      "event": "push to main",
+      "workflow": ".github/workflows/ci.yml"
+    },
+    "source": "ci_result"
+  },
+  "state": "wired"
+}

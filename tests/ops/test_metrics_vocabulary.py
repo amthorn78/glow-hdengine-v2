@@ -1,6 +1,7 @@
-"""HDE-EPIC044 WU-PR-04 criteria 2 and 5, INV-12 and INV-4: the one metrics
-vocabulary equals the HDE Governance text, and nothing on the production path
-imports it.
+"""HDE-EPIC044 WU-PR-04 criteria 2 and 5 and INV-12: the one metrics vocabulary
+equals the HDE Governance text. HDE-EPIC044 WU-PR-12: the production factory
+imports it for its request line, and no ``tools`` module joins the production
+path; its route classes are bounded ``route`` values of the production URL map.
 
 GOVERNANCE_METRIC_LINES, GOVERNANCE_LABEL_LINE and GOVERNANCE_EDGE_LINE are
 copied character for character from PF04-Canon-HDE-Governance v2.8.15 in
@@ -152,11 +153,14 @@ PRODUCTION_PROBE = (
     "from adapter.factory import create_app\n"
     "create_app()\n"
     "print('engine.ops.metrics_vocabulary' in sys.modules)\n"
+    "print(sorted(name for name in sys.modules if name == 'tools' or name.startswith('tools.')))\n"
 )
 
 
-def test_nothing_on_the_production_path_imports_the_vocabulary() -> None:
-    """INV-4: the production factory under APP_ENV=prod loads no vocabulary module."""
+def test_the_production_factory_loads_the_vocabulary_and_no_tools_module() -> None:
+    """WU-PR-12: the production factory under APP_ENV=prod loads the vocabulary for
+    its request line, and still no ``tools`` module; ``engine/ops/__init__.py`` does
+    not import the vocabulary."""
 
     # HDE-EPIC044 WU-PR-08: a deployed child process holds only admitted keys.
     from tests.support.deployed_env import deployed_environ
@@ -164,5 +168,38 @@ def test_nothing_on_the_production_path_imports_the_vocabulary() -> None:
     env = deployed_environ("prod", PATH=os.environ.get("PATH", "/usr/bin:/bin"), HOME=os.environ.get("HOME", "/tmp"))
     completed = subprocess.run([sys.executable, "-c", PRODUCTION_PROBE], cwd=ROOT, env=env, capture_output=True, text=True)
     assert completed.returncode == 0, completed.stderr
-    assert completed.stdout.strip().splitlines()[-1] == "False"
+    lines = completed.stdout.strip().splitlines()
+    assert lines[-2:] == ["True", "[]"]
     assert "metrics_vocabulary" not in (ROOT / "engine" / "ops" / "__init__.py").read_text(encoding="utf-8")
+
+
+def test_route_classes_are_bounded_route_values() -> None:
+    """WU-PR-12: each route class is a ``route`` value ``check_labels`` accepts;
+    the classes are distinct and end with the one class for every other request."""
+
+    assert len(set(vocabulary.ROUTE_CLASSES)) == len(vocabulary.ROUTE_CLASSES) == 7
+    assert vocabulary.ROUTE_CLASSES[-1] == vocabulary.ROUTE_CLASS_OTHER == "/_other"
+    for route in vocabulary.ROUTE_CLASSES:
+        vocabulary.check_labels({"route": route})
+
+
+def test_route_class_maps_named_rules_to_themselves_and_all_else_to_other() -> None:
+    for route in vocabulary.ROUTE_CLASSES[:-1]:
+        assert vocabulary.route_class(route) == route
+    for rule in (None, "/reader", "/aux/narrative", "/static/<path:filename>", "/ops/db/unavailable", "/_other"):
+        assert vocabulary.route_class(rule) == vocabulary.ROUTE_CLASS_OTHER
+
+
+def test_named_route_classes_are_catalog_paths_and_production_rules() -> None:
+    """Each class other than ``/_other`` is a path of docs/ENDPOINTS_CATALOG.json
+    and a rule of the production factory's URL map."""
+
+    from adapter.factory import create_app
+    from tests.support.deployed_env import deployed_environ
+
+    catalog = json.loads((ROOT / "docs" / "ENDPOINTS_CATALOG.json").read_text(encoding="utf-8"))
+    catalog_paths = {entry["path"] for entry in catalog["endpoints"]}
+    rules = {rule.rule for rule in create_app(environ=deployed_environ("prod")).url_map.iter_rules()}
+    for route in vocabulary.ROUTE_CLASSES[:-1]:
+        assert route in catalog_paths, route
+        assert route in rules, route

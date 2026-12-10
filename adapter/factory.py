@@ -4,7 +4,11 @@ from collections.abc import Mapping
 from flask import Flask, Response, request as _req
 from adapter.env_guard import check_process_environment, load_env_key_table
 from adapter.http_reader import api_bp, bp  # dev/internal blueprint and the production Reader blueprint
-from adapter.logging_filter import configure_process_logging, install as install_request_logging
+from adapter.logging_filter import (
+    configure_process_logging,
+    install as install_request_logging,
+    rails_state_of,
+)
 from adapter.probes import attach as attach_probes, blueprint as probes_blueprint
 from engine.compat.errors import error_envelope
 from engine.presenter.emitter import emit_public
@@ -45,14 +49,18 @@ def create_app(environ: Mapping[str, str] | None = None):
     HDE-EPIC044 WU-PR-09: readiness is initialized here, once per call, so once in
     each Gunicorn worker process, from the mapping the guard checked; the probes
     ``GET /healthz`` and ``GET /readyz`` (``adapter/probes.py``) answer from it.
+
+    HDE-EPIC044 WU-PR-12: the request line carries the vocabulary's bounded labels;
+    its rails state is read once, here, from the mapping the guard checked.
     """
-    check_process_environment(os.environ if environ is None else environ)
+    checked = os.environ if environ is None else environ
+    check_process_environment(checked)
     configure_process_logging(load_env_key_table().redact_keys)
     app = Flask(__name__)
     # Registration order matters: Flask runs app after_request functions in reverse,
     # so the existing _strip_etag_on_internal (registered last, below) runs first,
     # then the no-store step on the final response, then the request line.
-    install_request_logging(app, echo_correlation_id=False)
+    install_request_logging(app, echo_correlation_id=False, rails_state=rails_state_of(checked))
 
     @app.after_request
     def _no_store_on_errors_and_writers(resp):
@@ -63,7 +71,7 @@ def create_app(environ: Mapping[str, str] | None = None):
                 del resp.headers["ETag"]
         return resp
 
-    attach_probes(app, os.environ if environ is None else environ)
+    attach_probes(app, checked)
     app.register_blueprint(probes_blueprint)  # GET /healthz, GET /readyz; no prefix
     app.register_blueprint(bp, url_prefix="")  # mount at /
     app.register_blueprint(api_bp, url_prefix="/api")  # production Reader: POST /api/reader (PF05 §5.4)

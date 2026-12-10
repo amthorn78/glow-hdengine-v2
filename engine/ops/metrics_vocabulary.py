@@ -1,14 +1,15 @@
 """The one metrics vocabulary (HDE Governance §6.1.2; HDE-EPIC044 WU-PR-04).
 
 Metric names, the bounded label set with its values, and the sixteen fixed
-histogram edges, as HDE Governance §6.1.2 states them.  The bench
-(``tools/bench``) uses it now; the production emission and the alert
-definitions use it later.  One definition: no other module restates a name,
-a label or an edge.
+histogram edges, as HDE Governance §6.1.2 states them, and the production
+route classes (HDE-EPIC044 WU-PR-12).  The bench (``tools/bench``), the
+production factory's request line (``adapter/logging_filter.py``) and the
+alert and dashboard definitions' test use it.  One definition: no other
+module restates a name, a label, a route class or an edge.
 
-Not a release member, and nothing on the production path imports it in
-WU-PR-04 (``engine/ops/__init__.py`` does not import it).  Standard library
-only; no I/O at import.
+Not a release member.  ``engine/ops/__init__.py`` does not import it; the
+production factory imports it for its request line from WU-PR-12 on.
+Standard library only; no I/O at import.
 """
 
 from __future__ import annotations
@@ -57,6 +58,34 @@ SCRIPTED_VENDOR_PROFILE_ONLY: tuple[str, ...] = ("attempt_idx",)
 # Never metric labels: ``correlation_id`` is a log field (§6.1.2), and the
 # Governance set holds no ``timeout_profile`` label.
 NOT_METRIC_LABELS: tuple[str, ...] = ("correlation_id", "timeout_profile")
+
+# Production route classes (HDE Governance §6.2, "canonical route class" and
+# the dashboard binding's item 4; HDE-EPIC044 WU-PR-12).  The values of the
+# ``route`` label on the production request line: one fixed path per §6.2
+# population the production factory serves, and one class for every other
+# rule and for a request no rule matches.  Each is a ``route`` path that
+# ``check_labels`` accepts.
+ROUTE_CLASS_OTHER = "/_other"
+ROUTE_CLASSES: tuple[str, ...] = (
+    "/api/reader",
+    "/api/compat/v1",
+    "/internal/version",
+    "/ops/rails/refusal",
+    "/healthz",
+    "/readyz",
+    ROUTE_CLASS_OTHER,
+)
+
+
+def route_class(rule: str | None) -> str:
+    """The route class of a matched URL rule (never of the raw URL).
+
+    ``rule`` is the matched rule's path, or ``None`` when no rule matched.
+    """
+
+    if rule in ROUTE_CLASSES and rule != ROUTE_CLASS_OTHER:
+        return rule
+    return ROUTE_CLASS_OTHER
 
 # HDE Governance §6.1.2: inclusive upper edges in milliseconds, kept as the
 # strings Governance writes so no float formatting can alter them.

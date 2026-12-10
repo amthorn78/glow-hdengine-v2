@@ -351,6 +351,8 @@ def test_every_bench_file_is_classified_with_its_owner_tests() -> None:
     assert classifier._lanes_for_path(vocabulary) == {"product", "release", "bench"}
     assert classifier._product_owner_targets(ROOT, vocabulary) == (
         "tests/ops/test_metrics_vocabulary.py", "tests/tools/test_bench_stats.py", "tests/tools/test_bench_report.py",
+        # HDE-EPIC044 WU-PR-12: the request line's test and the alert definitions' test.
+        "tests/compliance/test_production_request_line_labels.py", "tests/ops/test_alert_definitions.py",
     )
 
 

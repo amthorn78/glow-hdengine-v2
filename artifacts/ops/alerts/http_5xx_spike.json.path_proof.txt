@@ -1,0 +1,5 @@
+path: artifacts/ops/alerts/http_5xx_spike.json
+size_bytes: 1415
+sha256: ba1b09db1862e3f488c8b4e7b8047bbf55a1dd7662ba7f442be801cc2ae66236
+mtime_utc: 2026-12-10T22:25:37Z
+produced_at_utc: 2026-11-20T05:17:35Z
