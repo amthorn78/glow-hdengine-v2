@@ -1,0 +1,5 @@
+path: artifacts/ops/probes/readyz_200.headers.txt
+size_bytes: 105
+sha256: be91a2fdf83fc48e2041a5468be1513bb0c9e15812204fa92ff9f411384898b1
+mtime_utc: 2026-12-09T19:05:34Z
+produced_at_utc: 2026-11-20T05:17:35Z

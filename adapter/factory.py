@@ -5,6 +5,7 @@ from flask import Flask, Response, request as _req
 from adapter.env_guard import check_process_environment, load_env_key_table
 from adapter.http_reader import api_bp, bp  # dev/internal blueprint and the production Reader blueprint
 from adapter.logging_filter import configure_process_logging, install as install_request_logging
+from adapter.probes import attach as attach_probes, blueprint as probes_blueprint
 from engine.compat.errors import error_envelope
 from engine.presenter.emitter import emit_public
 from engine.http.compat_handler import (
@@ -40,6 +41,10 @@ def create_app(environ: Mapping[str, str] | None = None):
     boundary redaction, keys-only request logging (no correlation-ID echo), and
     one step that sets ``no-store`` and removes ETag on every response with status
     400 or above and on every writer-classified endpoint, changing no body.
+
+    HDE-EPIC044 WU-PR-09: readiness is initialized here, once per call, so once in
+    each Gunicorn worker process, from the mapping the guard checked; the probes
+    ``GET /healthz`` and ``GET /readyz`` (``adapter/probes.py``) answer from it.
     """
     check_process_environment(os.environ if environ is None else environ)
     configure_process_logging(load_env_key_table().redact_keys)
@@ -58,6 +63,8 @@ def create_app(environ: Mapping[str, str] | None = None):
                 del resp.headers["ETag"]
         return resp
 
+    attach_probes(app, os.environ if environ is None else environ)
+    app.register_blueprint(probes_blueprint)  # GET /healthz, GET /readyz; no prefix
     app.register_blueprint(bp, url_prefix="")  # mount at /
     app.register_blueprint(api_bp, url_prefix="/api")  # production Reader: POST /api/reader (PF05 §5.4)
     app.register_blueprint(compat_blueprint)

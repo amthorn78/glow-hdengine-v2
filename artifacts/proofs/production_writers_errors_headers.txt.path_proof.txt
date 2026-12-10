@@ -1,5 +1,5 @@
 path: artifacts/proofs/production_writers_errors_headers.txt
-size_bytes: 11549
-sha256: c2ccf5b0e9439f6d58018c9cd523dcf24653776cc2760c80f63a36a131f9aa25
+size_bytes: 12853
+sha256: a6bb8351e8ffe819823753af740912be1f0c0c83dd46603ec432a0ca18c944f6
 mtime_utc: 2026-12-09T05:47:26Z
 produced_at_utc: 2026-11-20T05:17:35Z

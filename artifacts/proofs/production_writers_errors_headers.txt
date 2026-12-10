@@ -1,7 +1,7 @@
 schema: hde.production_writers_errors_headers.v1
 factory: adapter.factory:create_app
 posture: APP_ENV=prod; SAFE_MODE=1; ALLOW_NETWORK=0; LC_ALL=C; LANG=C; TZ=UTC
-url_map: rules=22 paths=15 methods=DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT,TRACE
+url_map: rules=24 paths=17 methods=DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT,TRACE
 writer_endpoints: reader_v1.dev_writer_conjunction,reader_v1.diagnostic_writer,reader_v1.diagnostic_writer_head,reader_v1.diagnostic_writer_options
 rule: status >= 400 or a writer endpoint -> Cache-Control: no-store and no ETag; other rows are not asserted
 row: DELETE /api/aux/narrative status=405 class=error etag=absent cache_control="no-store"
@@ -60,6 +60,14 @@ row: PATCH /dev/writer/conjunction status=405 class=error etag=absent cache_cont
 row: POST /dev/writer/conjunction status=405 class=error etag=absent cache_control="no-store"
 row: PUT /dev/writer/conjunction status=405 class=error etag=absent cache_control="no-store"
 row: TRACE /dev/writer/conjunction status=405 class=error etag=absent cache_control="no-store"
+row: DELETE /healthz status=405 class=error etag=absent cache_control="no-store"
+row: GET /healthz status=200 class=not-asserted etag=absent cache_control="no-store"
+row: HEAD /healthz status=200 class=not-asserted etag=absent cache_control="no-store"
+row: OPTIONS /healthz status=200 class=not-asserted etag=absent cache_control="absent"
+row: PATCH /healthz status=405 class=error etag=absent cache_control="no-store"
+row: POST /healthz status=405 class=error etag=absent cache_control="no-store"
+row: PUT /healthz status=405 class=error etag=absent cache_control="no-store"
+row: TRACE /healthz status=405 class=error etag=absent cache_control="no-store"
 row: DELETE /internal/dev/sampler status=405 class=error etag=absent cache_control="no-store"
 row: GET /internal/dev/sampler status=405 class=error etag=absent cache_control="no-store"
 row: HEAD /internal/dev/sampler status=405 class=error etag=absent cache_control="no-store"
@@ -116,6 +124,14 @@ row: PATCH /reader status=405 class=error etag=absent cache_control="no-store"
 row: POST /reader status=405 class=error etag=absent cache_control="no-store"
 row: PUT /reader status=405 class=error etag=absent cache_control="no-store"
 row: TRACE /reader status=405 class=error etag=absent cache_control="no-store"
+row: DELETE /readyz status=405 class=error etag=absent cache_control="no-store"
+row: GET /readyz status=200 class=not-asserted etag=absent cache_control="no-store"
+row: HEAD /readyz status=200 class=not-asserted etag=absent cache_control="no-store"
+row: OPTIONS /readyz status=200 class=not-asserted etag=absent cache_control="absent"
+row: PATCH /readyz status=405 class=error etag=absent cache_control="no-store"
+row: POST /readyz status=405 class=error etag=absent cache_control="no-store"
+row: PUT /readyz status=405 class=error etag=absent cache_control="no-store"
+row: TRACE /readyz status=405 class=error etag=absent cache_control="no-store"
 row: DELETE /static/matrix-probe status=405 class=error etag=absent cache_control="no-store"
 row: GET /static/matrix-probe status=404 class=error etag=absent cache_control="no-store"
 row: HEAD /static/matrix-probe status=404 class=error etag=absent cache_control="no-store"
@@ -126,4 +142,4 @@ row: PUT /static/matrix-probe status=405 class=error etag=absent cache_control="
 row: TRACE /static/matrix-probe status=405 class=error etag=absent cache_control="no-store"
 row: GET /no-such-route status=404 class=error etag=absent cache_control="no-store"
 row: GET /internal/version status=500 class=error etag=absent cache_control="no-store" forced_unhandled_exception
-result: PASS rows=122 asserted=108 violations=0
+result: PASS rows=138 asserted=118 violations=0
