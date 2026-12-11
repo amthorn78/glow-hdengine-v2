@@ -53,6 +53,10 @@ RUN_SHAPES: tuple[RunShape, ...] = (
 
 TIMER_UNIT = "ns"
 
+# The release-use cells of the required release comparators begin with these
+# words of Governance's own column (HDE-EPIC044 WU-PR-14; Q-06 DD-2).
+_RELEASE_COMPARATOR_USE = "Required release "
+
 
 def run_shape(profile: str, temperature: str) -> RunShape:
     """Return the row for ``profile`` and ``temperature``; ``KeyError`` otherwise."""
@@ -61,6 +65,17 @@ def run_shape(profile: str, temperature: str) -> RunShape:
         if shape.profile == profile and shape.temperature == temperature:
             return shape
     raise KeyError(f"{profile}:{temperature}")
+
+
+def release_comparator_shapes(shapes: tuple[RunShape, ...] = RUN_SHAPES) -> tuple[RunShape, ...]:
+    """The rows whose release use is a required release comparator, in table order.
+
+    HDE-EPIC044 WU-PR-14: release performance admission is read on these rows
+    (HDE Build Notes addendum 2.8 R-3), read from the release-use column and not
+    restated.
+    """
+
+    return tuple(shape for shape in shapes if shape.release_use.startswith(_RELEASE_COMPARATOR_USE))
 
 
 @dataclass(frozen=True)
@@ -90,6 +105,19 @@ PRACTICAL_EQUIVALENCE: dict[str, tuple[EquivalenceBound, ...]] = {
 
 # HDE Governance §6.1.4: ``D <= limit`` for each temperature.
 HISTOGRAM_DISTANCE_LIMIT: dict[str, str] = {"warm": "0.05", "cold": "0.10"}
+
+
+def p50_equivalence(temperature: str) -> EquivalenceBound:
+    """The p50 row of the temperature's practical-equivalence table.
+
+    HDE-EPIC044 WU-PR-14: rule R3 of HDE Build Notes addendum 2.8 takes its band's
+    percentage and floor from this row, so no module states them again.
+    """
+
+    for bound in PRACTICAL_EQUIVALENCE[temperature]:
+        if bound.statistic == "p50":
+            return bound
+    raise KeyError(f"p50:{temperature}")
 
 
 @dataclass(frozen=True)

@@ -16,6 +16,14 @@ item, whether the run passes:
    applicable.
 6. ``overall``: the stored ``overall_result`` equals the conjunction recomputed.
 
+Then, as its own line (HDE-EPIC044 WU-PR-14; HDE Build Notes addendum 2.8 R-3),
+``release_performance_admission``: the comparator's release admission result,
+recomputed from the report by the comparator's own function, with its reasons; a
+stored block that disagrees with the recomputed one is ``FAIL`` as inconsistent.
+A report that is not a comparator output states it as not applicable.  This line
+is printed before the last line and does not enter it or the exit status, which
+the six items alone decide.
+
 Every limit it reads was computed by the accepted comparator and budget code from
 the one Governance table; this command adds no number and writes nothing.
 
@@ -36,6 +44,7 @@ EXIT_PASS = 0
 EXIT_FAIL = 1
 EXIT_REFUSAL = 5
 ITEMS = ("budgets", "parity", "transport", "rails", "comparisons", "overall")
+ADMISSION_ITEM = "release_performance_admission"
 PASS = "PASS"
 FAIL = "FAIL"
 NOT_APPLICABLE = "NOT_APPLICABLE"
@@ -62,14 +71,7 @@ def _budgets(entries: list[Mapping[str, Any]]) -> tuple[str, str]:
 
 
 def _rails(value: Mapping[str, Any]) -> tuple[str, str]:
-    rails = (value.get("comparability") or {}).get("rails") or {}
-    parent = (value.get("provenance") or {}).get("parent_guard_attempts")
-    parity_attempts = ((value.get("parity") or {}).get("network_guard") or {}).get("attempts")
-    if rails.get("rails_state") != "closed":
-        return FAIL, "rails_not_closed"
-    if parent != 0 or parity_attempts != 0:
-        return FAIL, "network_attempts"
-    return PASS, ""
+    return compare.rails_posture(value)
 
 
 def _comparisons(value: Mapping[str, Any]) -> tuple[str, str]:
@@ -105,6 +107,20 @@ def items(value: Mapping[str, Any]) -> list[tuple[str, str, str]]:
     return [(name, *results[name]) for name in ITEMS]
 
 
+def admission_item(value: Mapping[str, Any]) -> tuple[str, str, str]:
+    """(item, result, reason) for the release admission line; it never enters the exit status."""
+
+    computed = compare.release_performance_admission(value)
+    stored = value.get(compare.ADMISSION_FIELD)
+    if stored is not None and (
+        not isinstance(stored, Mapping)
+        or stored.get("result") != computed["result"]
+        or stored.get("reasons") != computed["reasons"]
+    ):
+        return ADMISSION_ITEM, FAIL, "release_performance_admission_inconsistent"
+    return ADMISSION_ITEM, computed["result"], ",".join(computed["reasons"])
+
+
 def command(path: Path) -> int:
     """Verify one report; print one line per item and the result."""
 
@@ -127,5 +143,7 @@ def command(path: Path) -> int:
     for name, result, reason in items(value):
         print(f"SLO_VERIFY:{name}:{result}" + (f":{reason}" if reason else ""))
         failed = failed or result == FAIL
+    name, result, reason = admission_item(value)
+    print(f"SLO_VERIFY:{name}:{result}" + (f":{reason}" if reason else ""))
     print(f"SLO_VERIFY:{FAIL if failed else PASS}")
     return EXIT_FAIL if failed else EXIT_PASS
