@@ -2441,9 +2441,12 @@ def test_the_bench_family_is_the_r01_and_r02_outputs_at_release_derived_paths():
     assert paths[1] == f"artifacts/bench/{names['parity_log']}"
     assert {path.rsplit("/", 1)[0] + "/" for path in paths[2:]} == {f"artifacts/bench/{names['transport_headers']}"}
     assert tuple(writer._BENCH_SNAPSHOTS) == tuple(parity.SNAPSHOTS) == SNAPSHOT_NAMES
-    assert not any((ROOT / path).exists() for path in paths)
+    # Complete or absent on the real tree: WU-PR-13 commits the family, so both states are lawful.
+    present = [(ROOT / path).is_file() for path in paths]
+    assert all(present) or not any(present)
     rows = {row["discovered_physical_path"] for row in writer._load_human_index()}
-    assert not any(path.startswith("artifacts/bench/") for path in rows)
+    assert {path for path in rows if path.startswith("artifacts/bench/")} == (set(paths) if all(present) else set())
+    assert [(ROOT / f"{path}.path_proof.txt").is_file() for path in paths] == present
 
 
 def test_the_bench_family_is_complete_or_absent_and_refuses_partial_alias_and_collision(tmp_path: Path) -> None:
@@ -2452,6 +2455,8 @@ def test_the_bench_family_is_complete_or_absent_and_refuses_partial_alias_and_co
     repo = _copy_repo(tmp_path)
     members = _bench_members(writer._bench_release_id())
     paths = [path for _key, path in members]
+    # Start from an absent family in the copy, whether or not the real tree holds it.
+    _strip_from_copy(repo, paths[0], paths[1], paths[2].rsplit("/", 1)[0])
 
     # Absent: no rows, and a file beside the members is neither inspected nor indexed.
     _write_record(repo, "artifacts/bench/notes.txt", "beside\n")

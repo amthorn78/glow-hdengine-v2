@@ -1,0 +1,5 @@
+path: artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt
+size_bytes: 161
+sha256: 45390b9f7a260fc136398c0dae90cd52af5e37625c3b960c3a829896cd835245
+mtime_utc: 2026-12-11T10:44:06Z
+produced_at_utc: 2026-11-20T05:17:35Z
