@@ -98,6 +98,13 @@
       "path": "audit/qa/hde-epic044/pr-12/wu_pr_12_correction_result.md",
       "record_type": "hde_epic044_pr12_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr14.wu_pr_14_result",
+      "notes": "HDE-EPIC044 WU-PR-14 PR result record: the bench comparator applies rule R3 (HDE Build Notes addendum 2.8) and states the release performance admission result, and verify prints it as its own line (HDE-DIST004.2 advances); no benchmark result, release admission, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-14/wu_pr_14_result.md",
+      "record_type": "hde_epic044_pr14_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"
