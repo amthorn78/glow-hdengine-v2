@@ -1,0 +1,99 @@
+{
+  "PF10_ADDENDUM_OUTPUT": "NOT_PRODUCED_BY_OPS-20",
+  "as_of_utc": "2026-12-11T20:01:58Z",
+  "authority": "decisions.json",
+  "canon": "HDE Plan Templates \u00a73; HDE Mechanics Guide \u00a7\u00a732.2, 32.4; HDE Governance \u00a7\u00a75.2.1\u20135.2.5; HDE Build Notes; task \u00a7\u00a73\u20137.",
+  "change_class": "EPIC",
+  "change_id": "HDE-EPIC044",
+  "engine_main_examined": "29eedbed14c0831854052b4e134286f5d44f383d",
+  "evidence_scope": "Actual S-0 to S-3 observations through startup failure and residual state. Only the S-1 controlled-CI byte copies contain pre-existing fixture header values. No live header values, private URLs, secrets or vendor/Reader bodies were retained.",
+  "execution_state": "STOPPED_AT_S_3_V_1",
+  "operations": {
+    "post_budget_remaining": 0,
+    "seeded_rows": 2,
+    "serving_deployments_production": 0,
+    "serving_deployments_staging": 1,
+    "staging_insert_granted": 1,
+    "staging_insert_revoked_and_verified": true,
+    "vendor_POST_SYN_A": 1,
+    "vendor_POST_SYN_B": 1,
+    "worker_created": 1,
+    "worker_removed": 1
+  },
+  "operator": "Nathan-delegated DevOps, executing session",
+  "operator_classification": "PARTIAL",
+  "ops_task_git_blob": "c6f003c0fa9e2b169f1af974422834ecec4009aa",
+  "ops_task_id": "HDE-EPIC044-WU-OPS-02-OPS-TASK v1.2",
+  "ops_unit_id": "WU-OPS-02",
+  "preflight": {
+    "evidence": "preflight.json",
+    "passed": 11,
+    "staging_serving_app_references": "retained on Nathan\u2019s explicit direction"
+  },
+  "residual": {
+    "production_deployment": "72300631-b0fd-4c15-8689-ff6640f93958",
+    "production_environment": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+    "production_fields_match_before": true,
+    "production_service": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+    "production_status": "SUCCESS; RUNNING; autodeploy disabled",
+    "staging_DB_rows": 2,
+    "staging_INSERT": false,
+    "staging_deployment": "4b8be19e-f65a-4330-a7f0-c8b87ffb5153",
+    "staging_deployment_status": "CRASHED",
+    "staging_digest": "sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6",
+    "staging_environment": "5554a578-a695-489b-b6b9-59b65caf7a36",
+    "staging_service": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+    "worker_exists": false
+  },
+  "resume": "Preserve both completed seed receipts and their database rows. A supported correction must address the launch-time environment key, baseline verification tooling and health-gated activation. The original whole-change IA and Nathan own prospective recovery scope. Re-enter V-1 under that disposition; no vendor replay.",
+  "return_owner": "Original HDE-EPIC044 whole-change Implementation Agent for independent OPS-30 receipt review",
+  "separate_offline_finding": "The baseline bundles a smoke parser that lacks --release-metadata and --deployed-digest. The candidate bundles the named smoke.",
+  "startup_refusal": {
+    "exception": "adapter.env_guard.EnvGuardError",
+    "first_matching_utc": "2026-12-11T19:56:46.111918960Z",
+    "frames": [
+      [
+        "/app/adapter/env_guard.py",
+        358,
+        "check_process_environment"
+      ],
+      [
+        "/app/adapter/factory.py",
+        49,
+        "create_app"
+      ]
+    ],
+    "last_matching_utc": "2026-12-11T19:57:46.580586548Z",
+    "malformed_keys": [],
+    "matching_log_lines": 14,
+    "source": "Railway deploymentLogs on the specified staging deployment; names and exception class only",
+    "unknown_keys": [
+      "container"
+    ],
+    "value_collected": false
+  },
+  "steps": {
+    "P-1": "NOT_EXECUTED",
+    "P-2/V-2": "NOT_EXECUTED",
+    "P-3a/V-3": "NOT_EXECUTED",
+    "P-3b/V-4": "NOT_EXECUTED",
+    "P-4/V-5": "NOT_EXECUTED",
+    "P-5/V-6": "NOT_EXECUTED",
+    "S-0": "PASS with recorded Product Owner disposition",
+    "S-1": "PASS: eight pinned archive members materialized and hashed",
+    "S-2": "PASS: two verified receipts and complete worker/database privilege cleanup",
+    "S-3/V-1": "FAIL_BEHAVIOR: requested digest appeared RUNNING, then crashed. Verification stopped at helper placement."
+  },
+  "stop_class": "FAIL_BEHAVIOR: approved baseline failed to start in the target staging environment",
+  "uncertainty": "Remote V-1 placement did not yield a verified hash. First SSH exit and remote scratch state are unknown; subsequent inspection exited 1. No ambiguous vendor attempt or DB write.",
+  "verification": {
+    "A3": "NOT_EXECUTED",
+    "A4": "NOT_EXECUTED",
+    "AC_06": "NOT_ESTABLISHED",
+    "AC_14": "NOT_ESTABLISHED",
+    "deployed_A7_refusal": "NOT_EXECUTED",
+    "drills": "NOT_EXECUTED",
+    "healthcheck_gated_activation": "NOT_ESTABLISHED: staging healthcheckPath was null",
+    "smoke": "NOT_EXECUTED"
+  }
+}

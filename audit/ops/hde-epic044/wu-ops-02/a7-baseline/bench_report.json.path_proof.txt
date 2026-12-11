@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/a7-baseline/bench_report.json
+size_bytes: 25949
+sha256: 784578b72b7da3c662ed181f03e53744634548964b0ad74185ff6e5ac88d8cda
+mtime_utc: 2026-12-11T19:50:21Z
+produced_at_utc: 2026-12-11T20:01:58Z

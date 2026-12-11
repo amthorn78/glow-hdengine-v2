@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/a7-baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt
+size_bytes: 161
+sha256: 45390b9f7a260fc136398c0dae90cd52af5e37625c3b960c3a829896cd835245
+mtime_utc: 2026-12-11T19:50:21Z
+produced_at_utc: 2026-12-11T20:01:58Z

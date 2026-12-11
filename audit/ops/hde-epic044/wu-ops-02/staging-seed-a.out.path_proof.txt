@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/staging-seed-a.out
+size_bytes: 490
+sha256: 1a3edbc167b766c3cc05ba6f28f18144fc981c7fde70b06c0603fcf315c6727d
+mtime_utc: 2026-12-11T19:54:25Z
+produced_at_utc: 2026-12-11T20:01:58Z

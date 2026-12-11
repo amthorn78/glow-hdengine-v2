@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/a7-baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_head_200.headers.txt
+size_bytes: 227
+sha256: c953c08eb3adc49bbe1312e6f5a3a2c2797bf57a0fb7c62f5dec014dc6e6ab54
+mtime_utc: 2026-12-11T19:50:21Z
+produced_at_utc: 2026-12-11T20:01:58Z
