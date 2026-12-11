@@ -14,6 +14,10 @@ reports copy it and replace its single entry's statistics with ones built from
 constructed integer samples.  Those constructed inputs are the means criterion
 3 and the measure require (PR instruction reading R-4); they justify no other
 requirement.
+
+HDE-EPIC044 WU-PR-14 (rule R3 of HDE Build Notes addendum 2.8 and the release
+performance admission result) adds acceptance items 1, 2, 4 and 5 below the
+WU-PR-04 tests; item 3 is in test_bench_governance_table.py.
 """
 
 from __future__ import annotations
@@ -24,11 +28,12 @@ import os
 import re
 import subprocess
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
 
-from tools.bench import compare, governance_table, harness, report, surfaces
+from tools.bench import compare, governance_table, harness, report, stats, surfaces
 
 ROOT = Path(__file__).resolve().parents[2]
 FORBIDDEN = re.compile(rb"statistically|significan|likely|probab|confidence|p-value", re.IGNORECASE)
@@ -119,17 +124,30 @@ def test_each_bound_at_inside_and_outside_its_limit(base: dict, mode: str, tempe
 
 
 @pytest.mark.parametrize("mode", compare.MODES)
-@pytest.mark.parametrize("temperature, at_counts", [("warm", 50), ("cold", 2)])
-def test_histogram_distance_at_inside_and_outside_its_limit(base: dict, mode: str, temperature: str, at_counts: int) -> None:
-    """Warm limit 1/20 over 1,000 samples (50 counts); cold limit 1/10 over 20 samples (2 counts)."""
+@pytest.mark.parametrize("temperature, at_counts, excluded", [
+    ("warm", 50, ["1"]),
+    ("cold", 2, ["0.25", "0.5", "1", "2", "5"]),
+])
+def test_histogram_distance_at_inside_and_outside_its_limit(
+    base: dict, mode: str, temperature: str, at_counts: int, excluded: list[str]
+) -> None:
+    """Warm limit 1/20 over 1,000 samples (50 counts); cold limit 1/10 over 20 samples (2 counts).
+
+    HDE-EPIC044 WU-PR-14 (plan P-7): under rule R3 the 1 ms edge lies inside both
+    warm bands and the 0.25 to 5 ms edges inside both cold bands, so the moved
+    samples go to 15 ms and cross the 2, 5 and 10 ms edges, outside both warm
+    bands, and the 10 ms edge, outside both cold bands.
+    """
 
     n = governance_table.run_shape("small", temperature).measured_total
     a = _report(base, _entry("compat_engine_core", "small", temperature, [1_000_000] * n))  # all <= 1 ms
     for moved, expected in ((at_counts, "PASS"), (at_counts - 1, "PASS"), (at_counts + 1, "FAIL")):
-        samples = [1_000_000] * (n - moved) + [1_500_000] * moved  # moved samples cross the 1 ms edge
+        samples = [1_000_000] * (n - moved) + [15_000_000] * moved  # moved samples cross edges outside both bands
         b = _report(base, _entry("compat_engine_core", "small", temperature, sorted(samples)))
         check = _check(_cmp(mode, a, b), "histogram_distance")
         assert check["limit"] == governance_table.HISTOGRAM_DISTANCE_LIMIT[temperature].replace("0.05", "1/20").replace("0.10", "1/10")
+        assert check["value"] == stats.fraction_text(Fraction(moved, n))
+        assert check["excluded_edges_ms"] == excluded
         assert check["result"] == expected, (mode, temperature, moved)
 
 
@@ -288,3 +306,357 @@ def test_business_case_e5_degradation_fails_regression(base: dict, tmp_path: Pat
     budget = json.loads(candidate.read_bytes())["entries"][0]["budget"]
     assert budget["p95"]["result"] == "FAIL" and budget["result"] == "FAIL"
     assert value["overall_result"] == "FAIL"
+
+
+# ---------------------------------------------------------------------------
+# HDE-EPIC044 WU-PR-14: rule R3 (HDE Build Notes addendum 2.8 R-1) and the release
+# performance admission result (R-3).  Plan:
+# docs/ephemeral/HDE-EPIC044-WU-PR-14-pr-implementation-plan-v1.0.md in
+# amthorn78/glow-docs.  The statistics objects below hold only what the distance
+# check reads; the constructed reports are the inputs acceptance items 1, 4 and 5
+# name, and justify no other requirement.
+# ---------------------------------------------------------------------------
+
+EDGE_NS = dict(zip(stats.EDGES_MS, stats.EDGES_NS, strict=True))
+
+
+def _stat(p50_ns: int, cumulative: list[int] | None = None, n: int = 1) -> dict:
+    counts = cumulative if cumulative is not None else [0] * len(stats.EDGES_NS)
+    return {"histogram": {"cumulative_counts": counts, "sample_count": n}, "percentiles": {"p50": {"ns": p50_ns}}}
+
+
+def _excluded(mode: str, temperature: str, p50_a: int, p50_b: int) -> list[str]:
+    limit = governance_table.HISTOGRAM_DISTANCE_LIMIT[temperature]
+    return compare._distance_check(mode, temperature, _stat(p50_a), _stat(p50_b), limit)["excluded_edges_ms"]
+
+
+# (temperature, edge, p50 at the band limit or None, p50 one nanosecond inside, p50 one nanosecond outside).
+# Floor-governed bands are whole nanoseconds, so an edge sits exactly at the limit; a
+# percentage-governed band is fractional, so its two cases are the integer p50s on
+# either side of the exact limit.
+BAND_CASES = [
+    ("warm", "1", 750_000, 750_001, 749_999),            # band 0.25 ms, edge above the p50
+    ("warm", "0.5", 750_000, 749_999, 750_001),          # band 0.25 ms, edge below the p50
+    ("cold", "10", 5_000_000, 5_000_001, 4_999_999),     # band 5 ms
+    ("warm", "100", None, 105_263_157, 105_263_158),     # band 5% of p50; limit at 2e9/19 ns
+    ("cold", "300", None, 333_333_333, 333_333_334),     # band 10% of p50; limit at 1e10/3 ns
+]
+FAR = 5_000_000_000  # a p50 whose band reaches none of the edges above
+
+
+@pytest.mark.parametrize("mode", compare.MODES)
+@pytest.mark.parametrize("temperature, edge, at_limit, inside, outside", BAND_CASES)
+def test_r3_band_at_inside_and_outside_its_limit_on_either_report(
+    mode: str, temperature: str, edge: str, at_limit: int | None, inside: int, outside: int
+) -> None:
+    for p50, expected in ((at_limit, True), (inside, True), (outside, False)):
+        if p50 is None:
+            continue
+        assert (edge in _excluded(mode, temperature, p50, FAR)) is expected, (p50, "A")
+        assert (edge in _excluded(mode, temperature, FAR, p50)) is expected, (p50, "B")
+
+
+@pytest.mark.parametrize("mode", compare.MODES)
+def test_r3_band_uses_each_reports_own_p50_and_covers_two_edges(mode: str) -> None:
+    # Warm: B's own band (5% of 9.6 ms = 0.48 ms) reaches the 10 ms edge; a band from the
+    # smaller p50 (0.25 ms floor) would not.
+    assert _excluded(mode, "warm", 1_000_000, 9_600_000) == ["1", "10"]
+    # Cold: B's own band (10% of 100 ms = 10 ms) reaches the 100 ms edge; the 5 ms floor would not.
+    assert "100" in _excluded(mode, "cold", 5_000_000, 100_000_000)
+    assert "100" not in _excluded(mode, "cold", 5_000_000, 5_000_000)
+    # One band covering two edges: p50 0.75 ms lies 0.25 ms from both 0.5 ms and 1 ms.
+    assert _excluded(mode, "warm", 750_000, FAR) == ["0.5", "1", "5000"]
+
+
+@pytest.mark.parametrize("mode", compare.MODES)
+def test_r3_no_remaining_edge_gives_zero(mode: str) -> None:
+    """Acceptance item 1's case "with no edge remaining, D = 0".
+
+    No real report pair reaches it: a band reaching the 0.25 ms edge reaches no edge
+    above 10.25 ms, and the other band spans a ratio under 1.23 (plan P-2).  The
+    clause is reached here only through the reducer the check uses.
+    """
+
+    fa = [Fraction(1)] * len(stats.EDGES_NS)
+    fb = [Fraction(0)] * len(stats.EDGES_NS)
+    assert compare._distance(mode, fa, fb, []) == 0
+    assert compare._distance(mode, fa, fb, [0]) == 1
+
+
+def _upto(counts: list[int], n: int) -> list[int]:
+    return counts + [n] * (len(stats.EDGES_NS) - len(counts))
+
+
+# Run 47847742947 (delta 01 RL-7.1, acceptance item 2): N, cumulative counts at the
+# sixteen edges and p50 in nanoseconds, per report.
+RECORDED = {
+    "router_default_warm": (
+        "warm", 5000,
+        _upto([2252, 4778, 4786, 4787, 4789, 4953, 4972, 4987, 4993], 5000),
+        _upto([1263, 4824, 4855, 4857, 4859, 4964, 4989, 4994, 4997], 5000),
+        251_453, 261_056, "7/500", "PASS", ["0.25", "0.5"], "989/5000",
+    ),
+    "router_default_cold": (
+        "cold", 50, _upto([0] * 10 + [49], 50), _upto([0] * 10 + [45], 50),
+        268_162_224, 287_830_948, "0/1", "PASS", ["300"], "2/25",
+    ),
+    "core_long_warm": (
+        "warm", 20000, _upto([0] * 6 + [4, 2988, 19254], 20000), _upto([0] * 6 + [6, 4976, 19832], 20000),
+        65_761_004, 59_229_661, "497/5000", "FAIL", [], "497/5000",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", sorted(RECORDED))
+def test_r3_recorded_cases_of_run_47847742947(case: str) -> None:
+    temperature, n, a, b, p50_a, p50_b, value, result, excluded, every_edge = RECORDED[case]
+    check = compare._distance_check(
+        "repeatability", temperature, _stat(p50_a, a, n), _stat(p50_b, b, n),
+        governance_table.HISTOGRAM_DISTANCE_LIMIT[temperature],
+    )
+    assert (check["value"], check["result"], check["excluded_edges_ms"]) == (value, result, excluded)
+    assert (check["first_p50_ns"], check["second_p50_ns"]) == (p50_a, p50_b)
+    over_every_edge = max(abs(Fraction(x, n) - Fraction(y, n)) for x, y in zip(a, b, strict=True))
+    assert stats.fraction_text(over_every_edge) == every_edge
+    assert Fraction(check["value"]) <= over_every_edge
+    if case == "router_default_cold":
+        edge = EDGE_NS["300"]
+        assert abs(edge - p50_a) > Fraction(check["first_band_ns"])  # the first report's band keeps it
+        assert abs(edge - p50_b) <= Fraction(check["second_band_ns"])  # the second's alone excludes it
+        assert (check["first_band_ns"], check["second_band_ns"]) == ("26816222.4", "28783094.8")
+
+
+@pytest.mark.parametrize("mode, roles", [("repeatability", ("first", "second")), ("regression", ("baseline", "candidate"))])
+def test_r3_check_records_both_p50s_band_limits_and_excluded_edges(base: dict, mode: str, roles: tuple[str, str]) -> None:
+    a = _report(base, _entry("compat_engine_core", "small", "warm", _constant("small", "warm", 10_000_000)))
+    b = _report(base, _entry("compat_engine_core", "small", "warm", _constant("small", "warm", 10_300_000)))
+    check = _check(_cmp(mode, a, b), "histogram_distance")
+    assert set(check) == {
+        f"{roles[0]}_p50_ns", f"{roles[1]}_p50_ns", f"{roles[0]}_band_ns", f"{roles[1]}_band_ns",
+        "excluded_edges_ms", "limit", "measure", "result", "value",
+    }
+    assert (check[f"{roles[0]}_p50_ns"], check[f"{roles[0]}_band_ns"]) == (10_000_000, "500000")
+    assert (check[f"{roles[1]}_p50_ns"], check[f"{roles[1]}_band_ns"]) == (10_300_000, "515000")
+    assert check["excluded_edges_ms"] == ["10"]
+    assert (check["value"], check["result"]) == ("0/1", "PASS")
+
+
+def test_r3_output_bytes_are_identical_and_hold_no_probabilistic_wording(base: dict, tmp_path: Path) -> None:
+    a = _write(tmp_path / "a.json", _report(base, _entry("compat_engine_core", "small", "warm", _constant("small", "warm", 251_453))))
+    b = _write(tmp_path / "b.json", _report(base, _entry("compat_engine_core", "small", "warm", _constant("small", "warm", 261_056))))
+    outputs = []
+    for name in ("one.json", "two.json"):
+        out = tmp_path / name
+        completed = _run_compare("regression", "--baseline", str(a), "--candidate", str(b), "--out", str(out))
+        assert completed.returncode in (0, 1), completed.stderr
+        outputs.append(out.read_bytes())
+    assert outputs[0] == outputs[1]
+    assert FORBIDDEN.search(outputs[0]) is None
+    value = json.loads(outputs[0])
+    assert value["comparisons"][-1]["entries"][0]["checks"][-1]["excluded_edges_ms"] == ["0.25", "0.5"]
+    assert value[compare.ADMISSION_FIELD]["statement"] == compare.ADMISSION_STATEMENT
+    assert FORBIDDEN.search(compare.ADMISSION_STATEMENT.encode()) is None
+    assert "HDE Build Notes addendum 2.8" in compare.ADMISSION_STATEMENT
+
+
+# --- Release performance admission (acceptance item 5) -----------------------
+
+GOVERNED = [cls.name for cls in surfaces.UNIT_CLASSES if cls.kind == "governed_surface"]
+MICRO = [cls.name for cls in surfaces.UNIT_CLASSES if cls.kind == "microbenchmark"]
+KEYS = compare.release_comparator_keys()
+WARM_NS, COLD_NS = 1_000_000, 100_000_000
+N_WARM = governance_table.run_shape("default", "warm").measured_total
+N_COLD = governance_table.run_shape("default", "cold").measured_total
+# A histogram-distance failure with every percentile bound passing (plan P-11): the moved
+# samples cross an edge outside both p50 bands (2 ms warm, 200 ms cold), D = 1/5.
+DISTANCE_PAIR = {
+    "warm": ([1_000_000] * 4000 + [1_990_000] * 1000, [1_000_000] * 4000 + [2_010_000] * 1000),
+    "cold": ([100_000_000] * 40 + [190_000_000] * 10, [100_000_000] * 40 + [210_000_000] * 10),
+}
+
+
+def _samples(temperature: str, value: int) -> list[int]:
+    return [value] * (N_WARM if temperature == "warm" else N_COLD)
+
+
+@pytest.fixture(scope="module")
+def default_entries() -> dict[str, dict]:
+    out = {}
+    for temperature, value in (("warm", WARM_NS), ("cold", COLD_NS)):
+        for unit in GOVERNED + MICRO:
+            out[f"{unit}.default.{temperature}"] = _entry(unit, "default", temperature, _samples(temperature, value))
+    return out
+
+
+def _default(base: dict, entries: dict[str, dict], replace: dict[str, dict | None] | None = None, *, commit: str | None = None) -> dict:
+    chosen = dict(entries)
+    chosen.update(replace or {})
+    return _report(base, *[entry for entry in chosen.values() if entry is not None], commit=commit)
+
+
+def _key_entry(key: str, samples: list[int]) -> dict:
+    unit, profile, temperature = key.split(".")
+    return _entry(unit, profile, temperature, samples)
+
+
+def _chain(first: dict, second: dict, baseline: dict | None) -> dict:
+    rep = compare.comparison_report("repeatability", first, second, first_sha256="1" * 64, second_sha256="2" * 64)
+    if baseline is None:
+        return rep
+    return compare.comparison_report("regression", baseline, rep, first_sha256="3" * 64, second_sha256="4" * 64)
+
+
+def _admission(output: dict) -> dict:
+    block = output[compare.ADMISSION_FIELD]
+    assert block == compare.release_performance_admission(output)
+    assert block["entries"] == KEYS and block["statement"] == compare.ADMISSION_STATEMENT
+    return block
+
+
+def test_release_comparator_entries_are_the_governed_surfaces_at_default_warm_and_cold() -> None:
+    assert KEYS == [f"{unit}.default.{t}" for t in ("warm", "cold") for unit in GOVERNED]
+    assert len(KEYS) == 8 and len(GOVERNED) == 4
+
+
+def test_admission_passes_on_a_passing_chain_and_reads_no_microbenchmark_latency(base: dict, default_entries: dict) -> None:
+    first = _default(base, default_entries)
+    output = _chain(first, _default(base, default_entries), _default(base, default_entries, commit="c" * 40))
+    assert [c["mode"] for c in output["comparisons"]] == ["repeatability", "regression"]
+    assert (_admission(output)["result"], _admission(output)["reasons"], output["overall_result"]) == ("PASS", [], "PASS")
+    for micro in MICRO:
+        key = f"{micro}.default.warm"
+        second = _default(base, default_entries, {key: _key_entry(key, _samples("warm", 2 * WARM_NS))})
+        output = _chain(first, second, _default(base, default_entries, commit="c" * 40))
+        assert output["comparisons"][0]["result"] == "FAIL" and output["overall_result"] == "FAIL"
+        assert _admission(output)["result"] == "PASS", key
+
+
+def _failing_reports(base: dict, entries: dict, key: str, kind: str, mode: str) -> tuple[dict, dict, dict]:
+    temperature = key.split(".")[2]
+    shifted = 2 * WARM_NS if temperature == "warm" else 120_000_000
+    if kind == "p50":
+        bad = _key_entry(key, _samples(temperature, shifted))
+        good = entries[key]
+    elif kind == "histogram_distance":
+        good, bad = (_key_entry(key, samples) for samples in DISTANCE_PAIR[temperature])
+    else:  # sample posture: a run-shape field differs between the two reports
+        good = entries[key]
+        bad = copy.deepcopy(good)
+        bad["concurrency"] = good["concurrency"] + 1
+    if mode == "repeatability":
+        return (_default(base, entries, {key: good}), _default(base, entries, {key: bad}),
+                _default(base, entries, {key: good}, commit="c" * 40))
+    return (_default(base, entries, {key: bad}), _default(base, entries, {key: bad}),
+            _default(base, entries, {key: good}, commit="c" * 40))
+
+
+@pytest.mark.parametrize("mode", compare.MODES)
+@pytest.mark.parametrize("kind", ["p50", "histogram_distance", "sample_posture"])
+@pytest.mark.parametrize("key", KEYS)
+def test_admission_fails_when_a_release_comparator_entry_fails_in_either_comparison(
+    base: dict, default_entries: dict, key: str, kind: str, mode: str
+) -> None:
+    output = _chain(*_failing_reports(base, default_entries, key, kind, mode))
+    block = _admission(output)
+    token = f"sample_posture:{mode}:{key}" if kind == "sample_posture" else f"bound:{kind}:{mode}:{key}"
+    assert block["result"] == "FAIL" and token in block["reasons"], block["reasons"]
+    if kind == "histogram_distance":
+        checks = next(e for c in output["comparisons"] if c["mode"] == mode for e in c["entries"]
+                      if compare._key_text(compare._entry_key(e)) == key)["checks"]
+        assert [c["result"] for c in checks] == ["PASS", "PASS", "PASS", "FAIL"]
+
+
+@pytest.mark.parametrize("key", [k for k in KEYS if k.endswith(".warm")])
+def test_admission_fails_on_a_default_warm_budget(base: dict, default_entries: dict, key: str) -> None:
+    unit = key.split(".")[0]
+    over = int(stats.ms_to_ns(governance_table.release_budget(unit).p95_ms)) + 5_000_000
+    entry = _key_entry(key, _samples("warm", over))
+    assert entry["budget"]["result"] == "FAIL"
+    reports = [_default(base, default_entries, {key: entry}, commit=c) for c in (None, None, "c" * 40)]
+    output = _chain(*reports)
+    block = _admission(output)
+    assert block["result"] == "FAIL" and block["reasons"] == [f"budget:{key}"]
+
+
+@pytest.mark.parametrize("micro", MICRO)
+def test_admission_fails_on_a_correctness_failure_in_any_entry_microbenchmarks_included(
+    base: dict, default_entries: dict, micro: str
+) -> None:
+    key = f"{micro}.default.cold"
+    failed = copy.deepcopy(default_entries[key])
+    failed["result"] = "FAIL"
+    del failed["statistics"]
+    good = _default(base, default_entries)
+    baseline = _default(base, default_entries, commit="c" * 40)
+    in_compared = _admission(_chain(good, _default(base, default_entries, {key: failed}), baseline))
+    assert in_compared["result"] == "FAIL" and in_compared["reasons"] == [f"entry_correctness:repeatability:{key}"]
+    in_own = _admission(_chain(_default(base, default_entries, {key: failed}), good, baseline))
+    assert in_own["result"] == "FAIL"
+    assert {f"entry_correctness:{key}", f"entry_correctness:repeatability:{key}"} <= set(in_own["reasons"])
+
+
+def test_admission_fails_on_comparability_parity_transport_and_rails(base: dict, default_entries: dict) -> None:
+    good = _default(base, default_entries)
+    baseline = _default(base, default_entries, commit="c" * 40)
+    mismatched = copy.deepcopy(good)
+    mismatched["comparability"]["python"]["version"] = "changed"
+    assert "comparability:repeatability" in _admission(_chain(good, mismatched, baseline))["reasons"]
+    for block_name in ("parity", "transport"):
+        broken = copy.deepcopy(good)
+        broken[block_name]["result"] = "FAIL"
+        own = _admission(_chain(broken, good, baseline))
+        assert own["result"] == "FAIL" and {block_name, "run_correctness:repeatability"} <= set(own["reasons"])
+        other = _admission(_chain(good, broken, baseline))
+        assert other["result"] == "FAIL" and other["reasons"] == ["run_correctness:repeatability"]
+    attempted = copy.deepcopy(good)
+    attempted["provenance"]["parent_guard_attempts"] = 1
+    rails = _admission(_chain(attempted, good, baseline))
+    assert rails["result"] == "FAIL" and rails["reasons"] == ["rails"]
+
+
+def test_admission_fails_when_a_release_comparator_entry_is_absent(base: dict, default_entries: dict) -> None:
+    key = "narrative_selection_router.default.cold"
+    good = _default(base, default_entries)
+    without = _default(base, default_entries, {key: None})
+    baseline = _default(base, default_entries, commit="c" * 40)
+    from_compared = _admission(_chain(good, without, baseline))
+    assert from_compared["result"] == "FAIL" and f"entry_not_compared:repeatability:{key}" in from_compared["reasons"]
+    everywhere = _chain(without, _default(base, default_entries, {key: None}),
+                        _default(base, default_entries, {key: None}, commit="c" * 40))
+    block = _admission(everywhere)
+    assert block["result"] == "FAIL" and f"entry_absent:{key}" in block["reasons"]
+    assert everywhere["overall_result"] == "PASS"  # admission is not overall_result
+
+
+def test_admission_is_not_applicable_without_a_regression_comparison_or_off_the_default_profile(
+    base: dict, default_entries: dict
+) -> None:
+    repeatability_only = _chain(_default(base, default_entries), _default(base, default_entries), None)
+    block = _admission(repeatability_only)
+    assert (block["result"], block["reasons"]) == ("NOT_APPLICABLE", ["no_regression_comparison"])
+    for profile in ("small", "long"):
+        entries = {f"{u}.{profile}.cold": _entry(u, profile, "cold", _constant(profile, "cold", COLD_NS)) for u in GOVERNED}
+        reports = [_report(base, *entries.values(), commit=c) for c in (None, None, "c" * 40)]
+        block = _admission(_chain(*reports))
+        assert (block["result"], block["reasons"]) == ("NOT_APPLICABLE", ["profile_not_default"]), profile
+    mixed = _default(base, default_entries)
+    mixed["entries"].append(_entry("compat_engine_core", "small", "cold", _constant("small", "cold", COLD_NS)))
+    block = _admission(_chain(mixed, _default(base, default_entries), _default(base, default_entries, commit="c" * 40)))
+    assert (block["result"], block["reasons"]) == ("NOT_APPLICABLE", ["profile_not_default"])
+
+
+def test_result_words_are_pass_fail_and_not_applicable_for_admission_only(base: dict, default_entries: dict) -> None:
+    key = KEYS[0]
+    outputs = [
+        _chain(_default(base, default_entries), _default(base, default_entries), _default(base, default_entries, commit="c" * 40)),
+        _chain(*_failing_reports(base, default_entries, key, "p50", "regression")),
+        _chain(_default(base, default_entries), _default(base, default_entries), None),
+    ]
+    seen = set()
+    for output in outputs:
+        for comparison in output["comparisons"]:
+            words = [comparison["result"]] + [e["result"] for e in comparison["entries"]]
+            words += [c["result"] for e in comparison["entries"] for c in e["checks"]]
+            assert set(words) <= {"PASS", "FAIL"}
+        seen.add(output[compare.ADMISSION_FIELD]["result"])
+    assert seen == {"PASS", "FAIL", "NOT_APPLICABLE"}

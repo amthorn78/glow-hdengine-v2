@@ -6,10 +6,17 @@ carries a §6.2 budget on the ``default`` warm profile.  A failed report is the
 real report with a failure value the writer emits and the overall result the
 writer would recompute; an inconsistent one is a hand-edited report an operator
 could pass with ``--report``.
+
+HDE-EPIC044 WU-PR-14: ``verify`` prints the comparator's release performance
+admission result as a seventh line before its last line; the six items, the last
+line and the exit status are unchanged.  Its cases use constructed ``default``
+comparator outputs built by the harness's own entry code and the comparator's own
+functions (plan P-11), the inputs acceptance item 5 names.
 """
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import subprocess
@@ -18,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.bench import report
+from tools.bench import compare, governance_table, harness, report, surfaces
 
 ROOT = Path(__file__).resolve().parents[2]
 CLOSED = {"LC_ALL": "C", "LANG": "C", "TZ": "UTC", "SAFE_MODE": "1", "ALLOW_NETWORK": "0"}
@@ -62,8 +69,10 @@ def test_a_small_report_passes_with_budgets_and_comparisons_not_applicable(repor
     completed = _bench("verify", "--report", str(reports["small_a"]))
     assert completed.returncode == 0, completed.stdout
     items = _lines(completed)
-    assert list(items) == ["budgets", "parity", "transport", "rails", "comparisons", "overall"]
+    assert list(items) == ["budgets", "parity", "transport", "rails", "comparisons", "overall", "release_performance_admission"]
     assert items["budgets"] == items["comparisons"] == "NOT_APPLICABLE"
+    assert items["release_performance_admission"] == "NOT_APPLICABLE"
+    assert "SLO_VERIFY:release_performance_admission:NOT_APPLICABLE:no_comparison" in completed.stdout
     assert items["parity"] == items["transport"] == items["rails"] == items["overall"] == "PASS"
     assert completed.stdout.splitlines()[-1] == "SLO_VERIFY:PASS"
     assert sorted(p.name for p in reports["small_a"].parent.iterdir()) == before
@@ -115,3 +124,87 @@ def test_anything_but_a_bench_report_is_refused(tmp_path: Path) -> None:
 def test_open_rails_are_refused(reports: dict[str, Path]) -> None:
     completed = _bench("verify", "--report", str(reports["small_a"]), env={**CLOSED, "SAFE_MODE": "0", "ALLOW_NETWORK": "1"})
     assert completed.returncode == 5 and completed.stderr.strip() == "BENCH_ENV_PINS_MISMATCH"
+
+
+# --- HDE-EPIC044 WU-PR-14: the release performance admission line ------------
+
+ALL_PASS = {name: "PASS" for name in ("ab_ba_byte_identity", "two_run_byte_identity", "reader_cli_byte_identity",
+                                      "canonical_serialization", "idempotence_preimage", "cli_no_network")}
+SIX = ["budgets", "parity", "transport", "rails", "comparisons", "overall"]
+
+
+def _entry(unit: str, temperature: str, value: int) -> dict:
+    shape = governance_table.run_shape("default", temperature)
+    cls = surfaces.unit_class(unit)
+    entry = harness.EntryResult(unit, cls.kind, cls.check_name, shape, extra_checks=cls.extra_checks)
+    entry.collected = shape.measured_total
+    entry.processes = shape.processes
+    entry.completed = True
+    entry.samples_ns = [value] * shape.measured_total
+    entry.parity_checks = {name: "PASS" for name in cls.extra_checks}
+    return harness.entry_report(entry, parity_checks=ALL_PASS, transport_ok=True, no_io=True)
+
+
+@pytest.fixture(scope="module")
+def default_chain(reports: dict[str, Path]) -> dict:
+    """A passing repeatability-then-regression output on constructed default reports."""
+
+    base = json.loads(reports["small_a"].read_text(encoding="utf-8"))
+    entries = [
+        _entry(cls.name, temperature, 1_000_000 if temperature == "warm" else 100_000_000)
+        for temperature in ("warm", "cold") for cls in surfaces.UNIT_CLASSES
+    ]
+
+    def make(commit: str | None = None) -> dict:
+        value = copy.deepcopy(base)
+        value["entries"] = copy.deepcopy(entries)
+        if commit is not None:
+            value["comparability"]["source"]["commit"] = commit
+        value["overall_result"] = report.overall_result(value)
+        return value
+
+    rep = compare.comparison_report("repeatability", make(), make(), first_sha256="1" * 64, second_sha256="2" * 64)
+    return compare.comparison_report("regression", make("c" * 40), rep, first_sha256="3" * 64, second_sha256="4" * 64)
+
+
+def _verify(tmp_path: Path, value: dict) -> subprocess.CompletedProcess[str]:
+    path = tmp_path / "output.json"
+    path.write_text(json.dumps(value), encoding="utf-8")
+    return _bench("verify", "--report", str(path))
+
+
+def test_the_admission_line_comes_before_the_last_line_on_a_passing_chain(default_chain: dict, tmp_path: Path) -> None:
+    assert default_chain[compare.ADMISSION_FIELD]["result"] == "PASS"
+    completed = _verify(tmp_path, default_chain)
+    lines = completed.stdout.splitlines()
+    assert lines[-2] == "SLO_VERIFY:release_performance_admission:PASS"
+    assert lines[-1] == "SLO_VERIFY:PASS" and completed.returncode == 0
+    assert list(_lines(completed))[:6] == SIX
+
+
+def test_an_admission_fail_changes_neither_the_last_line_nor_the_exit_status(default_chain: dict, tmp_path: Path) -> None:
+    key = "narrative_selection_router.default.cold"
+    absent = copy.deepcopy(default_chain)
+    absent["entries"] = [e for e in absent["entries"] if compare._key_text(compare._entry_key(e)) != key]
+    absent["overall_result"] = report.overall_result(absent)
+    absent[compare.ADMISSION_FIELD] = compare.release_performance_admission(absent)
+    assert absent["overall_result"] == "PASS" and absent[compare.ADMISSION_FIELD]["result"] == "FAIL"
+    completed = _verify(tmp_path, absent)
+    items = _lines(completed)
+    assert [items[name] for name in SIX] == ["PASS"] * 6
+    assert f"SLO_VERIFY:release_performance_admission:FAIL:entry_absent:{key}" in completed.stdout
+    assert completed.stdout.splitlines()[-1] == "SLO_VERIFY:PASS" and completed.returncode == 0
+
+
+def test_an_edited_admission_block_is_inconsistent_without_changing_the_exit_status(default_chain: dict, tmp_path: Path) -> None:
+    edited = copy.deepcopy(default_chain)
+    edited[compare.ADMISSION_FIELD]["result"] = "FAIL"
+    completed = _verify(tmp_path, edited)
+    assert "SLO_VERIFY:release_performance_admission:FAIL:release_performance_admission_inconsistent" in completed.stdout
+    assert completed.stdout.splitlines()[-1] == "SLO_VERIFY:PASS" and completed.returncode == 0
+    failed = copy.deepcopy(default_chain)
+    failed["transport"]["result"] = "FAIL"
+    failed["overall_result"] = report.overall_result(failed)
+    completed = _verify(tmp_path, failed)
+    assert "SLO_VERIFY:release_performance_admission:FAIL:release_performance_admission_inconsistent" in completed.stdout
+    assert completed.stdout.splitlines()[-1] == "SLO_VERIFY:FAIL" and completed.returncode == 1

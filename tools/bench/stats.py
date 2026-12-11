@@ -62,6 +62,10 @@ def _edges_ns() -> tuple[int, ...]:
 
 EDGES_NS: tuple[int, ...] = _edges_ns()
 
+#: The same sixteen edges as the vocabulary writes them, in milliseconds, aligned
+#: with ``EDGES_NS`` (HDE-EPIC044 WU-PR-14: the excluded edges a check records).
+EDGES_MS: tuple[str, ...] = tuple(vocabulary.HISTOGRAM_EDGES_MS)
+
 
 def _check_samples(samples: Sequence[int]) -> None:
     if not samples:
@@ -191,6 +195,17 @@ def bound_limit_ns(percent: str, floor_ms: str, a_ns: int, b_ns: int) -> Fractio
     """``max(percent% * min(a, b), floor)`` in exact nanoseconds."""
 
     return max(Fraction(percent) / 100 * min(a_ns, b_ns), ms_to_ns(floor_ms))
+
+
+def band_limit_ns(percent: str, floor_ms: str, p50_ns: int) -> Fraction:
+    """``max(percent% * p50, floor)`` in exact nanoseconds, from one report's own p50.
+
+    HDE-EPIC044 WU-PR-14: the p50 practical-equivalence band of rule R3 (HDE Build
+    Notes addendum 2.8), which each report sets with its own p50.  It is not the
+    percentile bound, which ``bound_limit_ns`` takes from the smaller of two p50s.
+    """
+
+    return max(Fraction(percent) / 100 * p50_ns, ms_to_ns(floor_ms))
 
 
 def cumulative_fractions(hist: dict[str, Any]) -> list[Fraction]:

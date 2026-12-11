@@ -11,6 +11,15 @@ benchmark budgets" with the sentence that fixes their profile.  The tests parse
 that text; they do not compare against a retyped copy of the numbers.  The
 histogram edges moved to the metrics vocabulary with WU-PR-04; their test is
 tests/ops/test_metrics_vocabulary.py.
+
+HDE-EPIC044 WU-PR-14, INV-11 as delta 01 overlays it: PF10_RULE_R3 is rule R3,
+"HDE Build Notes" addendum 2.8 R-1, copied character for character from
+docs/hde/pfcanon/PF10-HDE-Build-Notes-v15.2.3.md in amthorn78/glow-docs (git blob
+f2e2292357395e8cce8c847fcb4747e15300111e, lines 1102 to 1104) with the Markdown
+escapes the source file carries removed, as the addendum's copy-form clause
+allows.  The test parses each temperature's band percentage and floor from that
+text and compares them with the p50 row of the practical-equivalence table; it
+reads no file outside this repository.
 """
 
 from __future__ import annotations
@@ -159,3 +168,36 @@ def test_release_budgets_equal_the_governance_table() -> None:
     assert governance_table.release_budget("microbench_compat_core_computation") is None
     assert "`default` warm profile" in GOVERNANCE_BUDGET_PROFILE
     assert governance_table.BUDGET_PROFILE == ("default", "warm")
+
+
+PF10_RULE_R3 = """\
+For reports A and B, compute cumulative histogram distance over every fixed edge except an edge that lies within the p50 practical-equivalence band of either report's p50. For warm profiles that band is abs(edge - p50_X) <= max(5% * p50_X, 0.25 ms); for cold profiles it is abs(edge - p50_X) <= max(10% * p50_X, 5 ms), for X in {A, B}:
+D = max(abs(cumulative_A / N_A - cumulative_B / N_B)) over the remaining edges, and D = 0 when no edge remains.
+Near the median, the cumulative difference at an edge measures the shift of the median, which the p50 bound governs.
+"""
+_R3_BANDS = re.compile(
+    r"For warm profiles that band is abs\(edge - p50_X\) <= max\(([\d.]+)% \* p50_X, ([\d.]+) ms\); "
+    r"for cold profiles it is abs\(edge - p50_X\) <= max\(([\d.]+)% \* p50_X, ([\d.]+) ms\), for X in \{A, B\}:"
+)
+
+
+def test_rule_r3_band_parameters_equal_the_p50_practical_equivalence_rows() -> None:
+    match = _R3_BANDS.search(PF10_RULE_R3)
+    assert match, PF10_RULE_R3
+    parsed = {"warm": (match.group(1), match.group(2)), "cold": (match.group(3), match.group(4))}
+    for temperature in governance_table.TEMPERATURES:
+        row = governance_table.p50_equivalence(temperature)
+        assert (row.percent, row.floor_ms) == parsed[temperature]
+    assert "over the remaining edges, and D = 0 when no edge remains." in PF10_RULE_R3
+    assert "except an edge that lies within the p50 practical-equivalence band of either report's p50" in PF10_RULE_R3
+    with pytest.raises(KeyError):
+        governance_table.p50_equivalence("tepid")
+
+
+def test_release_comparator_rows_are_default_warm_and_cold() -> None:
+    parsed = tuple(_parse_row(line) for line in GOVERNANCE_ROWS.splitlines())
+    rows = governance_table.release_comparator_shapes(parsed)
+    assert [(row.profile, row.temperature) for row in rows] == [("default", "warm"), ("default", "cold")]
+    assert governance_table.release_comparator_shapes() == tuple(
+        governance_table.run_shape(row.profile, row.temperature) for row in rows
+    )
