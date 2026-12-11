@@ -91,6 +91,13 @@
       "path": "audit/qa/hde-epic044/pr-12/wu_pr_12_result.md",
       "record_type": "hde_epic044_pr12_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr12.wu_pr_12_correction_result",
+      "notes": "HDE-EPIC044 WU-PR-12 correction record (plan cycle 2, lineage review v1.0 F-1): the closed-rails refusal rules made exactly the six rules whose handlers answer the rails-closed token, and the emission test driving each refusal branch; no facility object, deployment, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-12/wu_pr_12_correction_result.md",
+      "record_type": "hde_epic044_pr12_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"
