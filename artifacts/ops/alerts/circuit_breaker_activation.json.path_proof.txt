@@ -1,0 +1,5 @@
+path: artifacts/ops/alerts/circuit_breaker_activation.json
+size_bytes: 507
+sha256: 05f1937b7e1c118db53c4e7db25498a40cfbadd228da7eea18126265167fdb27
+mtime_utc: 2026-12-10T22:25:37Z
+produced_at_utc: 2026-11-20T05:17:35Z

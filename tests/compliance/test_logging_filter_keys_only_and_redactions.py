@@ -1,5 +1,8 @@
 import json
+import os
+
 from adapter.factory import create_app as create_production_app
+from adapter.logging_filter import LABELLED_LINE_KEYS, rails_state_of
 from adapter.wsgi import create_app
 from tests.support.pr04_fixtures import build_bundle, build_pack, inject_seams
 
@@ -17,7 +20,9 @@ _READER = "/reader?v=1&a=fixtures/charts/alice.json&b=fixtures/charts/bob.json&a
 
 def test_production_factory_keys_only_log_and_no_cid_echo(monkeypatch, tmp_path):
     """HDE-EPIC044 WU-PR-08 (item 8): the production factory installs keys-only
-    request logging; its installation echoes no X-Correlation-Id header."""
+    request logging; its installation echoes no X-Correlation-Id header.
+    HDE-EPIC044 WU-PR-12: its line carries the vocabulary labels, and ``route`` the
+    matched rule's route class (``GET /reader`` is outside the named classes)."""
     monkeypatch.setenv("APP_ENV", "dev")
     inject_seams(monkeypatch, build_bundle(tmp_path), build_pack(tmp_path))
     app = create_production_app()
@@ -30,8 +35,10 @@ def test_production_factory_keys_only_log_and_no_cid_echo(monkeypatch, tmp_path)
         assert "X-Correlation-Id" not in r.headers
     assert len(sink) >= 1
     rec = json.loads(sink[-1])
-    assert set(rec.keys()) == ALLOW_KEYS
-    assert rec["route"] == "reader_v1"
+    assert set(rec.keys()) == LABELLED_LINE_KEYS
+    assert rec["route"] == "/_other"
+    assert rec["outcome"] == "ok"
+    assert rec["rails_state"] == rails_state_of(os.environ)
     assert isinstance(rec["duration_ms"], int)
     assert rec["release_id"] == "rel_production_line"
     line = sink[-1]

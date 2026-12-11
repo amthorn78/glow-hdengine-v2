@@ -1,0 +1,16 @@
+{
+  "alert_class": "circuit_breaker_activation",
+  "canon": [
+    "PF09.7 HDE-COAG003.3, Alerts: Circuit-breaker activations"
+  ],
+  "condition": null,
+  "labels": [],
+  "nonclaims": [
+    "No alert rule exists on any facility; WU-OPS-03 creates it."
+  ],
+  "preconditions": [],
+  "reason": "No circuit breaker exists under adapter/ or engine/; the refresh worker script's counter is not the deployed service (Audit F-11).",
+  "schema": "hde_alert_definition.v1",
+  "signal": null,
+  "state": "not_wired"
+}

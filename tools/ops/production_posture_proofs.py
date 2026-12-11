@@ -49,7 +49,10 @@ EXTRA_METHOD = "TRACE"  # a method no rule names: every path's governed 405 or 4
 UNKNOWN_PATH = "/no-such-route"
 FORCED_PATH = "/internal/version"
 VARIABLE_FILL = "matrix-probe"
-REQUEST_LINE_KEYS = {"at", "duration_ms", "idempotence_hash", "release_id", "route", "status"}
+# HDE-EPIC044 WU-PR-12: a request line is a record whose key set is the production
+# line's labelled set or, for a refusal-capable rule, the six keys; both are defined
+# once, in adapter/logging_filter.py.
+from adapter.logging_filter import LABELLED_LINE_KEYS, REQUEST_LINE_KEYS  # noqa: E402
 
 
 class ToolingFailure(Exception):
@@ -266,7 +269,7 @@ def render_redaction(app) -> tuple[bytes, int]:
             record = json.loads(line)
         except ValueError:
             continue
-        if isinstance(record, dict) and set(record) == REQUEST_LINE_KEYS:
+        if isinstance(record, dict) and set(record) in (REQUEST_LINE_KEYS, LABELLED_LINE_KEYS):
             request_lines += 1
     exception_records = text.count("Exception on /internal/version [GET]")
     echoed = sum(1 for response in responses if "X-Correlation-Id" in response.headers)

@@ -1,0 +1,5 @@
+path: artifacts/ops/alerts/a7_header_health.json
+size_bytes: 576
+sha256: 0b706945de57d87558b59ec9631bd156f784badde8b516f4b31d845ff04a316f
+mtime_utc: 2026-12-10T22:25:37Z
+produced_at_utc: 2026-11-20T05:17:35Z

@@ -1,0 +1,5 @@
+path: artifacts/ops/alerts/reader_availability_burn_rate.json
+size_bytes: 2188
+sha256: 969e05156d74bae3523800dadfeedd1040a7b1ce17f85a84d6bcc56fbd251135
+mtime_utc: 2026-12-10T22:25:37Z
+produced_at_utc: 2026-11-20T05:17:35Z

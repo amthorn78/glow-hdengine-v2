@@ -1847,6 +1847,8 @@ def test_http_reader_owner_guard_is_selected_without_fixed_lane_duplication(
         "tests/compat/test_abba_parity.py",
         "tests/compliance/test_logging_filter_keys_only_and_redactions.py",
         "tests/compliance/test_production_log_redaction.py",
+        # HDE-EPIC044 WU-PR-12: forces its 500 through adapter.http_reader's payload seam.
+        "tests/compliance/test_production_request_line_labels.py",
         "tests/evidence/test_hdapi_v2_contract_inventory.py",
         guard,
         "tests/http/test_dev_conjunction_http.py",

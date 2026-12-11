@@ -6,8 +6,59 @@ from datetime import datetime, timezone
 import logging
 from flask import request, g
 
+from engine.ops import metrics_vocabulary as _vocabulary
+
 # Canonical logger
 _LOG = logging.getLogger("engine.app")
+
+# --- HDE-EPIC044 WU-PR-12: the production request line's bounded labels ----------
+# HDE Governance §6.1.2 (the label set) and §6.2 ("canonical route class"; the
+# dashboard binding). The production factory's line carries the six keys below plus
+# the vocabulary labels ``outcome`` and ``rails_state``, and ``route`` carries the
+# route class of the matched rule. HDE Governance §3.2 freezes every request-scoped
+# closed-rails refusal log at the seven keys {at, route, status, duration_ms,
+# idempotence_hash, release_id, correlation_id}: the lines of every rule whose
+# handler can answer the governed rails-closed token ERR_WRITER_RAILS_CLOSED
+# (adapter/http_reader.py) keep the six keys, whatever the method, status, posture
+# or rails state. In a production-like posture only the canonical refusal probe
+# /ops/rails/refusal reaches its handler; the other four are refused before it.
+REQUEST_LINE_KEYS = frozenset({"at", "route", "status", "duration_ms", "idempotence_hash", "release_id"})
+LABELLED_LINE_KEYS = REQUEST_LINE_KEYS | {"outcome", "rails_state"}
+REFUSAL_RULES = frozenset(
+    {
+        "/ops/rails/refusal",
+        "/ops/db/unavailable",
+        "/internal/dev/sampler",
+        "/ops/writer/diagnostic",
+        "/dev/writer/conjunction",
+    }
+)
+
+
+def rails_state_of(environ) -> str:
+    """HDE Governance §3.2: rails are closed when SAFE_MODE != 0 or ALLOW_NETWORK != 1.
+
+    ``environ`` is the mapping the factory's environment guard checked.
+    """
+    if environ.get("SAFE_MODE") == "0" and environ.get("ALLOW_NETWORK") == "1":
+        return "open"
+    return "closed"
+
+
+def _outcome(resp) -> str:
+    """The response's outcome class (HDE Governance §6.1.2's four values).
+
+    Below 400 ``ok``; 4xx ``usage`` (the request as sent cannot be served); 5xx with
+    the governed error envelope's media type ``typed``; any other 5xx ``transport``
+    (no governed typed body reached the client, such as Flask's default 500 page).
+    """
+    status = resp.status_code
+    if status < 400:
+        return "ok"
+    if status < 500:
+        return "usage"
+    return "typed" if resp.mimetype == "application/json" else "transport"
+# --- end HDE-EPIC044 WU-PR-12 labels ---
 
 # Allowlisted short route names
 _ALLOWED_ROUTES = {"reader","aux_narrative","internal_readyz","startup"}
@@ -27,7 +78,7 @@ def _emit_line(app, line: str):
         sink.append(line)
     _LOG.info(line)
 
-def install(app, *, echo_correlation_id: bool = True):
+def install(app, *, echo_correlation_id: bool = True, rails_state: str | None = None):
     """Install keys-only request logging on ``app``.
 
     ``echo_correlation_id`` keeps the alternate factory's behaviour (read
@@ -35,6 +86,12 @@ def install(app, *, echo_correlation_id: bool = True):
     passes ``False``: no header is read for it and no response header is added
     (HDE-EPIC044 WU-PR-08; HDE Governance §2.3), and the same keys-only line is
     emitted.
+
+    ``rails_state`` (HDE-EPIC044 WU-PR-12) is given by the production factory, from
+    ``rails_state_of`` on the mapping its guard checked. With it, ``route`` carries
+    the matched rule's route class and every line outside ``REFUSAL_RULES`` gains
+    ``outcome`` and ``rails_state``. Without it (the alternate factory) the line is
+    unchanged.
     """
 
     @app.before_request
@@ -64,6 +121,14 @@ def install(app, *, echo_correlation_id: bool = True):
             for key, value in override.items():
                 if key in allowed:
                     obj[key] = value
+        if rails_state is not None:
+            # HDE-EPIC044 WU-PR-12: the route class of the matched rule, never the raw
+            # URL (C-06); refusal-capable rules keep the six keys (HDE Governance §3.2).
+            rule = request.url_rule.rule if request.url_rule is not None else None
+            obj["route"] = _vocabulary.route_class(rule)
+            if rule not in REFUSAL_RULES:
+                obj["outcome"] = _outcome(resp)
+                obj["rails_state"] = rails_state
         line = json.dumps(obj, separators=(",",":"), sort_keys=True)
         _emit_line(app, line)
         return resp

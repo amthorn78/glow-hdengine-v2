@@ -22,7 +22,8 @@ from adapter.factory import create_app
 from engine.db.adapter import RETIRED_DB_TRANSPORT_KEYS
 from tests.support.deployed_env import deployed_environ
 
-REQUEST_LINE_KEYS = {"at", "duration_ms", "idempotence_hash", "release_id", "route", "status"}
+# HDE-EPIC044 WU-PR-12: the production line's two key sets, defined once.
+LINE_KEY_SETS = (logging_filter.REQUEST_LINE_KEYS, logging_filter.LABELLED_LINE_KEYS)
 
 
 @pytest.fixture
@@ -82,7 +83,7 @@ def test_planted_values_never_reach_the_process_stream(planted, monkeypatch, cap
     assert forced.status_code == 500
     assert _scan(out + err, planted) == []
     lines = [json.loads(line) for line in err.splitlines() if line.startswith("{")]
-    assert sum(1 for line in lines if set(line) == REQUEST_LINE_KEYS) == len(responses)
+    assert sum(1 for line in lines if set(line) in LINE_KEY_SETS) == len(responses)
     assert err.count("Exception on /internal/version [GET]") == 1
     assert "REDACTED" in err
     assert all("X-Correlation-Id" not in response.headers for response in responses)

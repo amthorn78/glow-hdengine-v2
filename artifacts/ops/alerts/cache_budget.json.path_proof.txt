@@ -1,0 +1,5 @@
+path: artifacts/ops/alerts/cache_budget.json
+size_bytes: 486
+sha256: 103c4eb1c68392f48cbe0eede73ab529f08f1ab94b9ccec971987022957144e2
+mtime_utc: 2026-12-10T22:25:37Z
+produced_at_utc: 2026-11-20T05:17:35Z

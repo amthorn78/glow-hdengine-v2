@@ -34,6 +34,7 @@ from pathlib import Path
 
 import pytest
 
+from adapter.logging_filter import LABELLED_LINE_KEYS, REQUEST_LINE_KEYS
 from tests.support.deployed_env import deployed_environ
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,7 +43,9 @@ START = [
     "--workers", "1", "--threads", "1", "--timeout", "30", "--bind", "127.0.0.1:0",
 ]
 LISTENING = re.compile(r"Listening at: http://127\.0\.0\.1:(\d+)")
-REQUEST_LINE_KEYS = {"at", "duration_ms", "idempotence_hash", "release_id", "route", "status"}
+# HDE-EPIC044 WU-PR-12: the production line's two key sets, defined once in
+# adapter/logging_filter.py.
+LINE_KEY_SETS = (REQUEST_LINE_KEYS, LABELLED_LINE_KEYS)
 WAIT_SECONDS = 60
 
 pytest.importorskip("gunicorn")
@@ -165,4 +168,4 @@ def test_a_clean_start_logs_keys_only_and_no_planted_value():
     for value in [*planted.values(), database_url]:
         assert value not in output
     lines = [json.loads(line) for line in output.splitlines() if line.startswith("{")]
-    assert sum(1 for line in lines if set(line) == REQUEST_LINE_KEYS) == len(statuses)
+    assert sum(1 for line in lines if set(line) in LINE_KEY_SETS) == len(statuses)

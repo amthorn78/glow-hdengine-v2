@@ -1,0 +1,16 @@
+{
+  "alert_class": "cache_budget",
+  "canon": [
+    "PF09.7 HDE-COAG003.3, Alerts: Cache hit-ratio or latency breaching agreed budgets"
+  ],
+  "condition": null,
+  "labels": [],
+  "nonclaims": [
+    "No alert rule exists on any facility; WU-OPS-03 creates it."
+  ],
+  "preconditions": [],
+  "reason": "No server cache exists (Audit F-11, Specification E-9). HDE Governance §6.2 gives no cache budget.",
+  "schema": "hde_alert_definition.v1",
+  "signal": null,
+  "state": "not_wired"
+}

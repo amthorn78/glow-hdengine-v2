@@ -1,0 +1,17 @@
+{
+  "alert_class": "vendor_429_spike",
+  "canon": [
+    "PF09.7 HDE-COAG003.3, Alerts: Unexpected spikes in 5xx and 429"
+  ],
+  "condition": null,
+  "labels": [],
+  "nonclaims": [
+    "No alert rule exists on any facility; WU-OPS-03 creates it.",
+    "No 429 signal is claimed."
+  ],
+  "preconditions": [],
+  "reason": "The engine emits no 429 of its own (Thoth decision O-8), and the production service performs no vendor call: the production Reader resolves locally and Compat and the dev routes are refused in production, so no vendor-429 outcome occurs there. HDE Governance §6.2 gives no 429 threshold.",
+  "schema": "hde_alert_definition.v1",
+  "signal": null,
+  "state": "not_wired"
+}
