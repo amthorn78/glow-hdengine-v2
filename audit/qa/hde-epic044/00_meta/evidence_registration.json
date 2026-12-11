@@ -105,6 +105,13 @@
       "path": "audit/qa/hde-epic044/pr-14/wu_pr_14_result.md",
       "record_type": "hde_epic044_pr14_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.pr13.wu_pr_13_result",
+      "notes": "HDE-EPIC044 WU-PR-13 PR result record: the release bench run for the final candidate against the baseline, the committed bench family and its SHA-256 map to the run manifest, the release admission result as found, the O-1 facts, the secret scan and the one test edit of HDE Build Notes addendum 2.21 (HDE-DIST004.1, HDE-DIST004.2, HDE-DIST004.4 satisfies); no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/pr-13/wu_pr_13_result.md",
+      "record_type": "hde_epic044_pr13_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"
