@@ -7,8 +7,12 @@ labels ``outcome`` and ``rails_state``; ``route`` carries the matched rule's rou
 class (``engine/ops/metrics_vocabulary.py``). The lines of the rules whose handlers
 can answer the governed rails-closed token keep the six keys. The application is
 the production factory under the deployed posture, built as the repository's tests
-build it (``tests/support/deployed_env.py``), and under its ``dev`` posture for the
-refusal-capable diagnostic rules; every request below is one the factory serves.
+build it (``tests/support/deployed_env.py``), and under its ``dev``, ``test`` and
+``local`` postures, where every refusal rule is driven to the token: the
+conjunction routes with their ordinary request naming two persons, and the admin
+diagnostic writer and the dev writer with a retired transport key present, as
+``tests/adapter/test_diagnostic_writer.py`` sets it. Every request below is one the
+factory serves (HDE-EPIC044 WU-PR-12 lineage review v1.0, F-1).
 """
 
 from __future__ import annotations
@@ -34,6 +38,11 @@ EXTRA_REQUESTS = (
     ("TRACE", "/api/reader", None),  # a method no rule names
     ("GET", "/api/compat/v1/anything", None),  # an unmatched compat subpath
 )
+# The conjunction routes' ordinary request names two persons; without them each
+# answers 422 before its refusal branch (HDE-EPIC044 WU-PR-12 lineage review F-1).
+PERSONS = "?a_user_id=00000000-0000-4000-8000-000000000001&b_user_id=00000000-0000-4000-8000-000000000002"
+CONJUNCTION_RULES = ("/dev/reader/conjunction", "/dev/sampler/conjunction", "/dev/writer/conjunction")
+ADMIN_TOKEN = "admin-token"
 
 
 def _line_problems(record: dict, rule: str | None) -> list[str]:
@@ -62,8 +71,8 @@ def _production_app(monkeypatch, **extra: str):
     return app
 
 
-def _dev_app(monkeypatch):
-    monkeypatch.setenv("APP_ENV", "dev")
+def _dev_app(monkeypatch, posture: str = "dev"):
+    monkeypatch.setenv("APP_ENV", posture)
     monkeypatch.delenv("DATABASE_URL", raising=False)
     app = create_app()
     app.config["LOG_SINK"] = []
@@ -84,9 +93,29 @@ def _sweep(app):
     for rule in sorted(app.url_map.iter_rules(), key=lambda r: (r.rule, r.endpoint)):
         path = rule.rule.replace("<path:filename>", "x.txt")
         cases += [(method, path, rule.rule) for method in sorted(rule.methods)]
+    cases += [(method, rule + PERSONS, rule) for rule in CONJUNCTION_RULES for method in ("GET", "HEAD")]
     rows = []
     for method, path, rule in [*cases, *EXTRA_REQUESTS]:
         response, lines = _send(app, method, path)
+        rows.append((method, path, rule, response, lines))
+    return rows
+
+
+def _retired_bridge_rows(monkeypatch, posture: str = "dev"):
+    """The two retired-bridge refusals: the admin diagnostic writer and the dev
+    writer, with a retired transport key present (``tests/adapter/test_diagnostic_writer.py``)."""
+
+    monkeypatch.setenv("HDE_TEST_TOKEN_ADMIN", ADMIN_TOKEN)
+    monkeypatch.setenv("DB_BRIDGE_URL", "")
+    app = _dev_app(monkeypatch, posture)
+    writer_headers = {"Authorization": f"Bearer {ADMIN_TOKEN}", "Content-Type": "application/json; charset=utf-8"}
+    requests = (
+        ("POST", "/ops/writer/diagnostic", "/ops/writer/diagnostic", {"data": "{}", "headers": writer_headers}),
+        ("GET", "/dev/writer/conjunction" + PERSONS, "/dev/writer/conjunction", {}),
+    )
+    rows = []
+    for method, path, rule, kwargs in requests:
+        response, lines = _send(app, method, path, **kwargs)
         rows.append((method, path, rule, response, lines))
     return rows
 
@@ -110,21 +139,27 @@ def test_every_request_emits_one_line_within_the_contract(monkeypatch, posture):
         assert lines[0]["status"] == response.status_code
 
 
-@pytest.mark.parametrize("posture", ["prod", "dev"])
+@pytest.mark.parametrize("posture", ["prod", "dev", "test", "local"])
 def test_no_refusal_line_carries_a_key_outside_the_seven(monkeypatch, posture):
     """T1-2: every response answering the governed rails-closed token comes from a
-    refusal-capable rule, and its line keeps keys inside HDE Governance §3.2's seven."""
+    refusal rule, and its line keeps keys inside HDE Governance §3.2's seven; in the
+    development postures every refusal rule is driven to the token, so the set is
+    exactly the rules whose handlers answer it."""
 
-    app = _production_app(monkeypatch) if posture == "prod" else _dev_app(monkeypatch)
-    refusals = [row for row in _sweep(app) if _code(row[3]) == RAILS_CLOSED_TOKEN]
-    assert refusals, posture
+    if posture == "prod":
+        rows = _sweep(_production_app(monkeypatch))
+    else:
+        rows = _sweep(_dev_app(monkeypatch, posture)) + _retired_bridge_rows(monkeypatch, posture)
+    refusals = [row for row in rows if _code(row[3]) == RAILS_CLOSED_TOKEN]
     for method, path, rule, _response, lines in refusals:
         assert rule in logging_filter.REFUSAL_RULES, (method, path)
+        assert set(lines[0]) == logging_filter.REQUEST_LINE_KEYS, (method, path, lines[0])
         assert set(lines[0]) <= REFUSAL_ALLOW_LIST, (method, path, lines[0])
     served = {row[2] for row in refusals}
-    assert "/ops/rails/refusal" in served
-    if posture == "dev":
-        assert "/ops/db/unavailable" in served
+    if posture == "prod":
+        assert served == {"/ops/rails/refusal"}
+    else:
+        assert served == logging_filter.REFUSAL_RULES
 
 
 ROUTE_CLASS_CASES = (
