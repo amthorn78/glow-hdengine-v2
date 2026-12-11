@@ -17,20 +17,23 @@ _LOG = logging.getLogger("engine.app")
 # the vocabulary labels ``outcome`` and ``rails_state``, and ``route`` carries the
 # route class of the matched rule. HDE Governance §3.2 freezes every request-scoped
 # closed-rails refusal log at the seven keys {at, route, status, duration_ms,
-# idempotence_hash, release_id, correlation_id}: the lines of every rule whose
-# handler can answer the governed rails-closed token ERR_WRITER_RAILS_CLOSED
-# (adapter/http_reader.py) keep the six keys, whatever the method, status, posture
-# or rails state. In a production-like posture only the canonical refusal probe
-# /ops/rails/refusal reaches its handler; the other four are refused before it.
+# idempotence_hash, release_id, correlation_id}: the lines of the six rules whose
+# handlers can answer the governed rails-closed token ERR_WRITER_RAILS_CLOSED
+# (adapter/http_reader.py: the canonical probe, the forced database-unavailable
+# diagnostic, the admin diagnostic writer and the three dev conjunction routes) keep
+# the six keys, whatever the method, status, posture or rails state. In a
+# production-like posture only the canonical refusal probe /ops/rails/refusal
+# reaches its handler; the other five are refused before it.
 REQUEST_LINE_KEYS = frozenset({"at", "route", "status", "duration_ms", "idempotence_hash", "release_id"})
 LABELLED_LINE_KEYS = REQUEST_LINE_KEYS | {"outcome", "rails_state"}
 REFUSAL_RULES = frozenset(
     {
         "/ops/rails/refusal",
         "/ops/db/unavailable",
-        "/internal/dev/sampler",
         "/ops/writer/diagnostic",
         "/dev/writer/conjunction",
+        "/dev/sampler/conjunction",
+        "/dev/reader/conjunction",
     }
 )
 
