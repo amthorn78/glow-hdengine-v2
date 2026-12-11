@@ -1,0 +1,517 @@
+{
+  "as_of_utc": "2026-12-11T19:50:21Z",
+  "change_id": "HDE-EPIC044",
+  "gates": {
+    "admission": {
+      "a7_capture": "PASS",
+      "basis": "addendum 2.23 R-1, final candidate only",
+      "candidate_digest": "sha256:b46869960a595846326bbe7a0f976403a88a6f8b65d6bc91a5745d7531f18bf0",
+      "path": "artifacts/bench/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json",
+      "sha256": "bfbaf23b55d2e934bbf07f5cc14c50338fc33e7292b8818589ce1e02b70af936",
+      "status": "PASS"
+    },
+    "authority": {
+      "separate_Q_08_reference": "HDE-EPIC044-WU-OPS-02-Q08",
+      "source": "decisions.json",
+      "status": "PASS"
+    },
+    "dependencies": {
+      "Q-03": "Nathan decided option A",
+      "WU-PR-13": "ACCEPT",
+      "addendum": "2.23 written at the path in decisions.json",
+      "delta_04": "DELTA_APPROVE",
+      "status": "PASS"
+    },
+    "engine_main": {
+      "evidence_checkout_base": "29eedbed14c0831854052b4e134286f5d44f383d",
+      "remote_main": "29eedbed14c0831854052b4e134286f5d44f383d",
+      "status": "PASS"
+    },
+    "evidence_admission": {
+      "existing_WU_OPS_01_entries": 10,
+      "status": "PASS",
+      "updater": "tools/evidence/update_evidence_index.py:ops_registered_changes"
+    },
+    "expiring_evidence": {
+      "checked_utc": "2026-12-11T19:47:17Z",
+      "custody": "Read at S-0 in transient scratch. S-1 publication copy waits for preflight.",
+      "first_expiry_utc": "2027-03-10T06:58:35Z",
+      "status": "PASS",
+      "verified_archive_members": {
+        "a7-baseline/bench_report.json": {
+          "artifact_id": 16509908147,
+          "bytes": 25949,
+          "member": "default/baseline/bench_report.json",
+          "sha256": "784578b72b7da3c662ed181f03e53744634548964b0ad74185ff6e5ac88d8cda"
+        },
+        "a7-baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/error_no_store.headers.txt": {
+          "artifact_id": 16509908147,
+          "bytes": 90,
+          "member": "default/baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/error_no_store.headers.txt",
+          "sha256": "980f41cd129a2d9464e051a820b60c46343a8bca443d38c6ab908a1b89e1e093"
+        },
+        "a7-baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt": {
+          "artifact_id": 16509908147,
+          "bytes": 161,
+          "member": "default/baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt",
+          "sha256": "45390b9f7a260fc136398c0dae90cd52af5e37625c3b960c3a829896cd835245"
+        },
+        "a7-baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_get_200.headers.txt": {
+          "artifact_id": 16509908147,
+          "bytes": 227,
+          "member": "default/baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_get_200.headers.txt",
+          "sha256": "c953c08eb3adc49bbe1312e6f5a3a2c2797bf57a0fb7c62f5dec014dc6e6ab54"
+        },
+        "a7-baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_head_200.headers.txt": {
+          "artifact_id": 16509908147,
+          "bytes": 227,
+          "member": "default/baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_head_200.headers.txt",
+          "sha256": "c953c08eb3adc49bbe1312e6f5a3a2c2797bf57a0fb7c62f5dec014dc6e6ab54"
+        },
+        "a7-baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/writer_no_store.headers.txt": {
+          "artifact_id": 16509908147,
+          "bytes": 89,
+          "member": "default/baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/writer_no_store.headers.txt",
+          "sha256": "7a09f05acf0b30ad8fa7757203153c7581fe8ebf0004e218daec9ab0af881bfa"
+        },
+        "release-metadata-baseline.json": {
+          "artifact_id": 16375086952,
+          "bytes": 433,
+          "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6",
+          "member": "release_metadata.json",
+          "packaged_manifest_sha256": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+          "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+          "sha256": "cb2073394a01810344608ae4d4b20a6dee808a4a22e5e32c9618d1d7a51f0163",
+          "source_commit": "adbf0af6f56333a1202b5b2d90f3be52d1bf656e"
+        },
+        "release-metadata-candidate.json": {
+          "artifact_id": 16478458830,
+          "bytes": 433,
+          "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:b46869960a595846326bbe7a0f976403a88a6f8b65d6bc91a5745d7531f18bf0",
+          "member": "release_metadata.json",
+          "packaged_manifest_sha256": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+          "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+          "sha256": "d2288189785f545fe2d2964e0d6b1fc2609fb2f205686e17a93a975560da8537",
+          "source_commit": "8e07d2280d68b032304c41fce5e3fde53af0eeaf"
+        }
+      }
+    },
+    "images": {
+      "proofs": {
+        "baseline_preflight": {
+          "artifact_id": 16374762631,
+          "observed": "stage 04 Reader-to-CLI, AB-to-BA, two-run, and preimage checks:OK",
+          "sha256": "9d3537886cf71d8af1e09af51e86d57c3d9d92833e04f3367a23e57f63313faa"
+        },
+        "baseline_registry": {
+          "http_status": 200,
+          "manifest_sha256": "sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6"
+        },
+        "candidate_preflight": {
+          "artifact_id": 16476924602,
+          "observed": "stage 04 Reader-to-CLI, AB-to-BA, two-run, and preimage checks:OK",
+          "sha256": "9d3537886cf71d8af1e09af51e86d57c3d9d92833e04f3367a23e57f63313faa"
+        },
+        "candidate_registry": {
+          "http_status": 200,
+          "manifest_sha256": "sha256:b46869960a595846326bbe7a0f976403a88a6f8b65d6bc91a5745d7531f18bf0"
+        },
+        "release-metadata-baseline.json": {
+          "artifact_id": 16375086952,
+          "bytes": 433,
+          "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6",
+          "member": "release_metadata.json",
+          "packaged_manifest_sha256": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+          "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+          "sha256": "cb2073394a01810344608ae4d4b20a6dee808a4a22e5e32c9618d1d7a51f0163",
+          "source_commit": "adbf0af6f56333a1202b5b2d90f3be52d1bf656e"
+        },
+        "release-metadata-candidate.json": {
+          "artifact_id": 16478458830,
+          "bytes": 433,
+          "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:b46869960a595846326bbe7a0f976403a88a6f8b65d6bc91a5745d7531f18bf0",
+          "member": "release_metadata.json",
+          "packaged_manifest_sha256": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+          "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+          "sha256": "d2288189785f545fe2d2964e0d6b1fc2609fb2f205686e17a93a975560da8537",
+          "source_commit": "8e07d2280d68b032304c41fce5e3fde53af0eeaf"
+        }
+      },
+      "source": "GitHub Actions artifacts and anonymous GHCR manifest GET by digest",
+      "status": "PASS"
+    },
+    "operator_tools": {
+      "authenticated_railway": true,
+      "gh_evidence_branch_write": true,
+      "gh_repository_read": true,
+      "local_tools": [
+        "sha256sum",
+        "base64",
+        "tar"
+      ],
+      "operator_profile_https_and_single_line_inputs": true,
+      "operator_vendor_profile_presence": {
+        "GEO_API_KEY": "SET",
+        "HD_API_BASE_URL": "SET",
+        "HD_API_KEY": "SET"
+      },
+      "private_staging_ssh": {
+        "application_exit": 0,
+        "database_exit": 0
+      },
+      "railway_version": "railway 5.71.0",
+      "registered_ssh_key_present": true,
+      "ssh_options": [
+        "-p/--project",
+        "-e/--environment",
+        "-s/--service",
+        "-d/--deployment-instance"
+      ],
+      "status": "PASS"
+    },
+    "production": {
+      "held_deployment": "72300631-b0fd-4c15-8689-ff6640f93958",
+      "in_flight": [],
+      "pending_config_patch": false,
+      "source": "production-before.json",
+      "status": "PASS"
+    },
+    "record_identity": {
+      "matched_script_SHA256s": {
+        "docs/ephemeral/HDE-EPIC044-WU-OPS-02-a3a4-check-v1.0.py": "6c90fcd7ba4291e28a77407191302560c279ddebbf0cb8e44cca94909dcb5aa7",
+        "docs/ephemeral/HDE-EPIC044-WU-OPS-02-staging-seed-rehearsal-v1.0.py": "c5459da9667b600bea4d4d72b3c1e8426bbeb4b726924afa491b5ef54abc94da",
+        "docs/ephemeral/HDE-EPIC044-WU-OPS-02-staging-seed-v1.0.py": "3c3e614b020df3737065ebc0a1120bfc2dd02d12ca5983726f4a99dcde9e7c6f"
+      },
+      "source": "decisions.json",
+      "status": "PASS",
+      "task_blob": "c6f003c0fa9e2b169f1af974422834ecec4009aa"
+    },
+    "staging": {
+      "attempts": {
+        "current_session_dispatch_intents": 0,
+        "earlier_version": "v1.1 stopped before dispatch; v1.2 \u00a72.4 records local rehearsal only.",
+        "vendor_calls": 0,
+        "worker_service_exists": false
+      },
+      "configuration_history": [
+        {
+          "applied_at": "2026-12-11T07:22:45.007Z",
+          "applied_by": "amthorn78",
+          "created_at": "2026-12-11T07:18:37.709Z",
+          "id": "545c5320-81cf-4fcc-af1b-1b2c5453e9b6",
+          "sections": [
+            "sharedVariables"
+          ],
+          "sharedVariables_vendor_names": [
+            "HD_API_KEY"
+          ],
+          "status": "COMMITTED"
+        },
+        {
+          "applied_at": "2026-12-09T04:07:18.129Z",
+          "applied_by": "amthorn78",
+          "created_at": "2026-12-09T04:06:09.388Z",
+          "id": "416c3539-40c4-4476-b4dc-3f97d15ccf00",
+          "sections": [
+            "services",
+            "sharedVariables"
+          ],
+          "sharedVariables_vendor_names": [
+            "GEO_API_KEY",
+            "HD_API_BASE_URL",
+            "HD_API_KEY"
+          ],
+          "staging_app_sections": [
+            "variables"
+          ],
+          "staging_app_vendor_names": [
+            "GEO_API_KEY",
+            "HD_API_BASE_URL",
+            "HD_API_KEY"
+          ],
+          "status": "COMMITTED"
+        }
+      ],
+      "expected_vendor_presence": {
+        "GEO_API_KEY": "UNSET",
+        "HD_API_BASE_URL": "UNSET",
+        "HD_API_KEY": "UNSET"
+      },
+      "independent_database_observation": {
+        "admin_can_revoke": true,
+        "insert": false,
+        "private_psql_exit": 0,
+        "read_at_utc": "2026-12-11T19:43:41Z",
+        "rows": 0,
+        "select": true,
+        "syn_a": 0,
+        "syn_b": 0,
+        "verified_database": true
+      },
+      "initial_stop": {
+        "failed_predicate": "Serving app vendor configuration differs from the WU-OPS-01 accepted posture and Q-08 step-only provision. The app process has all three variables set.",
+        "observed_utc": "2026-12-11T19:47:20Z",
+        "reconciliation": "The two staged changes were committed by the amthorn78 account. They explain both same-source redeployments. WU-OPS-01 and Q-08 establish the required starting posture. Removal of serving-app references and a same-digest redeployment at S-0 require a separate owner decision.",
+        "status": "STOP"
+      },
+      "observed_runtime": {
+        "binding": {
+          "database_is_railway": true,
+          "host_matches_private_staging": true,
+          "role_is_runtime": true
+        },
+        "db_name_matches": true,
+        "db_role_matches": true,
+        "insert": false,
+        "pins": {
+          "ALLOW_NETWORK": "0",
+          "APP_ENV": "prod",
+          "ENGINE_ENV": null,
+          "LANG": "C",
+          "LC_ALL": "C",
+          "PORT": "8080",
+          "SAFE_MODE": "1",
+          "TZ": "UTC"
+        },
+        "presence": {
+          "DATABASE_URL": "SET",
+          "GEO_API_KEY": "SET",
+          "HDAPI_BASE_URL": "UNSET",
+          "HDE_RUNTIME_PASSWORD": "UNSET",
+          "HD_API_BASE_URL": "SET",
+          "HD_API_KEY": "SET",
+          "POSTGRES_PASSWORD": "UNSET"
+        },
+        "private_host": "hde-staging-postgres.railway.internal",
+        "read_at_utc": "2026-12-11T19:43:44Z",
+        "rows": 0,
+        "search_path_matches": true,
+        "select": true,
+        "ssh_exit": 0
+      },
+      "owner_disposition": {
+        "operator": "Nathan / Product Owner, executing session",
+        "quote": "no open rails test will work without those variables set, so they need to be set in staging",
+        "recorded_at_utc": "2026-12-11T19:50:21Z",
+        "scope": "The existing staging serving-app references are intended. No deletion or redeployment of the serving app at S-0."
+      },
+      "pending_config_patch": false,
+      "prior_reference": "audit/ops/hde-epic044/wu-ops-01/staging-posture.json",
+      "reconciliation": "Nathan directed that the staging variables must remain set for open-rails testing. Accept the explained existing serving-app references at S-0. Keep the previously observed closed rails and verify no ambient vendor variables on the temporary worker. No configuration edit is required.",
+      "reference_type": "Each of the three serving-app settings is a reference to a staging shared variable. Only names, presence and reference type were recorded.",
+      "staging_application": {
+        "active": [
+          {
+            "createdAt": "2026-12-11T07:22:45.402Z",
+            "id": "54918b7d-dcb4-4a0c-8746-6f7629da7f7b",
+            "instances": [
+              {
+                "id": "ff0eb79e-8eb6-5e08-957b-6982de55966c",
+                "status": "RUNNING"
+              }
+            ],
+            "metadata": {
+              "commitHash": null,
+              "imageDigest": "sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+              "reason": "redeploy"
+            },
+            "status": "SUCCESS"
+          }
+        ],
+        "auto_deploy": {
+          "enabled": false,
+          "reason": "NO_REPO"
+        },
+        "database_reference_matches": true,
+        "environment": "staging",
+        "environment_id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+        "in_flight": [],
+        "observed_at_utc": "2026-12-11T19:42:48Z",
+        "project": "ample-illumination",
+        "project_id": "ce01529f-679f-4f52-a979-23113299a59b",
+        "public_tcp_proxy_count": 0,
+        "recent_deployments": [
+          {
+            "createdAt": "2026-12-11T07:22:45.402Z",
+            "id": "54918b7d-dcb4-4a0c-8746-6f7629da7f7b",
+            "status": "SUCCESS"
+          },
+          {
+            "createdAt": "2026-12-09T04:07:18.559Z",
+            "id": "b3a68f15-6da1-48f0-8bf6-9684d0e21a57",
+            "status": "REMOVED"
+          },
+          {
+            "createdAt": "2026-12-09T00:16:27.274Z",
+            "id": "c6e4618a-d3c3-4eab-8c88-d53765ca9f68",
+            "status": "REMOVED"
+          }
+        ],
+        "service_id": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+        "settings": {
+          "buildCommand": null,
+          "builder": "RAILPACK",
+          "domains": {
+            "customDomains": [],
+            "serviceDomains": []
+          },
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "id": "424aa083-988e-4939-bb40-10db31611d9a",
+          "latestDeployment": {
+            "id": "54918b7d-dcb4-4a0c-8746-6f7629da7f7b",
+            "status": "SUCCESS"
+          },
+          "numReplicas": null,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "restartPolicyType": "ON_FAILURE",
+          "rootDirectory": null,
+          "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+          "serviceName": "glow-hdengine-v2-staging",
+          "source": {
+            "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+            "repo": null
+          },
+          "startCommand": null,
+          "watchPatterns": []
+        },
+        "staging_services": [
+          {
+            "id": "424aa083-988e-4939-bb40-10db31611d9a",
+            "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+            "serviceName": "glow-hdengine-v2-staging"
+          },
+          {
+            "id": "749ed713-79c9-4306-9deb-cdd61b651aae",
+            "serviceId": "6c42bdd6-6069-41ed-95a1-c8bac8c7b156",
+            "serviceName": "hde-staging-postgres"
+          }
+        ],
+        "triggers": [],
+        "unmerged_changes": null,
+        "variable_names": [
+          "ALLOW_NETWORK",
+          "APP_ENV",
+          "DATABASE_URL",
+          "GEO_API_KEY",
+          "HD_API_BASE_URL",
+          "HD_API_KEY",
+          "LANG",
+          "LC_ALL",
+          "SAFE_MODE",
+          "TZ"
+        ],
+        "volume_ids": [],
+        "worker_name_project_matches": []
+      },
+      "staging_database": {
+        "active": [
+          {
+            "createdAt": "2026-12-09T00:13:13.791Z",
+            "id": "ae4308df-e8e0-446e-920a-1a897fb1aed6",
+            "instances": [
+              {
+                "id": "069d0c4b-354f-4860-82ae-62267f0c7d40",
+                "status": "RUNNING"
+              }
+            ],
+            "metadata": {
+              "commitHash": null,
+              "imageDigest": "sha256:58db2cf85929b832458a19d6b6f2cde349726cc4bcddc04fcef529cca9de5d63",
+              "reason": "deploy"
+            },
+            "status": "SUCCESS"
+          }
+        ],
+        "auto_deploy": {
+          "enabled": false,
+          "reason": "NO_REPO"
+        },
+        "environment": "staging",
+        "environment_id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+        "in_flight": [],
+        "observed_at_utc": "2026-12-11T19:42:48Z",
+        "project": "ample-illumination",
+        "project_id": "ce01529f-679f-4f52-a979-23113299a59b",
+        "public_tcp_proxy_count": 0,
+        "recent_deployments": [
+          {
+            "createdAt": "2026-12-09T00:13:13.791Z",
+            "id": "ae4308df-e8e0-446e-920a-1a897fb1aed6",
+            "status": "SUCCESS"
+          }
+        ],
+        "service_id": "6c42bdd6-6069-41ed-95a1-c8bac8c7b156",
+        "settings": {
+          "buildCommand": null,
+          "builder": "RAILPACK",
+          "domains": {
+            "customDomains": [],
+            "serviceDomains": []
+          },
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "id": "749ed713-79c9-4306-9deb-cdd61b651aae",
+          "latestDeployment": {
+            "id": "ae4308df-e8e0-446e-920a-1a897fb1aed6",
+            "status": "SUCCESS"
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "restartPolicyType": "ON_FAILURE",
+          "rootDirectory": null,
+          "serviceId": "6c42bdd6-6069-41ed-95a1-c8bac8c7b156",
+          "serviceName": "hde-staging-postgres",
+          "source": {
+            "image": "ghcr.io/railwayapp-templates/postgres-ssl:18",
+            "repo": null
+          },
+          "startCommand": null,
+          "watchPatterns": []
+        },
+        "staging_services": [
+          {
+            "id": "424aa083-988e-4939-bb40-10db31611d9a",
+            "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+            "serviceName": "glow-hdengine-v2-staging"
+          },
+          {
+            "id": "749ed713-79c9-4306-9deb-cdd61b651aae",
+            "serviceId": "6c42bdd6-6069-41ed-95a1-c8bac8c7b156",
+            "serviceName": "hde-staging-postgres"
+          }
+        ],
+        "triggers": [],
+        "unmerged_changes": null,
+        "variable_names": [
+          "DATABASE_URL",
+          "HDE_RUNTIME_PASSWORD",
+          "HDE_RUNTIME_URL",
+          "PGDATA",
+          "PGDATABASE",
+          "PGHOST",
+          "PGPASSWORD",
+          "PGPORT",
+          "PGUSER",
+          "POSTGRES_DB",
+          "POSTGRES_PASSWORD",
+          "POSTGRES_USER",
+          "RAILWAY_DEPLOYMENT_DRAINING_SECONDS",
+          "SSL_CERT_DAYS"
+        ],
+        "volume_ids": [
+          "542e3f90-31d1-4682-a0e9-8a24c6bdfafb"
+        ],
+        "worker_name_project_matches": []
+      },
+      "status": "PASS"
+    }
+  },
+  "ops_unit_id": "WU-OPS-02",
+  "state": "PASS",
+  "task_version": "1.2"
+}

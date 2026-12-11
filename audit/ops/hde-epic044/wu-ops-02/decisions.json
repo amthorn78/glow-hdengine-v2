@@ -1,0 +1,106 @@
+{
+  "action_approval": {
+    "delegation": "You are my authorized agent. \u2026 You are DevOps.",
+    "evidence_instruction": "approve, store, and commit",
+    "granted": "Private staging worker, promotion and rollback drills, recovery and section 6 evidence commit",
+    "operator": "This Nathan-delegated DevOps session",
+    "task_blob": "c6f003c0fa9e2b169f1af974422834ecec4009aa",
+    "task_version": "1.2"
+  },
+  "as_of_utc": "2026-12-11T19:41:08Z",
+  "authority": "Nathan / Product Owner, in the executing session",
+  "canon": [
+    "HDE Governance \u00a7\u00a75.2.1\u20135.2.5",
+    "HDE Plan Templates \u00a73",
+    "HDE CLI/API/Vendor Reference \u00a7\u00a77.1.11, 7.3.3\u20137.3.4, 7.4",
+    "Glow Infrastructure, production service inventory and staging gap",
+    "HDE Build Notes \u00a7\u00a72.14, 2.18, 2.22 and the delta 04 addendum record",
+    "HDE Build Checklist \u2014 Coagulation, HDE-COAG003.10"
+  ],
+  "change": "HDE-EPIC044",
+  "docs_main": "57a739d890f33c2839f4aa6e1772ead5d8b1972f",
+  "docs_pr": 508,
+  "merge_utc": "2026-12-11T19:37:02Z",
+  "merged_by": "amthorn78",
+  "reply": "approve all",
+  "sources": [
+    {
+      "git_blob": "2cd866b25aab10c5285bfde3f1b7788666fd8331",
+      "path": "docs/ephemeral/HDE-EPIC044-Q-03-decision-v1.0.md",
+      "repository": "amthorn78/glow-docs",
+      "sha256": "3643e244b1a81e9e8aa36b121749895f9cde3778140b490c2cc6810cbb21cfdb"
+    },
+    {
+      "git_blob": "bacd01860080ad877b68594736a5cd3b5fdb119c",
+      "path": "docs/ephemeral/HDE-EPIC044-Q-09-decision-v1.0.md",
+      "repository": "amthorn78/glow-docs",
+      "sha256": "0a0cf733671491d176e2d955ab0fc36c7f53c0beecbb8f86a0966a27b37922e1"
+    },
+    {
+      "git_blob": "7c7a3182d594d36a362abe8904ec7b3517e1e829",
+      "path": "docs/ephemeral/HDE-EPIC044-Q-08-decision-v1.0.md",
+      "repository": "amthorn78/glow-docs",
+      "sha256": "8b6e95371c7a432bdfbfcbaf395a0219e2794f25aa158df162cf36e1ca627884"
+    },
+    {
+      "git_blob": "b423668af3e5527d0d0de1115b1a4e00660e3d02",
+      "path": "docs/ephemeral/HDE-EPIC044-PF10-build-notes-addendum-implementation-plan-delta-04-v1.0.md",
+      "repository": "amthorn78/glow-docs",
+      "sha256": "8a6d6e1885acf558c94749ea7a9bd2e6a073d803fe4d8e53e5ee4607721c6df6"
+    },
+    {
+      "git_blob": "3bebfae5c35bc27527b71e4622160b8b6bc11ac1",
+      "path": "docs/ephemeral/HDE-EPIC044-ADR-01-staging-seed-procedure-v1.0.md",
+      "repository": "amthorn78/glow-docs",
+      "sha256": "e70240a2a51291a4c4843f22da8007716e64c3bb900e59f1f66a0faa24267375"
+    },
+    {
+      "git_blob": "c6f003c0fa9e2b169f1af974422834ecec4009aa",
+      "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-ops-task-v1.2.md",
+      "repository": "amthorn78/glow-docs",
+      "sha256": "865c2928a70de8644b6b2fa3bdf62bea3dc17e35e5f8fabe28f5fc3e296483d0"
+    },
+    {
+      "git_blob": "7e956407c8b52a4d3ed9c0d3a0b07993aba47d3f",
+      "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-a3a4-check-v1.0.py",
+      "repository": "amthorn78/glow-docs",
+      "sha256": "6c90fcd7ba4291e28a77407191302560c279ddebbf0cb8e44cca94909dcb5aa7"
+    },
+    {
+      "git_blob": "0cfbfe690b89094b0f7cf7411096a247a254d035",
+      "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-staging-seed-v1.0.py",
+      "repository": "amthorn78/glow-docs",
+      "sha256": "3c3e614b020df3737065ebc0a1120bfc2dd02d12ca5983726f4a99dcde9e7c6f"
+    },
+    {
+      "git_blob": "14746682b3e10d8d06e41165d67c16d18b26fc1a",
+      "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-staging-seed-rehearsal-v1.0.py",
+      "repository": "amthorn78/glow-docs",
+      "sha256": "c5459da9667b600bea4d4d72b3c1e8426bbeb4b726924afa491b5ef54abc94da"
+    },
+    {
+      "git_blob": "4745ad0ed3dad0a258e26311ae689aa81e4e2099",
+      "path": "docs/ephemeral/HDE-EPIC044-WU-PR-13-pr-work-unit-lineage-review-v1.0.md",
+      "repository": "amthorn78/glow-docs",
+      "sha256": "670665b184e3804762a46ff9a013bbdb47ff107ef9b88ef62c5ddd4cb316ecd8"
+    },
+    {
+      "git_blob": "ee3ebafd41095ff0df9dc00cd860d3da891c66ba",
+      "path": "docs/ephemeral/HDE-EPIC044-implementation-plan-delta-04-review-v1.0.md",
+      "repository": "amthorn78/glow-docs",
+      "sha256": "da766bfad74b931e334c079f2a0e155e5de6b4f1ad3bed101af38441bf692a13"
+    }
+  ],
+  "staging_serving_app_disposition": {
+    "operator": "Nathan / Product Owner, executing session",
+    "quote": "no open rails test will work without those variables set, so they need to be set in staging",
+    "recorded_at_utc": "2026-12-11T19:50:21Z",
+    "scope": "The existing staging serving-app references are intended. No deletion or redeployment of the serving app at S-0."
+  },
+  "unit": "WU-OPS-02",
+  "vendor_approval": {
+    "granted": "At most one live HDAPI v2 charts POST for SYN-A and one for SYN-B, solely for the private staging seed",
+    "reference": "HDE-EPIC044-WU-OPS-02-Q08",
+    "separate_question": true
+  }
+}

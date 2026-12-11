@@ -1,0 +1,143 @@
+{
+  "active": [
+    {
+      "createdAt": "2026-12-08T21:18:42.774Z",
+      "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+      "instances": [
+        {
+          "id": "73224991-9d8c-4701-b017-037f2acd6341",
+          "status": "RUNNING"
+        }
+      ],
+      "metadata": {
+        "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+        "imageDigest": "sha256:88eeecbcc4e08714bb136b258fda181a07404af2b076cb9237691cfb9d50f179",
+        "reason": "deploy"
+      },
+      "status": "SUCCESS"
+    }
+  ],
+  "auto_deploy": {
+    "enabled": false,
+    "reason": null
+  },
+  "environment": "production",
+  "environment_id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+  "in_flight": [],
+  "observed_at_utc": "2026-12-11T20:01:58Z",
+  "project": "ample-illumination",
+  "project_id": "ce01529f-679f-4f52-a979-23113299a59b",
+  "public_tcp_proxy_count": 0,
+  "recent_deployments": [
+    {
+      "createdAt": "2026-12-08T21:18:42.774Z",
+      "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+      "status": "SUCCESS"
+    },
+    {
+      "createdAt": "2026-12-08T09:48:13.721Z",
+      "id": "26c9acad-e2e9-44c5-82dd-a94e51bea5aa",
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-08T03:41:33.444Z",
+      "id": "c3554f8e-40e2-450c-bfad-384c5d2986ff",
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-07T17:41:10.846Z",
+      "id": "582942a3-dc23-46a2-9dad-e197ad426a97",
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-07T10:53:26.691Z",
+      "id": "b399c037-b0cc-471b-97e7-d2fe92bd5627",
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-07T06:46:33.764Z",
+      "id": "18e86a48-f721-442c-9235-359f503a78f8",
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-07T00:39:05.369Z",
+      "id": "1416ac36-f5ee-4a87-a872-7541b218565b",
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-06T20:14:59.851Z",
+      "id": "76af4fb1-6f2a-4388-81df-6c8fa9200460",
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-05T06:23:22.785Z",
+      "id": "abcac782-9236-4cea-8ae7-8c0dc107091e",
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-05T03:38:22.648Z",
+      "id": "85f25de1-a1de-4c81-bec5-67f579d5fdd7",
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-05T01:59:35.949Z",
+      "id": "d99020df-c2d3-46c1-8db4-fe700cf1bf6a",
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-04T19:44:22.760Z",
+      "id": "e0f0a078-e648-47ac-b001-5bd4b94cea4c",
+      "status": "REMOVED"
+    }
+  ],
+  "service_id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+  "settings": {
+    "buildCommand": null,
+    "builder": "RAILPACK",
+    "domains": {
+      "customDomains": [],
+      "serviceDomains": [
+        {
+          "domain": "glow-hdengine-v2-production.up.railway.app",
+          "targetPort": 8080
+        }
+      ]
+    },
+    "drainingSeconds": null,
+    "healthcheckPath": null,
+    "healthcheckTimeout": null,
+    "id": "d4a11592-bd2a-4aab-92a5-2ae1a84db8fc",
+    "latestDeployment": {
+      "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+      "status": "SUCCESS"
+    },
+    "numReplicas": null,
+    "overlapSeconds": null,
+    "preDeployCommand": null,
+    "restartPolicyType": "ON_FAILURE",
+    "rootDirectory": "",
+    "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+    "serviceName": "glow-hdengine-v2",
+    "source": {
+      "image": null,
+      "repo": "amthorn78/glow-hdengine-v2"
+    },
+    "startCommand": "python -m pip install --no-cache-dir -r requirements.txt && python -m gunicorn 'adapter.factory:create_app()' --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30",
+    "watchPatterns": []
+  },
+  "triggers": [],
+  "unmerged_changes": null,
+  "variable_names": [
+    "ALLOW_NETWORK",
+    "APP_ENV",
+    "DATABASE_URL",
+    "GEO_API_KEY",
+    "HD_API_BASE_URL",
+    "HD_API_KEY",
+    "LANG",
+    "LC_ALL",
+    "SAFE_MODE",
+    "TZ"
+  ],
+  "volume_ids": []
+}

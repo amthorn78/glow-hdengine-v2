@@ -1,0 +1,164 @@
+{
+  "attached_volumes": 0,
+  "before_state": "staging serving-app and DB settings and active deployments, and production snapshot, verified against S-0",
+  "cleanup_patch_id": "a32b246d-7a3a-4398-b377-707755c5bb0e",
+  "configured_replica_count": 1,
+  "created": true,
+  "created_at_utc": "2026-12-11T19:51:30.774Z",
+  "cron_or_health_check": false,
+  "db_reference": "hde-staging-postgres.HDE_RUNTIME_URL",
+  "deploy_patch": "d8a25660-ad84-4886-ac9d-8ca6014e452c",
+  "dispatches": {
+    "a": {
+      "finished_utc": "2026-12-11T19:54:25Z",
+      "intent_utc": "2026-12-11T19:54:19Z",
+      "post_count": 1,
+      "reason": null,
+      "receipt": "staging-seed-a.out",
+      "receipt_sha256": "1a3edbc167b766c3cc05ba6f28f18144fc981c7fde70b06c0603fcf315c6727d",
+      "reference_match": true,
+      "ssh_exit": 0,
+      "state": "PASS",
+      "status": "ok"
+    },
+    "b": {
+      "finished_utc": "2026-12-11T19:54:29Z",
+      "intent_utc": "2026-12-11T19:54:25Z",
+      "post_count": 1,
+      "reason": null,
+      "receipt": "staging-seed-b.out",
+      "receipt_sha256": "8e9bc12b7cedbea30a24ee3d7105b5ee91f556b2a724aad2729419ef0c382a6d",
+      "reference_match": true,
+      "ssh_exit": 0,
+      "state": "PASS",
+      "status": "ok"
+    }
+  },
+  "existing_services_match_preflight": true,
+  "final_database": {
+    "admin_ok": true,
+    "db_ok": true,
+    "insert": false,
+    "rows": 2,
+    "select": true,
+    "synthetic_rows": [
+      {
+        "input_fingerprint": "8a50724d552329b5b56b0a296fde38a4aabe6e71cd3bb6c469c97510a3b20c4c",
+        "user_id": "57f0c055-ff09-5fdb-aedb-def880437e6f",
+        "vendor": "hdapi",
+        "vendor_version": 2
+      },
+      {
+        "input_fingerprint": "5cad1acb7eeec593bfcf57510c316bde8a39b4198a37fb5a2c2cb849b03d4878",
+        "user_id": "9cff60ae-6eb6-5618-aec5-8acaa4f290d2",
+        "vendor": "hdapi",
+        "vendor_version": 2
+      }
+    ]
+  },
+  "final_db_read_utc": "2026-12-11T19:54:31Z",
+  "grant_attempt_utc": "2026-12-11T19:54:17Z",
+  "grant_confirmed": true,
+  "helper_directory_mode": "0700",
+  "helper_sha256_on_worker": "3c3e614b020df3737065ebc0a1120bfc2dd02d12ca5983726f4a99dcde9e7c6f",
+  "independent_recovery_connection": "A separate OpenSSH connection to the pinned staging PostgreSQL deployment authenticated its administrator on loopback and independently confirmed the target and privileges before the grant.",
+  "initial_database": {
+    "admin_ok": true,
+    "db_ok": true,
+    "insert": false,
+    "rows": 0,
+    "select": true,
+    "synthetic_rows": []
+  },
+  "observed_image_digest": "sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+  "operator_profile_matches_intended_staging": true,
+  "post_cleanup_database": {
+    "admin_ok": true,
+    "db_ok": true,
+    "insert": false,
+    "rows": 2,
+    "select": true,
+    "synthetic_rows": [
+      {
+        "input_fingerprint": "8a50724d552329b5b56b0a296fde38a4aabe6e71cd3bb6c469c97510a3b20c4c",
+        "user_id": "57f0c055-ff09-5fdb-aedb-def880437e6f",
+        "vendor": "hdapi",
+        "vendor_version": 2
+      },
+      {
+        "input_fingerprint": "5cad1acb7eeec593bfcf57510c316bde8a39b4198a37fb5a2c2cb849b03d4878",
+        "user_id": "9cff60ae-6eb6-5618-aec5-8acaa4f290d2",
+        "vendor": "hdapi",
+        "vendor_version": 2
+      }
+    ]
+  },
+  "project_id": "ce01529f-679f-4f52-a979-23113299a59b",
+  "public_domains": 0,
+  "public_stdin_canary": {
+    "cli_exit": 37,
+    "echoed_inputs": false,
+    "eof_verified": true,
+    "line_count": 3,
+    "remote_exit": 37
+  },
+  "q08_reference": "HDE-EPIC044-WU-OPS-02-Q08",
+  "references": {
+    "a": {
+      "canonical_sha256": "99c5c02ab5d666dfe99b6f94d22fea90a86d70dbb44aa6553807ab4ff33e627c",
+      "input_fingerprint": "5cad1acb7eeec593bfcf57510c316bde8a39b4198a37fb5a2c2cb849b03d4878",
+      "reference_file": "audit/ops/hde-epic041/postclose-ops01/w_store_a.out",
+      "reference_file_sha256": "534b9fbcd57fa21a8be63f5828e79e5c72cd3c2f5246d308292e5ddf0a1908ef",
+      "user_id": "9cff60ae-6eb6-5618-aec5-8acaa4f290d2",
+      "vendor": "hdapi",
+      "vendor_version": 2
+    },
+    "b": {
+      "canonical_sha256": "489bfaa66e28e14f6097d78c1393b17c60c458978cd5d95cef3dc03f55e7e1b5",
+      "input_fingerprint": "8a50724d552329b5b56b0a296fde38a4aabe6e71cd3bb6c469c97510a3b20c4c",
+      "reference_file": "audit/ops/hde-epic041/postclose-ops01/w_store_b.out",
+      "reference_file_sha256": "7e66478346790fcb23208dba89a640a1fd92d28709edb21ce226895bf6fc3c64",
+      "user_id": "57f0c055-ff09-5fdb-aedb-def880437e6f",
+      "vendor": "hdapi",
+      "vendor_version": 2
+    }
+  },
+  "removed": true,
+  "requested_image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+  "restart_policy": "NEVER",
+  "result": "PASS",
+  "revoke_attempt_utc": "2026-12-11T19:54:29Z",
+  "revoke_confirmed": true,
+  "runtime_pregrant": {
+    "admin_credentials_absent": true,
+    "db_binding_matches": true,
+    "engine_env_absent": true,
+    "identity_matches": true,
+    "insert_absent": true,
+    "live_database_matches": true,
+    "live_role_matches": true,
+    "proxy_and_DB_overrides_absent": true,
+    "rails_match": true,
+    "rows": 0,
+    "select_allowed": true,
+    "vendor_keys_absent": true
+  },
+  "stage_only": true,
+  "staging_environment_id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+  "start_command": "/bin/sleep 1800",
+  "tcp_proxies": 0,
+  "verified_at_utc": "2026-12-11T19:53:00Z",
+  "worker_absence_verified_utc": "2026-12-11T19:55:23Z",
+  "worker_deployment_id": "0f584b99-ea79-4f8a-88d4-3487d037f776",
+  "worker_replica_id": "ff7920fd-00ea-5ba3-9aa5-53362da6414a",
+  "worker_service_id": "0cb74827-d42f-4ca5-b9dc-e087a8e1b5c0",
+  "worker_variable_names": [
+    "ALLOW_NETWORK",
+    "APP_ENV",
+    "DATABASE_URL",
+    "LANG",
+    "LC_ALL",
+    "SAFE_MODE",
+    "TZ"
+  ]
+}

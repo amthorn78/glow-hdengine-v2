@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/preflight.json
+size_bytes: 20720
+sha256: bee108202f804fdbe82a129cac9d7abb4ac90b67af9029050f029adba97f4d8b
+mtime_utc: 2026-12-11T19:50:21Z
+produced_at_utc: 2026-12-11T20:01:58Z

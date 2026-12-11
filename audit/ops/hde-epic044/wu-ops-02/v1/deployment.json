@@ -1,0 +1,145 @@
+{
+  "a3": "NOT_EXECUTED",
+  "a4": "NOT_EXECUTED",
+  "application_declares_container": false,
+  "deployed_A7_refusal": "NOT_EXECUTED",
+  "deployment_id": "4b8be19e-f65a-4330-a7f0-c8b87ffb5153",
+  "deployment_status": "SUCCESS",
+  "environment_id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+  "execution_state": "STOP_AT_V1_BEFORE_SMOKE",
+  "final_platform_status": "CRASHED",
+  "final_replica_status": "CRASHED",
+  "healthcheck_path": null,
+  "last_observation_utc": "2026-12-11T19:59:14Z",
+  "manifest_captured": false,
+  "meta_imageDigest": "sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6",
+  "offline_reproduction": {
+    "baseline": {
+      "closed_pins_control": {
+        "accepted": true
+      },
+      "deployed_digest_option": false,
+      "digest": "sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6",
+      "env_guard_git_blob": "ab91019a9d2d40cada3d32cb19a67034f350d486",
+      "lowercase_container_admitted": false,
+      "observed_key_name_replay": {
+        "exception": "EnvGuardError",
+        "matches_observed_refusal": true
+      },
+      "registry": {
+        "checked_platform": "linux/amd64",
+        "config_digest": "sha256:6ff48ae2e5028090ab010a3d00dc290b6ad35051f39f1edbae97826591bf0534",
+        "container_in_declared_image_env": false
+      },
+      "release_metadata_option": false,
+      "smoke_git_blob": "7e9c92404c51542b8c2716adca9313e7b940340a",
+      "smoke_help_exit": 0,
+      "smoke_sha256": "b1e1b44943b8c995ea1d1b0eaa7de2769cbcbd20adbacb69e000066c21087cca",
+      "source_commit": "adbf0af6f56333a1202b5b2d90f3be52d1bf656e",
+      "table_git_blob": "ec9df153882fd04a9ce7ca33372c5f275defa8f5"
+    },
+    "candidate": {
+      "closed_pins_control": {
+        "accepted": true
+      },
+      "deployed_digest_option": true,
+      "digest": "sha256:b46869960a595846326bbe7a0f976403a88a6f8b65d6bc91a5745d7531f18bf0",
+      "env_guard_git_blob": "ab91019a9d2d40cada3d32cb19a67034f350d486",
+      "lowercase_container_admitted": false,
+      "observed_key_name_replay": {
+        "exception": "EnvGuardError",
+        "matches_observed_refusal": true
+      },
+      "registry": {
+        "checked_platform": "linux/amd64",
+        "config_digest": "sha256:e2c3e6cd469a01bf75c08710afbdc86450e6b7d72cc891da150f9a833c3264b9",
+        "container_in_declared_image_env": false
+      },
+      "release_metadata_option": true,
+      "smoke_git_blob": "60944dca08d2041e8a1c1f2f36187f8be9cc00bf",
+      "smoke_help_exit": 0,
+      "smoke_sha256": "3f605285107521492ce1efe4d1eb16dd930184c97ab9835369eed9cedd2aa84a",
+      "source_commit": "8e07d2280d68b032304c41fce5e3fde53af0eeaf",
+      "table_git_blob": "ec9df153882fd04a9ce7ca33372c5f275defa8f5"
+    }
+  },
+  "recovery": "S-3 stop rule applied; leave staging on its observed baseline digest. Production held at preflight.",
+  "release_id_from_record": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+  "release_metadata_file": "release-metadata-baseline.json",
+  "replica_id": "e8e92806-a553-50ea-809b-ed08df30b3bf",
+  "replica_status": "RUNNING",
+  "requested_digest": "sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6",
+  "result": "FAIL_BEHAVIOR",
+  "served_release_id": null,
+  "service_id": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+  "settings": {
+    "buildCommand": null,
+    "builder": "RAILPACK",
+    "domains": {
+      "customDomains": [],
+      "serviceDomains": []
+    },
+    "drainingSeconds": null,
+    "healthcheckPath": null,
+    "healthcheckTimeout": null,
+    "id": "424aa083-988e-4939-bb40-10db31611d9a",
+    "latestDeployment": {
+      "id": "4b8be19e-f65a-4330-a7f0-c8b87ffb5153",
+      "status": "SUCCESS"
+    },
+    "numReplicas": null,
+    "overlapSeconds": null,
+    "preDeployCommand": null,
+    "restartPolicyType": "ON_FAILURE",
+    "rootDirectory": null,
+    "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+    "serviceName": "glow-hdengine-v2-staging",
+    "source": {
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6",
+      "repo": null
+    },
+    "startCommand": null,
+    "watchPatterns": []
+  },
+  "smoke_exit": null,
+  "started_at_utc": "2026-12-11T19:57:15Z",
+  "startup_refusal": {
+    "exception": "adapter.env_guard.EnvGuardError",
+    "first_matching_utc": "2026-12-11T19:56:46.111918960Z",
+    "frames": [
+      [
+        "/app/adapter/env_guard.py",
+        358,
+        "check_process_environment"
+      ],
+      [
+        "/app/adapter/factory.py",
+        49,
+        "create_app"
+      ]
+    ],
+    "last_matching_utc": "2026-12-11T19:57:46.580586548Z",
+    "malformed_keys": [],
+    "matching_log_lines": 14,
+    "source": "Railway deploymentLogs on the specified staging deployment; names and exception class only",
+    "unknown_keys": [
+      "container"
+    ],
+    "value_collected": false
+  },
+  "target": "staging",
+  "verification_point": "v1",
+  "verification_steps": {
+    "1_helper_placement": {
+      "outcome": "The SSH placement command produced no verified helper digest. The first client exit was not retained. A separate read-only SSH inspection failed after Railway reported the replica CRASHED.",
+      "read_only_inspection_exit": 1,
+      "remote_scratch": "Unconfirmed; no retry on the stopped replica.",
+      "status": "ATTEMPTED_UNVERIFIED"
+    },
+    "2_metadata_placement": "NOT_EXECUTED",
+    "3_smoke": "NOT_EXECUTED",
+    "4_a3_a4": "NOT_EXECUTED",
+    "5_capture_retrieval": "NOT_EXECUTED",
+    "6_deployment_record": "Partial deployment and crash evidence retained."
+  }
+}

@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/release-metadata-candidate.json
+size_bytes: 433
+sha256: d2288189785f545fe2d2964e0d6b1fc2609fb2f205686e17a93a975560da8537
+mtime_utc: 2026-12-11T19:50:21Z
+produced_at_utc: 2026-12-11T20:01:58Z
