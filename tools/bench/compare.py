@@ -17,7 +17,9 @@ conjunction of its own decisive checks and every comparison, and writes it to
   last-known-good releases.  A missing or mismatched field is ``FAIL``.
 * Correctness before latency: a report whose parity or transport failed, or an
   entry that failed or carries no statistics, gives ``FAIL`` with no latency
-  evaluated.
+  evaluated.  An entry only one report holds is an ``entry_missing:<entry>``
+  failure and, when that entry failed or carries no statistics, also an
+  ``entry_correctness:<entry>`` failure, so the record keeps its correctness.
 * Latency: the practical-equivalence bounds of the entry's temperature,
   symmetric in repeatability; in regression only candidate degradation is
   tested, so an improvement passes, and the histogram distance is taken on the
@@ -218,6 +220,12 @@ def _distance_check(
     }
 
 
+def _entry_correct(entry: Mapping[str, Any]) -> bool:
+    """An entry's correctness: it passed and carries statistics."""
+
+    return entry.get("result") == "PASS" and isinstance(entry.get("statistics"), dict)
+
+
 def _entry_comparison(mode: str, a: Mapping[str, Any], b: Mapping[str, Any]) -> dict[str, Any]:
     key = _entry_key(a)
     out: dict[str, Any] = {"cache_temperature": key[2], "checks": [], "profile": key[1], "surface": key[0]}
@@ -226,7 +234,7 @@ def _entry_comparison(mode: str, a: Mapping[str, Any], b: Mapping[str, Any]) -> 
         out.update({"reasons": reasons, "result": "FAIL"})
         return out
     sa, sb = a.get("statistics"), b.get("statistics")
-    if a.get("result") != "PASS" or b.get("result") != "PASS" or not isinstance(sa, dict) or not isinstance(sb, dict):
+    if not (_entry_correct(a) and _entry_correct(b)):
         out.update({"reasons": ["correctness"], "result": "FAIL"})
         return out
     temperature = key[2]
@@ -267,6 +275,9 @@ def compare(
     entries_b = {_entry_key(e): e for e in second.get("entries") or [] if isinstance(e, dict)}
     for key in sorted(set(entries_a) ^ set(entries_b)):
         failures.append(f"entry_missing:{_key_text(key)}")
+        # The one-sided entry is not compared, so its correctness is recorded here (admission part (d)).
+        if not _entry_correct(entries_a[key] if key in entries_a else entries_b[key]):
+            failures.append(f"entry_correctness:{_key_text(key)}")
     run_correct = all(
         (value.get(block) or {}).get("result") == "PASS" for value in (first, second) for block in ("parity", "transport")
     )
@@ -389,10 +400,14 @@ def release_performance_admission(output: Mapping[str, Any]) -> dict[str, Any]:
                 for check in entry.get("checks") or []:
                     if isinstance(check, Mapping) and check.get("result") != "PASS":
                         failures.append(f"bound:{check.get('measure')}:{mode}:{key}")
-        # (d) correctness in any compared entry, microbenchmarks included.
+        # (d) correctness in any compared entry, microbenchmarks included, and in an entry
+        # only one of the comparison's two reports holds.
         for key, entry in compared.items():
             if "correctness" in (entry.get("reasons") or []):
                 failures.append(f"entry_correctness:{mode}:{key}")
+        for failure in comparability_failures:
+            if failure.startswith("entry_correctness:"):
+                failures.append(f"entry_correctness:{mode}:{failure[len('entry_correctness:'):]}")
     # (b) the §6.2 budget of each default warm governed entry.
     for key in keys:
         entry = own.get(key)

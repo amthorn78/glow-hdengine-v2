@@ -208,7 +208,12 @@ def test_entry_missing_run_shape_mismatch_and_correctness_fail(base: dict) -> No
     one = _report(base, core)
     result = _cmp("repeatability", both, one)
     assert result["result"] == "FAIL"
-    assert "entry_missing:presenter_emission.small.warm" in result["comparability"]["failures"]
+    assert result["comparability"]["failures"] == ["entry_missing:presenter_emission.small.warm"]
+    failed_presenter = copy.deepcopy(presenter)
+    failed_presenter["result"] = "FAIL"
+    result = _cmp("regression", one, _report(base, core, failed_presenter))
+    assert result["comparability"]["failures"] == [
+        "entry_missing:presenter_emission.small.warm", "entry_correctness:presenter_emission.small.warm"]
     shifted = copy.deepcopy(one)
     shifted["entries"][0]["concurrency"] = 99
     entry = _cmp("repeatability", one, shifted)["entries"][0]
@@ -593,6 +598,33 @@ def test_admission_fails_on_a_correctness_failure_in_any_entry_microbenchmarks_i
     in_own = _admission(_chain(_default(base, default_entries, {key: failed}), good, baseline))
     assert in_own["result"] == "FAIL"
     assert {f"entry_correctness:{key}", f"entry_correctness:repeatability:{key}"} <= set(in_own["reasons"])
+
+
+@pytest.mark.parametrize("micro", MICRO)
+def test_admission_fails_on_a_correctness_failure_in_an_entry_only_one_compared_report_holds(
+    base: dict, default_entries: dict, micro: str
+) -> None:
+    # Reports of different --unit selections: the entry is in one report of a comparison only.
+    key = f"{micro}.default.cold"
+    failed = copy.deepcopy(default_entries[key])
+    failed["result"] = "FAIL"
+    del failed["statistics"]
+    without = _default(base, default_entries, {key: None})
+    in_baseline = _chain(without, _default(base, default_entries, {key: None}),
+                         _default(base, default_entries, {key: failed}, commit="c" * 40))
+    regression = in_baseline["comparisons"][1]
+    assert {f"entry_missing:{key}", f"entry_correctness:{key}"} <= set(regression["comparability"]["failures"])
+    assert regression["result"] == "FAIL"
+    block = _admission(in_baseline)
+    assert block["result"] == "FAIL" and block["reasons"] == [f"entry_correctness:regression:{key}"]
+    in_second = _admission(_chain(without, _default(base, default_entries, {key: failed}),
+                                  _default(base, default_entries, {key: None}, commit="c" * 40)))
+    assert in_second["result"] == "FAIL" and in_second["reasons"] == [f"entry_correctness:repeatability:{key}"]
+    # A passing one-sided entry fails its comparison (entry_missing) and is no admission condition.
+    passing = _chain(without, _default(base, default_entries),
+                     _default(base, default_entries, {key: None}, commit="c" * 40))
+    assert f"entry_correctness:{key}" not in passing["comparisons"][0]["comparability"]["failures"]
+    assert passing["overall_result"] == "FAIL" and _admission(passing)["result"] == "PASS"
 
 
 def test_admission_fails_on_comparability_parity_transport_and_rails(base: dict, default_entries: dict) -> None:
