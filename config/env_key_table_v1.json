@@ -69,7 +69,8 @@
       "RAILWAY_SERVICE_NAME",
       "RAILWAY_SNAPSHOT_ID",
       "SHLVL",
-      "_"
+      "_",
+      "container"
     ],
     "prefixes": [
       "RAILWAY_"

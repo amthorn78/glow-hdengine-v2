@@ -4,6 +4,8 @@ HDE Mechanics Guide §32.2 and §32.6; Specification R-06 / AC-06; Implementatio
 Audit EC-07. Acceptance items 1 (refusal in a deployed mode), 2 (the admitted
 platform set equals WU-OPS-01's recorded names), 4 (outside a deployed mode) and 7
 (the capture equals the expected posture table), and the table's own shape.
+HDE-EPIC044 WU-REM-01: the platform-supplied start-up name `container` (the
+platform-set test, the nine probes and the factory test).
 """
 
 from __future__ import annotations
@@ -99,12 +101,15 @@ def test_runtime_class_is_exactly_ec07_twelve() -> None:
     assert set(table.redact_keys) == {"HD_API_KEY", "GEO_API_KEY", "DATABASE_URL", "HD_API_BASE_URL", "HDAPI_BASE_URL"}
 
 
-def test_platform_class_equals_the_recorded_names_outside_the_runtime_class() -> None:
+def test_platform_class_equals_the_recorded_names_outside_the_runtime_class_plus_container() -> None:
+    """WU-OPS-01's recorded names minus the runtime keys, plus the start-up name the
+    platform supplies (HDE-EPIC044 WU-REM-01; the WU-OPS-02 V-1 refusal record,
+    audit/ops/hde-epic044/wu-ops-02/v1/deployment.json)."""
     record = json.loads(RUNTIME_KEYS_RECORD.read_text(encoding="utf-8"))
     table = load_env_key_table()
     assert len(record["names"]) == 33
-    assert table.platform_exact == frozenset(record["names"]) - EC07_RUNTIME_KEYS
-    assert len(table.platform_exact) == 25
+    assert table.platform_exact == (frozenset(record["names"]) - EC07_RUNTIME_KEYS) | {"container"}
+    assert len(table.platform_exact) == 26
     assert table.platform_prefixes == ("RAILWAY_",)
     assert not any(name.startswith("OTEL_") for name in table.platform_exact)
 
@@ -360,3 +365,85 @@ def test_table_and_env_matrix_snapshot_agree_where_both_record_an_environment() 
         row = table.expected_posture[table_name]
         assert snapshot["default_rails"][snapshot_name] == {"ALLOW_NETWORK": row["ALLOW_NETWORK"], "SAFE_MODE": row["SAFE_MODE"]}
     assert snapshot["determinism_pins"] == {n: k.value for n, k in table.runtime.items() if k.domain == "pin"}
+
+
+# --- HDE-EPIC044 WU-REM-01: the platform-supplied start-up name ``container`` ---
+# Remediation proposal v1.1 §3.5 check T-2, probes (1) to (9) with (2b); Plan v1.3
+# WU-REM-01. Synthetic values only.
+
+
+def _representative_deployed_environ() -> dict[str, str]:
+    """Probe (2b): WU-OPS-01's 33 recorded names with the record's non-null pins and
+    port, DATABASE_URL as a placeholder, SERVER_SOFTWARE and container."""
+    record = json.loads(RUNTIME_KEYS_RECORD.read_text(encoding="utf-8"))
+    environ = {name: "placeholder" for name in record["names"]}
+    environ.update({key: value for key, value in record["pins"].items() if value is not None})
+    environ["PORT"] = record["port"]
+    environ["DATABASE_URL"] = "postgresql://placeholder@localhost/placeholder"
+    environ["SERVER_SOFTWARE"] = "gunicorn/21.2.0"
+    environ["container"] = "placeholder"
+    return environ
+
+
+def _table_with(mutate):
+    payload = json.loads(TABLE_PATH.read_text(encoding="utf-8"))
+    mutate(payload)
+    return payload
+
+
+def test_probe_1_closed_pins_are_admitted() -> None:
+    check_process_environment(deployed_environ())
+
+
+def test_probe_2_closed_pins_with_container_are_admitted() -> None:
+    check_process_environment(deployed_environ(container="placeholder"))
+
+
+def test_probe_2b_representative_deployed_environment_is_admitted() -> None:
+    environ = _representative_deployed_environ()
+    assert len(environ) == 35
+    check_process_environment(environ)
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["foo", "CONTAINER", "container_extra"],
+    ids=["probe_3_foo", "probe_4_CONTAINER", "probe_5_container_extra"],
+)
+def test_probes_3_to_5_other_unknown_names_are_refused(name) -> None:
+    with pytest.raises(EnvGuardError) as caught:
+        check_process_environment(deployed_environ(container="placeholder") | {name: "placeholder"})
+    assert caught.value.code == ENV_ALLOW_LIST_REFUSED
+    assert caught.value.details == {"deployed": True, "unknown_keys": [name], "malformed_keys": []}
+
+
+def test_probe_6_malformed_value_with_container_is_refused_as_malformed() -> None:
+    environ = deployed_environ(container="placeholder")
+    environ["SAFE_MODE"] = "2"
+    with pytest.raises(EnvGuardError) as caught:
+        check_process_environment(environ)
+    assert caught.value.code == ENV_ALLOW_LIST_REFUSED
+    assert caught.value.details == {"deployed": True, "unknown_keys": [], "malformed_keys": ["SAFE_MODE"]}
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda t: t["platform_keys"].__setitem__("exact", sorted(t["platform_keys"]["exact"] + ["foo"])),
+        lambda t: t["platform_keys"].__setitem__("server_set", sorted(t["platform_keys"]["server_set"] + ["foo"])),
+        lambda t: t["platform_keys"].__setitem__("server_set", sorted(t["platform_keys"]["server_set"] + ["container"])),
+    ],
+    ids=["probe_7_foo_in_exact", "probe_8_foo_in_server_set", "probe_9_container_in_server_set"],
+)
+def test_probes_7_to_9_lowercase_name_outside_the_closed_set_or_list_rejects_the_table(mutate) -> None:
+    with pytest.raises(EnvGuardError) as caught:
+        parse_env_key_table(_table_with(mutate))
+    assert caught.value.code == ENV_KEY_TABLE_INVALID
+    assert caught.value.details == {"field": "platform_keys.names"}
+
+
+def test_factory_starts_under_the_representative_environment_and_refuses_one_more_lowercase_name() -> None:
+    environ = _representative_deployed_environ()
+    assert create_app(environ=environ) is not None
+    error = _refusal(environ | {"foo": "placeholder"})
+    assert error.details == {"deployed": True, "unknown_keys": ["foo"], "malformed_keys": []}
