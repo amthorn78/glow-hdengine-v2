@@ -119,6 +119,13 @@
       "path": "audit/qa/hde-epic044/rem-01/wu_rem_01_result.md",
       "record_type": "hde_epic044_rem01_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.rem02.wu_rem_02_result",
+      "notes": "HDE-EPIC044 WU-REM-02 PR result record: the release runbook's corrections, a health-gated staging activation on /readyz, the serving process's environment names captured keys-only with a representative launch environment for a rehearsal, and the platform's start-up name container in the platform facts (HDE Build Notes addendum 2.24 R-3; HDE-COAG003.10 and HDE-COAG003.4 advance); the command-existence test; no executed-file, deployed, image-digest, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/rem-02/wu_rem_02_result.md",
+      "record_type": "hde_epic044_rem02_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"
