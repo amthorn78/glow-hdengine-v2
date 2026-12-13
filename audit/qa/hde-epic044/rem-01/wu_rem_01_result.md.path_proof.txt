@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/rem-01/wu_rem_01_result.md
+size_bytes: 13002
+sha256: 6cd767e4784a3a3cb714f3f380e15f2cb2289fe078f9e3b48c0fc0ca1b54fab4
+mtime_utc: 2026-12-13T09:48:51Z
+produced_at_utc: 2026-11-20T05:17:35Z

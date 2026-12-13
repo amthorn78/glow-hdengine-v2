@@ -112,6 +112,13 @@
       "path": "audit/qa/hde-epic044/pr-13/wu_pr_13_result.md",
       "record_type": "hde_epic044_pr13_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.rem01.wu_rem_01_result",
+      "notes": "HDE-EPIC044 WU-REM-01 PR result record: the environment guard admits the platform-supplied start-up name container in platform_keys.exact only, through a closed code-level set (HDE Build Notes addendum 2.24 R-2; HDE-COAG001.2 advances); the nine probes and the factory test; no deployed, image-digest, QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/rem-01/wu_rem_01_result.md",
+      "record_type": "hde_epic044_rem01_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"

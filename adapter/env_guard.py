@@ -136,6 +136,11 @@ _TABLE_FIELDS = frozenset(
 )
 _RUNTIME_DOMAINS = frozenset({"base_url", "mode", "opaque", "pin", "port", "rail"})
 _KEY_NAME = _re.compile(r"^[A-Z_][A-Z0-9_]*$")
+# HDE-EPIC044 WU-REM-01: the closed set of lowercase names the platform supplies at
+# start, admitted in platform_keys.exact only and never read. Provenance:
+# audit/ops/hde-epic044/wu-ops-02/v1/deployment.json (engine git blob
+# 46ec851854cc952f335b5708be5e45a5de3f0b49), startup_refusal.unknown_keys.
+_PLATFORM_LOWERCASE_NAMES = frozenset({"container"})
 _RAIL_VALUES = ("0", "1")
 
 
@@ -226,7 +231,10 @@ def parse_env_key_table(payload: Any) -> EnvKeyTable:
         isinstance(source[key], str) and source[key] for key in ("blob", "path")
     ):
         raise _table_invalid("platform_keys.source")
-    if any(not _KEY_NAME.match(name) for name in exact + server_set) or any(
+    if (
+        any(not _KEY_NAME.match(name) and name not in _PLATFORM_LOWERCASE_NAMES for name in exact)
+        or any(not _KEY_NAME.match(name) for name in server_set)
+    ) or any(
         not _re.match(r"^[A-Z][A-Z0-9]*_$", prefix) for prefix in prefixes
     ):
         raise _table_invalid("platform_keys.names")
