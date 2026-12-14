@@ -1,5 +1,5 @@
 path: audit/gates/topology/orientation_demo.txt
 size_bytes: 116
-sha256: 577a10efd1f40a074383f323b769b54c4fc7491b82eca9fe10a906e105fffa9f
-mtime_utc: 2026-12-14T12:58:27Z
-produced_at_utc: 2026-12-14T12:58:27Z
+sha256: c9beb55572e185c308582842c05474c8f639b84e8ff1927ed33c9cdecb1dc49a
+mtime_utc: 2026-12-14T14:52:01Z
+produced_at_utc: 2026-12-14T14:52:01Z

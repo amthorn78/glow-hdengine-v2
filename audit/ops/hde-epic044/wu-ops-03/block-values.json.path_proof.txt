@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-03/block-values.json
+size_bytes: 1437
+sha256: 591d2d68ffa3eb392af18fbf2f1a741ab3f3ba9291474478e847bede9d23d418
+mtime_utc: 2026-12-14T14:54:46Z
+produced_at_utc: 2026-12-14T14:54:46Z

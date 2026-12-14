@@ -1,0 +1,234 @@
+[
+  {
+    "index": 1,
+    "valid": true,
+    "canonical": "metric railway.cpu.time{service=glow-hdengine-v2} | sum | rate",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:03.020Z"
+  },
+  {
+    "index": 2,
+    "valid": true,
+    "canonical": "((metric railway.memory.usage{service=glow-hdengine-v2} | sum) / (metric railway.memory.limit{service=glow-hdengine-v2} | max)) | to %",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:02.998Z"
+  },
+  {
+    "index": 3,
+    "valid": true,
+    "canonical": "http{service=glow-hdengine-v2} rollup count by http_status_class over 5min",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:02.995Z"
+  },
+  {
+    "index": 4,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=ok OR @outcome=typed OR @outcome=transport)} rollup count over 28d",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:03.028Z"
+  },
+  {
+    "index": 5,
+    "valid": true,
+    "canonical": "(((logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=ok OR @outcome=typed OR @outcome=transport)} rollup count over 28d) - (logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=typed OR @outcome=transport)} rollup count over 28d)) / (logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=ok OR @outcome=typed OR @outcome=transport)} rollup count over 28d)) | to %",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:02.950Z"
+  },
+  {
+    "index": 6,
+    "valid": true,
+    "canonical": "(((logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=ok OR @outcome=typed OR @outcome=transport)} rollup count over 28d) * 0.005 - (logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=typed OR @outcome=transport)} rollup count over 28d)) / ((logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=ok OR @outcome=typed OR @outcome=transport)} rollup count over 28d) * 0.005)) | to %",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:02.989Z"
+  },
+  {
+    "index": 7,
+    "valid": true,
+    "canonical": "(logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=typed OR @outcome=transport)} rollup count over 3d) / (logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=ok OR @outcome=typed OR @outcome=transport)} rollup count over 3d) / 0.005",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:03.045Z"
+  },
+  {
+    "index": 8,
+    "valid": true,
+    "canonical": "(logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=typed OR @outcome=transport)} rollup count over 1h) / (logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=ok OR @outcome=typed OR @outcome=transport)} rollup count over 1h) / 0.005",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:04.952Z"
+  },
+  {
+    "index": 9,
+    "valid": true,
+    "canonical": "(logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=typed OR @outcome=transport)} rollup count over 5min) / (logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=ok OR @outcome=typed OR @outcome=transport)} rollup count over 5min) / 0.005",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:03.450Z"
+  },
+  {
+    "index": 10,
+    "valid": true,
+    "canonical": "(logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=typed OR @outcome=transport)} rollup count over 6h) / (logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=ok OR @outcome=typed OR @outcome=transport)} rollup count over 6h) / 0.005",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:03.437Z"
+  },
+  {
+    "index": 11,
+    "valid": true,
+    "canonical": "(logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=typed OR @outcome=transport)} rollup count over 30min) / (logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=ok OR @outcome=typed OR @outcome=transport)} rollup count over 30min) / 0.005",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:03.432Z"
+  },
+  {
+    "index": 12,
+    "valid": true,
+    "canonical": "(http{service=glow-hdengine-v2 path=/api/reader method=POST http_status_class=5xx} rollup count over 1h) / (http{service=glow-hdengine-v2 path=/api/reader method=POST http_status_class!=4xx} rollup count over 1h) / 0.005",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:03.470Z"
+  },
+  {
+    "index": 13,
+    "valid": true,
+    "canonical": "(http{service=glow-hdengine-v2 path=/api/reader method=POST http_status_class=5xx} rollup count over 6h) / (http{service=glow-hdengine-v2 path=/api/reader method=POST http_status_class!=4xx} rollup count over 6h) / 0.005",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:03.503Z"
+  },
+  {
+    "index": 14,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/api/reader @status=200} rollup histogram(@duration_ms) | p50",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:03.394Z"
+  },
+  {
+    "index": 15,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/api/reader @status=200} rollup histogram(@duration_ms) | p95",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:05.366Z"
+  },
+  {
+    "index": 16,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/api/reader @status=200} rollup histogram(@duration_ms) | p99",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:06.511Z"
+  },
+  {
+    "index": 17,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=typed OR @outcome=transport)} rollup histogram(@duration_ms) | p95",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:05.419Z"
+  },
+  {
+    "index": 18,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/api/reader (@outcome=typed OR @outcome=transport)} rollup histogram(@duration_ms) | p99",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:06.183Z"
+  },
+  {
+    "index": 19,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/api/reader @status=200} rollup count over 28d",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:05.479Z"
+  },
+  {
+    "index": 20,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/api/reader @status=200} rollup histogram(@duration_ms) | merge",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:05.284Z"
+  },
+  {
+    "index": 21,
+    "valid": true,
+    "canonical": "http{service=glow-hdengine-v2 path=/api/reader method=POST} rollup histogram(total_duration) by http_status_class | p99",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:05.304Z"
+  },
+  {
+    "index": 22,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/internal/version @status=200} rollup histogram(@duration_ms) | p95",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:07.015Z"
+  },
+  {
+    "index": 23,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/internal/version @status=200} rollup histogram(@duration_ms) | p99",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:06.879Z"
+  },
+  {
+    "index": 24,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/internal/version @status=200} rollup count over 28d",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:06.857Z"
+  },
+  {
+    "index": 25,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/ops/rails/refusal @status=503} rollup histogram(@duration_ms) | p95",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:06.902Z"
+  },
+  {
+    "index": 26,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/ops/rails/refusal @status=503} rollup histogram(@duration_ms) | p99",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:06.903Z"
+  },
+  {
+    "index": 27,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=/ops/rails/refusal @status=503} rollup count over 28d",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:06.870Z"
+  },
+  {
+    "index": 28,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=*} rollup count by @route over 5min",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:06.915Z"
+  },
+  {
+    "index": 29,
+    "valid": true,
+    "canonical": "logs{service=glow-hdengine-v2 @route=* @outcome=*} rollup count by @route, @outcome over 5min",
+    "result_type": "series",
+    "diagnostic_codes": [],
+    "observed_at_utc": "2026-12-14T14:53:07.451Z"
+  }
+]

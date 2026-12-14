@@ -1,0 +1,268 @@
+{
+  "items": [
+    {
+      "id": "ebee6038-0657-4e52-9422-884a882b3156",
+      "name": "CPU Usage",
+      "type": "SERVICE_METRICS_ITEM",
+      "measurements": [
+        "CPU_USAGE"
+      ],
+      "resourceIds": [
+        "87b4810c-3e23-4d27-b7fc-0bca7131ed37"
+      ],
+      "monitor": null
+    },
+    {
+      "id": "15abab41-44c6-4110-8da0-1d6f876c6ceb",
+      "name": "Disk Usage",
+      "type": "VOLUME_METRICS_ITEM",
+      "measurements": [
+        "DISK_USAGE_GB"
+      ],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "adeab82a-2827-4a6b-a213-24997391ab23",
+      "name": "Network Egress",
+      "type": "SERVICE_METRICS_ITEM",
+      "measurements": [
+        "NETWORK_TX_GB"
+      ],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "b93d0b93-b13e-41fc-9a9c-a3d3ad699288",
+      "name": "HDE · CPU cores",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "fe4e7d36-188f-46b1-aaa1-41199ab05e2d",
+      "name": "HDE · Memory % of limit",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "9678bc1b-8444-4dfd-b4ad-8244afd198be",
+      "name": "HDE · Edge status classes (5m)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "88b1a4c3-86bf-4321-86e6-6ec46db9c189",
+      "name": "HDE · Reader eligible requests (28d)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "39017b1f-e12b-438c-a4b3-3596ee84cd9d",
+      "name": "HDE · Reader availability (28d)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "96d0e238-da26-4b7f-967e-ed386f01c0c1",
+      "name": "HDE · Reader error budget remaining (28d)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "a0a84a48-4bc9-4da1-a40a-555173a2314a",
+      "name": "HDE · Reader burn rate (3d)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "a7b90a41-e94d-4b31-8720-9cd40fab3e9f",
+      "name": "HDE · Reader burn rate (1h)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "77f481ba-e492-459f-a0d6-55753f371165",
+      "name": "HDE · Reader burn rate (5m)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "f39581fd-f262-4534-8753-30aa6518cc23",
+      "name": "HDE · Reader burn rate (6h)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "838a8ecd-3bdf-454b-a12a-adbe9cea94a7",
+      "name": "HDE · Reader burn rate (30m)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "63e65bed-f6e3-4173-b86b-73bc244fe8be",
+      "name": "HDE · Reader 5xx burn at the edge (1h)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "3797b64e-79cc-43ff-a4df-b47dda7f6b31",
+      "name": "HDE · Reader 5xx burn at the edge (6h)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "9fbcbdf8-22e7-4a92-a47d-f68eabb69ca2",
+      "name": "HDE · Reader success latency p50 (ms)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "3c7ae4cc-9b7d-4f6d-8cb8-0d7c51f335d5",
+      "name": "HDE · Reader success latency p95 (ms) target 300",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "69a878f4-4c13-45e4-a9d5-31e006c78d0b",
+      "name": "HDE · Reader success latency p99 (ms) target 750",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "33bb9eb8-f9ac-44c2-9a15-fab638a9f9a4",
+      "name": "HDE · Reader failed latency p95 (ms)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "3cc1bfb0-8776-473e-b622-3fe879f2a9a3",
+      "name": "HDE · Reader failed latency p99 (ms)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "0f0cad07-b101-422a-800a-2e845a09fc74",
+      "name": "HDE · Reader success responses (28d) min 1000",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "865a48ab-fcf9-47ee-933e-e35472b87c1f",
+      "name": "HDE · Reader success latency distribution (ms)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "812c040f-c284-4e63-b31c-3d9e703094f6",
+      "name": "HDE · Reader edge latency p99 by status class (ms)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "0f5158d7-c167-4a16-92e4-d61f9ff73c1d",
+      "name": "HDE · /internal/version latency p95 (ms) target 50",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "e8ca7f1a-28aa-4d47-9bef-7ffeac5a39eb",
+      "name": "HDE · /internal/version latency p99 (ms) target 100",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "a8aca8fa-37c7-426c-8b3e-4b4a6cd29a2e",
+      "name": "HDE · /internal/version successes (28d) min 1000",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "db7af31f-0884-4a7f-bd8a-65ca52cffea4",
+      "name": "HDE · Refusal probe latency p95 (ms) target 50",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "a3613120-ee9e-4a20-bd5d-1560259754d9",
+      "name": "HDE · Refusal probe latency p99 (ms) target 100",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "53ddf8af-49cc-4fa0-bb82-ea8e8cc00fb0",
+      "name": "HDE · Refusal probe refusals (28d) min 1000",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "51bc6f08-5629-4be6-8ff8-e70c543ccd83",
+      "name": "HDE · Requests by route class (5m)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "91f25259-8271-4966-ad76-016389ca5b4d",
+      "name": "HDE · Outcome classes by route class (5m)",
+      "type": "RAILQL_ITEM",
+      "measurements": [],
+      "resourceIds": [],
+      "monitor": null
+    }
+  ]
+}

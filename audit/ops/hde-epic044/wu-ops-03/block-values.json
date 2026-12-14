@@ -1,0 +1,101 @@
+[
+  {
+    "index": 4,
+    "status": "OBSERVED",
+    "series": [
+      {
+        "labels": {},
+        "values": [
+          12
+        ]
+      }
+    ],
+    "warning_codes": []
+  },
+  {
+    "index": 19,
+    "status": "OBSERVED",
+    "series": [
+      {
+        "labels": {},
+        "values": [
+          12
+        ]
+      }
+    ],
+    "warning_codes": []
+  },
+  {
+    "index": 24,
+    "status": "OBSERVED",
+    "series": [
+      {
+        "labels": {},
+        "values": [
+          20
+        ]
+      }
+    ],
+    "warning_codes": []
+  },
+  {
+    "index": 27,
+    "status": "OBSERVED",
+    "series": [
+      {
+        "labels": {},
+        "values": [
+          0
+        ]
+      }
+    ],
+    "warning_codes": []
+  },
+  {
+    "index": 28,
+    "status": "OBSERVED",
+    "series": [
+      {
+        "labels": {
+          "@route": "/_other"
+        },
+        "values": [
+          4
+        ]
+      },
+      {
+        "labels": {
+          "@route": "/api/reader"
+        },
+        "values": [
+          20
+        ]
+      },
+      {
+        "labels": {
+          "@route": "/healthz"
+        },
+        "values": [
+          8
+        ]
+      },
+      {
+        "labels": {
+          "@route": "/internal/version"
+        },
+        "values": [
+          20
+        ]
+      },
+      {
+        "labels": {
+          "@route": "/readyz"
+        },
+        "values": [
+          16
+        ]
+      }
+    ],
+    "warning_codes": []
+  }
+]

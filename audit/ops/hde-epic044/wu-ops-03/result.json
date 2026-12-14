@@ -1,0 +1,126 @@
+{
+  "change_class": "EPIC",
+  "change_id": "HDE-EPIC044",
+  "ops_unit_id": "WU-OPS-03",
+  "ops_task_id": "HDE-EPIC044-WU-OPS-03-OPS-TASK v1.0",
+  "attempt": 1,
+  "execution_posture": "MANUAL_PROMPT_EXECUTION",
+  "execution_state": "COMPLETE",
+  "verification_outcome": "PASS",
+  "task_acceptance_criteria_state": "PUBLICATION_PENDING_AT_CAPTURE",
+  "publication_state_at_capture": "Evidence PR and hosted CI pending at this evidence capture. The OPS_EXECUTION_RESULT records the actual vehicle and hosted checks.",
+  "operator": "Codex, designated by Nathan in the executing session",
+  "scope": "One Railway production environment Observability dashboard",
+  "target": {
+    "projectId": "ce01529f-679f-4f52-a979-23113299a59b",
+    "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+    "project": "ample-illumination",
+    "environment": "production",
+    "service": "glow-hdengine-v2",
+    "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b"
+  },
+  "source_main": {
+    "glow_docs": "79822509cc13c66adf063c670d070e9f9ac2f9d8",
+    "engine": "52a6ed3f63ae8959907b249d3171082b83f1e8cb"
+  },
+  "actions": [
+    {
+      "step": "S-0",
+      "state": "PASS",
+      "evidence": "preflight.json"
+    },
+    {
+      "step": "S-1",
+      "state": "ACCEPTED",
+      "observed_at_utc": "2026-12-14T14:54:03.839Z",
+      "evidence": [
+        "update-request.json",
+        "update-response.json"
+      ]
+    },
+    {
+      "step": "S-2",
+      "state": "PASS",
+      "evidence": [
+        "dashboard-after.json",
+        "monitors-after.json",
+        "dashboard-items-after.json"
+      ]
+    },
+    {
+      "step": "S-3",
+      "state": "PASS",
+      "evidence": "compare.json"
+    },
+    {
+      "step": "S-4",
+      "state": "OBSERVED",
+      "aggregate_queries": 5,
+      "query_errors": 0,
+      "evidence": "block-values.json"
+    },
+    {
+      "step": "S-5",
+      "state": "PASS",
+      "drift_entries": 15,
+      "evidence": "drift.json"
+    },
+    {
+      "step": "E",
+      "state": "CAPTURED",
+      "evidence_root": "audit/ops/hde-epic044/wu-ops-03/",
+      "authority_and_lineage": "decisions.json",
+      "actions": "actions.log",
+      "checksums": "checksums.sha256"
+    }
+  ],
+  "observed_state": {
+    "revision_before": "5939d50e187cebb7",
+    "revision_after": "268cc3b601e325a7",
+    "blocks_before": 3,
+    "blocks_after": 32,
+    "created_exact": 29,
+    "preexisting_exact": 3,
+    "unexpected_blocks": 0,
+    "monitors_before": 0,
+    "monitors_after": 0,
+    "production_candidate_at_preflight": "sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e"
+  },
+  "mutation": {
+    "dashboard_updates": 1,
+    "accepted": 1,
+    "removal_calls": 0,
+    "retries": 0,
+    "deployments": 0,
+    "alert_rules_created": 0,
+    "other_managed_objects_changed": 0
+  },
+  "s_lo_data": {
+    "eligible_reader_28d": 12,
+    "reader_success_28d": 12,
+    "internal_version_success_28d": 20,
+    "refusals_28d": 0,
+    "minimum": 1000,
+    "disposition": "insufficient data"
+  },
+  "unresolved": {
+    "facility_drift": 15,
+    "reference_lines": "D-09",
+    "annotations": "D-08",
+    "cache_absence_statement": "D-10",
+    "alert_rules": "D-11 through D-13",
+    "ac_12_disposition": "Product Owner and Thoth through the Specification-delta route",
+    "drift_tracking": "CL-40"
+  },
+  "redaction": "Dashboard configuration and bounded query text, identifiers, aggregate values and routing labels. No log rows, request bodies, client addresses or credentials captured.",
+  "recovery": "S-3 passed. §5 removal was not triggered.",
+  "receipt_state": "PENDING_INDEPENDENT_OPS_30",
+  "receipt_owner": "HDE-EPIC044 whole-change Implementation Agent, task creator",
+  "claims_excluded": [
+    "QA or Live QA",
+    "PF09 status change",
+    "Epic acceptance or closure",
+    "SLO attainment"
+  ],
+  "pf10_addendum_output": "NOT_PRODUCED_BY_OPS-20"
+}

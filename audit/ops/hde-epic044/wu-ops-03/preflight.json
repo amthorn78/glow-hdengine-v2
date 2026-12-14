@@ -1,0 +1,131 @@
+{
+  "task": "HDE-EPIC044-WU-OPS-03-OPS-TASK v1.0",
+  "attempt": 1,
+  "outcome": "PASS",
+  "observed_at_utc": "2026-12-14T14:53:50.600Z",
+  "scope": "hosted-service operation, one Observability dashboard",
+  "target": {
+    "projectId": "ce01529f-679f-4f52-a979-23113299a59b",
+    "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+    "project": "ample-illumination",
+    "environment": "production",
+    "service": "glow-hdengine-v2",
+    "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b"
+  },
+  "gates": {
+    "authority": {
+      "result": "PASS",
+      "product_owner": "Nathan / amthorn78",
+      "reference": "Product Owner reply in this executing session to the single request stating all three §0 permissions",
+      "response": "yes",
+      "recorded_by_utc": "2026-12-14T14:52:02Z",
+      "approved_task_blob": "27b5e65c5b04a2daa8dd04b3bdb8160a82d567b0",
+      "named_executor": "this Codex session",
+      "evidence_commit_instruction": true,
+      "scope": "Task v1.0 §0, production Observability dashboard; one §6 evidence pull request in amthorn78/glow-hdengine-v2"
+    },
+    "record_identity": {
+      "result": "PASS",
+      "repository": "amthorn78/glow-docs",
+      "main": "79822509cc13c66adf063c670d070e9f9ac2f9d8",
+      "task_path": "docs/ephemeral/HDE-EPIC044-WU-OPS-03-ops-task-v1.0.md",
+      "task_blob": "27b5e65c5b04a2daa8dd04b3bdb8160a82d567b0",
+      "payload_path": "docs/ephemeral/HDE-EPIC044-WU-OPS-03-dashboard-payload-v1.0.json",
+      "payload_sha256": "a4c19466013a29724cc0b514ffb01ee9ebbf4bd24669e22a188e2da652938e5c",
+      "helper_path": "docs/ephemeral/HDE-EPIC044-WU-OPS-03-dashboard-helper-v1.0.py",
+      "helper_sha256": "9ec4edf966ec80715b7e676732b5c7222c46f79a5c1b44f949173b877fee018f"
+    },
+    "dependencies": {
+      "result": "PASS",
+      "receipt_path": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-ops-task-receipt-v1.2.md",
+      "receipt_blob": "d41ea0af30a37b2236d8efefe4a4d1c059d4107e",
+      "receipt_outcome": "ACCEPT",
+      "decision_path": "docs/ephemeral/HDE-EPIC044-Q-05-decision-v1.0.md",
+      "decision_blob": "5608694b479de28e50f10a5df039347483e8c77b",
+      "pf10_part_b": "docs/hde/pfcanon/PF10-HDE-Build-Notes-v15.3.3b.md",
+      "applicable_addendum": "2.29"
+    },
+    "definitions": {
+      "result": "PASS",
+      "repository": "amthorn78/glow-hdengine-v2",
+      "main": "52a6ed3f63ae8959907b249d3171082b83f1e8cb",
+      "candidate_source": "d77f1531",
+      "blobs": {
+        "artifacts/ops/alerts/a7_header_health.json": "dc5b8038e6d1a6617c26e7827050cd7c8f4ab22c",
+        "artifacts/ops/alerts/cache_budget.json": "8a6030af66ca075bdfa58b9bf4c078471c254cce",
+        "artifacts/ops/alerts/circuit_breaker_activation.json": "4cee88899b3d23b7452736a906d9489f07838ced",
+        "artifacts/ops/alerts/dashboard_hde_production.json": "351fdc19ce5c611e21f978bc479a846294bfe68d",
+        "artifacts/ops/alerts/evidence_index_failure.json": "8fdef519a68968cb7411f44ff34abd9d19335d70",
+        "artifacts/ops/alerts/http_5xx_spike.json": "432a2f5f272de5e707f3115e201dc4aef88036bf",
+        "artifacts/ops/alerts/reader_availability_burn_rate.json": "62085fe9cfff1418a96c56aa4d43903b0711b7aa",
+        "artifacts/ops/alerts/vendor_429_spike.json": "9d64ab2c2d38dd5bd4dee98be0db946793f64c51"
+      }
+    },
+    "production": {
+      "result": "PASS",
+      "observation_time_utc": "2026-12-14T14:52:22.285Z",
+      "source": "Railway list-deployments and get-staged-changes",
+      "deployment": {
+        "id": "c79eb9f9-4700-462b-93aa-3823e35e6174",
+        "status": "SUCCESS",
+        "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+        "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+        "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+        "imageDigest": null
+      },
+      "expected_digest": "sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+      "staged": null
+    },
+    "dashboard_before": {
+      "result": "PASS",
+      "revision": "5939d50e187cebb7",
+      "blocks": 3,
+      "prefixed_blocks": 0,
+      "evidence": "dashboard-before.json"
+    },
+    "monitors_before": {
+      "result": "PASS",
+      "monitors": 0,
+      "items": 3,
+      "evidence": [
+        "monitors-before.json",
+        "dashboard-items-before.json"
+      ]
+    },
+    "queries": {
+      "result": "PASS",
+      "checked": 29,
+      "valid": 29,
+      "canonical_matches": 29,
+      "evidence": "validate.json"
+    },
+    "build": {
+      "result": "PASS",
+      "exit_code": 0,
+      "stdout": "DASHBOARD_BUILD:PASS:kept=3:added=29:sha256=23984d92432ef5d87fc3fbc7bfd9bf288e8f65644c30e7169dd6220113964ba3",
+      "evidence": "update-request.json"
+    },
+    "operator_tools": {
+      "result": "PASS",
+      "railway_connector": "available",
+      "python3": "available",
+      "sha256sum": "available",
+      "gh_engine_viewer_permission": "ADMIN",
+      "glow_docs_checkout": "verified"
+    },
+    "evidence_admission": {
+      "result": "PASS",
+      "function": "ops_registered_changes",
+      "registered_entries_before": 195,
+      "path": "audit/ops/hde-epic044/00_meta/evidence_registration.json"
+    }
+  },
+  "evidence_generation_environment": {
+    "LC_ALL": "C",
+    "LANG": "C",
+    "TZ": "UTC",
+    "SAFE_MODE": "1",
+    "ALLOW_NETWORK": "0"
+  },
+  "secrets": "No credential values collected. Railway is authenticated through the connector."
+}
