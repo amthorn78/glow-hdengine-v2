@@ -1,4 +1,11 @@
-# HD Engine Repo Docs — Index (HDE-CRD-0004 current)
+# HD Engine Repo Docs — Index (HDE-EPIC044 current)
+
+## HDE-EPIC044 release by digest orientation
+- Production follows image digests, not `main`: production and staging run the final candidate by digest, image-sourced with no repository binding and health-gated through `/readyz` (`README.md`, "Release by digest: staging, promotion, rollback and the production dashboard (HDE-EPIC044 WU-OPS-01 to WU-OPS-03)"). The release identity is unchanged (release `2.0.1`).
+- Procedure: `docs/runbooks/build_verify_release_rollback.md` (build once, verify in staging, promote and roll back by digest). Image and release metadata record: `.github/workflows/image-build.yml` from `ci/image/Containerfile`, whose `CMD` is the single start definition. Dependency lock and SBOM: `requirements.lock`, `sbom/cyclonedx.json`. Probes: `adapter/probes.py`.
+- Bench, pre-flight and `/internal/version`: `README.md`, "Bench harness (HDE-EPIC044 WU-PR-03)", "Release pre-flight (HDE-EPIC044 WU-PR-06)" and "/internal/version evidence (HDE-EPIC044 WU-PR-07)"; the release comparator `.github/workflows/release-bench.yml`.
+- Evidence registration by file: `docs/EVIDENCE_INDEX.md`, "HDE-EPIC044 evidence". Ops evidence roots: `audit/ops/hde-epic044/wu-ops-01/`, `audit/ops/hde-epic044/wu-ops-02/`, `audit/ops/hde-epic044/wu-ops-03/`. Alert and dashboard definitions: `artifacts/ops/alerts/`; the production dashboard built from them holds 29 blocks and no monitor or alert rule (WU-OPS-03).
+- Nonclaims: no QA verdict, acceptance, SLO attainment, PF09 movement, canon drainage or epic closure; the dashboard acceptance criterion stays open with the Product Owner.
 
 ## HDE-EPIC043 Magic10 v2 cutover orientation
 - Active: Magic-10 v2 is the one active configuration, on `main` and in production (`load_active_mechanics_bundle()`, `catalog/manifest.json` version `2.0.1`, 52 members, `release_id` `c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70`, `build_commit` `5d15061df05b7079da43e97efd3a07e7ec3f9603`, `config_id` `m10-relevance-centers-type-v2.0.0`); v1 is no longer admitted. Release `2.0.1` was cut by HDE-CRD-0004 WU-PR-08 with the same configuration and has been on `main` and in production since HDE-CRD-0004 WU-OPS-01 (2026-12-03). Deployment record: `audit/ops/hde-crd-0004/wu-ops-01/`. It replaced release `2.0.0` (`release_id` `be9ec30aa100ba80c5ad9517ed3bfd2a42db9621a684769753403e01476046d0`), the v2 cut, whose cutover record is `audit/ops/hde-epic043/wu-ops-01/`.
