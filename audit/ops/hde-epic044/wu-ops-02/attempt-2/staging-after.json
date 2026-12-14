@@ -1,0 +1,109 @@
+{
+  "active_deployment": {
+    "createdAt": "2026-12-14T11:40:57.256Z",
+    "id": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+    "meta": {
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+      "imageDigest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad"
+    },
+    "status": "SUCCESS"
+  },
+  "health": {
+    "environment": {
+      "id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+      "name": "staging"
+    },
+    "error": false,
+    "pendingWorkCount": 0,
+    "services": [
+      {
+        "activeDeployments": [
+          {
+            "createdAt": "2026-12-14T11:40:57.256Z",
+            "id": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+            "status": "SUCCESS",
+            "statusUpdatedAt": "2026-12-14T11:41:04.969Z"
+          }
+        ],
+        "replicaStatus": {
+          "crashed": 0,
+          "running": 1,
+          "total": 1
+        },
+        "state": "online",
+        "statusText": "Online"
+      }
+    ]
+  },
+  "observed_at_utc": "2026-12-14T11:47:49Z",
+  "provider": "Railway",
+  "recent_deployments": [
+    {
+      "createdAt": "2026-12-14T11:40:57.256Z",
+      "id": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+      "meta": {
+        "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+        "imageDigest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "createdAt": "2026-12-11T19:56:31.641Z",
+      "id": "4b8be19e-f65a-4330-a7f0-c8b87ffb5153",
+      "meta": {
+        "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6",
+        "imageDigest": "sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6"
+      },
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-11T07:22:45.402Z",
+      "id": "54918b7d-dcb4-4a0c-8746-6f7629da7f7b",
+      "meta": {
+        "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+        "imageDigest": "sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a"
+      },
+      "status": "REMOVED"
+    }
+  ],
+  "service_config": {
+    "config": {
+      "deploy": {
+        "cronSchedulePresent": false,
+        "drainingSeconds": 30,
+        "healthcheckPath": "/readyz",
+        "healthcheckTimeout": 300,
+        "overlapSeconds": null,
+        "preDeployCommandPresent": false,
+        "startCommandState": "UNSET"
+      },
+      "source": {
+        "branch": null,
+        "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+        "repo": null
+      }
+    },
+    "environment": {
+      "id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+      "name": "staging"
+    },
+    "error": false,
+    "service": {
+      "id": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+      "name": "glow-hdengine-v2-staging"
+    },
+    "staged": null,
+    "variableNames": [
+      "ALLOW_NETWORK",
+      "APP_ENV",
+      "DATABASE_URL",
+      "GEO_API_KEY",
+      "HD_API_BASE_URL",
+      "HD_API_KEY",
+      "LANG",
+      "LC_ALL",
+      "SAFE_MODE",
+      "TZ"
+    ]
+  }
+}

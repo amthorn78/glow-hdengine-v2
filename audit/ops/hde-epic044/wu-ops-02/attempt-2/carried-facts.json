@@ -1,0 +1,35 @@
+{
+  "command": [
+    "railway",
+    "ssh",
+    "-p",
+    "ce01529f-679f-4f52-a979-23113299a59b",
+    "-e",
+    "5554a578-a695-489b-b6b9-59b65caf7a36",
+    "-s",
+    "6c42bdd6-6069-41ed-95a1-c8bac8c7b156",
+    "PGHOST=127.0.0.1 psql -X --no-password -v ON_ERROR_STOP=1 -At -f -"
+  ],
+  "expected_stdout_matches": true,
+  "no_payload_or_dsn_retained": true,
+  "observed": [
+    "BEGIN",
+    "railway|on",
+    "t|f",
+    "2",
+    "57f0c055-ff09-5fdb-aedb-def880437e6f|hdapi|2|8a50724d552329b5b56b0a296fde38a4aabe6e71cd3bb6c469c97510a3b20c4c",
+    "9cff60ae-6eb6-5618-aec5-8acaa4f290d2|hdapi|2|5cad1acb7eeec593bfcf57510c316bde8a39b4198a37fb5a2c2cb849b03d4878",
+    "COMMIT"
+  ],
+  "observed_at_utc": "2026-12-14T11:39:39Z",
+  "prior_seed_receipts": "audit/ops/hde-epic044/wu-ops-02/staging-seed.json",
+  "railway_ssh_exit": 0,
+  "seed_worker_absent_in_s0": true,
+  "sql": "BEGIN TRANSACTION READ ONLY;\nSELECT current_database(), current_setting('transaction_read_only');\nSELECT has_table_privilege('hde_runtime','hde.body_graphs','SELECT'), has_table_privilege('hde_runtime','hde.body_graphs','INSERT');\nSELECT count(*) FROM hde.body_graphs;\nSELECT user_id, vendor, vendor_version, input_fingerprint FROM hde.body_graphs WHERE user_id IN ('9cff60ae-6eb6-5618-aec5-8acaa4f290d2','57f0c055-ff09-5fdb-aedb-def880437e6f') ORDER BY user_id;\nCOMMIT;\n",
+  "started_at_utc": "2026-12-14T11:39:38Z",
+  "status": "PASS",
+  "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+  "stdout_sha256": "4d8c51f1d9a4a1f2cca5bdd12b699a3d18223694d0a3cb3382f9daefd4deeb0f",
+  "step": "S-2",
+  "vendor_budget": "spent in attempt 1; zero calls in this attempt"
+}

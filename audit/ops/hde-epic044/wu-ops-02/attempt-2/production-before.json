@@ -1,0 +1,330 @@
+{
+  "declared_variable_names": [
+    "ALLOW_NETWORK",
+    "APP_ENV",
+    "DATABASE_URL",
+    "GEO_API_KEY",
+    "HD_API_BASE_URL",
+    "HD_API_KEY",
+    "LANG",
+    "LC_ALL",
+    "SAFE_MODE",
+    "TZ"
+  ],
+  "environment": {
+    "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+    "name": "production"
+  },
+  "health": {
+    "environment": {
+      "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+      "name": "production"
+    },
+    "pendingWorkCount": 0,
+    "services": [
+      {
+        "activeDeployments": [
+          {
+            "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+            "keys": [
+              "id",
+              "status",
+              "createdAt",
+              "statusUpdatedAt"
+            ],
+            "status": "SUCCESS"
+          }
+        ],
+        "replicaStatus": {
+          "crashed": 0,
+          "running": 1,
+          "total": 1
+        },
+        "state": "online",
+        "statusText": "Online"
+      }
+    ]
+  },
+  "latest_deployments": [
+    {
+      "createdAt": "2026-12-08T21:18:42.774Z",
+      "deployment_keys": [
+        "createdAt",
+        "id",
+        "meta",
+        "status"
+      ],
+      "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+      "instances": [],
+      "meta": {
+        "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+        "image": null,
+        "imageDigest": "sha256:88eeecbcc4e08714bb136b258fda181a07404af2b076cb9237691cfb9d50f179"
+      },
+      "meta_keys": [
+        "branch",
+        "buildOnly",
+        "commitAuthor",
+        "commitHash",
+        "commitMessage",
+        "fileServiceManifest",
+        "healthcheckCommand",
+        "healthcheckPort",
+        "healthcheckType",
+        "imageDigest",
+        "livenessMaxRestartRetries",
+        "logsV2",
+        "nixpacksProviders",
+        "plan",
+        "propertyFileMapping",
+        "railpackInfo",
+        "reason",
+        "repo",
+        "rootDirectory",
+        "runtime",
+        "serviceManifest",
+        "volumeMounts"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "createdAt": "2026-12-08T09:48:13.721Z",
+      "deployment_keys": [
+        "createdAt",
+        "id",
+        "meta",
+        "status"
+      ],
+      "id": "26c9acad-e2e9-44c5-82dd-a94e51bea5aa",
+      "instances": [],
+      "meta": {
+        "commitHash": "067365ad78ac60146c42fa555970336eb90cff0a",
+        "image": null,
+        "imageDigest": "sha256:f082c6a0e65f07f70d2e64904a70bdcef36c5fdc108c99c6cb528d93e3e86f42"
+      },
+      "meta_keys": [
+        "branch",
+        "buildOnly",
+        "commitAuthor",
+        "commitHash",
+        "commitMessage",
+        "fileServiceManifest",
+        "healthcheckCommand",
+        "healthcheckType",
+        "imageDigest",
+        "livenessMaxRestartRetries",
+        "logsV2",
+        "nixpacksProviders",
+        "plan",
+        "propertyFileMapping",
+        "railpackInfo",
+        "reason",
+        "repo",
+        "rootDirectory",
+        "runtime",
+        "serviceManifest",
+        "volumeMounts"
+      ],
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-08T03:41:33.444Z",
+      "deployment_keys": [
+        "createdAt",
+        "id",
+        "meta",
+        "status"
+      ],
+      "id": "c3554f8e-40e2-450c-bfad-384c5d2986ff",
+      "instances": [],
+      "meta": {
+        "commitHash": "9438d1e5caa9496a960d58f67badf5cda4ca3bc2",
+        "image": null,
+        "imageDigest": "sha256:1082e070c0d087c9d339f14a5cdcb8cdd17cb23a4aee42338c50fc7a19079429"
+      },
+      "meta_keys": [
+        "branch",
+        "buildOnly",
+        "commitAuthor",
+        "commitHash",
+        "commitMessage",
+        "fileServiceManifest",
+        "healthcheckCommand",
+        "healthcheckType",
+        "imageDigest",
+        "livenessMaxRestartRetries",
+        "logsV2",
+        "nixpacksProviders",
+        "plan",
+        "propertyFileMapping",
+        "railpackInfo",
+        "reason",
+        "repo",
+        "rootDirectory",
+        "runtime",
+        "serviceManifest",
+        "volumeMounts"
+      ],
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-07T17:41:10.846Z",
+      "deployment_keys": [
+        "createdAt",
+        "id",
+        "meta",
+        "status"
+      ],
+      "id": "582942a3-dc23-46a2-9dad-e197ad426a97",
+      "instances": [],
+      "meta": {
+        "commitHash": "366862af5513a627f16ecb63a4be7c4550a21844",
+        "image": null,
+        "imageDigest": "sha256:49663e7ebd6e840054ecd85de54384a1c5ac7b1afb44b88b11d485ae984aca8f"
+      },
+      "meta_keys": [
+        "branch",
+        "buildOnly",
+        "commitAuthor",
+        "commitHash",
+        "commitMessage",
+        "fileServiceManifest",
+        "healthcheckCommand",
+        "healthcheckType",
+        "imageDigest",
+        "livenessMaxRestartRetries",
+        "logsV2",
+        "nixpacksProviders",
+        "plan",
+        "propertyFileMapping",
+        "railpackInfo",
+        "reason",
+        "repo",
+        "rootDirectory",
+        "runtime",
+        "serviceManifest",
+        "volumeMounts"
+      ],
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-07T10:53:26.691Z",
+      "deployment_keys": [
+        "createdAt",
+        "id",
+        "meta",
+        "status"
+      ],
+      "id": "b399c037-b0cc-471b-97e7-d2fe92bd5627",
+      "instances": [],
+      "meta": {
+        "commitHash": "06f1e671ac31caa6a7a39515cb19153b7e025b2a",
+        "image": null,
+        "imageDigest": "sha256:41ac2fc6ffd14017060cee91d90e00cd1fa19463d57ec2669e2964080b5c7b1c"
+      },
+      "meta_keys": [
+        "branch",
+        "buildOnly",
+        "commitAuthor",
+        "commitHash",
+        "commitMessage",
+        "fileServiceManifest",
+        "healthcheckCommand",
+        "healthcheckType",
+        "imageDigest",
+        "livenessMaxRestartRetries",
+        "logsV2",
+        "nixpacksProviders",
+        "plan",
+        "propertyFileMapping",
+        "railpackInfo",
+        "reason",
+        "repo",
+        "rootDirectory",
+        "runtime",
+        "serviceManifest",
+        "volumeMounts"
+      ],
+      "status": "REMOVED"
+    }
+  ],
+  "observed_at_utc": "2026-12-14T11:39:14Z",
+  "platform": {
+    "deploymentTriggers": {
+      "edges": []
+    },
+    "environment": {
+      "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+      "unmergedChangesCount": null
+    },
+    "serviceInstance": {
+      "activeDeployments": [
+        {
+          "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+          "instances": [
+            {
+              "id": "73224991-9d8c-4701-b017-037f2acd6341",
+              "status": "RUNNING"
+            }
+          ],
+          "status": "SUCCESS",
+          "statusUpdatedAt": "2026-12-08T21:19:15.818Z"
+        }
+      ],
+      "id": "d4a11592-bd2a-4aab-92a5-2ae1a84db8fc",
+      "source": {
+        "image": null,
+        "repo": "amthorn78/glow-hdengine-v2"
+      },
+      "watchPatterns": []
+    },
+    "serviceInstanceAutoDeployStatus": {
+      "enabled": false,
+      "reason": null
+    }
+  },
+  "project_id": "ce01529f-679f-4f52-a979-23113299a59b",
+  "provider": "Railway",
+  "service": {
+    "id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+    "name": "glow-hdengine-v2"
+  },
+  "settings": {
+    "config_sections": [
+      "source",
+      "networking",
+      "build",
+      "deploy"
+    ],
+    "deploy": {
+      "cronSchedulePresent": false,
+      "drainingSeconds": null,
+      "healthcheckPath": null,
+      "healthcheckTimeout": null,
+      "overlapSeconds": null,
+      "preDeployCommandPresent": false,
+      "startCommand": "python -m pip install --no-cache-dir -r requirements.txt && python -m gunicorn 'adapter.factory:create_app()' --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30"
+    },
+    "source": {
+      "branch": "main",
+      "image": null,
+      "repo": "amthorn78/glow-hdengine-v2"
+    }
+  },
+  "staged": {
+    "destructive": false,
+    "environment": {
+      "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+      "name": "production"
+    },
+    "managed_db_edits_count": 0,
+    "private_network_change": false,
+    "project": {
+      "id": "ce01529f-679f-4f52-a979-23113299a59b",
+      "name": "ample-illumination"
+    },
+    "resource_count": 0,
+    "shared_variables_count": 0,
+    "staged": null
+  }
+}

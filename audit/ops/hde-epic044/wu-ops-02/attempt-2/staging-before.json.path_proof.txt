@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-2/staging-before.json
+size_bytes: 6860
+sha256: 3fa867cda4d61a040d7961ace184aa6990f0bf0abb19ad1c58255e2cc822212d
+mtime_utc: 2026-12-14T11:39:14Z
+produced_at_utc: 2026-12-14T11:39:14Z

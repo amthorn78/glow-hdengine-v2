@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-2/declared-names-staging.txt
+size_bytes: 99
+sha256: 2d8507caf7718ac45df5a2e330501fa2150cad2a9dd39c4df3aba464d4584f99
+mtime_utc: 2026-12-14T11:37:08Z
+produced_at_utc: 2026-12-14T11:37:08Z
