@@ -1,0 +1,127 @@
+{
+  "additional_separately_reported_fields": [
+    "source.branch",
+    "source.repo"
+  ],
+  "deployment_commit_dispatched": false,
+  "environment": "production",
+  "environment_id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+  "expected_fields": [
+    "deploy.drainingSeconds",
+    "deploy.healthcheckPath",
+    "deploy.healthcheckTimeout",
+    "deploy.startCommand",
+    "source.image"
+  ],
+  "observed_fields": [
+    "source.branch",
+    "source.image",
+    "source.repo",
+    "deploy.drainingSeconds",
+    "deploy.healthcheckPath",
+    "deploy.healthcheckTimeout",
+    "deploy.startCommand"
+  ],
+  "production_active_after_stop": {
+    "createdAt": "2026-12-08T21:18:42.774Z",
+    "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+    "meta": {
+      "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+      "imageDigest": "sha256:88eeecbcc4e08714bb136b258fda181a07404af2b076cb9237691cfb9d50f179"
+    },
+    "status": "SUCCESS"
+  },
+  "project_id": "ce01529f-679f-4f52-a979-23113299a59b",
+  "recovery_owner": "Nathan / Product Owner",
+  "requested_digest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+  "review_boundary": "Ops Task Record v1.3 \u00a74.2 and \u00a75.3 V-2",
+  "review_result": "STOP",
+  "rollback": "NOT_EXECUTED",
+  "service_id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+  "source_switch_details": "Both extra fields are removal records for the previous repository binding in the requested source switch. The review clause enumerates the five allowed field records.",
+  "stage": "v2",
+  "stage_review": {
+    "destructive": false,
+    "environment": {
+      "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+      "name": "production"
+    },
+    "error": false,
+    "managed_db_count": 0,
+    "private_network_change": false,
+    "project": {
+      "id": "ce01529f-679f-4f52-a979-23113299a59b",
+      "name": "ample-illumination"
+    },
+    "resources": [
+      {
+        "action": "update",
+        "changes": [
+          {
+            "destructive": false,
+            "from": "main",
+            "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.branch",
+            "to": "",
+            "type": "removed"
+          },
+          {
+            "destructive": false,
+            "from": "",
+            "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.image",
+            "to": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+            "type": "added"
+          },
+          {
+            "destructive": false,
+            "from": "amthorn78/glow-hdengine-v2",
+            "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.repo",
+            "to": "",
+            "type": "removed"
+          },
+          {
+            "destructive": false,
+            "from": "",
+            "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.drainingSeconds",
+            "to": "30",
+            "type": "added"
+          },
+          {
+            "destructive": false,
+            "from": "",
+            "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.healthcheckPath",
+            "to": "/readyz",
+            "type": "added"
+          },
+          {
+            "destructive": false,
+            "from": "",
+            "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.healthcheckTimeout",
+            "to": "300",
+            "type": "added"
+          },
+          {
+            "destructive": false,
+            "from": "python -m pip install --no-cache-dir -r requirements.txt && python -m gunicorn 'adapter.factory:create_app()' --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30",
+            "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.startCommand",
+            "to": "",
+            "type": "updated"
+          }
+        ],
+        "id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+        "kind": "service"
+      }
+    ],
+    "shared_count": 0,
+    "staged": {
+      "changeCount": 7,
+      "createdAt": "2026-12-14T11:45:01.806Z",
+      "message": null,
+      "patchId": "807acb97-02de-40e2-9c3b-e44965c2fa71",
+      "status": "STAGED",
+      "updatedAt": "2026-12-14T11:45:02.298Z"
+    }
+  },
+  "staged_mutation_confirmed": true,
+  "staged_patch_id": "807acb97-02de-40e2-9c3b-e44965c2fa71",
+  "verification_result": "NOT_EXECUTED"
+}

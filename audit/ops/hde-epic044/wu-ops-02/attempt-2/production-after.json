@@ -1,0 +1,130 @@
+{
+  "active_deployment": {
+    "createdAt": "2026-12-08T21:18:42.774Z",
+    "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+    "meta": {
+      "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+      "imageDigest": "sha256:88eeecbcc4e08714bb136b258fda181a07404af2b076cb9237691cfb9d50f179"
+    },
+    "status": "SUCCESS"
+  },
+  "health": {
+    "environment": {
+      "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+      "name": "production"
+    },
+    "error": false,
+    "pendingWorkCount": 1,
+    "services": [
+      {
+        "activeDeployments": [
+          {
+            "createdAt": "2026-12-08T21:18:42.774Z",
+            "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+            "status": "SUCCESS",
+            "statusUpdatedAt": "2026-12-08T21:19:15.818Z"
+          }
+        ],
+        "replicaStatus": {
+          "crashed": 0,
+          "running": 1,
+          "total": 1
+        },
+        "state": "online",
+        "statusText": "Online"
+      }
+    ]
+  },
+  "observed_at_utc": "2026-12-14T11:47:49Z",
+  "provider": "Railway",
+  "recent_deployments": [
+    {
+      "createdAt": "2026-12-08T21:18:42.774Z",
+      "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+      "meta": {
+        "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+        "imageDigest": "sha256:88eeecbcc4e08714bb136b258fda181a07404af2b076cb9237691cfb9d50f179"
+      },
+      "status": "SUCCESS"
+    },
+    {
+      "createdAt": "2026-12-08T09:48:13.721Z",
+      "id": "26c9acad-e2e9-44c5-82dd-a94e51bea5aa",
+      "meta": {
+        "commitHash": "067365ad78ac60146c42fa555970336eb90cff0a",
+        "imageDigest": "sha256:f082c6a0e65f07f70d2e64904a70bdcef36c5fdc108c99c6cb528d93e3e86f42"
+      },
+      "status": "REMOVED"
+    },
+    {
+      "createdAt": "2026-12-08T03:41:33.444Z",
+      "id": "c3554f8e-40e2-450c-bfad-384c5d2986ff",
+      "meta": {
+        "commitHash": "9438d1e5caa9496a960d58f67badf5cda4ca3bc2",
+        "imageDigest": "sha256:1082e070c0d087c9d339f14a5cdcb8cdd17cb23a4aee42338c50fc7a19079429"
+      },
+      "status": "REMOVED"
+    }
+  ],
+  "service_config": {
+    "config": {
+      "deploy": {
+        "cronSchedulePresent": false,
+        "drainingSeconds": null,
+        "healthcheckPath": null,
+        "healthcheckTimeout": null,
+        "overlapSeconds": null,
+        "preDeployCommandPresent": false,
+        "startCommandState": "SET"
+      },
+      "source": {
+        "branch": "main",
+        "image": null,
+        "repo": "amthorn78/glow-hdengine-v2"
+      }
+    },
+    "environment": {
+      "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+      "name": "production"
+    },
+    "error": false,
+    "service": {
+      "id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+      "name": "glow-hdengine-v2"
+    },
+    "staged": {
+      "changeCount": 7,
+      "config": {
+        "deploy": {
+          "cronSchedulePresent": false,
+          "drainingSeconds": 30,
+          "healthcheckPath": "/readyz",
+          "healthcheckTimeout": 300,
+          "overlapSeconds": null,
+          "preDeployCommandPresent": false,
+          "startCommandState": "UNSET"
+        },
+        "source": {
+          "branch": null,
+          "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+          "repo": null
+        }
+      },
+      "patchId": "807acb97-02de-40e2-9c3b-e44965c2fa71",
+      "patchStatus": "STAGED",
+      "variableNames": []
+    },
+    "variableNames": [
+      "ALLOW_NETWORK",
+      "APP_ENV",
+      "DATABASE_URL",
+      "GEO_API_KEY",
+      "HD_API_BASE_URL",
+      "HD_API_KEY",
+      "LANG",
+      "LC_ALL",
+      "SAFE_MODE",
+      "TZ"
+    ]
+  }
+}

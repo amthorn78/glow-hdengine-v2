@@ -1,0 +1,380 @@
+{
+  "a3a4": {
+    "a3": "PASS",
+    "a4": "PASS",
+    "result": "PASS"
+  },
+  "a7": {
+    "controlled_proof": "a7-baseline/bench_report.json",
+    "deployed_refusal": "v1/smoke/reader_refusal_get.txt",
+    "policy": "CC-5"
+  },
+  "activation": {
+    "commit": {
+      "response": {
+        "committed": true,
+        "deploymentStatus": "triggered",
+        "environment": {
+          "id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+          "name": "staging"
+        },
+        "project": {
+          "id": "ce01529f-679f-4f52-a979-23113299a59b",
+          "name": "ample-illumination"
+        },
+        "workflowId": "commitChanges/5554a578-a695-489b-b6b9-59b65caf7a36/dd8816b3-979d-4082-9b85-ca0fbb14b308"
+      },
+      "review_matches": true,
+      "sent_at_utc": "2026-12-14T11:40:54.688Z",
+      "staged_patch": "dd8816b3-979d-4082-9b85-ca0fbb14b308"
+    },
+    "healthcheck_logs": {
+      "build": [
+        {
+          "text": "\u001b[35m====================\nStarting Healthcheck\n====================\n\u001b[0m",
+          "timestamp": "2026-12-14T11:40:58.653631223Z"
+        },
+        {
+          "text": "\u001b[92m[1/1] Healthcheck succeeded!\u001b[0m",
+          "timestamp": "2026-12-14T11:41:03.842174550Z"
+        }
+      ],
+      "deploy": [
+        {
+          "text": "replica 1: healthcheck failed: healthcheck has not passed: server unavailable: Get \"http://fd12:4f12:7331:1:b000:252:5ce2:1abd:8080/readyz\": dial tcp [fd12:0:8:0:b000:252:8000:1]:0->[fd12:4f12:7331:1:b000:252:5ce2:1abd]:8080: connect: connection refused",
+          "timestamp": "2026-12-14T11:41:01.540342880Z"
+        },
+        {
+          "text": "replica 1: healthcheck succeeded",
+          "timestamp": "2026-12-14T11:41:02.999094565Z"
+        }
+      ],
+      "deploymentId": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+      "error": false
+    },
+    "live_readback": {
+      "environment": {
+        "id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+        "name": "staging"
+      },
+      "error": false,
+      "service": {
+        "id": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+        "name": "glow-hdengine-v2-staging"
+      },
+      "settings": {
+        "drainingSeconds": 30,
+        "healthcheckPath": "/readyz",
+        "healthcheckTimeout": 300,
+        "overlapSeconds": null,
+        "preDeployCommandPresent": false,
+        "sourceImage": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+        "sourceRepo": null,
+        "startCommandPresent": false
+      },
+      "staged": false
+    },
+    "observation": {
+      "deployments": [
+        {
+          "createdAt": "2026-12-14T11:40:57.256Z",
+          "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+          "id": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+          "metaImage": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+          "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+          "status": "SUCCESS",
+          "updatedAt": "2026-12-14T11:41:04.970Z"
+        },
+        {
+          "createdAt": "2026-12-11T19:56:31.641Z",
+          "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+          "id": "4b8be19e-f65a-4330-a7f0-c8b87ffb5153",
+          "metaImage": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6",
+          "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+          "status": "REMOVED",
+          "updatedAt": "2026-12-14T11:41:08.087Z"
+        },
+        {
+          "createdAt": "2026-12-11T07:22:45.402Z",
+          "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+          "id": "54918b7d-dcb4-4a0c-8746-6f7629da7f7b",
+          "metaImage": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+          "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+          "status": "REMOVED",
+          "updatedAt": "2026-12-11T19:57:12.875Z"
+        },
+        {
+          "createdAt": "2026-12-09T04:07:18.559Z",
+          "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+          "id": "b3a68f15-6da1-48f0-8bf6-9684d0e21a57",
+          "metaImage": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+          "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+          "status": "REMOVED",
+          "updatedAt": "2026-12-11T07:23:26.467Z"
+        },
+        {
+          "createdAt": "2026-12-09T00:16:27.274Z",
+          "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+          "id": "c6e4618a-d3c3-4eab-8c88-d53765ca9f68",
+          "metaImage": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+          "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+          "status": "REMOVED",
+          "updatedAt": "2026-12-09T04:07:59.391Z"
+        }
+      ],
+      "error": false,
+      "observed_at_utc": "2026-12-14T11:41:15.994Z"
+    },
+    "staged_review": {
+      "destructive": false,
+      "environment": {
+        "id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+        "name": "staging"
+      },
+      "managed_db_count": 0,
+      "private_network_change": false,
+      "project": {
+        "id": "ce01529f-679f-4f52-a979-23113299a59b",
+        "name": "ample-illumination"
+      },
+      "resources": [
+        {
+          "action": "update",
+          "changes": [
+            {
+              "destructive": false,
+              "from": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6",
+              "path": "services.1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa.source.image",
+              "to": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+              "type": "updated"
+            },
+            {
+              "destructive": false,
+              "from": "",
+              "path": "services.1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa.deploy.drainingSeconds",
+              "to": "30",
+              "type": "added"
+            },
+            {
+              "destructive": false,
+              "from": "",
+              "path": "services.1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa.deploy.healthcheckPath",
+              "to": "/readyz",
+              "type": "added"
+            },
+            {
+              "destructive": false,
+              "from": "",
+              "path": "services.1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa.deploy.healthcheckTimeout",
+              "to": "300",
+              "type": "added"
+            }
+          ],
+          "id": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+          "kind": "service"
+        }
+      ],
+      "shared_count": 0,
+      "staged": {
+        "changeCount": 4,
+        "createdAt": "2026-12-14T11:40:24.205Z",
+        "message": null,
+        "patchId": "dd8816b3-979d-4082-9b85-ca0fbb14b308",
+        "status": "STAGED",
+        "updatedAt": "2026-12-14T11:40:24.632Z"
+      }
+    }
+  },
+  "capture_verify": {
+    "exit": 0,
+    "result": "CAPTURE_VERIFY:PASS:listed=15:not_captured=3:bad=:unlisted=:run_result=PASS"
+  },
+  "deployment_id": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+  "env_names": {
+    "deployed_posture": {
+      "ALLOW_NETWORK": "0",
+      "APP_ENV": "prod",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PORT": "8080",
+      "SAFE_MODE": "1",
+      "TZ": "UTC"
+    },
+    "not_admitted": [],
+    "posture_matches_expected": null,
+    "posture_mismatches": null,
+    "result": "PASS"
+  },
+  "environment": "staging",
+  "environment_id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+  "in_image_hashes": {
+    "help_flag_mentions": 4,
+    "key_table": "08615d2295316ebfcf5df26ee77bd6b183d073f0c773186f7ba4dfb993f58d55",
+    "smoke": "3f605285107521492ce1efe4d1eb16dd930184c97ab9835369eed9cedd2aa84a"
+  },
+  "observed_digest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+  "placement_sha256": {
+    "a3a4-check.py": "6c90fcd7ba4291e28a77407191302560c279ddebbf0cb8e44cca94909dcb5aa7",
+    "env-names.py": "df6bc0b4fc0d2a72685c3e6808cdb44c591a47c0b62b2b9302560db2446e4235",
+    "release_metadata.json": "bcbfde20b80dd5731a7c4914907602d9612aaba1e258cc38571e4cb7b1c2d392"
+  },
+  "platform": {
+    "active": [
+      {
+        "id": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+        "instances": [
+          {
+            "id": "7bb13b53-298c-5f4d-a51a-cbf8a4ebc74b",
+            "status": "RUNNING"
+          }
+        ],
+        "status": "SUCCESS",
+        "statusUpdatedAt": "2026-12-14T11:41:04.969Z"
+      }
+    ],
+    "imageDigest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+    "patchId": "dd8816b3-979d-4082-9b85-ca0fbb14b308"
+  },
+  "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+  "remote_commands": [
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "8c8b5478f73e4d4d299079955c31be11b9bb505a4534377acb3e6060a40a28de",
+      "step": "placement_a3a4-check.py",
+      "time_utc": "2026-12-14T11:43:24Z",
+      "verified_output_markers": []
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "8ba40c59b1172d5ba3a85ac08dfcfdabce0a45c328612749fce1c158fb422239",
+      "step": "placement_env-names.py",
+      "time_utc": "2026-12-14T11:43:25Z",
+      "verified_output_markers": []
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "c41211910b24ed9de03dc0c70b606169777af25fdd33e729ee86798b8c3ac2a2",
+      "step": "placement_release_metadata.json",
+      "time_utc": "2026-12-14T11:43:26Z",
+      "verified_output_markers": []
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "d938e39ff42bc57e0c43ae1fdd7262d862140fcae02587b26b2d460c41a8004c",
+      "step": "in_image_tool_check",
+      "time_utc": "2026-12-14T11:43:28Z",
+      "verified_output_markers": []
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "4daca498ef4921cec54a664ac712dc20519b7f3d823f11bcb30e371801081a56",
+      "step": "serving_environment_names",
+      "time_utc": "2026-12-14T11:43:29Z",
+      "verified_output_markers": [
+        "ENV_NAMES_RESULT:PASS:names=33:not_admitted=0:posture=n/a:sha256=4b8be5774b07ab117cb875d930d95b69aad11083dd1f76fee1549fa2a1730cc2",
+        "ENV_NAMES_EXIT:0"
+      ]
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "f3742b2d55cdd5e15341d35852bb655ce0e6410b8e1d786559697a16369d457c",
+      "step": "post_deploy_smoke",
+      "time_utc": "2026-12-14T11:43:31Z",
+      "verified_output_markers": [
+        "SMOKE_CHECK:H-01:PASS",
+        "SMOKE_CHECK:H-02:PASS",
+        "SMOKE_CHECK:H-03:PASS",
+        "SMOKE_CHECK:H-04:PASS",
+        "SMOKE_CHECK:H-05:PASS",
+        "SMOKE_CHECK:H-06:PASS",
+        "SMOKE_CHECK:H-07:PASS",
+        "SMOKE_CHECK:H-08:PASS",
+        "SMOKE_CHECK:H-09:PASS",
+        "SMOKE_CHECK:H-10:PASS",
+        "SMOKE_CHECK:H-11:PASS",
+        "SMOKE_CHECK:H-12:PASS",
+        "SMOKE_CHECK:H-13:PASS",
+        "SMOKE_RESULT:PASS",
+        "SMOKE_EXIT:0"
+      ]
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "3828b90f9e29cbf8cc38c5077546223615a89d7eedeaeca5a6f1a512b1be2844",
+      "step": "a3a4",
+      "time_utc": "2026-12-14T11:43:34Z",
+      "verified_output_markers": [
+        "A3A4_RESULT:PASS:a3=PASS:a4=PASS",
+        "A3A4_EXIT:0"
+      ]
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "4197597a35fa2d8d1d3ad6141d16599ad4e38920247bafcd1e75163625d77fa5",
+      "step": "retrieval_sha256",
+      "time_utc": "2026-12-14T11:43:35Z",
+      "verified_output_markers": []
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "4b8be5774b07ab117cb875d930d95b69aad11083dd1f76fee1549fa2a1730cc2",
+      "step": "retrieval_env-names.json",
+      "time_utc": "2026-12-14T11:43:36Z"
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "9baffbf5d2f6c98c91e6c3c6b1de5893bf8cdb71e0e273fa3842884338b26186",
+      "step": "retrieval_a3a4.json",
+      "time_utc": "2026-12-14T11:43:37Z"
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "ec2231fb0ff0a38a274de741aa112a0307b8f21cfd5a55ebd5fec81ca2feff6f",
+      "step": "retrieval_smoke_capture",
+      "time_utc": "2026-12-14T11:43:38Z"
+    }
+  ],
+  "requested_digest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+  "running_instance_id": "7bb13b53-298c-5f4d-a51a-cbf8a4ebc74b",
+  "service_id": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+  "settings": {
+    "drainingSeconds": 30,
+    "healthcheckPath": "/readyz",
+    "healthcheckTimeout": 300,
+    "overlapSeconds": null,
+    "preDeployCommandPresent": false,
+    "sourceImage": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+    "sourceRepo": null,
+    "startCommandPresent": false
+  },
+  "smoke_checks": [
+    "SMOKE_CHECK:H-01:PASS",
+    "SMOKE_CHECK:H-02:PASS",
+    "SMOKE_CHECK:H-03:PASS",
+    "SMOKE_CHECK:H-04:PASS",
+    "SMOKE_CHECK:H-05:PASS",
+    "SMOKE_CHECK:H-06:PASS",
+    "SMOKE_CHECK:H-07:PASS",
+    "SMOKE_CHECK:H-08:PASS",
+    "SMOKE_CHECK:H-09:PASS",
+    "SMOKE_CHECK:H-10:PASS",
+    "SMOKE_CHECK:H-11:PASS",
+    "SMOKE_CHECK:H-12:PASS",
+    "SMOKE_CHECK:H-13:PASS"
+  ],
+  "smoke_exit": 0,
+  "smoke_manifest_sha256": "5f24240ea1fe86b3668d3d385f9ca3f3a5624a33508eea0bd7986e60d9ab4848",
+  "stage": "v1",
+  "verification_result": "PASS"
+}

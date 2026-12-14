@@ -1,0 +1,139 @@
+{
+  "admission": {
+    "basis": "D-4 and HDE Build Notes \u00a72.28, CC-13, exact replacement final candidate only",
+    "previous_exception": "Q-09 / CC-11 is historical for the attempt 1 digest",
+    "recorded_bench_result": "FAIL"
+  },
+  "authority": {
+    "approval_scope": "HDE-EPIC044 WU-OPS-02 attempt 2, task v1.3 \u00a70",
+    "context": "The instruction followed this session\u2019s request to approve the exact blob on main, name the already designated Codex operator, and instruct the \u00a76 evidence commit. The original user designated Codex as their operator.",
+    "evidence_commit_instruction": "Commit the exact \u00a76 evidence and generated proof paths as one evidence pull request.",
+    "executor": "Codex, executing session",
+    "owner": "Nathan / Product Owner",
+    "task_blob": "0a8e066557d75f1fc22b214538a6d9f420281914",
+    "task_docs_main": "113e14171c932ed23ddbdd9d2c75fb82e4fb9d89",
+    "task_merge_pr": 539,
+    "user_instruction": "proceed"
+  },
+  "canon_conflict_register": {
+    "CC-11": "APPROVED_AS_CHANGED, historical only",
+    "CC-12": "APPROVED, WU-REM-03 QA root",
+    "CC-13": "APPROVED_AS_CHANGED, one candidate; recorded bench FAIL preserved",
+    "CC-5": "APPROVED, applicable proof sources from WU-REM-03",
+    "OB-1": "Product Owner",
+    "carried": "CC-1 to CC-4, CC-6 to CC-10 and CF-1 under CC-7",
+    "new_conflict_determined": false
+  },
+  "canon_used": {
+    "Glow Infrastructure": [
+      "\u00a72.2",
+      "\u00a72.4 production",
+      "\u00a72.6"
+    ],
+    "HDE Build Notes": [
+      "Ops root registration \u00a72.11 R-1",
+      "\u00a72.23 R-2",
+      "\u00a72.24 R-6/R-7",
+      "\u00a72.28 R-1/R-2"
+    ],
+    "HDE Governance": [
+      "\u00a75.2",
+      "\u00a79.1"
+    ],
+    "HDE Mechanics Guide": [
+      "\u00a732.2",
+      "\u00a732.3",
+      "\u00a732.4"
+    ],
+    "HDE Plan Templates": [
+      "\u00a73"
+    ]
+  },
+  "execution_posture": "MANUAL_PROMPT_EXECUTION",
+  "pf10_addendum_output": "NOT_PRODUCED_BY_OPS-20",
+  "prompt": {
+    "git_blob": "7d9785579a5fa195bff1aad13a51b392bd523f82",
+    "id": "OPS-20",
+    "provenance_helper": "No installed GCFPE repository procedure under docs/changes; provenance recorded here.",
+    "release": "GCFPE-20261113.1",
+    "source_path": "prompts/gcfpe/library/OPS-20.md",
+    "version": "111326.1"
+  },
+  "references": {
+    "A3/A4 helper": {
+      "git_blob": "7e956407c8b52a4d3ed9c0d3a0b07993aba47d3f",
+      "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-a3a4-check-v1.0.py",
+      "repository": "amthorn78/glow-docs"
+    },
+    "D-2 and D-3": {
+      "git_blob": "4344add2644c2ea9ea64ba1b0d08065a1501fcd8",
+      "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-remediation-decisions-v1.0.md",
+      "repository": "amthorn78/glow-docs"
+    },
+    "D-4": {
+      "git_blob": "e07de5c3babe904644ffb544c4f352922e32904c",
+      "path": "docs/ephemeral/HDE-EPIC044-D-4-decision-v1.0.md",
+      "repository": "amthorn78/glow-docs"
+    },
+    "Q-03": {
+      "git_blob": "2cd866b25aab10c5285bfde3f1b7788666fd8331",
+      "path": "docs/ephemeral/HDE-EPIC044-Q-03-decision-v1.0.md",
+      "repository": "amthorn78/glow-docs"
+    },
+    "Q-09": {
+      "git_blob": "bacd01860080ad877b68594736a5cd3b5fdb119c",
+      "path": "docs/ephemeral/HDE-EPIC044-Q-09-decision-v1.0.md",
+      "repository": "amthorn78/glow-docs"
+    },
+    "addendum 2.24": {
+      "git_blob": "66ec03aafbf61198a8f0326955e9d42d3931fe7c",
+      "path": "docs/ephemeral/HDE-EPIC044-PF10-build-notes-addendum-WU-OPS-02-remediation-F-1-v1.0.md",
+      "repository": "amthorn78/glow-docs"
+    },
+    "addendum 2.28": {
+      "git_blob": "562138dacf92b244472e8d918792e539aafa434b",
+      "path": "docs/ephemeral/HDE-EPIC044-PF10-build-notes-addendum-implementation-plan-delta-05-v1.0.md",
+      "repository": "amthorn78/glow-docs"
+    },
+    "approved task": {
+      "git_blob": "0a8e066557d75f1fc22b214538a6d9f420281914",
+      "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-ops-task-v1.3.md",
+      "repository": "amthorn78/glow-docs"
+    },
+    "capture verifier": {
+      "git_blob": "74db3a5def9190c41121f091acfa41254515c1b9",
+      "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-capture-verify-v1.0.py",
+      "repository": "amthorn78/glow-docs"
+    },
+    "delta 05": {
+      "git_blob": "ee7802ced20381c7e49d20299dc83bbec7192048",
+      "path": "docs/ephemeral/HDE-EPIC044-implementation-plan-delta-05-v1.0.md",
+      "repository": "amthorn78/glow-docs"
+    },
+    "delta 05 approval": {
+      "git_blob": "66cabb02e67a4d3ad834dd5cef47565fcd61ce7a",
+      "path": "docs/ephemeral/HDE-EPIC044-implementation-plan-delta-05-review-v1.0.md",
+      "repository": "amthorn78/glow-docs"
+    },
+    "names helper": {
+      "git_blob": "ff15fb61d969065b4d2f006e1ea44efb1c042d04",
+      "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-env-names-v1.0.py",
+      "repository": "amthorn78/glow-docs"
+    },
+    "plan": {
+      "git_blob": "db35c5553200c326342e2f798f1afb535913506c",
+      "path": "docs/ephemeral/HDE-EPIC044-implementation-plan-v1.3.md",
+      "repository": "amthorn78/glow-docs"
+    },
+    "prior OPS-30 receipt": {
+      "git_blob": "27574171ec5c191bd0026379b35d17e349500cbe",
+      "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-ops-task-receipt-v1.0.md",
+      "repository": "amthorn78/glow-docs"
+    },
+    "specification": {
+      "git_blob": "29c3226c9ed57f77224087b8a162ce65fffd92d4",
+      "path": "docs/ephemeral/HDE-EPIC044-epic-specification-v1.1.md",
+      "repository": "amthorn78/glow-docs"
+    }
+  }
+}

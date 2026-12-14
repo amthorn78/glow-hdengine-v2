@@ -1,0 +1,195 @@
+{
+  "attempt": 2,
+  "change_id": "HDE-EPIC044",
+  "engine_main": "e193df39d622c9240c7b64a353b0d6ef737c270c",
+  "gates": {
+    "authority": {
+      "approved_task_blob": "0a8e066557d75f1fc22b214538a6d9f420281914",
+      "context": "Reply to the S-0 request for the exact task approval, executor designation, and \u00a76 evidence-commit instruction, with Codex expressly named as operator in the initial direction.",
+      "evidence_commit_scope": "Task \u00a76 only",
+      "executor": "Codex (this executing session)",
+      "owner": "Nathan / Product Owner",
+      "product_owner_instruction": "proceed",
+      "status": "PASS"
+    },
+    "cc_13_admission": {
+      "a7_capture": "PASS",
+      "bench_reason": [
+        "bound:p99:repeatability:narrative_selection_router.default.warm"
+      ],
+      "bench_result": "FAIL",
+      "candidate_digest": "sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+      "report": "audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json",
+      "report_sha256": "7c694b46c35c5558f2b94eb1eb11544c88ec9837e8acfe8f5cdf857750b3a10a",
+      "status": "PASS"
+    },
+    "dependencies": {
+      "build_notes": "v15.3.2a (2.25\u20132.27) and v15.3.2b (2.28)",
+      "plan": "v1.3 with delta 05 DELTA_APPROVE",
+      "status": "PASS"
+    },
+    "engine_main": {
+      "commit": "e193df39d622c9240c7b64a353b0d6ef737c270c",
+      "status": "PASS"
+    },
+    "evidence_admission": {
+      "existing_registered_entries": 29,
+      "status": "PASS",
+      "writer": "tools/evidence/update_evidence_index.py"
+    },
+    "expiring_evidence": {
+      "artifacts": [
+        {
+          "api_zip_digest": "sha256:447da557a6567f64459ce2fef4e48ebe9b7aeea914d728f529a32f59e7d248c5",
+          "expired": false,
+          "expires_at": "2027-03-13T10:20:31Z",
+          "id": 16669367706,
+          "verified_at_utc": "2026-12-14T11:37:10+00:00",
+          "workflow_run": 49097662741,
+          "zip_digest": "sha256:447da557a6567f64459ce2fef4e48ebe9b7aeea914d728f529a32f59e7d248c5",
+          "zip_size": 414
+        },
+        {
+          "api_zip_digest": "sha256:b541ba9d3b3d3ed9edfc5fdd088526d689615096436b0f25096704dd3015a211",
+          "expired": false,
+          "expires_at": "2027-03-13T14:46:26Z",
+          "id": 16680048191,
+          "verified_at_utc": "2026-12-14T11:37:10+00:00",
+          "workflow_run": 49123493134,
+          "zip_digest": "sha256:b541ba9d3b3d3ed9edfc5fdd088526d689615096436b0f25096704dd3015a211",
+          "zip_size": 417
+        },
+        {
+          "api_zip_digest": "sha256:3a27e83bde9e6135e231dc2f78c93c3ccf0a27581d90797b3f5b61ce1cfbfffa",
+          "expired": false,
+          "expires_at": "2027-03-13T10:20:31Z",
+          "id": 16669412436,
+          "verified_at_utc": "2026-12-14T11:37:10+00:00",
+          "workflow_run": 49097662741,
+          "zip_digest": "sha256:3a27e83bde9e6135e231dc2f78c93c3ccf0a27581d90797b3f5b61ce1cfbfffa",
+          "zip_size": 1114
+        },
+        {
+          "api_zip_digest": "sha256:ff1ca1a11272ad81de450425e2a594d526a5857634642e104b690ea98c2b12e3",
+          "expired": false,
+          "expires_at": "2027-03-13T14:46:26Z",
+          "id": 16680600116,
+          "verified_at_utc": "2026-12-14T11:37:10+00:00",
+          "workflow_run": 49123493134,
+          "zip_digest": "sha256:ff1ca1a11272ad81de450425e2a594d526a5857634642e104b690ea98c2b12e3",
+          "zip_size": 1114
+        },
+        {
+          "api_zip_digest": "sha256:cab72bb116ab8611e22c25f4bec6bfa18f932b727570524e9592ce82c6bc8ace",
+          "expired": false,
+          "expires_at": "2027-03-13T20:42:18Z",
+          "id": 16698260651,
+          "verified_at_utc": "2026-12-14T11:37:10+00:00",
+          "workflow_run": 49161285168,
+          "zip_digest": "sha256:cab72bb116ab8611e22c25f4bec6bfa18f932b727570524e9592ce82c6bc8ace",
+          "zip_size": 77440
+        }
+      ],
+      "first_expiry": "2027-03-13T10:20:31Z",
+      "status": "PASS"
+    },
+    "images": {
+      "ghcr": [
+        "d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad 200 application/vnd.docker.distribution.manifest.v2+json digest_match=True",
+        "d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e 200 application/vnd.docker.distribution.manifest.v2+json digest_match=True"
+      ],
+      "metadata_and_preflight_hashes_match_task": true,
+      "status": "PASS"
+    },
+    "operator_tools": {
+      "gh_artifacts_and_branch_permissions": true,
+      "railway_cli": "5.71.0",
+      "railway_connector_authenticated": true,
+      "registered_ssh_key_present": true,
+      "status": "PASS"
+    },
+    "production_declared_names": {
+      "classification": "declared-names-production.json",
+      "count": 10,
+      "status": "PASS"
+    },
+    "production_probes": {
+      "read_only_checks": [
+        {
+          "check": "search_path",
+          "observed": [
+            "SEARCH_PATH:hde, public"
+          ],
+          "railway_ssh_exit": 0,
+          "result": "PASS",
+          "started_at_utc": "2026-12-14T11:36:04+00:00",
+          "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+          "stdout_sha256": "90b6d5d4b6fb0cb5c528d1690285718aae9bfad4ee8ec8b5c1a16462fc8ac176"
+        },
+        {
+          "check": "stored_identities",
+          "observed": [
+            "IDENTITY_CLI_EXIT:0"
+          ],
+          "railway_ssh_exit": 0,
+          "result": "PASS",
+          "started_at_utc": "2026-12-14T11:36:06+00:00",
+          "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+          "stdout_sha256": "e635750e709b584c55dd67622423040515cc2b03bd8f6032a298f5d0f3e5f176"
+        },
+        {
+          "check": "declared_posture",
+          "observed": [
+            "APP_ENV=prod",
+            "SAFE_MODE=0",
+            "ALLOW_NETWORK=1",
+            "LANG=C",
+            "LC_ALL=C",
+            "TZ=UTC"
+          ],
+          "railway_ssh_exit": 0,
+          "result": "PASS",
+          "started_at_utc": "2026-12-14T11:36:08+00:00",
+          "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+          "stdout_sha256": "4e492e96a30229533931fe5634be07382ca479804e044714670abdee02b93ac5"
+        }
+      ],
+      "ssh_exit": 0,
+      "ssh_marker": "PROD_SSH_OK",
+      "status": "PASS"
+    },
+    "production_state": {
+      "pending_work": 0,
+      "snapshot": "production-before.json",
+      "status": "PASS"
+    },
+    "record_identity": {
+      "helper_hashes_sha256": {
+        "a3a4-check": "6c90fcd7ba4291e28a77407191302560c279ddebbf0cb8e44cca94909dcb5aa7",
+        "capture-verify": "927d43efba64466ea74009d6121dcb267e15f274180ec42e514784e01a222286",
+        "env-names": "df6bc0b4fc0d2a72685c3e6808cdb44c591a47c0b62b2b9302560db2446e4235"
+      },
+      "status": "PASS"
+    },
+    "staged_changes": {
+      "production": 0,
+      "staging": 0,
+      "status": "PASS"
+    },
+    "staging_declared_names": {
+      "classification": "declared-names-staging.json",
+      "count": 10,
+      "status": "PASS"
+    },
+    "staging_state": {
+      "pending_work": 0,
+      "seed_worker_absent": true,
+      "snapshot": "staging-before.json",
+      "status": "PASS"
+    }
+  },
+  "glow_docs_main": "113e14171c932ed23ddbdd9d2c75fb82e4fb9d89",
+  "observed_at_utc": "2026-12-14T11:39:14Z",
+  "status": "PASS",
+  "task": "HDE-EPIC044-WU-OPS-02-OPS-TASK-v1.3"
+}

@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-2/declared-names-production.json
+size_bytes: 862
+sha256: 784f6ff799e637bfecff778f40a18c68635139e7f259c820b5f4cc2814089964
+mtime_utc: 2026-12-14T11:37:09Z
+produced_at_utc: 2026-12-14T11:37:09Z

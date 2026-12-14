@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-2/carried-facts.json
+size_bytes: 1674
+sha256: e3a5cfce3457a08c76a3355b1f71efc65dd047e9ebd1118758a8cb4f9b7a5f67
+mtime_utc: 2026-12-14T11:39:39Z
+produced_at_utc: 2026-12-14T11:39:39Z

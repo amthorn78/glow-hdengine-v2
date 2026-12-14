@@ -1,0 +1,68 @@
+{
+  "attempt": 2,
+  "change_class": "EPIC",
+  "change_id": "HDE-EPIC044",
+  "confirmed_effects": {
+    "database_writes": 0,
+    "production": "Pending change stored, no commit or new production deployment; held deployment and live settings observed after review.",
+    "rollbacks": 0,
+    "staging": "Baseline activated by digest and verified; /readyz health gate, 300-second timeout and 30-second drain active.",
+    "variable_changes": 0,
+    "vendor_calls": 0
+  },
+  "evidence": {
+    "a3": "PASS in staging at V-1",
+    "a4": "PASS in staging at V-1",
+    "publication_note": "Canonical evidence checks and hosted CI are independently verified through the evidence pull request. This result records the operation before publication.",
+    "release_artifact_members_copied_byte_for_byte": 10,
+    "root": "audit/ops/hde-epic044/wu-ops-02/attempt-2",
+    "staging_smoke_checks_passed": 13
+  },
+  "nonclaims": [
+    "No executed promotion drill, rollback drill, or production AC-06 result.",
+    "No QA verdict, acceptance, checklist movement or closure."
+  ],
+  "operator": "Nathan-designated Codex in this executing session",
+  "ops_task_id": "HDE-EPIC044-WU-OPS-02-OPS-TASK v1.3",
+  "ops_unit_id": "WU-OPS-02",
+  "production_active": {
+    "createdAt": "2026-12-08T21:18:42.774Z",
+    "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+    "meta": {
+      "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+      "imageDigest": "sha256:88eeecbcc4e08714bb136b258fda181a07404af2b076cb9237691cfb9d50f179"
+    },
+    "status": "SUCCESS"
+  },
+  "production_staged_patch": "807acb97-02de-40e2-9c3b-e44965c2fa71",
+  "recorded_at_utc": "2026-12-14T11:47:49Z",
+  "recover_from": "V-2 staged review using the residual patch only if separately supported and authorized. The task prohibits discarding staged changes and repeating an operation without the Product Owner decision.",
+  "recovery_owner": "Nathan / Product Owner",
+  "review_owner": "The HDE-EPIC044 whole-change Implementation Agent, creator and OPS-30 return owner",
+  "staging_active": {
+    "createdAt": "2026-12-14T11:40:57.256Z",
+    "id": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+    "meta": {
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+      "imageDigest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad"
+    },
+    "status": "SUCCESS"
+  },
+  "state": "PARTIAL",
+  "steps": {
+    "E": "PARTIAL EVIDENCE CAPTURED; PUBLISHED BY EVIDENCE PULL REQUEST",
+    "P-1": "PASS",
+    "S-0": "PASS",
+    "S-1": "PASS",
+    "S-2": "PASS",
+    "V-1": "PASS",
+    "V-2": "STOP_BEFORE_COMMIT",
+    "V-3": "NOT_EXECUTED",
+    "V-4": "NOT_EXECUTED",
+    "V-5": "NOT_EXECUTED",
+    "V-6": "NOT_EXECUTED"
+  },
+  "stop": "V-2 staged review before accept-deploy",
+  "stop_class": "TOOLING_BLOCKED",
+  "stop_reason": "Railway enumerated removal of source.branch and source.repo as separate fields in its staged source switch. The five-field staged review rule in task \u00a74.2 requires a stop on additional fields."
+}

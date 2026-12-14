@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-2/v1/deployment.json
+size_bytes: 14338
+sha256: 8bb7d61d06b8a3024a0b93a504e585ce4d0d29ecd5c91e14d019f616da3c258d
+mtime_utc: 2026-12-14T11:43:38Z
+produced_at_utc: 2026-12-14T11:43:38Z
