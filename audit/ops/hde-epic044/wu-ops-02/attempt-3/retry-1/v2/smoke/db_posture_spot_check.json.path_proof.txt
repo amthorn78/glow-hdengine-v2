@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/db_posture_spot_check.json
+size_bytes: 1987
+sha256: c462a1e1c42863da62975007d91a5f78d2b3ecd72fe100b9aae7c4528098ab81
+mtime_utc: 2026-12-14T13:18:10Z
+produced_at_utc: 2026-12-14T13:18:10Z

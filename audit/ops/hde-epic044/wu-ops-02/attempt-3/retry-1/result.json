@@ -1,0 +1,310 @@
+{
+  "attempt": 3,
+  "authority": {
+    "boundary": "V-2 tooling retry of the same pinned helper and proof under the verified servicing UID, no V-2 redeploy; remaining ordered v1.4 steps only if the retry and V-2 verification pass.",
+    "completion_instruction": "take what steps are needed to complete, moon loop as needed",
+    "operator": "Codex, this executing session",
+    "original_task_blob": "c27c1da54e470c0a9c08239dc7a1aeb76067693a",
+    "owner": "Nathan / Product Owner",
+    "retry_instruction": "i designate you to do the retry directly"
+  },
+  "carry": {
+    "s0_s1": "Attempt 3 preflight PASS and ten landed copies hash-verified. Retried only after fresh target checks.",
+    "s2": "A2 staging facts carry",
+    "v1": "A2 baseline verification carries",
+    "v2_activation": "The production baseline deployment from initial attempt 3 was retained for the successful verification retry."
+  },
+  "change_id": "HDE-EPIC044",
+  "correction": {
+    "method": "setpriv --reuid=10001 --regid=10001 --clear-groups --no-new-privs",
+    "production_capture_gid": 10001,
+    "production_capture_uid": 10001,
+    "proof_target_preserved": true,
+    "rails": "Closed for the helper, smoke and A3/A4 commands; deployed inventory posture evaluated separately.",
+    "same_env_names_helper": true,
+    "v2_redeployed": false
+  },
+  "execution_posture": "MANUAL_PROMPT_EXECUTION",
+  "governed_proof_basis": {
+    "ac06": "Each production serving-process capture at V-2, V-4, V-5 and V-6 matched inventory if those points passed.",
+    "ac14": "V-3 and V-4 use the same candidate, with read-only A3/A4, controlled candidate A7 and deployed refusal. V-5 uses the verified baseline with baseline A7 and deployed refusal. Final receipt is independent.",
+    "non_drill_a7": "V-2 and V-6 refusal evidence retained under the non-drill limit."
+  },
+  "operations": "PASS",
+  "ops_task_id": "HDE-EPIC044-WU-OPS-02-OPS-TASK v1.4",
+  "ops_unit_id": "WU-OPS-02",
+  "original_attempt_3_partial": {
+    "failed_capture": "audit/ops/hde-epic044/wu-ops-02/attempt-3/v2/env-names.json",
+    "pre_retry_evidence_head": "40903855e2212ca17f58df532a4f8452fb4e1b77",
+    "record": "audit/ops/hde-epic044/wu-ops-02/attempt-3/result.json",
+    "result": "FAIL_TOOLING: PermissionError when reading all three serving-process environments"
+  },
+  "pf10_addendum_output": "NOT_PRODUCED_BY_OPS-20",
+  "publication_and_acceptance": "Pending exact-head hosted checks at capture; the original Implementation Agent owns OPS-30 acceptance.",
+  "recorded_at_utc": "2026-12-14T13:23:14Z",
+  "retry": 1,
+  "return_owner": "HDE-EPIC044 whole-change Implementation Agent for OPS-30",
+  "side_effects": {
+    "database_writes": 0,
+    "production_activations_after_retry": [
+      "e198af1e-298c-4863-8f94-9db88442e491",
+      "5a2c3315-18f7-4f2c-b044-b958d83f0852",
+      "c79eb9f9-4700-462b-93aa-3823e35e6174"
+    ],
+    "staging_activations_after_retry": [
+      "5120c89f-b9be-44ff-8e56-fc23867c1bb7"
+    ],
+    "variable_changes": 0,
+    "vendor_calls": 0
+  },
+  "steps": {
+    "v2": {
+      "a3a4": {
+        "a3": "PASS",
+        "a4": "PASS",
+        "result": "PASS"
+      },
+      "a7": {
+        "deployed_refusal": "v2/smoke/reader_refusal_get.txt",
+        "policy": "non-drill"
+      },
+      "capture_verify": {
+        "exit": 0,
+        "result": "CAPTURE_VERIFY:PASS:listed=15:not_captured=3:bad=:unlisted=:run_result=PASS"
+      },
+      "deployment_id": "4f5c1e64-0eae-4bef-b44e-a22678b665e2",
+      "healthcheck_path": "/readyz",
+      "observed_digest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+      "posture_matches_expected": true,
+      "public_reads": {
+        "internal/version": {
+          "body_sha256": "7dbedb143797d2a08856783418c08182919a7a82e42d446ababbae4c0477b735",
+          "http_status": 200,
+          "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70"
+        },
+        "readyz": {
+          "body_sha256": "b1536c03f7b9878162822ba0cd411e78dc985f881866a4a7889e7ebe85af311c",
+          "http_status": 200,
+          "status": "ok"
+        }
+      },
+      "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+      "running_instance_id": "2382bd04-357b-400b-a050-63891d55fa5e",
+      "smoke_checks": [
+        "SMOKE_CHECK:H-01:PASS",
+        "SMOKE_CHECK:H-02:PASS",
+        "SMOKE_CHECK:H-03:PASS",
+        "SMOKE_CHECK:H-04:PASS",
+        "SMOKE_CHECK:H-05:PASS",
+        "SMOKE_CHECK:H-06:PASS",
+        "SMOKE_CHECK:H-07:PASS",
+        "SMOKE_CHECK:H-08:PASS",
+        "SMOKE_CHECK:H-09:PASS",
+        "SMOKE_CHECK:H-10:PASS",
+        "SMOKE_CHECK:H-11:PASS",
+        "SMOKE_CHECK:H-12:PASS",
+        "SMOKE_CHECK:H-13:PASS"
+      ],
+      "stop_reason": null,
+      "verification_result": "PASS"
+    },
+    "v3": {
+      "a3a4": {
+        "a3": "PASS",
+        "a4": "PASS",
+        "result": "PASS"
+      },
+      "a7": {
+        "controlled_proof": "audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json",
+        "deployed_refusal": "v3/smoke/reader_refusal_get.txt",
+        "policy": "CC-5"
+      },
+      "capture_verify": {
+        "exit": 0,
+        "result": "CAPTURE_VERIFY:PASS:listed=15:not_captured=3:bad=:unlisted=:run_result=PASS"
+      },
+      "deployment_id": "5120c89f-b9be-44ff-8e56-fc23867c1bb7",
+      "healthcheck_path": "/readyz",
+      "observed_digest": "sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+      "posture_matches_expected": null,
+      "public_reads": null,
+      "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+      "running_instance_id": "1ef5cead-6506-5cee-b57e-4235bac2a8d3",
+      "smoke_checks": [
+        "SMOKE_CHECK:H-01:PASS",
+        "SMOKE_CHECK:H-02:PASS",
+        "SMOKE_CHECK:H-03:PASS",
+        "SMOKE_CHECK:H-04:PASS",
+        "SMOKE_CHECK:H-05:PASS",
+        "SMOKE_CHECK:H-06:PASS",
+        "SMOKE_CHECK:H-07:PASS",
+        "SMOKE_CHECK:H-08:PASS",
+        "SMOKE_CHECK:H-09:PASS",
+        "SMOKE_CHECK:H-10:PASS",
+        "SMOKE_CHECK:H-11:PASS",
+        "SMOKE_CHECK:H-12:PASS",
+        "SMOKE_CHECK:H-13:PASS"
+      ],
+      "stop_reason": null,
+      "verification_result": "PASS"
+    },
+    "v4": {
+      "a3a4": {
+        "a3": "PASS",
+        "a4": "PASS",
+        "result": "PASS"
+      },
+      "a7": {
+        "controlled_proof": "audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json",
+        "deployed_refusal": "v4/smoke/reader_refusal_get.txt",
+        "policy": "CC-5"
+      },
+      "capture_verify": {
+        "exit": 0,
+        "result": "CAPTURE_VERIFY:PASS:listed=15:not_captured=3:bad=:unlisted=:run_result=PASS"
+      },
+      "deployment_id": "e198af1e-298c-4863-8f94-9db88442e491",
+      "healthcheck_path": "/readyz",
+      "observed_digest": "sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+      "posture_matches_expected": true,
+      "public_reads": {
+        "internal/version": {
+          "body_sha256": "7dbedb143797d2a08856783418c08182919a7a82e42d446ababbae4c0477b735",
+          "http_status": 200,
+          "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70"
+        },
+        "readyz": {
+          "body_sha256": "b1536c03f7b9878162822ba0cd411e78dc985f881866a4a7889e7ebe85af311c",
+          "http_status": 200,
+          "status": "ok"
+        }
+      },
+      "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+      "running_instance_id": "76f94625-5921-4425-948d-306ce2adccac",
+      "smoke_checks": [
+        "SMOKE_CHECK:H-01:PASS",
+        "SMOKE_CHECK:H-02:PASS",
+        "SMOKE_CHECK:H-03:PASS",
+        "SMOKE_CHECK:H-04:PASS",
+        "SMOKE_CHECK:H-05:PASS",
+        "SMOKE_CHECK:H-06:PASS",
+        "SMOKE_CHECK:H-07:PASS",
+        "SMOKE_CHECK:H-08:PASS",
+        "SMOKE_CHECK:H-09:PASS",
+        "SMOKE_CHECK:H-10:PASS",
+        "SMOKE_CHECK:H-11:PASS",
+        "SMOKE_CHECK:H-12:PASS",
+        "SMOKE_CHECK:H-13:PASS"
+      ],
+      "stop_reason": null,
+      "verification_result": "PASS"
+    },
+    "v4r": {
+      "verification_result": "NOT_EXECUTED"
+    },
+    "v5": {
+      "a3a4": {
+        "a3": "PASS",
+        "a4": "PASS",
+        "result": "PASS"
+      },
+      "a7": {
+        "controlled_proof": "audit/ops/hde-epic044/wu-ops-02/attempt-2/a7-baseline/bench_report.json",
+        "deployed_refusal": "v5/smoke/reader_refusal_get.txt",
+        "policy": "CC-5"
+      },
+      "capture_verify": {
+        "exit": 0,
+        "result": "CAPTURE_VERIFY:PASS:listed=15:not_captured=3:bad=:unlisted=:run_result=PASS"
+      },
+      "deployment_id": "5a2c3315-18f7-4f2c-b044-b958d83f0852",
+      "healthcheck_path": "/readyz",
+      "observed_digest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+      "posture_matches_expected": true,
+      "public_reads": {
+        "internal/version": {
+          "body_sha256": "7dbedb143797d2a08856783418c08182919a7a82e42d446ababbae4c0477b735",
+          "http_status": 200,
+          "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70"
+        },
+        "readyz": {
+          "body_sha256": "b1536c03f7b9878162822ba0cd411e78dc985f881866a4a7889e7ebe85af311c",
+          "http_status": 200,
+          "status": "ok"
+        }
+      },
+      "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+      "running_instance_id": "ba7d4acb-5abb-4deb-bc29-61bafd9d5771",
+      "smoke_checks": [
+        "SMOKE_CHECK:H-01:PASS",
+        "SMOKE_CHECK:H-02:PASS",
+        "SMOKE_CHECK:H-03:PASS",
+        "SMOKE_CHECK:H-04:PASS",
+        "SMOKE_CHECK:H-05:PASS",
+        "SMOKE_CHECK:H-06:PASS",
+        "SMOKE_CHECK:H-07:PASS",
+        "SMOKE_CHECK:H-08:PASS",
+        "SMOKE_CHECK:H-09:PASS",
+        "SMOKE_CHECK:H-10:PASS",
+        "SMOKE_CHECK:H-11:PASS",
+        "SMOKE_CHECK:H-12:PASS",
+        "SMOKE_CHECK:H-13:PASS"
+      ],
+      "stop_reason": null,
+      "verification_result": "PASS"
+    },
+    "v6": {
+      "a3a4": {
+        "a3": "PASS",
+        "a4": "PASS",
+        "result": "PASS"
+      },
+      "a7": {
+        "deployed_refusal": "v6/smoke/reader_refusal_get.txt",
+        "policy": "non-drill"
+      },
+      "capture_verify": {
+        "exit": 0,
+        "result": "CAPTURE_VERIFY:PASS:listed=15:not_captured=3:bad=:unlisted=:run_result=PASS"
+      },
+      "deployment_id": "c79eb9f9-4700-462b-93aa-3823e35e6174",
+      "healthcheck_path": "/readyz",
+      "observed_digest": "sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+      "posture_matches_expected": true,
+      "public_reads": {
+        "internal/version": {
+          "body_sha256": "7dbedb143797d2a08856783418c08182919a7a82e42d446ababbae4c0477b735",
+          "http_status": 200,
+          "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70"
+        },
+        "readyz": {
+          "body_sha256": "b1536c03f7b9878162822ba0cd411e78dc985f881866a4a7889e7ebe85af311c",
+          "http_status": 200,
+          "status": "ok"
+        }
+      },
+      "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+      "running_instance_id": "8090c16a-3039-4e5e-8d3d-2f2299d0ed95",
+      "smoke_checks": [
+        "SMOKE_CHECK:H-01:PASS",
+        "SMOKE_CHECK:H-02:PASS",
+        "SMOKE_CHECK:H-03:PASS",
+        "SMOKE_CHECK:H-04:PASS",
+        "SMOKE_CHECK:H-05:PASS",
+        "SMOKE_CHECK:H-06:PASS",
+        "SMOKE_CHECK:H-07:PASS",
+        "SMOKE_CHECK:H-08:PASS",
+        "SMOKE_CHECK:H-09:PASS",
+        "SMOKE_CHECK:H-10:PASS",
+        "SMOKE_CHECK:H-11:PASS",
+        "SMOKE_CHECK:H-12:PASS",
+        "SMOKE_CHECK:H-13:PASS"
+      ],
+      "stop_reason": null,
+      "verification_result": "PASS"
+    },
+    "v6r": {
+      "verification_result": "NOT_EXECUTED"
+    }
+  }
+}

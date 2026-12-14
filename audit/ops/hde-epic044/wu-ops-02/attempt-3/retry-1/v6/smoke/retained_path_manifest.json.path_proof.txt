@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/retained_path_manifest.json
+size_bytes: 6454
+sha256: 4c7d395708f1b474d39fab66704b4d3a737c5f7461eebd891b2a7937a5e8e8df
+mtime_utc: 2026-12-14T13:22:51Z
+produced_at_utc: 2026-12-14T13:22:51Z

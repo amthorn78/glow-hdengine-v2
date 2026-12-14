@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/provenance_note.md
+size_bytes: 2130
+sha256: a7a284802d650130b8361ad0dd461491af1172562202a74b9b8973a2615fee2b
+mtime_utc: 2026-12-14T13:22:51Z
+produced_at_utc: 2026-12-14T13:22:51Z

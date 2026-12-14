@@ -1,0 +1,55 @@
+{
+  "attempt": 3,
+  "change_class": "EPIC",
+  "change_id": "HDE-EPIC044",
+  "evidence_root": "audit/ops/hde-epic044/wu-ops-02/attempt-3",
+  "executing_operator": "Nathan-designated Codex, this session",
+  "nonclaims": [
+    "Production AC-06 is unobserved.",
+    "V-2 smoke, production A3/A4, production public reads and both drills were not executed.",
+    "No QA, acceptance, checklist movement or Epic closure."
+  ],
+  "ops_task_id": "HDE-EPIC044-WU-OPS-02-OPS-TASK v1.4",
+  "ops_unit_id": "WU-OPS-02",
+  "receipt_owner": "HDE-EPIC044 whole-change Implementation Agent, original task creator, OPS-30",
+  "recorded_at_utc": "2026-12-14T12:58:25Z",
+  "recovery_owner": "Nathan / Product Owner, with the task creator for bounded corrective procedure",
+  "recovery_point": "V-2 VERIFY step 3. The approved rule stops without rollback on tooling failure. Do not repeat deployment or verification without the Product Owner disposition.",
+  "residual": {
+    "both_active_image_digest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+    "database_writes": 0,
+    "first_v2_patch": "807acb97-02de-40e2-9c3b-e44965c2fa71 committed once",
+    "prior_production_deployment": "72300631-b0fd-4c15-8689-ff6640f93958",
+    "production_deployment": "4f5c1e64-0eae-4bef-b44e-a22678b665e2",
+    "production_rollback": "NOT_EXECUTED per V-2 tooling failure rule",
+    "production_staged_queue": "EMPTY",
+    "staging_deployment": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+    "variable_changes": 0,
+    "vendor_calls": 0
+  },
+  "result": "PARTIAL",
+  "steps": {
+    "E": "PARTIAL EVIDENCE",
+    "P-1": "PASS",
+    "S-0": "PASS",
+    "S-1": "PASS, 10 landed files",
+    "S-2": "CARRIED",
+    "V-1": "CARRIED",
+    "V-2 ACTIVATE": "PASS",
+    "V-2 VERIFY": "FAIL_TOOLING in step 3",
+    "V-3": "NOT_EXECUTED",
+    "V-4": "NOT_EXECUTED",
+    "V-5": "NOT_EXECUTED",
+    "V-6": "NOT_EXECUTED"
+  },
+  "stop_class": "FAIL_TOOLING",
+  "stop_evidence": {
+    "deployed_posture": "NOT_OBSERVED; absence of values prevented comparison",
+    "partial_capture_sha256": "8ad1c63e8b189df3eb1e315e04bb69ae3abbfbeb0225339a57cb7d14b944fecf",
+    "remote_exit": 5,
+    "running_replica": "2382bd04-357b-400b-a050-63891d55fa5e",
+    "tooling_error": "PermissionError reading /proc/<pid>/environ for Gunicorn master (1) and two workers (2, 3)",
+    "verified_deployment": "4f5c1e64-0eae-4bef-b44e-a22678b665e2"
+  },
+  "stop_point": "V-2 VERIFY step 3, serving-process environment capture"
+}

@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-3/declared-names-staging.json
+size_bytes: 862
+sha256: 2bc6745a4fe93fec073489f287a6eb5d9cddecf55566068f4d46e085d3955504
+mtime_utc: 2026-12-14T12:53:58Z
+produced_at_utc: 2026-12-14T12:53:58Z

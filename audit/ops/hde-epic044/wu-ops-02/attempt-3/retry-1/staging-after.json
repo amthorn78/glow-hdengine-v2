@@ -1,0 +1,155 @@
+{
+  "declared_names_equal_before": true,
+  "observed_at_utc": "2026-12-14T13:23:14Z",
+  "snapshot": {
+    "environment": {
+      "id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+      "name": "staging"
+    },
+    "facts": {
+      "active": [
+        {
+          "id": "5120c89f-b9be-44ff-8e56-fc23867c1bb7",
+          "instances": [
+            {
+              "id": "1ef5cead-6506-5cee-b57e-4235bac2a8d3",
+              "status": "RUNNING"
+            }
+          ],
+          "status": "SUCCESS",
+          "statusUpdatedAt": "2026-12-14T13:18:43.974Z"
+        }
+      ],
+      "autoDeploy": null,
+      "environment": {
+        "id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+        "unmergedChangesCount": null
+      },
+      "imageDigest": "sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+      "instance": "424aa083-988e-4939-bb40-10db31611d9a",
+      "patchId": "5535a814-d152-4010-93a1-b5ded24f4582",
+      "source": {
+        "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+        "repo": null
+      },
+      "triggers": null,
+      "watchPatterns": []
+    },
+    "history": [
+      {
+        "canRollback": true,
+        "createdAt": "2026-12-14T13:18:32.426Z",
+        "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+        "id": "5120c89f-b9be-44ff-8e56-fc23867c1bb7",
+        "meta": {
+          "commitHash": null,
+          "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e"
+        },
+        "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+        "status": "SUCCESS",
+        "updatedAt": "2026-12-14T13:18:43.975Z"
+      },
+      {
+        "canRollback": true,
+        "createdAt": "2026-12-14T11:40:57.256Z",
+        "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+        "id": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+        "meta": {
+          "commitHash": null,
+          "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad"
+        },
+        "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+        "status": "REMOVED",
+        "updatedAt": "2026-12-14T13:19:17.097Z"
+      },
+      {
+        "canRollback": true,
+        "createdAt": "2026-12-11T19:56:31.641Z",
+        "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+        "id": "4b8be19e-f65a-4330-a7f0-c8b87ffb5153",
+        "meta": {
+          "commitHash": null,
+          "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6"
+        },
+        "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+        "status": "REMOVED",
+        "updatedAt": "2026-12-14T11:41:08.087Z"
+      },
+      {
+        "canRollback": true,
+        "createdAt": "2026-12-11T07:22:45.402Z",
+        "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+        "id": "54918b7d-dcb4-4a0c-8746-6f7629da7f7b",
+        "meta": {
+          "commitHash": null,
+          "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a"
+        },
+        "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+        "status": "REMOVED",
+        "updatedAt": "2026-12-11T19:57:12.875Z"
+      },
+      {
+        "canRollback": true,
+        "createdAt": "2026-12-09T04:07:18.559Z",
+        "environmentId": "5554a578-a695-489b-b6b9-59b65caf7a36",
+        "id": "b3a68f15-6da1-48f0-8bf6-9684d0e21a57",
+        "meta": {
+          "commitHash": null,
+          "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a"
+        },
+        "serviceId": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+        "status": "REMOVED",
+        "updatedAt": "2026-12-11T07:23:26.467Z"
+      }
+    ],
+    "service": {
+      "id": "1c59dd0b-6fd3-4cc8-89fa-6d03f17c86aa",
+      "name": "glow-hdengine-v2-staging"
+    },
+    "settings": {
+      "deploy": {
+        "cronSchedulePresent": false,
+        "drainingSeconds": 30,
+        "healthcheckPath": "/readyz",
+        "healthcheckTimeout": 300,
+        "overlapSeconds": null,
+        "preDeployCommandPresent": false,
+        "startCommand": null
+      },
+      "source": {
+        "branch": null,
+        "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+        "repo": null
+      }
+    },
+    "stage": {
+      "destructive": false,
+      "environment": {
+        "id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+        "name": "staging"
+      },
+      "managed_db_count": 0,
+      "private_network_change": false,
+      "project": {
+        "id": "ce01529f-679f-4f52-a979-23113299a59b",
+        "name": "ample-illumination"
+      },
+      "resources": [],
+      "shared_count": 0,
+      "staged": null
+    },
+    "stagedConfig": null,
+    "variableNames": [
+      "ALLOW_NETWORK",
+      "APP_ENV",
+      "DATABASE_URL",
+      "GEO_API_KEY",
+      "HD_API_BASE_URL",
+      "HD_API_KEY",
+      "LANG",
+      "LC_ALL",
+      "SAFE_MODE",
+      "TZ"
+    ]
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "attempt": 3,
+  "engine_main": "befc817b032d528edc6e89d1db80e8ccf5aadaaf",
+  "gates": {
+    "admission": {
+      "bench_result": "FAIL",
+      "exception": "CC-13",
+      "report_sha256": "7c694b46c35c5558f2b94eb1eb11544c88ec9837e8acfe8f5cdf857750b3a10a",
+      "status": "PASS"
+    },
+    "authority": {
+      "approved_blob": "c27c1da54e470c0a9c08239dc7a1aeb76067693a",
+      "docs_pr": 542,
+      "executor": "This Codex session",
+      "owner": "Nathan / Product Owner",
+      "reply": "yes",
+      "request_confirmed": "Approve v1.4 exact blob on glow-docs main, designate this Codex session for attempt 3 from V-2, and instruct the \u00a76 evidence commit in the engine evidence PR.",
+      "status": "PASS"
+    },
+    "dependencies": {
+      "delta": "05 DELTA_APPROVE",
+      "notes": "HDE Build Notes v15.3.2a/b",
+      "receipt": "v1.1 REJECT C-1 to C-5",
+      "status": "PASS"
+    },
+    "engine_main": {
+      "engine_main": "befc817b032d528edc6e89d1db80e8ccf5aadaaf",
+      "status": "PASS"
+    },
+    "evidence_admission": {
+      "existing_entries": 73,
+      "status": "PASS"
+    },
+    "images": {
+      "manifests": [
+        {
+          "content_type": "application/vnd.docker.distribution.manifest.v2+json",
+          "digest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+          "http_status": 200,
+          "verified": true
+        },
+        {
+          "content_type": "application/vnd.docker.distribution.manifest.v2+json",
+          "digest": "sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+          "http_status": 200,
+          "verified": true
+        }
+      ],
+      "status": "PASS"
+    },
+    "landed_copies": {
+      "files": 10,
+      "source": "audit/ops/hde-epic044/wu-ops-02/attempt-2",
+      "status": "PASS"
+    },
+    "production_declared_names": {
+      "helper_exit": 0,
+      "names_count": 10,
+      "output": "ENV_NAMES_RESULT:PASS:names=10:not_admitted=0:posture=n/a:sha256=64ecf91cb3d98aa85675150b7ed88f269cf45776e4bbf7f93bf47577e6be5690",
+      "status": "PASS"
+    },
+    "production_probes": {
+      "probes": [
+        {
+          "command": [
+            "railway",
+            "ssh",
+            "-p",
+            "ce01529f-679f-4f52-a979-23113299a59b",
+            "-e",
+            "a06b149a-2876-40bf-84a0-7880feaf8b67",
+            "-s",
+            "62e7b993-6d30-48b4-9059-c1884b16e90b",
+            "echo PROD_SSH_OK"
+          ],
+          "exit": 0,
+          "observed": [
+            "PROD_SSH_OK"
+          ],
+          "started_at_utc": "2026-12-14T12:52:28+00:00",
+          "status": "PASS",
+          "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+          "stdout_sha256": "6ef0f79aa5e126d50e97d3da74ed6b4046f5647798e38f6af993cc920266e84d",
+          "step": "ssh"
+        },
+        {
+          "command": [
+            "railway",
+            "ssh",
+            "-p",
+            "ce01529f-679f-4f52-a979-23113299a59b",
+            "-e",
+            "a06b149a-2876-40bf-84a0-7880feaf8b67",
+            "-s",
+            "62e7b993-6d30-48b4-9059-c1884b16e90b",
+            "python -"
+          ],
+          "exit": 0,
+          "observed": [
+            "SEARCH_PATH:hde, public"
+          ],
+          "started_at_utc": "2026-12-14T12:52:30+00:00",
+          "status": "PASS",
+          "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+          "stdout_sha256": "90b6d5d4b6fb0cb5c528d1690285718aae9bfad4ee8ec8b5c1a16462fc8ac176",
+          "step": "search_path"
+        },
+        {
+          "command": [
+            "railway",
+            "ssh",
+            "-p",
+            "ce01529f-679f-4f52-a979-23113299a59b",
+            "-e",
+            "a06b149a-2876-40bf-84a0-7880feaf8b67",
+            "-s",
+            "62e7b993-6d30-48b4-9059-c1884b16e90b",
+            "test -f engine/cli/__main__.py || cd /app; SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python -m engine.cli showcompat --user-a 9cff60ae-6eb6-5618-aec5-8acaa4f290d2 --user-b 57f0c055-ff09-5fdb-aedb-def880437e6f --source db > /dev/null 2>&1; echo \"IDENTITY_CLI_EXIT:$?\""
+          ],
+          "exit": 0,
+          "observed": [
+            "IDENTITY_CLI_EXIT:0"
+          ],
+          "started_at_utc": "2026-12-14T12:52:31+00:00",
+          "status": "PASS",
+          "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+          "stdout_sha256": "e635750e709b584c55dd67622423040515cc2b03bd8f6032a298f5d0f3e5f176",
+          "step": "stored_identities"
+        },
+        {
+          "command": [
+            "railway",
+            "ssh",
+            "-p",
+            "ce01529f-679f-4f52-a979-23113299a59b",
+            "-e",
+            "a06b149a-2876-40bf-84a0-7880feaf8b67",
+            "-s",
+            "62e7b993-6d30-48b4-9059-c1884b16e90b",
+            "for k in APP_ENV SAFE_MODE ALLOW_NETWORK LANG LC_ALL TZ; do printf \"%s=%s\\n\" \"$k\" \"$(printenv \"$k\")\"; done"
+          ],
+          "exit": 0,
+          "observed": [
+            "APP_ENV=prod",
+            "SAFE_MODE=0",
+            "ALLOW_NETWORK=1",
+            "LANG=C",
+            "LC_ALL=C",
+            "TZ=UTC"
+          ],
+          "started_at_utc": "2026-12-14T12:52:34+00:00",
+          "status": "PASS",
+          "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+          "stdout_sha256": "4e492e96a30229533931fe5634be07382ca479804e044714670abdee02b93ac5",
+          "step": "declared_posture"
+        }
+      ],
+      "status": "PASS"
+    },
+    "production_state": {
+      "deployment": "72300631-b0fd-4c15-8689-ff6640f93958",
+      "digest": "sha256:88eeecbcc4e08714bb136b258fda181a07404af2b076cb9237691cfb9d50f179",
+      "pending_deployments": [],
+      "settings_match_attempt_2": true,
+      "status": "PASS"
+    },
+    "record_identity": {
+      "helper_sha256": {
+        "a3a4-check": "6c90fcd7ba4291e28a77407191302560c279ddebbf0cb8e44cca94909dcb5aa7",
+        "capture-verify": "927d43efba64466ea74009d6121dcb267e15f274180ec42e514784e01a222286",
+        "env-names": "df6bc0b4fc0d2a72685c3e6808cdb44c591a47c0b62b2b9302560db2446e4235"
+      },
+      "status": "PASS",
+      "task_blob": "c27c1da54e470c0a9c08239dc7a1aeb76067693a"
+    },
+    "staged_changes": {
+      "production": {
+        "destructive": false,
+        "environment": {
+          "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+          "name": "production"
+        },
+        "managed_db_count": 0,
+        "private_network_change": false,
+        "project": {
+          "id": "ce01529f-679f-4f52-a979-23113299a59b",
+          "name": "ample-illumination"
+        },
+        "resources": [
+          {
+            "action": "update",
+            "changes": [
+              {
+                "destructive": false,
+                "from": "main",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.branch",
+                "to": "",
+                "type": "removed"
+              },
+              {
+                "destructive": false,
+                "from": "",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.image",
+                "to": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+                "type": "added"
+              },
+              {
+                "destructive": false,
+                "from": "amthorn78/glow-hdengine-v2",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.repo",
+                "to": "",
+                "type": "removed"
+              },
+              {
+                "destructive": false,
+                "from": "",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.drainingSeconds",
+                "to": "30",
+                "type": "added"
+              },
+              {
+                "destructive": false,
+                "from": "",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.healthcheckPath",
+                "to": "/readyz",
+                "type": "added"
+              },
+              {
+                "destructive": false,
+                "from": "",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.healthcheckTimeout",
+                "to": "300",
+                "type": "added"
+              },
+              {
+                "destructive": false,
+                "from": "python -m pip install --no-cache-dir -r requirements.txt && python -m gunicorn 'adapter.factory:create_app()' --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.startCommand",
+                "to": "",
+                "type": "updated"
+              }
+            ],
+            "id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+            "kind": "service"
+          }
+        ],
+        "shared_count": 0,
+        "staged": {
+          "changeCount": 7,
+          "createdAt": "2026-12-14T11:45:01.806Z",
+          "message": null,
+          "patchId": "807acb97-02de-40e2-9c3b-e44965c2fa71",
+          "status": "STAGED",
+          "updatedAt": "2026-12-14T11:45:02.298Z"
+        }
+      },
+      "staging": {
+        "destructive": false,
+        "environment": {
+          "id": "5554a578-a695-489b-b6b9-59b65caf7a36",
+          "name": "staging"
+        },
+        "managed_db_count": 0,
+        "private_network_change": false,
+        "project": {
+          "id": "ce01529f-679f-4f52-a979-23113299a59b",
+          "name": "ample-illumination"
+        },
+        "resources": [],
+        "shared_count": 0,
+        "staged": null
+      },
+      "status": "PASS"
+    },
+    "staging_declared_names": {
+      "helper_exit": 0,
+      "names_count": 10,
+      "output": "ENV_NAMES_RESULT:PASS:names=10:not_admitted=0:posture=n/a:sha256=2bc6745a4fe93fec073489f287a6eb5d9cddecf55566068f4d46e085d3955504",
+      "status": "PASS"
+    },
+    "staging_state": {
+      "deployment": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+      "digest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+      "pending_deployments": [],
+      "settings_match_attempt_2": true,
+      "status": "PASS"
+    },
+    "tools": {
+      "connector": {
+        "account": "amthorn78",
+        "authenticated": true
+      },
+      "gh_push_access": true,
+      "railway_cli": "railway 5.71.0",
+      "railway_ssh_keys_list_exit": 0,
+      "railway_whoami_exit": 0,
+      "registered_ssh_key_present": true,
+      "status": "PASS"
+    }
+  },
+  "glow_docs_main": "c92b837eb08f5e146d4c81a3a1970c1890aa746a",
+  "observed_at_utc": "2026-12-14T12:53:58Z",
+  "status": "PASS",
+  "task": "HDE-EPIC044-WU-OPS-02-OPS-TASK-v1.4"
+}

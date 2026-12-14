@@ -1,0 +1,100 @@
+{
+  "environment_bytes_read": 0,
+  "setpriv_executable_paths": [
+    "/usr/bin/setpriv",
+    "/bin/setpriv"
+  ],
+  "ssh_process": {
+    "CapBnd": "000001ffffffffff",
+    "CapEff": "000001ffffffffff",
+    "CapPrm": "000001ffffffffff",
+    "Gid": "0\t0\t0\t0",
+    "Name": "python",
+    "NoNewPrivs": "0",
+    "PPid": "0",
+    "Pid": "34",
+    "Seccomp": "2",
+    "Uid": "0\t0\t0\t0",
+    "namespace_relation": {
+      "pid": "same",
+      "user": "same"
+    }
+  },
+  "targets": [
+    {
+      "expected_role": "master",
+      "file_permissions": {
+        "mode": "0o400",
+        "open_without_reading": "OK",
+        "owner_gid": 10001,
+        "owner_uid": 10001
+      },
+      "identity": {
+        "CapBnd": "000001ffffffffff",
+        "CapEff": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "10001\t10001\t10001\t10001",
+        "Name": "python",
+        "NoNewPrivs": "0",
+        "PPid": "0",
+        "Pid": "1",
+        "Seccomp": "2",
+        "Uid": "10001\t10001\t10001\t10001",
+        "namespace_relation": {
+          "pid": "same",
+          "user": "same"
+        }
+      }
+    },
+    {
+      "expected_role": "worker",
+      "file_permissions": {
+        "mode": "0o400",
+        "open_without_reading": "OK",
+        "owner_gid": 10001,
+        "owner_uid": 10001
+      },
+      "identity": {
+        "CapBnd": "000001ffffffffff",
+        "CapEff": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "10001\t10001\t10001\t10001",
+        "Name": "python",
+        "NoNewPrivs": "0",
+        "PPid": "1",
+        "Pid": "2",
+        "Seccomp": "2",
+        "Uid": "10001\t10001\t10001\t10001",
+        "namespace_relation": {
+          "pid": "same",
+          "user": "same"
+        }
+      }
+    },
+    {
+      "expected_role": "worker",
+      "file_permissions": {
+        "mode": "0o400",
+        "open_without_reading": "OK",
+        "owner_gid": 10001,
+        "owner_uid": 10001
+      },
+      "identity": {
+        "CapBnd": "000001ffffffffff",
+        "CapEff": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "10001\t10001\t10001\t10001",
+        "Name": "python",
+        "NoNewPrivs": "0",
+        "PPid": "1",
+        "Pid": "3",
+        "Seccomp": "2",
+        "Uid": "10001\t10001\t10001\t10001",
+        "namespace_relation": {
+          "pid": "same",
+          "user": "same"
+        }
+      }
+    }
+  ]
+}

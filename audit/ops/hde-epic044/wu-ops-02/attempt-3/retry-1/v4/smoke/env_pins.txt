@@ -1,0 +1,12 @@
+LC_ALL=C
+LANG=C
+TZ=UTC
+SAFE_MODE=1
+ALLOW_NETWORK=0
+DATABASE_URL=SET
+HTTPS_PROXY=UNSET
+retired_db_transport_keys=none
+target_app_env=prod
+ops_task_ref=HDE-EPIC044-WU-OPS-02-OPS-TASK-v1.4
+python=3.12.16
+server_rails=not_observable_over_http

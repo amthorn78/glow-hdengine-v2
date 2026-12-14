@@ -1,0 +1,26 @@
+{
+  "engine_main": "befc817b032d528edc6e89d1db80e8ccf5aadaaf",
+  "receipt": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-ops-task-receipt-v1.1.md",
+  "s2": {
+    "source": "audit/ops/hde-epic044/wu-ops-02/attempt-2/carried-facts.json",
+    "state": "CARRIED"
+  },
+  "v1": {
+    "controlled_a7": "audit/ops/hde-epic044/wu-ops-02/attempt-2/a7-baseline/bench_report.json",
+    "deployment_id": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+    "evidence": "audit/ops/hde-epic044/wu-ops-02/attempt-2/v1/deployment.json",
+    "healthcheck": {
+      "cronSchedulePresent": false,
+      "drainingSeconds": 30,
+      "healthcheckPath": "/readyz",
+      "healthcheckTimeout": 300,
+      "overlapSeconds": null,
+      "preDeployCommandPresent": false,
+      "startCommand": null
+    },
+    "image_digest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+    "refusal_capture": "audit/ops/hde-epic044/wu-ops-02/attempt-2/v1/smoke/reader_refusal_get.txt",
+    "state": "CARRIED",
+    "verification": "PASS"
+  }
+}

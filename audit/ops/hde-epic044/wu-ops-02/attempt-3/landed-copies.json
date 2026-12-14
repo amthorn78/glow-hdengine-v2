@@ -1,0 +1,57 @@
+{
+  "engine_main": "befc817b032d528edc6e89d1db80e8ccf5aadaaf",
+  "members": [
+    {
+      "expected_sha256": "bcbfde20b80dd5731a7c4914907602d9612aaba1e258cc38571e4cb7b1c2d392",
+      "observed_sha256": "bcbfde20b80dd5731a7c4914907602d9612aaba1e258cc38571e4cb7b1c2d392",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-2/release-metadata-baseline.json"
+    },
+    {
+      "expected_sha256": "422928474f83c307912ffdedf90014afe11154ac0281389873cd7742045986d8",
+      "observed_sha256": "422928474f83c307912ffdedf90014afe11154ac0281389873cd7742045986d8",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-2/release-metadata-candidate.json"
+    },
+    {
+      "expected_sha256": "9d3537886cf71d8af1e09af51e86d57c3d9d92833e04f3367a23e57f63313faa",
+      "observed_sha256": "9d3537886cf71d8af1e09af51e86d57c3d9d92833e04f3367a23e57f63313faa",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-2/preflight-baseline/release_dryrun.log"
+    },
+    {
+      "expected_sha256": "9d3537886cf71d8af1e09af51e86d57c3d9d92833e04f3367a23e57f63313faa",
+      "observed_sha256": "9d3537886cf71d8af1e09af51e86d57c3d9d92833e04f3367a23e57f63313faa",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-2/preflight-candidate/release_dryrun.log"
+    },
+    {
+      "expected_sha256": "fbaa03b7a04db703be5989e06fa7fcaa32a69f8515f943a48b56e1a07df019f1",
+      "observed_sha256": "fbaa03b7a04db703be5989e06fa7fcaa32a69f8515f943a48b56e1a07df019f1",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-2/a7-baseline/bench_report.json"
+    },
+    {
+      "expected_sha256": "c953c08eb3adc49bbe1312e6f5a3a2c2797bf57a0fb7c62f5dec014dc6e6ab54",
+      "observed_sha256": "c953c08eb3adc49bbe1312e6f5a3a2c2797bf57a0fb7c62f5dec014dc6e6ab54",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-2/a7-baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_get_200.headers.txt"
+    },
+    {
+      "expected_sha256": "c953c08eb3adc49bbe1312e6f5a3a2c2797bf57a0fb7c62f5dec014dc6e6ab54",
+      "observed_sha256": "c953c08eb3adc49bbe1312e6f5a3a2c2797bf57a0fb7c62f5dec014dc6e6ab54",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-2/a7-baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_head_200.headers.txt"
+    },
+    {
+      "expected_sha256": "45390b9f7a260fc136398c0dae90cd52af5e37625c3b960c3a829896cd835245",
+      "observed_sha256": "45390b9f7a260fc136398c0dae90cd52af5e37625c3b960c3a829896cd835245",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-2/a7-baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt"
+    },
+    {
+      "expected_sha256": "7a09f05acf0b30ad8fa7757203153c7581fe8ebf0004e218daec9ab0af881bfa",
+      "observed_sha256": "7a09f05acf0b30ad8fa7757203153c7581fe8ebf0004e218daec9ab0af881bfa",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-2/a7-baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/writer_no_store.headers.txt"
+    },
+    {
+      "expected_sha256": "980f41cd129a2d9464e051a820b60c46343a8bca443d38c6ab908a1b89e1e093",
+      "observed_sha256": "980f41cd129a2d9464e051a820b60c46343a8bca443d38c6ab908a1b89e1e093",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-2/a7-baseline/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/error_no_store.headers.txt"
+    }
+  ],
+  "observed_at_utc": "2026-12-14T12:53:58Z",
+  "status": "PASS"
+}

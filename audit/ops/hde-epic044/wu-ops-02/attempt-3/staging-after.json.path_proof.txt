@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-3/staging-after.json
+size_bytes: 5194
+sha256: c984138a5e8bbb691e315d4b83e2ef995456798ae38accd7f777c49d226642dc
+mtime_utc: 2026-12-14T12:58:25Z
+produced_at_utc: 2026-12-14T12:58:25Z

@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/digest_binding.txt
+size_bytes: 356
+sha256: a4bd1155c3c671e78d917d3b84be0c5106076ab8486780f7e9c26f48ac4c6e62
+mtime_utc: 2026-12-14T13:18:10Z
+produced_at_utc: 2026-12-14T13:18:10Z

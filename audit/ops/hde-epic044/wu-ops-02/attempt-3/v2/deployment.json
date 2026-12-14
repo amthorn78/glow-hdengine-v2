@@ -1,0 +1,566 @@
+{
+  "a3a4_result": "NOT_EXECUTED",
+  "activation": {
+    "commit": {
+      "required_fallback": "Platform rollback to the previously held deployment; no digest-addressed last-known-good before first production promotion",
+      "response": {
+        "committed": true,
+        "deploymentStatus": "triggered",
+        "environment": {
+          "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+          "name": "production"
+        },
+        "project": {
+          "id": "ce01529f-679f-4f52-a979-23113299a59b",
+          "name": "ample-illumination"
+        },
+        "workflowId": "commitChanges/a06b149a-2876-40bf-84a0-7880feaf8b67/807acb97-02de-40e2-9c3b-e44965c2fa71"
+      },
+      "reused_existing": true,
+      "sent_at_utc": "2026-12-14T12:54:28.899Z",
+      "staged_patch": "807acb97-02de-40e2-9c3b-e44965c2fa71",
+      "staged_review": {
+        "destructive": false,
+        "environment": {
+          "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+          "name": "production"
+        },
+        "managed_db_count": 0,
+        "private_network_change": false,
+        "project": {
+          "id": "ce01529f-679f-4f52-a979-23113299a59b",
+          "name": "ample-illumination"
+        },
+        "resources": [
+          {
+            "action": "update",
+            "changes": [
+              {
+                "destructive": false,
+                "from": "main",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.branch",
+                "to": "",
+                "type": "removed"
+              },
+              {
+                "destructive": false,
+                "from": "",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.image",
+                "to": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+                "type": "added"
+              },
+              {
+                "destructive": false,
+                "from": "amthorn78/glow-hdengine-v2",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.repo",
+                "to": "",
+                "type": "removed"
+              },
+              {
+                "destructive": false,
+                "from": "",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.drainingSeconds",
+                "to": "30",
+                "type": "added"
+              },
+              {
+                "destructive": false,
+                "from": "",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.healthcheckPath",
+                "to": "/readyz",
+                "type": "added"
+              },
+              {
+                "destructive": false,
+                "from": "",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.healthcheckTimeout",
+                "to": "300",
+                "type": "added"
+              },
+              {
+                "destructive": false,
+                "from": "python -m pip install --no-cache-dir -r requirements.txt && python -m gunicorn 'adapter.factory:create_app()' --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30",
+                "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.startCommand",
+                "to": "",
+                "type": "updated"
+              }
+            ],
+            "id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+            "kind": "service"
+          }
+        ],
+        "shared_count": 0,
+        "staged": {
+          "changeCount": 7,
+          "createdAt": "2026-12-14T11:45:01.806Z",
+          "message": null,
+          "patchId": "807acb97-02de-40e2-9c3b-e44965c2fa71",
+          "status": "STAGED",
+          "updatedAt": "2026-12-14T11:45:02.298Z"
+        }
+      }
+    },
+    "healthcheck_logs": {
+      "build": [
+        {
+          "text": "\u001b[35m====================\nStarting Healthcheck\n====================\n\u001b[0m",
+          "timestamp": "2026-12-14T12:54:36.258133927Z"
+        },
+        {
+          "text": "\u001b[92m[1/1] Healthcheck succeeded!\u001b[0m",
+          "timestamp": "2026-12-14T12:54:36.676451855Z"
+        }
+      ],
+      "deploy": [],
+      "deploymentId": "4f5c1e64-0eae-4bef-b44e-a22678b665e2",
+      "error": false
+    },
+    "live_readback": {
+      "environment": {
+        "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+        "name": "production"
+      },
+      "service": {
+        "id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+        "name": "glow-hdengine-v2"
+      },
+      "settings": {
+        "drainingSeconds": 30,
+        "healthcheckPath": "/readyz",
+        "healthcheckTimeout": 300,
+        "overlapSeconds": null,
+        "preDeployCommandPresent": false,
+        "sourceImage": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+        "sourceRepo": null,
+        "startCommandPresent": false
+      }
+    },
+    "observation": {
+      "deployments": [
+        {
+          "canRollback": true,
+          "createdAt": "2026-12-14T12:54:30.256Z",
+          "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+          "id": "4f5c1e64-0eae-4bef-b44e-a22678b665e2",
+          "meta": {
+            "commitHash": null,
+            "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad"
+          },
+          "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+          "status": "SUCCESS",
+          "updatedAt": "2026-12-14T12:54:39.998Z"
+        },
+        {
+          "canRollback": true,
+          "createdAt": "2026-12-08T21:18:42.774Z",
+          "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+          "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+          "meta": {
+            "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+            "image": null
+          },
+          "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+          "status": "SUCCESS",
+          "updatedAt": "2026-12-14T12:54:44.121Z"
+        },
+        {
+          "canRollback": false,
+          "createdAt": "2026-12-08T09:48:13.721Z",
+          "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+          "id": "26c9acad-e2e9-44c5-82dd-a94e51bea5aa",
+          "meta": {
+            "commitHash": "067365ad78ac60146c42fa555970336eb90cff0a",
+            "image": null
+          },
+          "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+          "status": "REMOVED",
+          "updatedAt": "2026-12-08T21:19:19.789Z"
+        },
+        {
+          "canRollback": false,
+          "createdAt": "2026-12-08T03:41:33.444Z",
+          "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+          "id": "c3554f8e-40e2-450c-bfad-384c5d2986ff",
+          "meta": {
+            "commitHash": "9438d1e5caa9496a960d58f67badf5cda4ca3bc2",
+            "image": null
+          },
+          "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+          "status": "REMOVED",
+          "updatedAt": "2026-12-08T09:48:50.790Z"
+        },
+        {
+          "canRollback": false,
+          "createdAt": "2026-12-07T17:41:10.846Z",
+          "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+          "id": "582942a3-dc23-46a2-9dad-e197ad426a97",
+          "meta": {
+            "commitHash": "366862af5513a627f16ecb63a4be7c4550a21844",
+            "image": null
+          },
+          "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+          "status": "REMOVED",
+          "updatedAt": "2026-12-08T03:42:18.229Z"
+        }
+      ],
+      "observed_at_utc": "2026-12-14T12:55:08.540Z"
+    },
+    "observations": [
+      {
+        "deployments": [
+          {
+            "canRollback": true,
+            "createdAt": "2026-12-14T12:54:30.256Z",
+            "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+            "id": "4f5c1e64-0eae-4bef-b44e-a22678b665e2",
+            "meta": {
+              "commitHash": null,
+              "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad"
+            },
+            "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+            "status": "SUCCESS",
+            "updatedAt": "2026-12-14T12:54:39.998Z"
+          },
+          {
+            "canRollback": true,
+            "createdAt": "2026-12-08T21:18:42.774Z",
+            "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+            "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+            "meta": {
+              "commitHash": "fa038fd7f03f109365b93363aa2d70beead2d762",
+              "image": null
+            },
+            "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+            "status": "SUCCESS",
+            "updatedAt": "2026-12-14T12:54:44.121Z"
+          },
+          {
+            "canRollback": false,
+            "createdAt": "2026-12-08T09:48:13.721Z",
+            "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+            "id": "26c9acad-e2e9-44c5-82dd-a94e51bea5aa",
+            "meta": {
+              "commitHash": "067365ad78ac60146c42fa555970336eb90cff0a",
+              "image": null
+            },
+            "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+            "status": "REMOVED",
+            "updatedAt": "2026-12-08T21:19:19.789Z"
+          },
+          {
+            "canRollback": false,
+            "createdAt": "2026-12-08T03:41:33.444Z",
+            "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+            "id": "c3554f8e-40e2-450c-bfad-384c5d2986ff",
+            "meta": {
+              "commitHash": "9438d1e5caa9496a960d58f67badf5cda4ca3bc2",
+              "image": null
+            },
+            "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+            "status": "REMOVED",
+            "updatedAt": "2026-12-08T09:48:50.790Z"
+          },
+          {
+            "canRollback": false,
+            "createdAt": "2026-12-07T17:41:10.846Z",
+            "environmentId": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+            "id": "582942a3-dc23-46a2-9dad-e197ad426a97",
+            "meta": {
+              "commitHash": "366862af5513a627f16ecb63a4be7c4550a21844",
+              "image": null
+            },
+            "serviceId": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+            "status": "REMOVED",
+            "updatedAt": "2026-12-08T03:42:18.229Z"
+          }
+        ],
+        "observed_at_utc": "2026-12-14T12:55:08.540Z"
+      }
+    ],
+    "staged_review": {
+      "destructive": false,
+      "environment": {
+        "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+        "name": "production"
+      },
+      "managed_db_count": 0,
+      "private_network_change": false,
+      "project": {
+        "id": "ce01529f-679f-4f52-a979-23113299a59b",
+        "name": "ample-illumination"
+      },
+      "resources": [
+        {
+          "action": "update",
+          "changes": [
+            {
+              "destructive": false,
+              "from": "main",
+              "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.branch",
+              "to": "",
+              "type": "removed"
+            },
+            {
+              "destructive": false,
+              "from": "",
+              "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.image",
+              "to": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+              "type": "added"
+            },
+            {
+              "destructive": false,
+              "from": "amthorn78/glow-hdengine-v2",
+              "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.repo",
+              "to": "",
+              "type": "removed"
+            },
+            {
+              "destructive": false,
+              "from": "",
+              "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.drainingSeconds",
+              "to": "30",
+              "type": "added"
+            },
+            {
+              "destructive": false,
+              "from": "",
+              "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.healthcheckPath",
+              "to": "/readyz",
+              "type": "added"
+            },
+            {
+              "destructive": false,
+              "from": "",
+              "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.healthcheckTimeout",
+              "to": "300",
+              "type": "added"
+            },
+            {
+              "destructive": false,
+              "from": "python -m pip install --no-cache-dir -r requirements.txt && python -m gunicorn 'adapter.factory:create_app()' --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30",
+              "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.deploy.startCommand",
+              "to": "",
+              "type": "updated"
+            }
+          ],
+          "id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+          "kind": "service"
+        }
+      ],
+      "shared_count": 0,
+      "staged": {
+        "changeCount": 7,
+        "createdAt": "2026-12-14T11:45:01.806Z",
+        "message": null,
+        "patchId": "807acb97-02de-40e2-9c3b-e44965c2fa71",
+        "status": "STAGED",
+        "updatedAt": "2026-12-14T11:45:02.298Z"
+      }
+    }
+  },
+  "deployment_id": "4f5c1e64-0eae-4bef-b44e-a22678b665e2",
+  "env_names": {
+    "deployed_posture_observed": false,
+    "master_selection": "auto",
+    "posture_mismatches_reported_without_values": [
+      "ALLOW_NETWORK",
+      "APP_ENV",
+      "LANG",
+      "LC_ALL",
+      "SAFE_MODE",
+      "TZ"
+    ],
+    "processes": [
+      {
+        "names": null,
+        "pid": 1,
+        "read_error": "PermissionError",
+        "role": "master"
+      },
+      {
+        "names": null,
+        "pid": 2,
+        "read_error": "PermissionError",
+        "role": "worker"
+      },
+      {
+        "names": null,
+        "pid": 3,
+        "read_error": "PermissionError",
+        "role": "worker"
+      }
+    ],
+    "result": "TOOLING_ERROR",
+    "tooling_errors": [
+      "master:1:PermissionError",
+      "worker:2:PermissionError",
+      "worker:3:PermissionError"
+    ],
+    "workers": 2
+  },
+  "environment": "production",
+  "environment_id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+  "in_image_hashes": {
+    "help_flag_mentions": 4,
+    "key_table": "08615d2295316ebfcf5df26ee77bd6b183d073f0c773186f7ba4dfb993f58d55",
+    "smoke": "3f605285107521492ce1efe4d1eb16dd930184c97ab9835369eed9cedd2aa84a"
+  },
+  "last_known_good_of_this_task": "NOT_ESTABLISHED by V-2 verification",
+  "observed_digest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+  "partial_capture": {
+    "capture_summary": {
+      "deployed_posture_observed": false,
+      "master_selection": "auto",
+      "posture_mismatches_reported_without_values": [
+        "ALLOW_NETWORK",
+        "APP_ENV",
+        "LANG",
+        "LC_ALL",
+        "SAFE_MODE",
+        "TZ"
+      ],
+      "processes": [
+        {
+          "names": null,
+          "pid": 1,
+          "read_error": "PermissionError",
+          "role": "master"
+        },
+        {
+          "names": null,
+          "pid": 2,
+          "read_error": "PermissionError",
+          "role": "worker"
+        },
+        {
+          "names": null,
+          "pid": 3,
+          "read_error": "PermissionError",
+          "role": "worker"
+        }
+      ],
+      "result": "TOOLING_ERROR",
+      "tooling_errors": [
+        "master:1:PermissionError",
+        "worker:2:PermissionError",
+        "worker:3:PermissionError"
+      ],
+      "workers": 2
+    },
+    "cat_ssh_exit": 0,
+    "current_verified_instance": "2382bd04-357b-400b-a050-63891d55fa5e",
+    "expected_sha256": "8ad1c63e8b189df3eb1e315e04bb69ae3abbfbeb0225339a57cb7d14b944fecf",
+    "local_sha256": "8ad1c63e8b189df3eb1e315e04bb69ae3abbfbeb0225339a57cb7d14b944fecf",
+    "retained": true,
+    "retention_only": true
+  },
+  "placement_sha256": {
+    "a3a4-check.py": "6c90fcd7ba4291e28a77407191302560c279ddebbf0cb8e44cca94909dcb5aa7",
+    "env-names.py": "df6bc0b4fc0d2a72685c3e6808cdb44c591a47c0b62b2b9302560db2446e4235",
+    "release_metadata.json": "bcbfde20b80dd5731a7c4914907602d9612aaba1e258cc38571e4cb7b1c2d392"
+  },
+  "platform": {
+    "active": [
+      {
+        "id": "4f5c1e64-0eae-4bef-b44e-a22678b665e2",
+        "instances": [
+          {
+            "id": "2382bd04-357b-400b-a050-63891d55fa5e",
+            "status": "RUNNING"
+          }
+        ],
+        "status": "SUCCESS",
+        "statusUpdatedAt": "2026-12-14T12:54:39.997Z"
+      },
+      {
+        "id": "72300631-b0fd-4c15-8689-ff6640f93958",
+        "instances": [
+          {
+            "id": "73224991-9d8c-4701-b017-037f2acd6341",
+            "status": "EXITED"
+          }
+        ],
+        "status": "SUCCESS",
+        "statusUpdatedAt": "2026-12-08T21:19:15.818Z"
+      }
+    ],
+    "autoDeploy": null,
+    "environment": {
+      "id": "a06b149a-2876-40bf-84a0-7880feaf8b67",
+      "unmergedChangesCount": null
+    },
+    "imageDigest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+    "instance": "d4a11592-bd2a-4aab-92a5-2ae1a84db8fc",
+    "patchId": "807acb97-02de-40e2-9c3b-e44965c2fa71",
+    "source": {
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+      "repo": null
+    },
+    "triggers": null,
+    "watchPatterns": []
+  },
+  "public_reads_result": "NOT_EXECUTED",
+  "remote_commands": [
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "4914687b3ae88d35f31d34e39706a5cd0298502f3d0aeaacdf3aa4fa9935a2f7",
+      "step": "placement_a3a4-check.py",
+      "time_utc": "2026-12-14T12:55:16Z",
+      "verified_output_markers": []
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "53d8107000405200835dfce9baeceb726019ca03a3d7464cea16e7dc760dd6ad",
+      "step": "placement_env-names.py",
+      "time_utc": "2026-12-14T12:55:17Z",
+      "verified_output_markers": []
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "157fd5b27554e98589a908ee1198e6465f14e009a726f9523d3475daa72596ab",
+      "step": "placement_release_metadata.json",
+      "time_utc": "2026-12-14T12:55:18Z",
+      "verified_output_markers": []
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "d938e39ff42bc57e0c43ae1fdd7262d862140fcae02587b26b2d460c41a8004c",
+      "step": "in_image_tool_check",
+      "time_utc": "2026-12-14T12:55:19Z",
+      "verified_output_markers": []
+    },
+    {
+      "ssh_exit": 0,
+      "stderr_sha256": "6dfb2ef0a4fea4de2f201a0ee593d074c2c4ddd255aae64c2304e3a5bd2bbcc8",
+      "stdout_sha256": "fdd6dcd174422b8f134a5db53e779d6a63a4ff6a276e357326411a6ca15817ba",
+      "step": "serving_environment_names",
+      "time_utc": "2026-12-14T12:55:20Z",
+      "verified_output_markers": [
+        "ENV_NAMES_RESULT:TOOLING_ERROR:names=0:not_admitted=0:posture=MISMATCH:sha256=8ad1c63e8b189df3eb1e315e04bb69ae3abbfbeb0225339a57cb7d14b944fecf",
+        "ENV_NAMES_EXIT:5"
+      ]
+    }
+  ],
+  "requested_digest": "sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+  "rollback_result": "NOT_EXECUTED per V-2 tooling stop rule",
+  "running_instance_id": "2382bd04-357b-400b-a050-63891d55fa5e",
+  "service_id": "62e7b993-6d30-48b4-9059-c1884b16e90b",
+  "settings": {
+    "drainingSeconds": 30,
+    "healthcheckPath": "/readyz",
+    "healthcheckTimeout": 300,
+    "overlapSeconds": null,
+    "preDeployCommandPresent": false,
+    "sourceImage": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+    "sourceRepo": null,
+    "startCommandPresent": false
+  },
+  "smoke_result": "NOT_EXECUTED",
+  "stage": "v2",
+  "stop_reason": "ENV_NAMES result ENV_NAMES_RESULT:TOOLING_ERROR:names=0:not_admitted=0:posture=MISMATCH:sha256=8ad1c63e8b189df3eb1e315e04bb69ae3abbfbeb0225339a57cb7d14b944fecf, remote exit 5",
+  "verification_result": "FAIL_TOOLING"
+}
