@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-03/monitors-before.json
+size_bytes: 21
+sha256: ced895a40454d4caed32a9da477fc0460841356c67f9c94e61da51f13fb33b02
+mtime_utc: 2026-12-14T14:52:52Z
+produced_at_utc: 2026-12-14T14:52:52Z

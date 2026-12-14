@@ -1,0 +1,85 @@
+{
+  "change_id": "HDE-EPIC044",
+  "ops_unit_id": "WU-OPS-03",
+  "attempt": 1,
+  "product_owner_authority": {
+    "result": "PASS",
+    "product_owner": "Nathan / amthorn78",
+    "reference": "Product Owner reply in this executing session to the single request stating all three §0 permissions",
+    "response": "yes",
+    "recorded_by_utc": "2026-12-14T14:52:02Z",
+    "approved_task_blob": "27b5e65c5b04a2daa8dd04b3bdb8160a82d567b0",
+    "named_executor": "this Codex session",
+    "evidence_commit_instruction": true,
+    "scope": "Task v1.0 §0, production Observability dashboard; one §6 evidence pull request in amthorn78/glow-hdengine-v2"
+  },
+  "q_05": {
+    "repository": "amthorn78/glow-docs",
+    "path": "docs/ephemeral/HDE-EPIC044-Q-05-decision-v1.0.md",
+    "git_blob": "5608694b479de28e50f10a5df039347483e8c77b"
+  },
+  "task": {
+    "repository": "amthorn78/glow-docs",
+    "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-03-ops-task-v1.0.md",
+    "git_blob": "27b5e65c5b04a2daa8dd04b3bdb8160a82d567b0"
+  },
+  "payload": {
+    "repository": "amthorn78/glow-docs",
+    "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-03-dashboard-payload-v1.0.json",
+    "git_blob": "fdfe2174e221639dd6585ac36bea40597dc5792b",
+    "sha256": "a4c19466013a29724cc0b514ffb01ee9ebbf4bd24669e22a188e2da652938e5c"
+  },
+  "helper": {
+    "repository": "amthorn78/glow-docs",
+    "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-03-dashboard-helper-v1.0.py",
+    "git_blob": "42facdbc7d1d8070012450d78959827563a1d60e",
+    "sha256": "9ec4edf966ec80715b7e676732b5c7222c46f79a5c1b44f949173b877fee018f"
+  },
+  "immutable_base": [
+    {
+      "repository": "amthorn78/glow-docs",
+      "path": "docs/ephemeral/HDE-EPIC044-epic-specification-v1.1.md",
+      "git_blob": "29c3226c9ed57f77224087b8a162ce65fffd92d4"
+    },
+    {
+      "repository": "amthorn78/glow-docs",
+      "path": "docs/ephemeral/HDE-EPIC044-implementation-plan-v1.3.md",
+      "git_blob": "db35c5553200c326342e2f798f1afb535913506c"
+    }
+  ],
+  "plan_review": {
+    "repository": "amthorn78/glow-docs",
+    "path": "docs/ephemeral/HDE-EPIC044-remediation-review-WU-OPS-02-F-1-v1.1.md",
+    "git_blob": "2aa865ba76d6edcb21061007d22871ea1889f9c2"
+  },
+  "approved_overlay": {
+    "repository": "amthorn78/glow-docs",
+    "path": "docs/ephemeral/HDE-EPIC044-implementation-plan-delta-05-v1.0.md",
+    "git_blob": "ee7802ced20381c7e49d20299dc83bbec7192048"
+  },
+  "overlay_review": {
+    "repository": "amthorn78/glow-docs",
+    "path": "docs/ephemeral/HDE-EPIC044-implementation-plan-delta-05-review-v1.0.md",
+    "git_blob": "66cabb02e67a4d3ad834dd5cef47565fcd61ce7a"
+  },
+  "dependency_receipt": {
+    "repository": "amthorn78/glow-docs",
+    "path": "docs/ephemeral/HDE-EPIC044-WU-OPS-02-ops-task-receipt-v1.2.md",
+    "git_blob": "d41ea0af30a37b2236d8efefe4a4d1c059d4107e"
+  },
+  "canon": [
+    "PF04 HDE Governance v2.8.15 §6.2 and §9.1",
+    "PF06 Change Process Guide v2.5.9 Appendix C, Evidence posture remains non-negotiable",
+    "PF07 Glow Infrastructure v2.3.9 §4.1 HD Engine, monitoring binding gap TI-19",
+    "PF09.7 HDE Build Checklist — Coagulation v1.1.15, HDE-COAG003.3",
+    "PF10 HDE Build Notes v15.3.3a and v15.3.3b, addenda 2.1 R-3, 2.11 R-1, 2.14 and 2.29",
+    "PF27 Plan Templates v2.0.8 §3, Ops Task Record and execution authority"
+  ],
+  "canon_conflict_register": {
+    "source_task_blob": "27b5e65c5b04a2daa8dd04b3bdb8160a82d567b0",
+    "carried": "Task register CC-1 through CC-13, CF-1 and OB-1 with their existing dispositions and owners.",
+    "execution_change": "none",
+    "facility_drift": "15 ledger entries under Q-05, recorded in drift.json"
+  },
+  "pf10_addendum_output": "NOT_PRODUCED_BY_OPS-20"
+}

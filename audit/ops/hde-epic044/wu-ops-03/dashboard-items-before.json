@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "id": "ebee6038-0657-4e52-9422-884a882b3156",
+      "name": "CPU Usage",
+      "type": "SERVICE_METRICS_ITEM",
+      "measurements": [
+        "CPU_USAGE"
+      ],
+      "resourceIds": [
+        "87b4810c-3e23-4d27-b7fc-0bca7131ed37"
+      ],
+      "monitor": null
+    },
+    {
+      "id": "15abab41-44c6-4110-8da0-1d6f876c6ceb",
+      "name": "Disk Usage",
+      "type": "VOLUME_METRICS_ITEM",
+      "measurements": [
+        "DISK_USAGE_GB"
+      ],
+      "resourceIds": [],
+      "monitor": null
+    },
+    {
+      "id": "adeab82a-2827-4a6b-a213-24997391ab23",
+      "name": "Network Egress",
+      "type": "SERVICE_METRICS_ITEM",
+      "measurements": [
+        "NETWORK_TX_GB"
+      ],
+      "resourceIds": [],
+      "monitor": null
+    }
+  ]
+}

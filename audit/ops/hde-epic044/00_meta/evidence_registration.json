@@ -975,6 +975,91 @@
       "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_success_writers_errors_txt",
       "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/success_writers_errors.txt",
       "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.actions_log",
+      "path": "audit/ops/hde-epic044/wu-ops-03/actions.log",
+      "produced_at_utc": "2026-12-14T14:55:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.block_values_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/block-values.json",
+      "produced_at_utc": "2026-12-14T14:54:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.checksums_sha256",
+      "path": "audit/ops/hde-epic044/wu-ops-03/checksums.sha256",
+      "produced_at_utc": "2026-12-14T14:56:04Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.compare_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/compare.json",
+      "produced_at_utc": "2026-12-14T14:54:23Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.dashboard_after_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/dashboard-after.json",
+      "produced_at_utc": "2026-12-14T14:54:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.dashboard_before_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/dashboard-before.json",
+      "produced_at_utc": "2026-12-14T14:52:52Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.dashboard_items_after_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/dashboard-items-after.json",
+      "produced_at_utc": "2026-12-14T14:54:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.dashboard_items_before_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/dashboard-items-before.json",
+      "produced_at_utc": "2026-12-14T14:52:52Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.decisions_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/decisions.json",
+      "produced_at_utc": "2026-12-14T14:55:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.drift_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/drift.json",
+      "produced_at_utc": "2026-12-14T14:54:52Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.monitors_after_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/monitors-after.json",
+      "produced_at_utc": "2026-12-14T14:54:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.monitors_before_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/monitors-before.json",
+      "produced_at_utc": "2026-12-14T14:52:52Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.preflight_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/preflight.json",
+      "produced_at_utc": "2026-12-14T14:53:50Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.result_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/result.json",
+      "produced_at_utc": "2026-12-14T14:55:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.update_request_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/update-request.json",
+      "produced_at_utc": "2026-12-14T14:53:17Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.update_response_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/update-response.json",
+      "produced_at_utc": "2026-12-14T14:54:03Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_03.validate_json",
+      "path": "audit/ops/hde-epic044/wu-ops-03/validate.json",
+      "produced_at_utc": "2026-12-14T14:53:07Z"
     }
   ],
   "schema_version": "evidence_registration.v1"
