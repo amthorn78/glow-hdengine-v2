@@ -126,6 +126,62 @@
       "path": "audit/qa/hde-epic044/rem-02/wu_rem_02_result.md",
       "record_type": "hde_epic044_rem02_evidence",
       "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.rem03.bench_report",
+      "notes": "HDE-EPIC044 WU-REM-03 release bench report for the replacement final candidate against the replacement baseline: the run's default/regression.json byte for byte, under the unit's QA root with the canon file name (HDE Build Notes addendum 2.24 R-4, CC-12; HDE-DIST004.1, HDE-DIST004.2, HDE-DIST004.4); the release admission result as found; no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json",
+      "record_type": "hde_epic044_rem03_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.rem03.parity_identity",
+      "notes": "HDE-EPIC044 WU-REM-03 parity identity log of the same run (candidate-1, default), byte for byte, under the unit's QA root with the canon file name (HDE Build Notes addendum 2.24 R-4, CC-12; HDE-DIST004.2); no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/rem-03/parity_identity_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.log",
+      "record_type": "hde_epic044_rem03_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.rem03.transport_headers.reader_get_200",
+      "notes": "HDE-EPIC044 WU-REM-03 transport header snapshot reader_get_200 of the same run (candidate-1, default), byte for byte, under the unit's QA root with the canon file name (HDE Build Notes addendum 2.24 R-4 and R-6, CC-12, CC-5; HDE-DIST004.2); header names and non-secret values only; no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/rem-03/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_get_200.headers.txt",
+      "record_type": "hde_epic044_rem03_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.rem03.transport_headers.reader_head_200",
+      "notes": "HDE-EPIC044 WU-REM-03 transport header snapshot reader_head_200 of the same run (candidate-1, default), byte for byte, under the unit's QA root with the canon file name (HDE Build Notes addendum 2.24 R-4 and R-6, CC-12, CC-5; HDE-DIST004.2); header names and non-secret values only; no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/rem-03/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_head_200.headers.txt",
+      "record_type": "hde_epic044_rem03_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.rem03.transport_headers.reader_cond_304",
+      "notes": "HDE-EPIC044 WU-REM-03 transport header snapshot reader_cond_304 of the same run (candidate-1, default), byte for byte, under the unit's QA root with the canon file name (HDE Build Notes addendum 2.24 R-4 and R-6, CC-12, CC-5; HDE-DIST004.2); header names and non-secret values only; no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/rem-03/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt",
+      "record_type": "hde_epic044_rem03_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.rem03.transport_headers.writer_no_store",
+      "notes": "HDE-EPIC044 WU-REM-03 transport header snapshot writer_no_store of the same run (candidate-1, default), byte for byte, under the unit's QA root with the canon file name (HDE Build Notes addendum 2.24 R-4 and R-6, CC-12, CC-5; HDE-DIST004.2); header names and non-secret values only; no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/rem-03/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/writer_no_store.headers.txt",
+      "record_type": "hde_epic044_rem03_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.rem03.transport_headers.error_no_store",
+      "notes": "HDE-EPIC044 WU-REM-03 transport header snapshot error_no_store of the same run (candidate-1, default), byte for byte, under the unit's QA root with the canon file name (HDE Build Notes addendum 2.24 R-4 and R-6, CC-12, CC-5; HDE-DIST004.2); header names and non-secret values only; no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/rem-03/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/error_no_store.headers.txt",
+      "record_type": "hde_epic044_rem03_evidence",
+      "schema_version": "1.0"
+    },
+    {
+      "artifact_key": "audit.qa.hde_epic044.rem03.wu_rem_03_result",
+      "notes": "HDE-EPIC044 WU-REM-03 PR result record: the release bench run for the replacement final candidate against the replacement baseline, its artifact and expiry, the committed files and their SHA-256 map to the run manifest, the baseline report member's SHA-256 and A7 result, the release admission result as found and the secret scan (HDE Build Notes addendum 2.24 R-4 to R-6; HDE-DIST004.1, HDE-DIST004.2, HDE-DIST004.4); no QA, acceptance-token, PF09 or closure claim",
+      "path": "audit/qa/hde-epic044/rem-03/wu_rem_03_result.md",
+      "record_type": "hde_epic044_rem03_evidence",
+      "schema_version": "1.0"
     }
   ],
   "schema_version": "evidence_registration.v1"
