@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/reader_refusal_get.txt
+size_bytes: 247
+sha256: a6528b03b05878c9208269edbf6ba9c6f2b70171b667005dda1972fe481ce1b6
+mtime_utc: 2026-12-14T13:19:10Z
+produced_at_utc: 2026-12-14T13:19:10Z

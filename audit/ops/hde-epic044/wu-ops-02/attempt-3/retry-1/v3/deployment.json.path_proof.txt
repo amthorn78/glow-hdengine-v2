@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/deployment.json
+size_bytes: 27687
+sha256: 0d5e2075823be843f0802c9d388677dbf6816f3bdd86d6c2a8058d62199cfcd0
+mtime_utc: 2026-12-14T13:19:17Z
+produced_at_utc: 2026-12-14T13:19:17Z

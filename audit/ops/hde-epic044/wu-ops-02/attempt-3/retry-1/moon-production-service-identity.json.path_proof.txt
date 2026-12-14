@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/moon-production-service-identity.json
+size_bytes: 2448
+sha256: 9f8e197b8353cf770efa18c36f49d7e466805e58003f326e8e6190b6595e5b6d
+mtime_utc: 2026-12-14T13:23:14Z
+produced_at_utc: 2026-12-14T13:23:14Z

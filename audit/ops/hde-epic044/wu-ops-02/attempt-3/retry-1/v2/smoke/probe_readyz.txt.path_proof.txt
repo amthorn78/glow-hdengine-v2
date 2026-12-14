@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/probe_readyz.txt
+size_bytes: 577
+sha256: d12f2216866a45e6f768f220f1d8b5f59952fd56dbd59cdf2fe3b1cbdbb77f0a
+mtime_utc: 2026-12-14T13:18:10Z
+produced_at_utc: 2026-12-14T13:18:10Z

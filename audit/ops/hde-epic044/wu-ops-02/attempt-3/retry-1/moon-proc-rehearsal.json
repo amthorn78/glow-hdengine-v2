@@ -1,0 +1,37 @@
+{
+  "cases": [
+    {
+      "caller_uid": 1000,
+      "case": "readable",
+      "helper_exit": 0,
+      "name_count": 9,
+      "posture_matches_expected": true,
+      "redaction_sentinel_absent": true,
+      "result": "PASS",
+      "serving_uid": 1000,
+      "stdout": "ENV_NAMES_RESULT:PASS:names=9:not_admitted=0:posture=match:sha256=7a79df482d8a7c9dd30c1dfd293ae739ae97adf3f6d18136d753e350b6d6b1c4",
+      "tooling_errors": [],
+      "worker_count": 2
+    },
+    {
+      "caller_uid": 1000,
+      "case": "non_dumpable",
+      "helper_exit": 5,
+      "name_count": 0,
+      "posture_matches_expected": false,
+      "redaction_sentinel_absent": true,
+      "result": "TOOLING_ERROR",
+      "serving_uid": 1000,
+      "stdout": "ENV_NAMES_RESULT:TOOLING_ERROR:names=0:not_admitted=0:posture=MISMATCH:sha256=6e586f80247a58611089da8c9d165ed18735e9e47be3c37a13e9e767d21c8117",
+      "tooling_errors": [
+        "PermissionError",
+        "PermissionError",
+        "PermissionError"
+      ],
+      "worker_count": 2
+    }
+  ],
+  "fixture": "Local Gunicorn with synthetic environment, Unix socket, and exact pinned helper; no live target",
+  "helper_sha256": "df6bc0b4fc0d2a72685c3e6808cdb44c591a47c0b62b2b9302560db2446e4235",
+  "scope": "Rehearsal demonstrates same UID is insufficient if the target is non-dumpable. It does not identify the production denial mechanism."
+}

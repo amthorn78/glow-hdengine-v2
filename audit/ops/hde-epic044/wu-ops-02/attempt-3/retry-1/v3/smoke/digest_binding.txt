@@ -1,0 +1,6 @@
+Check: H-13 deployed image digest against the release metadata record
+Deployed-Digest: sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e
+Deployed-Digest-Source: operator input from the Ops record; no platform call
+Record-Image-Digest: sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e
+Reasons: none
+Result: PASS

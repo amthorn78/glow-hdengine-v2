@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/body_get.sha256
+size_bytes: 65
+sha256: 7a556adeb5fcdf9e00f706962ff987e5ec0a011516f2c5eef4131919f17620db
+mtime_utc: 2026-12-14T13:22:51Z
+produced_at_utc: 2026-12-14T13:22:51Z

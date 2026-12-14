@@ -1,0 +1,5 @@
+path: audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/moon-staging-identity.json
+size_bytes: 2413
+sha256: 2d0f4ba51254e6470bd4d960d56d763338ddcfa637d2098674ac1c80eb346d35
+mtime_utc: 2026-12-14T13:23:14Z
+produced_at_utc: 2026-12-14T13:23:14Z

@@ -450,6 +450,531 @@
       "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_v2_env_names_json",
       "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/v2/env-names.json",
       "produced_at_utc": "2026-12-14T12:57:09Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_actions_log",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/actions.log",
+      "produced_at_utc": "2026-12-14T13:23:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_authorization_and_before_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/authorization-and-before.json",
+      "produced_at_utc": "2026-12-14T13:18:03Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_checksums_sha256",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/checksums.sha256",
+      "produced_at_utc": "2026-12-14T13:23:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_moon_proc_rehearsal_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/moon-proc-rehearsal.json",
+      "produced_at_utc": "2026-12-14T13:23:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_moon_production_identity_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/moon-production-identity.json",
+      "produced_at_utc": "2026-12-14T13:23:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_moon_production_service_identity_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/moon-production-service-identity.json",
+      "produced_at_utc": "2026-12-14T13:23:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_moon_staging_identity_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/moon-staging-identity.json",
+      "produced_at_utc": "2026-12-14T13:23:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_production_after_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/production-after.json",
+      "produced_at_utc": "2026-12-14T13:23:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_result_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/result.json",
+      "produced_at_utc": "2026-12-14T13:23:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_staging_after_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/staging-after.json",
+      "produced_at_utc": "2026-12-14T13:23:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_a3a4_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/a3a4.json",
+      "produced_at_utc": "2026-12-14T13:18:15Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_deployment_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/deployment.json",
+      "produced_at_utc": "2026-12-14T13:18:17Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_env_names_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/env-names.json",
+      "produced_at_utc": "2026-12-14T13:18:14Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_body_get_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/body_get.json",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_body_get_sha256",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/body_get.sha256",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_cond_if_modified_since_headers_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/cond_if_modified_since_headers.txt",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_cond_if_none_match_headers_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/cond_if_none_match_headers.txt",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_db_posture_spot_check_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/db_posture_spot_check.json",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_digest_binding_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/digest_binding.txt",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_env_pins_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/env_pins.txt",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_headers_get_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/headers_get.txt",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_headers_head_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/headers_head.txt",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_probe_healthz_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/probe_healthz.txt",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_probe_readyz_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/probe_readyz.txt",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_provenance_note_md",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/provenance_note.md",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_reader_refusal_get_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/reader_refusal_get.txt",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_release_identity_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/release_identity.txt",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_retained_path_manifest_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/retained_path_manifest.json",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v2_smoke_success_writers_errors_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v2/smoke/success_writers_errors.txt",
+      "produced_at_utc": "2026-12-14T13:18:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_a3a4_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/a3a4.json",
+      "produced_at_utc": "2026-12-14T13:19:16Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_deployment_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/deployment.json",
+      "produced_at_utc": "2026-12-14T13:19:17Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_env_names_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/env-names.json",
+      "produced_at_utc": "2026-12-14T13:19:15Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_body_get_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/body_get.json",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_body_get_sha256",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/body_get.sha256",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_cond_if_modified_since_headers_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/cond_if_modified_since_headers.txt",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_cond_if_none_match_headers_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/cond_if_none_match_headers.txt",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_db_posture_spot_check_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/db_posture_spot_check.json",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_digest_binding_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/digest_binding.txt",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_env_pins_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/env_pins.txt",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_headers_get_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/headers_get.txt",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_headers_head_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/headers_head.txt",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_probe_healthz_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/probe_healthz.txt",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_probe_readyz_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/probe_readyz.txt",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_provenance_note_md",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/provenance_note.md",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_reader_refusal_get_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/reader_refusal_get.txt",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_release_identity_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/release_identity.txt",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_retained_path_manifest_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/retained_path_manifest.json",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v3_smoke_success_writers_errors_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/success_writers_errors.txt",
+      "produced_at_utc": "2026-12-14T13:19:10Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_a3a4_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/a3a4.json",
+      "produced_at_utc": "2026-12-14T13:20:13Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_deployment_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/deployment.json",
+      "produced_at_utc": "2026-12-14T13:20:15Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_env_names_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/env-names.json",
+      "produced_at_utc": "2026-12-14T13:20:12Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_body_get_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/body_get.json",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_body_get_sha256",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/body_get.sha256",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_cond_if_modified_since_headers_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/cond_if_modified_since_headers.txt",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_cond_if_none_match_headers_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/cond_if_none_match_headers.txt",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_db_posture_spot_check_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/db_posture_spot_check.json",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_digest_binding_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/digest_binding.txt",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_env_pins_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/env_pins.txt",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_headers_get_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/headers_get.txt",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_headers_head_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/headers_head.txt",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_probe_healthz_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/probe_healthz.txt",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_probe_readyz_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/probe_readyz.txt",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_provenance_note_md",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/provenance_note.md",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_reader_refusal_get_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/reader_refusal_get.txt",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_release_identity_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/release_identity.txt",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_retained_path_manifest_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/retained_path_manifest.json",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v4_smoke_success_writers_errors_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/success_writers_errors.txt",
+      "produced_at_utc": "2026-12-14T13:20:07Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_a3a4_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/a3a4.json",
+      "produced_at_utc": "2026-12-14T13:21:52Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_deployment_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/deployment.json",
+      "produced_at_utc": "2026-12-14T13:21:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_env_names_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/env-names.json",
+      "produced_at_utc": "2026-12-14T13:21:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_body_get_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/body_get.json",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_body_get_sha256",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/body_get.sha256",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_cond_if_modified_since_headers_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/cond_if_modified_since_headers.txt",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_cond_if_none_match_headers_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/cond_if_none_match_headers.txt",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_db_posture_spot_check_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/db_posture_spot_check.json",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_digest_binding_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/digest_binding.txt",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_env_pins_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/env_pins.txt",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_headers_get_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/headers_get.txt",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_headers_head_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/headers_head.txt",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_probe_healthz_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/probe_healthz.txt",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_probe_readyz_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/probe_readyz.txt",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_provenance_note_md",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/provenance_note.md",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_reader_refusal_get_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/reader_refusal_get.txt",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_release_identity_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/release_identity.txt",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_retained_path_manifest_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/retained_path_manifest.json",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v5_smoke_success_writers_errors_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/success_writers_errors.txt",
+      "produced_at_utc": "2026-12-14T13:21:46Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_a3a4_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/a3a4.json",
+      "produced_at_utc": "2026-12-14T13:22:57Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_deployment_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/deployment.json",
+      "produced_at_utc": "2026-12-14T13:22:58Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_env_names_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/env-names.json",
+      "produced_at_utc": "2026-12-14T13:22:56Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_body_get_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/body_get.json",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_body_get_sha256",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/body_get.sha256",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_cond_if_modified_since_headers_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/cond_if_modified_since_headers.txt",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_cond_if_none_match_headers_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/cond_if_none_match_headers.txt",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_db_posture_spot_check_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/db_posture_spot_check.json",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_digest_binding_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/digest_binding.txt",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_env_pins_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/env_pins.txt",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_headers_get_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/headers_get.txt",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_headers_head_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/headers_head.txt",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_probe_healthz_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/probe_healthz.txt",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_probe_readyz_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/probe_readyz.txt",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_provenance_note_md",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/provenance_note.md",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_reader_refusal_get_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/reader_refusal_get.txt",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_release_identity_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/release_identity.txt",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_retained_path_manifest_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/retained_path_manifest.json",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_retry_1_v6_smoke_success_writers_errors_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/smoke/success_writers_errors.txt",
+      "produced_at_utc": "2026-12-14T13:22:51Z"
     }
   ],
   "schema_version": "evidence_registration.v1"
