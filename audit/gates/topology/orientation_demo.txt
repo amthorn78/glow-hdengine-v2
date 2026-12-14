@@ -1,4 +1,4 @@
 orientation demo (evidence skeleton)
-total_artifacts: 945
+total_artifacts: 962
 status: ok
 sample: INDEX and mirror entries are coherent

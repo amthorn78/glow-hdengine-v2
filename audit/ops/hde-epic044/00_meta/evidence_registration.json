@@ -365,6 +365,91 @@
       "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_2_v2_deployment_json",
       "path": "audit/ops/hde-epic044/wu-ops-02/attempt-2/v2/deployment.json",
       "produced_at_utc": "2026-12-14T11:47:49Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_actions_log",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/actions.log",
+      "produced_at_utc": "2026-12-14T12:58:25Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_carried_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/carried.json",
+      "produced_at_utc": "2026-12-14T12:53:58Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_checksums_sha256",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/checksums.sha256",
+      "produced_at_utc": "2026-12-14T12:58:25Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_decisions_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/decisions.json",
+      "produced_at_utc": "2026-12-14T12:58:25Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_declared_names_production_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/declared-names-production.json",
+      "produced_at_utc": "2026-12-14T12:53:58Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_declared_names_production_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/declared-names-production.txt",
+      "produced_at_utc": "2026-12-14T12:53:58Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_declared_names_staging_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/declared-names-staging.json",
+      "produced_at_utc": "2026-12-14T12:53:58Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_declared_names_staging_txt",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/declared-names-staging.txt",
+      "produced_at_utc": "2026-12-14T12:53:58Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_landed_copies_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/landed-copies.json",
+      "produced_at_utc": "2026-12-14T12:53:58Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_preflight_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/preflight.json",
+      "produced_at_utc": "2026-12-14T12:53:58Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_production_after_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/production-after.json",
+      "produced_at_utc": "2026-12-14T12:58:25Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_production_before_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/production-before.json",
+      "produced_at_utc": "2026-12-14T12:53:58Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_result_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/result.json",
+      "produced_at_utc": "2026-12-14T12:58:25Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_staging_after_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/staging-after.json",
+      "produced_at_utc": "2026-12-14T12:58:25Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_staging_before_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/staging-before.json",
+      "produced_at_utc": "2026-12-14T12:53:58Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_v2_deployment_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/v2/deployment.json",
+      "produced_at_utc": "2026-12-14T12:57:09Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_epic044.wu_ops_02.attempt_3_v2_env_names_json",
+      "path": "audit/ops/hde-epic044/wu-ops-02/attempt-3/v2/env-names.json",
+      "produced_at_utc": "2026-12-14T12:57:09Z"
     }
   ],
   "schema_version": "evidence_registration.v1"
