@@ -1,5 +1,36 @@
 # CHANGELOG
 
+Unreleased — HDE-EPIC044: Distillation Pass 4 and Coagulation Pass 1 (final repository documentation, WU-DOC-01)
+
+### Added
+- Evidence registration by identity under a change's own QA root, `audit/qa/<change-dir>/00_meta/evidence_registration.json`, with no updater edit; the Coagulation evidence families declared (WU-PR-01; #896).
+- The hashed dependency lock `requirements.lock`, the runtime image `ci/image/Containerfile`, the build-once workflow `.github/workflows/image-build.yml` with its release metadata record, and the SBOM `sbom/cyclonedx.json` (WU-PR-02; #897).
+- The bench harness `tools/bench/` with its profiles, run shapes and surfaces (WU-PR-03; #898); the metrics vocabulary `engine/ops/metrics_vocabulary.py`, comparators, SLO probes and parity under load (WU-PR-04; #899); the bench CI jobs, the release comparator `.github/workflows/release-bench.yml` and the declared bench evidence family (WU-PR-05; #900).
+- The release pre-flight `tools/evidence/run_release_preflight.py` with injected-defect proofs (WU-PR-06; #901).
+- The `/internal/version` proof tool `tools/ops/internal_version_artifacts.py` and the refreshed bundle under `artifacts/ops/internal_version/` (WU-PR-07; #902).
+- Ops evidence registration by identity under a change's own Ops root, `audit/ops/<change-dir>/00_meta/evidence_registration.json` (WU-PR-15; #903).
+- Liveness and readiness probes, `GET /healthz` and `GET /readyz`, and the stopping state (WU-PR-09; #907).
+- The release bench report for the first final candidate under `artifacts/bench/` (WU-PR-13; #913).
+
+### Changed
+- The production factory refuses environment keys outside `config/env_key_table_v1.json`, logs keys only with secrets redacted, and sends `no-store` and no ETag on every error and writer response (WU-PR-08; #906).
+- The `CMD` of `ci/image/Containerfile` is the service's single start definition, with the image SIGTERM proof (WU-PR-10; #908).
+- The release runbook `docs/runbooks/build_verify_release_rollback.md` describes release by digest, and the post-deploy smoke gained the probe checks and the optional release-identity and digest inputs (WU-PR-11; #909).
+- The production request line carries the bounded labels `outcome`, `rails_state` and the route class, and `artifacts/ops/alerts/` holds the seven alert files and the dashboard definition (WU-PR-12; #910, with the refusal-rule correction #911).
+- The comparator applies histogram-distance rule R3, and every comparator output states a release performance admission result (WU-PR-14; #912).
+- This documentation pass changes `AGENTS.md`, `README.md`, `docs/INDEX.md`, `docs/EVIDENCE_INDEX.md`, `CHANGELOG.md` and the release runbook to the delivered state (WU-DOC-01).
+
+### Fixed
+- The environment allow-list admits the platform-supplied start-up name `container` (WU-REM-01; #915).
+- The release runbook requires a health-gated staging activation and a representative launch environment, and records the platform's start-up name (WU-REM-02; #916).
+- The release bench report for the replacement final candidate, under `audit/qa/hde-epic044/rem-03/`; it records `FAIL` on one check, and the Product Owner's scoped exception admits that one image for that one check (WU-REM-03; #917).
+
+### Operations
+- WU-OPS-01 (#904, #905): the staging environment runs by image digest; production was held across the engine merges.
+- WU-OPS-02 (#914, #918, #919): the first production promotion of the replacement baseline, one promotion drill and one exact-artifact rollback drill, each health-gated and verified; production and staging end on the final candidate by digest. Evidence: `audit/ops/hde-epic044/wu-ops-02/`.
+- WU-OPS-03 (#920): 29 blocks added to production's Observability dashboard from `artifacts/ops/alerts/`; no monitor or alert rule exists. Evidence: `audit/ops/hde-epic044/wu-ops-03/`.
+- Nonclaims: no release cut (`release_id` unchanged); no Reader shape changed. No QA verdict, acceptance, SLO attainment, PF09 movement, canon drainage or closure is claimed; the dashboard acceptance criterion stays open with the Product Owner.
+
 Unreleased — HDE-CRD-0004: Post-HDE-EPIC043 repair: carried defects, pre-push note, close-pack verification and release build identity (final repository documentation, WU-DOC-01 and WU-REM-02)
 
 ### Added
