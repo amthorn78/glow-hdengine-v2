@@ -1,0 +1,840 @@
+{
+  "acceptance": [
+    {
+      "criterion_id": "R-01",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03",
+        "qa_check_04"
+      ],
+      "limitation": "AC-01, bench harness and its captured profiles. The two reports retain the Router warm p99 comparison failure admitted by CC-11 and CC-13.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-02",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03",
+        "qa_check_04"
+      ],
+      "limitation": "AC-02, governed metrics, comparisons and parity. The reported comparators and scoped admission exceptions retain their original outcomes.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-03",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03"
+      ],
+      "limitation": "AC-03, three hosted job definitions. Open-rail vendor smoke uses the pinned response double.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-04",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03",
+        "qa_check_04"
+      ],
+      "limitation": "AC-04, release reports and companions are verified through their governed listings.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-05",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03"
+      ],
+      "limitation": "AC-05, the locked image, SBOM and single start definition. The image-level proof is reused from the accepted work-unit record.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-06",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03"
+      ],
+      "limitation": "AC-06, the classified environment, refusal and keys-only posture, including the bounded platform startup name and CC-3 production rails reading.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-07",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03",
+        "qa_check_05"
+      ],
+      "limitation": "AC-07, the GET, HEAD and conditional response proofs. The approved unit excludes an authentication posture for this endpoint.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-08",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03",
+        "qa_check_07"
+      ],
+      "limitation": "AC-08, the delivered error and writer no-store clauses. Q-1 leaves the other four clauses open.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-09",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03",
+        "qa_check_04"
+      ],
+      "limitation": "AC-09 covers this Epic\u2019s runtime and A7 artifacts. The task-wide inventory is deferred.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-10",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03",
+        "qa_check_07"
+      ],
+      "limitation": "AC-10, deployed health and readiness, plus the accepted artifact-level graceful shutdown proof.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-11",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03"
+      ],
+      "limitation": "AC-11, release pre-flight and injected-defect proofs. The SDK to Reader gate remains deferred under TI-22.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-12",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_04"
+      ],
+      "limitation": "AC-12 as amended by approved Specification delta 01. The bounded signals, configuration definitions, dashboard and drift record meet best effort. The platform facility has no request-signal automated alerts, reference lines, drill annotations or nonclaim statements.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-13",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03",
+        "qa_check_04"
+      ],
+      "limitation": "AC-13, runbooks, dry run and alert configurations are bound by parity of the governed listings.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-14",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_04"
+      ],
+      "limitation": "AC-14, one exact-artifact promotion and rollback drill from accepted WU-OPS-02 evidence, with the scoped A7 reading under CC-5.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "R-15",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03"
+      ],
+      "limitation": "AC-15, change evidence registration by identity. The Epic\u2019s own registration and replay demonstrate the rule on this QA family.",
+      "result": "MET"
+    }
+  ],
+  "adr_block": {
+    "decisions": [
+      {
+        "bounding_canon": [
+          "Change Process Guide"
+        ],
+        "decision_point": "Phase mixing",
+        "doc_delta_targets": [
+          "HDE Build Notes"
+        ],
+        "final_decision": "The Product Owner approved a change-specific exception in HDE Build Notes 2.1.",
+        "label": "Phase mixing",
+        "options_considered": [
+          "Inventory each phase in a separate Epic",
+          "Combine the bounded Distillation and Coagulation inventory in one Epic"
+        ],
+        "scope": "change_specific",
+        "statement": "One Epic spans Distillation and Coagulation. Work units keep their assigned phase."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance"
+        ],
+        "decision_point": "CC-11 and CC-13",
+        "doc_delta_targets": [],
+        "final_decision": "The Product Owner admitted each exact candidate by its own exception. Dedicated runner work remains deferred.",
+        "label": "CC-11 and CC-13",
+        "options_considered": [
+          "Hold the candidates on the repeatability failure",
+          "Admit each exact candidate by a scoped Product Owner exception"
+        ],
+        "scope": "change_specific",
+        "statement": "Both release performance reports retain the failed warm Router p99 repeatability check."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance"
+        ],
+        "decision_point": "CC-5 drill scope",
+        "doc_delta_targets": [
+          "HDE Governance",
+          "HDE Build Checklist Coagulation"
+        ],
+        "final_decision": "The accepted WU-OPS-02 records apply the exact digest-scoped proof and preserve the wider open issue.",
+        "label": "CC-5 drill scope",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "A7 for the two drills uses controlled checks and the deployed refusal proof."
+      },
+      {
+        "bounding_canon": [
+          "Plan Templates"
+        ],
+        "decision_point": "Specification delta 01",
+        "doc_delta_targets": [],
+        "final_decision": "AC-12 is met as amended. HDE-COAG003.3 advances to Partial after drainage.",
+        "label": "Specification delta 01",
+        "options_considered": [
+          "Keep the original monitoring obligations on a facility that can express them",
+          "Use the chosen facility with the approved best-effort obligations and recorded drift"
+        ],
+        "scope": "change_specific",
+        "statement": "The chosen facility supports the best-effort dashboard, with unsupported monitoring clauses identified."
+      },
+      {
+        "bounding_canon": [
+          "Glow QA Guide"
+        ],
+        "decision_point": "CCR-E044-01 and CCR-E044-02",
+        "doc_delta_targets": [
+          "Plan Templates",
+          "Glow QA Guide"
+        ],
+        "final_decision": "The close binds a byte-equal staging ledger and retains the existing QA originals.",
+        "label": "CCR-E044-01 and CCR-E044-02",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "QA owns the authoritative Step-0B capture and separately authorized evidence publication."
+      },
+      {
+        "bounding_canon": [
+          "Plan Templates"
+        ],
+        "decision_point": "TI-17 tokenless map",
+        "doc_delta_targets": [
+          "Plan Templates",
+          "HDE Governance"
+        ],
+        "final_decision": "Use the existing tokenless writer. Canon disposition stays with the Product Owner.",
+        "label": "TI-17 tokenless map",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "Specification section 10 calls for the map and viability log on a tokenless Epic."
+      },
+      {
+        "bounding_canon": [
+          "Glow Infrastructure",
+          "Plan Templates"
+        ],
+        "decision_point": "The serving application's production write guard refused the original S-2 seed procedure.",
+        "doc_delta_targets": [],
+        "final_decision": "WU-OPS-02 task v1.2 incorporated ADR-01. The accepted Ops evidence records both seeds and the temporary worker cleanup.",
+        "label": "ADR-01 staging seed",
+        "options_considered": [
+          "Seed through the existing serving staging process",
+          "Seed through a temporary non-serving worker in staging"
+        ],
+        "scope": "change_specific",
+        "statement": "The private maintenance worker seeded the two staging test identities under the approved successor Ops task."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance",
+          "HDE Build Notes"
+        ],
+        "decision_point": "Choose a bounded route after the original staged baseline failed its startup environment check.",
+        "doc_delta_targets": [],
+        "final_decision": "The Product Owner chose the three remediation units. The resumed drill used the separately admitted replacement candidate and the approved exact-artifact comparison.",
+        "label": "ADR-02 staging baseline recovery",
+        "options_considered": [
+          "Admit the observed platform startup name and rebuild the drill images",
+          "Preserve the old image digests through a provider-side workaround"
+        ],
+        "scope": "change_specific",
+        "statement": "The approved remediation preserved the staged seed and rebuilt the two drill images after the baseline startup refusal."
+      }
+    ]
+  },
+  "allocation": [
+    {
+      "deliverable": "R-01 / AC-01, bench harness and its captured profiles. The two reports retain the Router warm p99 comparison failure admitted by CC-11 and CC-13.",
+      "slice": "WU-PR-03"
+    },
+    {
+      "deliverable": "R-01 / AC-01, bench harness and its captured profiles. The two reports retain the Router warm p99 comparison failure admitted by CC-11 and CC-13.",
+      "slice": "WU-PR-13"
+    },
+    {
+      "deliverable": "R-01 / AC-01, bench harness and its captured profiles. The two reports retain the Router warm p99 comparison failure admitted by CC-11 and CC-13.",
+      "slice": "WU-REM-03"
+    },
+    {
+      "deliverable": "R-02 / AC-02, governed metrics, comparisons and parity. The reported comparators and scoped admission exceptions retain their original outcomes.",
+      "slice": "WU-PR-04"
+    },
+    {
+      "deliverable": "R-02 / AC-02, governed metrics, comparisons and parity. The reported comparators and scoped admission exceptions retain their original outcomes.",
+      "slice": "WU-PR-14"
+    },
+    {
+      "deliverable": "R-03 / AC-03, three hosted job definitions. Open-rail vendor smoke uses the pinned response double.",
+      "slice": "WU-PR-05"
+    },
+    {
+      "deliverable": "R-04 / AC-04, release reports and companions are verified through their governed listings.",
+      "slice": "WU-PR-13"
+    },
+    {
+      "deliverable": "R-04 / AC-04, release reports and companions are verified through their governed listings.",
+      "slice": "WU-REM-03"
+    },
+    {
+      "deliverable": "R-05 / AC-05, the locked image, SBOM and single start definition. The image-level proof is reused from the accepted work-unit record.",
+      "slice": "WU-PR-02"
+    },
+    {
+      "deliverable": "R-05 / AC-05, the locked image, SBOM and single start definition. The image-level proof is reused from the accepted work-unit record.",
+      "slice": "WU-PR-10"
+    },
+    {
+      "deliverable": "R-06 / AC-06, the classified environment, refusal and keys-only posture, including the bounded platform startup name and CC-3 production rails reading.",
+      "slice": "WU-PR-08"
+    },
+    {
+      "deliverable": "R-06 / AC-06, the classified environment, refusal and keys-only posture, including the bounded platform startup name and CC-3 production rails reading.",
+      "slice": "WU-REM-01"
+    },
+    {
+      "deliverable": "R-07 / AC-07, the GET, HEAD and conditional response proofs. The approved unit excludes an authentication posture for this endpoint.",
+      "slice": "WU-PR-07"
+    },
+    {
+      "deliverable": "R-08 / AC-08, the delivered error and writer no-store clauses. Q-1 leaves the other four clauses open.",
+      "slice": "WU-PR-08"
+    },
+    {
+      "deliverable": "R-09 / AC-09 covers this Epic\u2019s runtime and A7 artifacts. The task-wide inventory is deferred.",
+      "slice": "WU-PR-01"
+    },
+    {
+      "deliverable": "R-09 / AC-09 covers this Epic\u2019s runtime and A7 artifacts. The task-wide inventory is deferred.",
+      "slice": "WU-PR-10"
+    },
+    {
+      "deliverable": "R-10 / AC-10, deployed health and readiness, plus the accepted artifact-level graceful shutdown proof.",
+      "slice": "WU-PR-09"
+    },
+    {
+      "deliverable": "R-10 / AC-10, deployed health and readiness, plus the accepted artifact-level graceful shutdown proof.",
+      "slice": "WU-PR-10"
+    },
+    {
+      "deliverable": "R-11 / AC-11, release pre-flight and injected-defect proofs. The SDK to Reader gate remains deferred under TI-22.",
+      "slice": "WU-PR-06"
+    },
+    {
+      "deliverable": "R-12 / AC-12 as amended by approved Specification delta 01. The bounded signals, configuration definitions, dashboard and drift record meet best effort. The platform facility has no request-signal automated alerts, reference lines, drill annotations or nonclaim statements.",
+      "slice": "WU-PR-12"
+    },
+    {
+      "deliverable": "R-12 / AC-12 as amended by approved Specification delta 01. The bounded signals, configuration definitions, dashboard and drift record meet best effort. The platform facility has no request-signal automated alerts, reference lines, drill annotations or nonclaim statements.",
+      "slice": "WU-OPS-03"
+    },
+    {
+      "deliverable": "R-13 / AC-13, runbooks, dry run and alert configurations are bound by parity of the governed listings.",
+      "slice": "WU-PR-11"
+    },
+    {
+      "deliverable": "R-13 / AC-13, runbooks, dry run and alert configurations are bound by parity of the governed listings.",
+      "slice": "WU-PR-12"
+    },
+    {
+      "deliverable": "R-13 / AC-13, runbooks, dry run and alert configurations are bound by parity of the governed listings.",
+      "slice": "WU-REM-02"
+    },
+    {
+      "deliverable": "R-14 / AC-14, one exact-artifact promotion and rollback drill from accepted WU-OPS-02 evidence, with the scoped A7 reading under CC-5.",
+      "slice": "WU-OPS-01"
+    },
+    {
+      "deliverable": "R-14 / AC-14, one exact-artifact promotion and rollback drill from accepted WU-OPS-02 evidence, with the scoped A7 reading under CC-5.",
+      "slice": "WU-OPS-02"
+    },
+    {
+      "deliverable": "R-14 / AC-14, one exact-artifact promotion and rollback drill from accepted WU-OPS-02 evidence, with the scoped A7 reading under CC-5.",
+      "slice": "WU-REM-02"
+    },
+    {
+      "deliverable": "R-14 / AC-14, one exact-artifact promotion and rollback drill from accepted WU-OPS-02 evidence, with the scoped A7 reading under CC-5.",
+      "slice": "WU-DOC-01"
+    },
+    {
+      "deliverable": "R-15 / AC-15, change evidence registration by identity. The Epic\u2019s own registration and replay demonstrate the rule on this QA family.",
+      "slice": "WU-PR-01"
+    },
+    {
+      "deliverable": "R-15 / AC-15, change evidence registration by identity. The Epic\u2019s own registration and replay demonstrate the rule on this QA family.",
+      "slice": "WU-PR-15"
+    }
+  ],
+  "change_id": "HDE-EPIC044",
+  "closure_decision": {
+    "decision": "SATISFIED",
+    "posture": "review_trace_only"
+  },
+  "deferrals": [
+    {
+      "adr_status": "Deferred to Product Owner; Q-06",
+      "id": "RK-24",
+      "rationale": "The admitted warm Router p99 repeatability failure stays observable in both reports. Dedicated runner work remains deferred."
+    },
+    {
+      "adr_status": "Deferred to Product Owner",
+      "id": "MONITORING",
+      "rationale": "External request-signal alerting remains for a later change under the narrowed AC-12. SLO populations are below 1,000."
+    },
+    {
+      "adr_status": "Deferred to Product Owner",
+      "id": "ACCESS-POSTURE",
+      "rationale": "The current access posture of the version endpoint remains a canon question. HDE-COAG001.4 stays Partial."
+    },
+    {
+      "adr_status": "Deferred to Product Owner",
+      "id": "DEFAULT-500",
+      "rationale": "The default Flask 500 HTML response remains outside the Epic."
+    },
+    {
+      "adr_status": "Deferred to Product Owner",
+      "id": "OB-1",
+      "rationale": "Non-drill A7 remains open. The two drills use the exact CC-5 proof."
+    },
+    {
+      "adr_status": "Deferred to Product Owner",
+      "id": "HDE-COAG001",
+      "rationale": "Task stays Partial. HDE-COAG001.6 has four unfinished clauses, and HDE-COAG001.7 retains its task-wide inventory."
+    },
+    {
+      "adr_status": "Deferred to Product Owner",
+      "id": "HDE-COAG003",
+      "rationale": "Task stays Partial. HDE-COAG003.3 advances to Partial and HDE-COAG003.2 retains the SDK to Reader gate."
+    },
+    {
+      "adr_status": "Deferred to CL-40 with the Product Owner",
+      "id": "CL-40-REMAINDER",
+      "rationale": "Carry DELTA-006, RA-20261215-03, RA-20261214-05 and -06, RA-20261214-08 to -12, the two umask-sensitive tests, and the other residual items in the closure decision section 8."
+    },
+    {
+      "adr_status": "Deferred to Product Owner",
+      "id": "CANON-DRAIN",
+      "rationale": "Carry DELTA-001 to DELTA-004, DELTA-007 and DELTA-008, DELTA-005 item 9, CCR-E044-01 and CCR-E044-02, CC-1 to CC-5, CC-7, CC-9, CC-12 and the rerun wording in the QA RCA. The PF10 version-label issue was resolved in v15.3.7."
+    }
+  ],
+  "deliverables": [
+    "R-01 / AC-01, bench harness and its captured profiles. The two reports retain the Router warm p99 comparison failure admitted by CC-11 and CC-13.",
+    "R-02 / AC-02, governed metrics, comparisons and parity. The reported comparators and scoped admission exceptions retain their original outcomes.",
+    "R-03 / AC-03, three hosted job definitions. Open-rail vendor smoke uses the pinned response double.",
+    "R-04 / AC-04, release reports and companions are verified through their governed listings.",
+    "R-05 / AC-05, the locked image, SBOM and single start definition. The image-level proof is reused from the accepted work-unit record.",
+    "R-06 / AC-06, the classified environment, refusal and keys-only posture, including the bounded platform startup name and CC-3 production rails reading.",
+    "R-07 / AC-07, the GET, HEAD and conditional response proofs. The approved unit excludes an authentication posture for this endpoint.",
+    "R-08 / AC-08, the delivered error and writer no-store clauses. Q-1 leaves the other four clauses open.",
+    "R-09 / AC-09 covers this Epic\u2019s runtime and A7 artifacts. The task-wide inventory is deferred.",
+    "R-10 / AC-10, deployed health and readiness, plus the accepted artifact-level graceful shutdown proof.",
+    "R-11 / AC-11, release pre-flight and injected-defect proofs. The SDK to Reader gate remains deferred under TI-22.",
+    "R-12 / AC-12 as amended by approved Specification delta 01. The bounded signals, configuration definitions, dashboard and drift record meet best effort. The platform facility has no request-signal automated alerts, reference lines, drill annotations or nonclaim statements.",
+    "R-13 / AC-13, runbooks, dry run and alert configurations are bound by parity of the governed listings.",
+    "R-14 / AC-14, one exact-artifact promotion and rollback drill from accepted WU-OPS-02 evidence, with the scoped A7 reading under CC-5.",
+    "R-15 / AC-15, change evidence registration by identity. The Epic\u2019s own registration and replay demonstrate the rule on this QA family."
+  ],
+  "evidence_inputs": [
+    {
+      "binding": "doc_deltas",
+      "path": "audit/docdeltas/hde-epic044_doc_deltas.md"
+    },
+    {
+      "binding": "drain_targets",
+      "path": "audit/docdeltas/hde-epic044_drain_targets.md"
+    },
+    {
+      "binding": "qa_manifest",
+      "path": "audit/qa/hde-epic044/qa_step_logs_manifest.json"
+    },
+    {
+      "binding": "step_0b_capture",
+      "path": "audit/qa/hde-epic044/00_meta/doc_deltas.md"
+    },
+    {
+      "binding": "qa_check_01",
+      "path": "audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log"
+    },
+    {
+      "binding": "qa_check_02",
+      "path": "audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log"
+    },
+    {
+      "binding": "qa_check_03",
+      "path": "audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log"
+    },
+    {
+      "binding": "qa_check_04",
+      "path": "audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log"
+    },
+    {
+      "binding": "qa_check_05",
+      "path": "audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log"
+    },
+    {
+      "binding": "qa_check_06",
+      "path": "audit/qa/hde-epic044/checks/qa-06-deployed-artifact/primary.log"
+    },
+    {
+      "binding": "qa_check_07",
+      "path": "audit/qa/hde-epic044/checks/qa-07-deployed-surfaces/primary.log"
+    },
+    {
+      "binding": "qa_check_08",
+      "path": "audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log"
+    },
+    {
+      "binding": "qa_check_09",
+      "path": "audit/qa/hde-epic044/checks/qa-09-live-compat-cli/primary.log"
+    },
+    {
+      "binding": "qa_check_10",
+      "path": "audit/qa/hde-epic044/checks/qa-10-live-vendor-functional/primary.log"
+    },
+    {
+      "binding": "acceptance_map",
+      "path": "docs/acceptance_map_epic044.json"
+    },
+    {
+      "binding": "acceptance_map_viability",
+      "path": "audit/qa/hde-epic044/acceptance_map_viability.log"
+    }
+  ],
+  "follow_ups": [],
+  "key_outputs": {
+    "acceptance_map": "docs/acceptance_map_epic044.json",
+    "acceptance_map_viability": "audit/qa/hde-epic044/acceptance_map_viability.log",
+    "close_manifest": "audit/EPIC-044_MANIFEST.json",
+    "close_report": "audit/EPIC-044_close_report.md",
+    "doc_deltas": "audit/docdeltas/hde-epic044_doc_deltas.md",
+    "drain_targets": "audit/docdeltas/hde-epic044_drain_targets.md",
+    "qa_step_logs_manifest": "audit/qa/hde-epic044/qa_step_logs_manifest.json"
+  },
+  "later_drain_statements": [
+    {
+      "action": "change to Done",
+      "canon_homes": [
+        "HDE Build Checklist Distillation"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "The closure decision identifies the task and its four subtasks for later drainage.",
+      "evidence_bindings": [
+        "qa_check_03",
+        "qa_check_04"
+      ],
+      "locators": [
+        "HDE-DIST004",
+        "HDE-DIST004.1",
+        "HDE-DIST004.2",
+        "HDE-DIST004.3",
+        "HDE-DIST004.4"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "change to Done",
+      "canon_homes": [
+        "HDE Build Checklist Coagulation"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "The closure decision identifies these six completed rows for later drainage.",
+      "evidence_bindings": [
+        "qa_check_03",
+        "qa_check_04",
+        "qa_check_06",
+        "qa_check_07"
+      ],
+      "locators": [
+        "HDE-COAG001.1",
+        "HDE-COAG001.2",
+        "HDE-COAG001.8",
+        "HDE-COAG003.4",
+        "HDE-COAG003.10",
+        "HDE-COAG008"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "change to Partial",
+      "canon_homes": [
+        "HDE Build Checklist Coagulation"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Approved delta 01 delivers dashboard observations and definitions while facility alerting stays open.",
+      "evidence_bindings": [
+        "qa_check_04"
+      ],
+      "locators": [
+        "HDE-COAG003.3"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Build Checklist Coagulation"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "The closure decision retains Partial on each listed row and accounts for the remaining clauses.",
+      "evidence_bindings": [
+        "qa_check_03",
+        "qa_check_04",
+        "qa_check_05",
+        "qa_check_07"
+      ],
+      "locators": [
+        "HDE-COAG001",
+        "HDE-COAG001.4",
+        "HDE-COAG001.6",
+        "HDE-COAG001.7",
+        "HDE-COAG003",
+        "HDE-COAG003.2"
+      ],
+      "readiness": "Supportable from repo evidence"
+    }
+  ],
+  "nonclaims": [
+    "no_canon_drainage_or_register_movement",
+    "no_execution_by_writer",
+    "no_hosted_feedback_inputs",
+    "no_unbound_claim"
+  ],
+  "planning_records": {
+    "implementation_plan": "HDE-EPIC044 Implementation Plan v1.3 (SHA-256 90b64b15553a0a6d2c19dc2b6c3a69bb85228e361764d24f7ac4aeadf73c1571) with approved Implementation Plan delta 05 v1.0 (SHA-256 4cf184ead324f32d267b06b11eed47c39f62e96988bf67b58418738434c1287c)",
+    "qa_plan": "HDE-EPIC044 approved QA Plan v1.1 (SHA-256 aee2241cb64ef3ad179d3a89c36e661a0b3b01c591ea05f6a06efa3cea7aa55e)",
+    "qa_report": "HDE-EPIC044 QA-120 Report v1.0 PASS (SHA-256 bdfd46d9273748ca92e05337fada9ac0112cb50c02248963636dfb6171dd1b77)",
+    "specification": "HDE-EPIC044 Epic Specification v1.1 (SHA-256 bf799a0e9274dfeff98482d03e76ddcf001f87f54766f2c02efc6d179640a269) with approved Specification delta 01 v1.0 (SHA-256 baac889eb1fd362fa5fd8e485a49df178e9057fef514f20aac1367aeeef72c0c)"
+  },
+  "pointers": [
+    "audit/qa/hde-epic044/qa_step_logs_manifest.json",
+    "audit/docdeltas/hde-epic044_doc_deltas.md",
+    "audit/docdeltas/hde-epic044_drain_targets.md",
+    "docs/acceptance_map_epic044.json",
+    "audit/qa/hde-epic044/acceptance_map_viability.log",
+    "audit/qa/hde-epic044/close/"
+  ],
+  "qa_checks": [
+    {
+      "check_id": "qa-01-d0-discovery",
+      "criteria": []
+    },
+    {
+      "check_id": "qa-02-step-0b-doc-delta-capture",
+      "criteria": []
+    },
+    {
+      "check_id": "qa-03-ci-selection-at-t",
+      "criteria": [
+        "R-01",
+        "R-02",
+        "R-03",
+        "R-04",
+        "R-05",
+        "R-06",
+        "R-07",
+        "R-08",
+        "R-09",
+        "R-10",
+        "R-11",
+        "R-13",
+        "R-15"
+      ]
+    },
+    {
+      "check_id": "qa-04-bound-evidence-at-t",
+      "criteria": [
+        "R-01",
+        "R-02",
+        "R-04",
+        "R-09",
+        "R-12",
+        "R-13",
+        "R-14"
+      ]
+    },
+    {
+      "check_id": "qa-05-deployed-identity",
+      "criteria": [
+        "R-07"
+      ]
+    },
+    {
+      "check_id": "qa-06-deployed-artifact",
+      "criteria": []
+    },
+    {
+      "check_id": "qa-07-deployed-surfaces",
+      "criteria": [
+        "R-08",
+        "R-10"
+      ]
+    },
+    {
+      "check_id": "qa-08-deployed-reader-syn",
+      "criteria": []
+    },
+    {
+      "check_id": "qa-09-live-compat-cli",
+      "criteria": []
+    },
+    {
+      "check_id": "qa-10-live-vendor-functional",
+      "criteria": []
+    }
+  ],
+  "qa_rca": {
+    "summary_lines": [
+      "HDE-EPIC044 QA-120 RCA v1.0 (SHA-256 978b1912d63934b7d0143fe6700f1df850899c23215e5af0d2113a3e15aaec41)",
+      "Ten checks passed and the three publication steps completed. Live test RAN, with deployed checks 5 through 8, vendor compatibility check 9 and bounded functional vendor check 10.",
+      "V-1 and V-2: the Product Owner directed the corrected check 3 retry. The two original permission-sensitive cases passed and the two mount-sensitive skips passed in an isolated relatime run. QA-110 accepted the separately supported readbacks and the evidence of both attempts.",
+      "V-3: corrected private collection display following six matches from tracked fixture labels. V-4: the seventeen SBOM matches were adjudicated as package URLs by QA-110 and the Product Owner.",
+      "V-5: check 8 replaced a task-local cache rule with the production POST success rule and used the first saved answer. V-6: the recorded Railway CLI differed from smoke and the two reads bound the same deployment and image. V-7: an offline quoting correction reused the same bytes and the remaining presentation details had no predicate effect.",
+      "AC-16 is the combined AC-01 through AC-04 proof. AC-17 binds check 3 for goldens and parity, check 4 for evidence inspection, check 5 for the deployed digest and checks 8 and 9 for the two-version Reader and CLI band agreement.",
+      "Scope limits: a single deployed window and synthetic cases. The dashboard reports insufficient data for SLO attainment. The two warm Router p99 findings and the lack of alerting remain visible.",
+      "The authoritative Step-0B capture lists no blockers and eight deltas. The close uses its byte-equivalent staging ledger. Future changes are listed in the drain ledger."
+    ]
+  },
+  "qa_verdict": "PASS",
+  "requirement_ids": [
+    "R-01",
+    "R-02",
+    "R-03",
+    "R-04",
+    "R-05",
+    "R-06",
+    "R-07",
+    "R-08",
+    "R-09",
+    "R-10",
+    "R-11",
+    "R-12",
+    "R-13",
+    "R-14",
+    "R-15"
+  ],
+  "reuse_boundary": [
+    "This pack binds the accepted QA family on engine e14f382712a601b752bfae9b4268f20a21572cd1 and the final QA against c68f6b7d1106e632681dc541e27e81da2f543389. The existing bench, deployment, image and runtime proofs are reused through their accepted records."
+  ],
+  "schema_version": "close_candidate_source.v2",
+  "superseded": [
+    {
+      "evidence_change": "The corrected disposable checkout and test process used umask 0022. Both original failures passed and the two mount-sensitive cases passed separately on a relatime filesystem. All eight selected lanes passed in attempt 2, recorded by the landed QA family.",
+      "record": "T03 attempt 1 tooling failure"
+    }
+  ],
+  "tracked_issues": [
+    {
+      "adr_status": "Resolved by the immutable artifact publication and digest deployment records.",
+      "id": "ISSUE-EPIC044-TI-01"
+    },
+    {
+      "adr_status": "Decided by Q-02 for the staging database, credentials and rails posture.",
+      "id": "ISSUE-EPIC044-TI-02"
+    },
+    {
+      "adr_status": "Decided by Q-03 and CC-5 for the two drills. The general production A7 question remains with the Product Owner.",
+      "id": "ISSUE-EPIC044-TI-03"
+    },
+    {
+      "adr_status": "Resolved by WU-PR-09 under the approved root probe paths.",
+      "id": "ISSUE-EPIC044-TI-04"
+    },
+    {
+      "adr_status": "Decided by CC-3 and the approved deployed environment contract.",
+      "id": "ISSUE-EPIC044-TI-05"
+    },
+    {
+      "adr_status": "Decided by CC-4. The governed metric vocabulary uses profile. Wording drainage remains with the Product Owner.",
+      "id": "ISSUE-EPIC044-TI-06"
+    },
+    {
+      "adr_status": "Decided through Q-05 and approved Specification delta 01. A future automated alert provider is deferred.",
+      "id": "ISSUE-EPIC044-TI-07"
+    },
+    {
+      "adr_status": "Bound measurement adopted through the bench units and reviewed comparators.",
+      "id": "ISSUE-EPIC044-TI-08"
+    },
+    {
+      "adr_status": "Resolved in the scoped dashboard record. The service has no cache.",
+      "id": "ISSUE-EPIC044-TI-09"
+    },
+    {
+      "adr_status": "The approved bench smoke runs the open-rail path with pinned mock responses. The governed Live QA is a separate proof.",
+      "id": "ISSUE-EPIC044-TI-10"
+    },
+    {
+      "adr_status": "Dedicated runner deferred under Q-06, with scoped admission decisions for the two reports.",
+      "id": "ISSUE-EPIC044-TI-11"
+    },
+    {
+      "adr_status": "Resolved by the lock and the accepted candidate and baseline report bindings.",
+      "id": "ISSUE-EPIC044-TI-12"
+    },
+    {
+      "adr_status": "Scoped release and promotion posture delivered through the accepted release and Ops units.",
+      "id": "ISSUE-EPIC044-TI-13"
+    },
+    {
+      "adr_status": "Resolved by WU-REM-01, which admits the platform startup name.",
+      "id": "ISSUE-EPIC044-TI-14"
+    },
+    {
+      "adr_status": "Decided by Thoth at Specification review.",
+      "id": "ISSUE-EPIC044-TI-15"
+    },
+    {
+      "adr_status": "Deferred to the Product Owner for canon. This close uses the existing tokenless map writer.",
+      "id": "ISSUE-EPIC044-TI-16"
+    },
+    {
+      "adr_status": "Resolved for this Epic by the authoritative Step-0B capture.",
+      "id": "ISSUE-EPIC044-TI-17"
+    },
+    {
+      "adr_status": "Deferred to the Product Owner for Glow Infrastructure maintenance.",
+      "id": "ISSUE-EPIC044-TI-18"
+    },
+    {
+      "adr_status": "Deferred to the Product Owner for the documented canon maintenance.",
+      "id": "ISSUE-EPIC044-TI-19"
+    },
+    {
+      "adr_status": "Deferred to CL-20, CL-E-20 and CL-40 after closure.",
+      "id": "ISSUE-EPIC044-TI-20"
+    },
+    {
+      "adr_status": "Deferred to the Product Owner for the SDK to Reader gate. HDE-COAG003.2 stays Partial.",
+      "id": "ISSUE-EPIC044-TI-21"
+    }
+  ]
+}
