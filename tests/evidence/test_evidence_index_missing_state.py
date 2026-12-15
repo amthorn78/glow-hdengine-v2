@@ -2506,21 +2506,32 @@ def test_the_bench_family_is_complete_or_absent_and_refuses_partial_alias_and_co
     _refused(repo, "DECLARED_FAMILY_COLLISION:bench", "--check")
 
 
-def test_the_epic_registers_every_file_under_its_own_qa_root():
+@pytest.mark.parametrize("epic_id", ("HDE-EPIC042", "HDE-EPIC044"))
+def test_epic_qa_root_files_have_canonical_registration(epic_id: str) -> None:
     from tools.evidence import update_evidence_index as writer
 
-    root = ROOT / "audit/qa/hde-epic044"
-    registration = writer.registered_changes()["HDE-EPIC044"]
+    root_rel = f"audit/qa/hde-epic{epic_id.removeprefix('HDE-EPIC')}"
+    registration = writer.registered_changes()[epic_id]
     assert all("tokens" not in row for row in registration.entries)
-    files = sorted(
+    registered = {str(row["discovered_physical_path"]) for row in registration.entries}
+    files = {
         path.relative_to(ROOT).as_posix()
-        for path in root.rglob("*")
+        for path in (ROOT / root_rel).rglob("*")
         if path.is_file()
         and not path.name.endswith(".path_proof.txt")
         and path.relative_to(ROOT).as_posix() != registration.rel_path
-    )
-    assert files == sorted(str(row["discovered_physical_path"]) for row in registration.entries)
-    assert files
+    }
+    # The admitted close pack owns the close-run primaries and viability log.
+    _, close_entries = writer._epic_close_entries(())
+    close_paths = {
+        str(row["discovered_physical_path"])
+        for row in close_entries
+        if row.get("epic_id") == epic_id
+        and str(row["discovered_physical_path"]).startswith(f"{root_rel}/")
+    }
+    assert registered
+    assert registered.isdisjoint(close_paths)
+    assert files == registered | close_paths
 
 
 # --- Ops evidence registration by identity (HDE-EPIC044 WU-PR-15; HDE-COAG008 as extended) ---
