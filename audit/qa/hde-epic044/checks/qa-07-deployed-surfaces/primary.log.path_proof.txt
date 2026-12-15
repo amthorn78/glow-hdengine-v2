@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/checks/qa-07-deployed-surfaces/primary.log
+size_bytes: 43115
+sha256: c9391764a533705b7c2e6d4e7547e1998e1c2b9ba31742e7d93fb2abd6696a7d
+mtime_utc: 2026-12-15T09:22:32Z
+produced_at_utc: 2026-11-20T05:17:35Z

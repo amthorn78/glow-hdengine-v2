@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/checks/qa-10-live-vendor-functional/vendor_request.txt
+size_bytes: 1014
+sha256: d679022a6b6373b0e5d0013c2517d754ec52134af1159b1252374105eeeb97bf
+mtime_utc: 2026-12-15T09:27:34Z
+produced_at_utc: 2026-11-20T05:17:35Z

@@ -1,0 +1,10 @@
+HDE-EPIC044 QA check qa-09-live-compat-cli, attempt 1: the live vendor compat test (QA Plan v1.1 CHECK 9).
+Command family: env -u DATABASE_URL hdctl showcompat --source vendor, birth arguments only, with --dump-reader for L1 to L5. No --allow-prod-vendor, no --source db, no other vendor command.
+Environment class: E-V, the E-L clone and interpreter in the Product Owner's vendor-keys console; vendor configuration from the environment only, presence recorded, no value recorded.
+Rails: L0 under LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev (closed refusal). L1 to L5 under LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev, each for its own invocation only.
+Synthetic input P1: party A 1990-01-01 12:00 "Amsterdam, Netherlands"; party B 1985-07-15 08:30 "London, United Kingdom" (the birth data of the synthetic fixtures SYN-A and SYN-B).
+Synthetic input P2: party A 1990-01-01 07:41 "Amsterdam, NL"; party B 1991-02-02 13:00 "Berlin, DE".
+Invocations: L0 P1 AB; L1 P1 AB; L2 P1 BA; L3 P1 AB; L4 P2 AB; L5 P2 BA. BA swaps the parties between the -a and -b flags.
+No real person, user or production data is used.
+Venue: Codex in VS Code on Ubuntu 26.04.1 LTS, bash 5.3.9(1)-release
+Executor: Codex (QA-100 executor)

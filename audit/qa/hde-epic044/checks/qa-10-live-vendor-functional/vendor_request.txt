@@ -1,0 +1,9 @@
+HDE-EPIC044 QA check qa-10-live-vendor-functional, attempt 1: the mandatory bounded live vendor test (QA Plan v1.1 CHECK 10).
+Command family: env -u DATABASE_URL hdctl showcompat --source vendor, birth arguments only, with --dump-reader for F1. No --allow-prod-vendor, no --source db, no other vendor command.
+Environment class: E-V, the E-L clone and interpreter in the Product Owner's vendor-keys console, its runtime set the Epic's hashed lock in subset mode; vendor configuration from the environment only, presence recorded, no value recorded.
+Rails: F0 under LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev (closed refusal). F1 under LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev, once.
+Synthetic input P3: party A 1990-01-01 12:00 "Amsterdam, Netherlands"; party B 1991-02-02 13:00 "Berlin, DE".
+Invocations: F0 P3; F1 P3.
+No real person, user or production data is used.
+Venue: Codex in VS Code on Ubuntu 26.04.1 LTS, bash 5.3.9(1)-release
+Executor: Codex (QA-100 executor)

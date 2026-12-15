@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run3.json
+size_bytes: 3329
+sha256: 15bd52297a56ec330a57569721d5f7227dfce73e5594c2f47716173da5170fd6
+mtime_utc: 2026-12-15T09:27:04Z
+produced_at_utc: 2026-11-20T05:17:35Z

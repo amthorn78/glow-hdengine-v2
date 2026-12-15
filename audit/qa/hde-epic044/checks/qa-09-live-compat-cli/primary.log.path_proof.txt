@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/checks/qa-09-live-compat-cli/primary.log
+size_bytes: 91483
+sha256: 8d4d31c9c093f14ff75c4c68d19bfac697ad9cd7925d0ea5a7d3640321bc9a7b
+mtime_utc: 2026-12-15T09:27:04Z
+produced_at_utc: 2026-11-20T05:17:35Z

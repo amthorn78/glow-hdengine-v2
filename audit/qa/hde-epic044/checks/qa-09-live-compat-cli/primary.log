@@ -1,0 +1,985 @@
+{"captured_env":{"ALLOW_NETWORK":"1","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"0","TZ":"UTC"},"check_id":"qa-09-live-compat-cli","check_name":"The live vendor compat test","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["hdctl","showcompat","--help"],["ls","-l","schemas/magic10_compat_result_v2.schema.json"],["python","-I","-c","import jsonschema; print(jsonschema.__version__)"],["bash","-c","ls -ld \"$1\" \"$2\"; for i in 1 2 3 4 5; do if [ -e \"$1/L$i.reader.json\" ] || [ -e \"$2/L$i.sent\" ]; then echo \"USED L$i\"; else echo \"FRESH L$i\"; fi; done","_","/var/tmp/hde-epic044-qa","/var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli"],["env","-u","DATABASE_URL","bash","-c","for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["bash","-c","a=$(printenv HD_API_BASE_URL); b=$(printenv HDAPI_BASE_URL); if [ -n \"$a\" ] && [ -n \"$b\" ]; then if [ \"$a\" = \"$b\" ]; then echo BASE_CONFLICT=False; else echo BASE_CONFLICT=True; fi; else echo BOTH_BASES_SET=False; fi; e=$(printenv ENGINE_ENV); if [ -z \"$e\" ] || [ \"$e\" = dev ]; then echo ENGINE_ENV_OK=True; else echo ENGINE_ENV_OK=False; fi"],["env","-u","DATABASE_URL","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=dev","bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["sha256sum","catalog/manifest.json"],["bash","-c","f=0; for n in HD_API_KEY GEO_API_KEY; do [ -n \"$(printenv \"$n\")\" ] || { echo \"P2 $n UNSET\"; f=1; }; done; a=$(printenv HD_API_BASE_URL); b=$(printenv HDAPI_BASE_URL); if [ -z \"$a\" ] && [ -z \"$b\" ]; then echo \"P2 no base\"; f=1; elif [ -n \"$a\" ] && [ -n \"$b\" ] && [ \"$a\" != \"$b\" ]; then echo \"P2 BASE_CONFLICT=True\"; f=1; fi; e=$(printenv ENGINE_ENV); if [ -n \"$e\" ] && [ \"$e\" != dev ]; then echo \"P2 ENGINE_ENV differs\"; f=1; fi; for d in \"$@\"; do [ ! -e \"$d\" ] || { echo \"P1 not fresh $d\"; f=1; }; done; [ \"$f\" = 0 ] && echo PREFLIGHT_HOLDS; exit \"$f\"","_","/var/tmp/hde-epic044-qa/L1.reader.json","/var/tmp/hde-epic044-qa/L2.reader.json","/var/tmp/hde-epic044-qa/L3.reader.json","/var/tmp/hde-epic044-qa/L4.reader.json","/var/tmp/hde-epic044-qa/L5.reader.json","/var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli/L1.sent","/var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli/L2.sent","/var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli/L3.sent","/var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli/L4.sent","/var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli/L5.sent"],["env","-u","DATABASE_URL","bash","-c","hdctl showcompat --source vendor \"${@:2}\" > \"$1/L0.out\" 2> \"$1/L0.err\"; rc=$?; echo \"L0 exit=$rc stdout_bytes=$(wc -c < \"$1/L0.out\" | tr -d \" \") stderr=$(head -c 200 \"$1/L0.err\")\"; test \"$rc\" = 1 && test ! -s \"$1/L0.out\" && printf \"PROVIDER_REFUSED\\n\" | cmp -s - \"$1/L0.err\" && echo L0_REFUSAL_ASSERTED","_","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli","--birthdate-a","1990-01-01","--birthtime-a","12:00","--location-a","Amsterdam, Netherlands","--birthdate-b","1985-07-15","--birthtime-b","08:30","--location-b","London, United Kingdom"],["env","-u","DATABASE_URL","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=dev","bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\"; for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["env","-u","DATABASE_URL","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=dev","hdctl","showcompat","--source","vendor","--birthdate-a","1990-01-01","--birthtime-a","12:00","--location-a","Amsterdam, Netherlands","--birthdate-b","1985-07-15","--birthtime-b","08:30","--location-b","London, United Kingdom","--dump-reader","/var/tmp/hde-epic044-qa/L1.reader.json"],["test","!","-s","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/19.err"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/19.out","/var/tmp/hde-epic044-qa/L1.reader.json"],["cp","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/19.out","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json"],["cp","/var/tmp/hde-epic044-qa/L1.reader.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json"],["python","-I","/var/tmp/hde-epic044-qa/glue/compatproof.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json","schemas/magic10_compat_result_v2.schema.json","c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json"],["python3","-I","/var/tmp/hde-epic044-qa/glue/readerproof.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json","v1"],["env","-u","DATABASE_URL","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=dev","bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\"; for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["env","-u","DATABASE_URL","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=dev","hdctl","showcompat","--source","vendor","--birthdate-a","1985-07-15","--birthtime-a","08:30","--location-a","London, United Kingdom","--birthdate-b","1990-01-01","--birthtime-b","12:00","--location-b","Amsterdam, Netherlands","--dump-reader","/var/tmp/hde-epic044-qa/L2.reader.json"],["test","!","-s","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/27.err"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/27.out","/var/tmp/hde-epic044-qa/L2.reader.json"],["cp","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/27.out","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.json"],["cp","/var/tmp/hde-epic044-qa/L2.reader.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.reader.json"],["python","-I","/var/tmp/hde-epic044-qa/glue/compatproof.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.json","schemas/magic10_compat_result_v2.schema.json","c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.reader.json"],["python3","-I","/var/tmp/hde-epic044-qa/glue/readerproof.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.reader.json","v1"],["cmp","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.json"],["cmp","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.reader.json"],["env","-u","DATABASE_URL","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=dev","bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\"; for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["env","-u","DATABASE_URL","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=dev","hdctl","showcompat","--source","vendor","--birthdate-a","1990-01-01","--birthtime-a","12:00","--location-a","Amsterdam, Netherlands","--birthdate-b","1985-07-15","--birthtime-b","08:30","--location-b","London, United Kingdom","--dump-reader","/var/tmp/hde-epic044-qa/L3.reader.json"],["test","!","-s","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/37.err"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/37.out","/var/tmp/hde-epic044-qa/L3.reader.json"],["cp","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/37.out","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.json"],["cp","/var/tmp/hde-epic044-qa/L3.reader.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.reader.json"],["python","-I","/var/tmp/hde-epic044-qa/glue/compatproof.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.json","schemas/magic10_compat_result_v2.schema.json","c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.reader.json"],["python3","-I","/var/tmp/hde-epic044-qa/glue/readerproof.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.reader.json","v1"],["cmp","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.json"],["cmp","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.reader.json"],["env","-u","DATABASE_URL","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=dev","bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\"; for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["env","-u","DATABASE_URL","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=dev","hdctl","showcompat","--source","vendor","--birthdate-a","1990-01-01","--birthtime-a","07:41","--location-a","Amsterdam, NL","--birthdate-b","1991-02-02","--birthtime-b","13:00","--location-b","Berlin, DE","--dump-reader","/var/tmp/hde-epic044-qa/L4.reader.json"],["test","!","-s","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/47.err"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/47.out","/var/tmp/hde-epic044-qa/L4.reader.json"],["cp","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/47.out","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.json"],["cp","/var/tmp/hde-epic044-qa/L4.reader.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.reader.json"],["python","-I","/var/tmp/hde-epic044-qa/glue/compatproof.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.json","schemas/magic10_compat_result_v2.schema.json","c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.reader.json"],["python3","-I","/var/tmp/hde-epic044-qa/glue/readerproof.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.reader.json","v1"],["python","-I","/var/tmp/hde-epic044-qa/glue/compatproof.py","distinct","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.json"],["env","-u","DATABASE_URL","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=dev","bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\"; for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["env","-u","DATABASE_URL","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=dev","hdctl","showcompat","--source","vendor","--birthdate-a","1991-02-02","--birthtime-a","13:00","--location-a","Berlin, DE","--birthdate-b","1990-01-01","--birthtime-b","07:41","--location-b","Amsterdam, NL","--dump-reader","/var/tmp/hde-epic044-qa/L5.reader.json"],["test","!","-s","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/56.err"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/56.out","/var/tmp/hde-epic044-qa/L5.reader.json"],["cp","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/56.out","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.json"],["cp","/var/tmp/hde-epic044-qa/L5.reader.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.reader.json"],["python","-I","/var/tmp/hde-epic044-qa/glue/compatproof.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.json","schemas/magic10_compat_result_v2.schema.json","c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.reader.json"],["python3","-I","/var/tmp/hde-epic044-qa/glue/readerproof.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.reader.json","v1"],["cmp","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.json"],["cmp","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.reader.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.reader.json"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["bash","-c","grep -n -E \"^(READER|BANDS|RELEASE_ID) \" \"$1\"; printf \"exit=%s\\n\" \"$?\"","_","/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log"],["bash","-c","{ cat \"$1\"; printf \"Venue: %s\\nExecutor: %s\\n\" \"$2\" \"$3\"; } > \"$4\"","_","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/vr.txt","Codex in VS Code on Ubuntu 26.04.1 LTS, bash 5.3.9(1)-release","Codex (QA-100 executor)","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_request.txt"],["bash","-c","cd \"$1\" || exit 2; out=\"vendor_run$2-vs-run$3.diff\"; : > \"$out\"; for ext in json reader.json; do a=\"vendor_run$2.$ext\"; b=\"vendor_run$3.$ext\"; if [ -f \"$a\" ] && [ -f \"$b\" ]; then diff -u --label \"$a\" --label \"$b\" \"$a\" \"$b\" > \"$out.part\"; rc=$?; echo \"diff $a $b status=$rc\"; if [ \"$rc\" = 0 ]; then echo \"NO_DIFF $a $b\" >> \"$out\"; elif [ \"$rc\" = 1 ]; then cat \"$out.part\" >> \"$out\"; else echo \"DIFF_TOOL_ERROR $a $b\"; fi; rm -f \"$out.part\"; else echo \"PAIR_UNAVAILABLE $a $b\"; fi; done; test -s \"$out\" || rm -f \"$out\"","_","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side","1","2"],["bash","-c","cd \"$1\" || exit 2; out=\"vendor_run$2-vs-run$3.diff\"; : > \"$out\"; for ext in json reader.json; do a=\"vendor_run$2.$ext\"; b=\"vendor_run$3.$ext\"; if [ -f \"$a\" ] && [ -f \"$b\" ]; then diff -u --label \"$a\" --label \"$b\" \"$a\" \"$b\" > \"$out.part\"; rc=$?; echo \"diff $a $b status=$rc\"; if [ \"$rc\" = 0 ]; then echo \"NO_DIFF $a $b\" >> \"$out\"; elif [ \"$rc\" = 1 ]; then cat \"$out.part\" >> \"$out\"; else echo \"DIFF_TOOL_ERROR $a $b\"; fi; rm -f \"$out.part\"; else echo \"PAIR_UNAVAILABLE $a $b\"; fi; done; test -s \"$out\" || rm -f \"$out\"","_","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side","1","3"],["bash","-c","cd \"$1\" || exit 2; out=\"vendor_run$2-vs-run$3.diff\"; : > \"$out\"; for ext in json reader.json; do a=\"vendor_run$2.$ext\"; b=\"vendor_run$3.$ext\"; if [ -f \"$a\" ] && [ -f \"$b\" ]; then diff -u --label \"$a\" --label \"$b\" \"$a\" \"$b\" > \"$out.part\"; rc=$?; echo \"diff $a $b status=$rc\"; if [ \"$rc\" = 0 ]; then echo \"NO_DIFF $a $b\" >> \"$out\"; elif [ \"$rc\" = 1 ]; then cat \"$out.part\" >> \"$out\"; else echo \"DIFF_TOOL_ERROR $a $b\"; fi; rm -f \"$out.part\"; else echo \"PAIR_UNAVAILABLE $a $b\"; fi; done; test -s \"$out\" || rm -f \"$out\"","_","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side","4","5"],["bash","-c","cd \"$1\" && for f in vendor_request.txt vendor_run1.json vendor_run2.json vendor_run3.json vendor_run4.json vendor_run5.json vendor_run1.reader.json vendor_run2.reader.json vendor_run3.reader.json vendor_run4.reader.json vendor_run5.reader.json vendor_run1-vs-run2.diff vendor_run1-vs-run3.diff vendor_run4-vs-run5.diff; do if [ -f \"$f\" ]; then printf \"SIDECAR %s %s %s\\n\" \"$f\" \"$(wc -c < \"$f\" | tr -d \" \")\" \"$(\"${@:2}\" \"$f\" | cut -c1-64)\"; else echo \"SIDECAR_ABSENT $f\"; fi; done","_","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side","sha256sum"],["git","status","--porcelain"],["git","-C","/var/tmp/hde-epic044-ws/ee","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/ee","status","--porcelain","--untracked-files=all"],["bash","-c","ls -la \"$1/audit/qa/hde-epic044\" \"$1/audit/qa/hde-epic044/00_meta\"; if [ -e \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\" ]; then cat \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"; else echo \"MANIFEST ABSENT\"; fi","_","/var/tmp/hde-epic044-ws/ee"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" \"$2\" -c \"from tools.qa import qa_harness as h; print(h.__file__)\"","_","/var/tmp/hde-epic044-ws/ee","/var/tmp/hde-epic044-ws/venv/bin/python"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli","/var/tmp/hde-epic044-qa/L1.reader.json","/var/tmp/hde-epic044-qa/L2.reader.json","/var/tmp/hde-epic044-qa/L3.reader.json","/var/tmp/hde-epic044-qa/L4.reader.json","/var/tmp/hde-epic044-qa/L5.reader.json"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" \"$2\" -c \"from pathlib import Path; import json; from tools.qa import qa_harness as h; print(json.dumps(h.verify_manifest_entry(h.HarnessConfig(epic_id=\\\"HDE-EPIC044\\\", repo_root=Path.cwd()), \\\"qa-08-deployed-reader-syn\\\"), sort_keys=True))\"","_","/var/tmp/hde-epic044-ws/ee","/var/tmp/hde-epic044-ws/venv/bin/python"],["python3","-I","-c","import json, sys\nfrom pathlib import Path\nprimary, cli, dump = map(Path, sys.argv[1:])\nlines = primary.read_text().splitlines()\ndef bands_for(rid):\n    n, = [i for i, line in enumerate(lines) if line.startswith(\"READER \") and line.split()[1].endswith(f\"/{rid}.body\")]\n    assert lines[n].endswith(\" PASS\") and lines[n + 1].startswith(\"RELEASE_ID \") and lines[n + 2].startswith(\"BANDS \")\n    return lines[n + 1].split()[1], dict(v.split(\"=\", 1) for v in lines[n + 2][6:].split(\",\"))\nv1, v2 = bands_for(\"R1\"), bands_for(\"R3\")\ncompat, reader = json.loads(cli.read_text()), json.loads(dump.read_text())\nvendor_v1 = {c[\"id\"]: c[\"band\"] for c in reader[\"categories\"]}\nvendor_v2 = {c[\"category_id\"]: c[\"band\"] for c in compat[\"categories\"]}\nassert list(v1[1]) == list(vendor_v1) and list(v2[1]) == list(vendor_v2)\nfor name, (release, deployed), expected in ((\"v1\",v1,vendor_v1), (\"v2\",v2,vendor_v2)):\n    differences = [key for key in deployed if deployed[key] != expected[key]]\n    print(f\"DEPLOYED_CLI_BANDS {name} matching={len(deployed)-len(differences)} total={len(deployed)} release_equal={release == compat['release_id']}\")\n    for key in differences: print(f\"BAND_DIFFERENCE {name} {key} deployed={deployed[key]} cli={expected[key]}\")","/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json"],["git","-C","/var/tmp/hde-epic044-ws/ee","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/ee","status","--porcelain","--untracked-files=all"],["bash","-c","ls -la \"$1/audit/qa/hde-epic044\" \"$1/audit/qa/hde-epic044/00_meta\"; if [ -e \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\" ]; then cat \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"; else echo \"MANIFEST ABSENT\"; fi","_","/var/tmp/hde-epic044-ws/ee"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" \"$2\" -c \"from tools.qa import qa_harness as h; print(h.__file__)\"","_","/var/tmp/hde-epic044-ws/ee","/var/tmp/hde-epic044-ws/venv/bin/python"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-09-live-compat-cli","/var/tmp/hde-epic044-qa/L1.reader.json","/var/tmp/hde-epic044-qa/L2.reader.json","/var/tmp/hde-epic044-qa/L3.reader.json","/var/tmp/hde-epic044-qa/L4.reader.json","/var/tmp/hde-epic044-qa/L5.reader.json"]],"command_provenance":"QA Plan v1.1 CHECK 9; QA-90 collection v1.0 task T09 attempt 1; N-1 N-4 N-5 N-6. I-11. The offline cross-comparison quoting was normalized on unchanged inputs after preserving the first read.","evidence_artifacts":["audit/qa/hde-epic044/checks/qa-09-live-compat-cli/primary.log","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_request.txt","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run1.json","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run2.json","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run3.json","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run4.json","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run5.json","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run1.reader.json","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run2.reader.json","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run3.reader.json","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run4.reader.json","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run5.reader.json","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run1-vs-run2.diff","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run1-vs-run3.diff","audit/qa/hde-epic044/checks/qa-09-live-compat-cli/vendor_run4-vs-run5.diff"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF04-Canon-HDE-Governance","PF07-Canon-Glow-Infrastructure","PF05-Canon-HDE-CLI-API-Vendor-Ref"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-15T09:27:04Z"}
+=== CONTEXT ===
+check qa-09-live-compat-cli; task T09; attempt 1
+collection docs/ephemeral/HDE-EPIC044-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs) blob e3f8e740687ac11741aa006141cca768d964d35b
+plan docs/ephemeral/HDE-EPIC044-QA-50-qa-plan-v1.1.md 9d3bf04c6226d33cd29d81f6c9185f33017aad67; review docs/ephemeral/HDE-EPIC044-QA-70-qa-plan-review-v1.1.md ffd3ac3d9d22d5d20fa05a5c59e3551c636bf25f; audit docs/ephemeral/HDE-EPIC044-QA-50-qa-audit-v1.0.md d39b30ec738304c0c2a1f4d19fb09f580187dbf1
+T c68f6b7d1106e632681dc541e27e81da2f543389 tree e41d3fb4a575244b84a4ced6bf248e5e74a4058b
+venue Codex in VS Code on Ubuntu 26.04.1 LTS, bash 5.3.9(1)-release; executor Codex (QA-100 executor); sandbox danger-full-access. Approval policy never. Network limited to the targets and phases in QA-90 section 5.1.; SCRATCH /var/tmp/hde-epic044-qa; glue SHA256SUMS f613853c7468c154685b6c2b4de98490e4794fc2295e28caf3ba4268ef63d4f4
+start 2026-12-15T09:24:54Z
+EI-3 task authorization reference: docs/ephemeral/HDE-EPIC044-QA-90-qa-task-collection-v1.0.md section 3.2 EI-3 (amthorn78/glow-docs), the Product Owner, 2026-12-15, "Authorize all six"; limit as section 3.3; attempt 1 only
+Evidence class: Ops evidence under HDE Governance section 3.4, recorded under the QA root as Glow QA Guide section 3.5.7 requires; it feeds QA only through this check's predicates
+environment E-V: the E-L clone and interpreter in the vendor shell on the Product Owner's console (EI-2); rails default for L0 and every read, SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev for L1 to L5 only; every vendor-path command under env -u DATABASE_URL; network: the vendor invocations only
+budget: five invocations L1 to L5; at most ten acquisitions and thirty vendor requests (at most three attempts per acquisition, K-023)
+P4: EI-2 vendor-keys console approved and EI-3 authorized (section 3.2)
+end 2026-12-15T09:27:04Z
+=== READINESS ===
+--- command 1
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:54Z
+end: 2026-12-15T09:24:54Z
+exit: 0
+argv: git rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 2
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:54Z
+end: 2026-12-15T09:24:54Z
+exit: 0
+argv: git rev-parse --is-shallow-repository
+stdout: 6 bytes, sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 3
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:54Z
+end: 2026-12-15T09:24:54Z
+exit: 0
+argv: git status --porcelain
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 4
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:54Z
+end: 2026-12-15T09:24:54Z
+exit: 0
+argv: python --version
+stdout: 15 bytes, sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 5
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:54Z
+end: 2026-12-15T09:24:55Z
+exit: 0
+argv: python -m pytest --version
+stdout: 13 bytes, sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 6
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:55Z
+end: 2026-12-15T09:24:55Z
+exit: 0
+argv: python -c import\ engine\;\ print\(engine.__file__\)
+stdout: 46 bytes, sha256 8bef64a5b27ae696ba5f590bfec4894a19b662abbef40db0a979384db7f2f310
+/var/tmp/hde-epic044-ws/el/engine/__init__.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 7
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:55Z
+end: 2026-12-15T09:24:55Z
+exit: 0
+argv: bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 89 bytes, sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 8
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:55Z
+end: 2026-12-15T09:24:55Z
+exit: 0
+argv: hdctl showcompat --help
+stdout: 2721 bytes, sha256 c73c1252cfc1794f1d3258241081011a540c5ef448eb57cf33b8faffe3e3a5dc
+usage: hdctl showcompat [-h] [--pair-file PAIR_FILE] [--a-file A_FILE]
+                        [--b-file B_FILE] [--a A_FILE] [--b B_FILE]
+                        [--dump-reader DUMP_READER]
+                        [--dump-admin-dir DUMP_ADMIN_DIR]
+                        [--source {db,vendor,auto}] [--conjunction]
+                        [--viewer-prefs-file VIEWER_PREFS_FILE]
+                        [--user-a USER_A] [--user-b USER_B]
+                        [--birthdate-a BIRTHDATE_A]
+                        [--birthtime-a BIRTHTIME_A] [--location-a LOCATION_A]
+                        [--birthdate-b BIRTHDATE_B]
+                        [--birthtime-b BIRTHTIME_B] [--location-b LOCATION_B]
+                        [--allow-prod-vendor AUTHORIZATION_REF]
+
+options:
+  -h, --help            show this help message and exit
+  --pair-file PAIR_FILE
+                        Path to JSON with left/right payloads
+  --a-file A_FILE       Path to JSON file containing the left payload
+  --b-file B_FILE       Path to JSON file containing the right payload
+  --a A_FILE            Alias for --a-file
+  --b B_FILE            Alias for --b-file
+  --dump-reader DUMP_READER
+                        Optional path to write public Reader JSON (canonical
+                        bytes)
+  --dump-admin-dir DUMP_ADMIN_DIR
+                        Directory for admin proofs (writes 0600 JSON + .sha256
+                        sidecars)
+  --source {db,vendor,auto}
+                        Explicit BodyGraph source (db, vendor, or auto)
+  --conjunction         Emit conjunction contract JSON (requires
+                        --user-a/--user-b or conjunction pair input; uses SAFE
+                        rails resolver gating)
+  --viewer-prefs-file VIEWER_PREFS_FILE
+                        Path to JSON viewer prefs (top_category + weights)
+  --user-a USER_A       DB user identifier for party A
+  --user-b USER_B       DB user identifier for party B
+  --birthdate-a BIRTHDATE_A
+                        Birthdate for party A (YYYY-MM-DD)
+  --birthtime-a BIRTHTIME_A
+                        Birth time for party A (HH:MM)
+  --location-a LOCATION_A
+                        Location for party A
+  --birthdate-b BIRTHDATE_B
+                        Birthdate for party B (YYYY-MM-DD)
+  --birthtime-b BIRTHTIME_B
+                        Birth time for party B (HH:MM)
+  --location-b LOCATION_B
+                        Location for party B
+  --allow-prod-vendor AUTHORIZATION_REF
+                        Production-like environments only, with --source
+                        vendor or --conjunction without --source db/auto:
+                        audit reference of the approved work item (not a
+                        credential)
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 9
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:55Z
+end: 2026-12-15T09:24:55Z
+exit: 0
+argv: ls -l schemas/magic10_compat_result_v2.schema.json
+stdout: 90 bytes, sha256 91e60941378d3597bc3e3fc0ec94baed63e4829d34d866bd96abcd98e2eb20c7
+-rw------- 1 nathan nathan 1871 Dec 15 08:30 schemas/magic10_compat_result_v2.schema.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 10
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:55Z
+end: 2026-12-15T09:24:56Z
+exit: 0
+argv: python -I -c import\ jsonschema\;\ print\(jsonschema.__version__\)
+stdout: 7 bytes, sha256 f45fd77ab9833c00b0c23a12a5d1e2db4684f75b4dc089731a5239e5584ed356
+4.23.0
+stderr: 187 bytes, sha256 4ccda199cc57bb844c33a4eb20650946f6c723bab1e5bfe1fd3e589cbabd9276
+<string>:1: DeprecationWarning: Accessing jsonschema.__version__ is deprecated and will be removed in a future release. Use importlib.metadata directly to query for jsonschema's version.
+--- command 11
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:56Z
+end: 2026-12-15T09:24:56Z
+exit: 0
+argv: bash -c ls\ -ld\ \"\$1\"\ \"\$2\"\;\ for\ i\ in\ 1\ 2\ 3\ 4\ 5\;\ do\ if\ \[\ -e\ \"\$1/L\$i.reader.json\"\ \]\ \|\|\ \[\ -e\ \"\$2/L\$i.sent\"\ \]\;\ then\ echo\ \"USED\ L\$i\"\;\ else\ echo\ \"FRESH\ L\$i\"\;\ fi\;\ done _ /var/tmp/hde-epic044-qa /var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli
+stdout: 211 bytes, sha256 1a4108719eaf94e277e08ea2f1560afcd5fa526d5e630860a009bcb9c4638beb
+drwx------ 20 nathan nathan 4096 Dec 15 09:24 /var/tmp/hde-epic044-qa
+drwx------  2 nathan nathan 4096 Dec 15 09:24 /var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli
+FRESH L1
+FRESH L2
+FRESH L3
+FRESH L4
+FRESH L5
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 12
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:56Z
+end: 2026-12-15T09:24:56Z
+exit: 0
+argv: env -u DATABASE_URL bash -c for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 91 bytes, sha256 a181019eac418f544c1853249b56fb3cc9d3fbd2398f3eaaa2e7f2ae8406de7c
+HD_API_KEY=SET
+GEO_API_KEY=SET
+HD_API_BASE_URL=SET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 13
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:56Z
+end: 2026-12-15T09:24:56Z
+exit: 0
+argv: bash -c a=\$\(printenv\ HD_API_BASE_URL\)\;\ b=\$\(printenv\ HDAPI_BASE_URL\)\;\ if\ \[\ -n\ \"\$a\"\ \]\ \&\&\ \[\ -n\ \"\$b\"\ \]\;\ then\ if\ \[\ \"\$a\"\ =\ \"\$b\"\ \]\;\ then\ echo\ BASE_CONFLICT=False\;\ else\ echo\ BASE_CONFLICT=True\;\ fi\;\ else\ echo\ BOTH_BASES_SET=False\;\ fi\;\ e=\$\(printenv\ ENGINE_ENV\)\;\ if\ \[\ -z\ \"\$e\"\ \]\ \|\|\ \[\ \"\$e\"\ =\ dev\ \]\;\ then\ echo\ ENGINE_ENV_OK=True\;\ else\ echo\ ENGINE_ENV_OK=False\;\ fi
+stdout: 40 bytes, sha256 565ed9dd7e18c1684edd13f4f8885e8b3d8d9c035296ee25612cea456567982b
+BOTH_BASES_SET=False
+ENGINE_ENV_OK=True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 14
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:56Z
+end: 2026-12-15T09:24:56Z
+exit: 0
+argv: env -u DATABASE_URL SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 89 bytes, sha256 180b432b1307c70de99e78c84ece5050b1450a82ec0bb6e987cb4ccd993e62d9
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 73
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:12Z
+end: 2026-12-15T09:25:12Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 74
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:12Z
+end: 2026-12-15T09:25:13Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee status --porcelain --untracked-files=all
+stdout: 640 bytes, sha256 39a5ded0441e161fe6603b4358b9c7b7abfdde09792bfc52f70907a03d8846bf
+?? audit/qa/hde-epic044/00_meta/doc_deltas.md
+?? audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log
+?? audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log
+?? audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log
+?? audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log
+?? audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log
+?? audit/qa/hde-epic044/checks/qa-06-deployed-artifact/primary.log
+?? audit/qa/hde-epic044/checks/qa-07-deployed-surfaces/primary.log
+?? audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log
+?? audit/qa/hde-epic044/qa_step_logs_manifest.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 75
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:13Z
+end: 2026-12-15T09:25:13Z
+exit: 0
+argv: bash -c ls\ -la\ \"\$1/audit/qa/hde-epic044\"\ \"\$1/audit/qa/hde-epic044/00_meta\"\;\ if\ \[\ -e\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\ \]\;\ then\ cat\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\;\ else\ echo\ \"MANIFEST\ ABSENT\"\;\ fi _ /var/tmp/hde-epic044-ws/ee
+stdout: 2870 bytes, sha256 813c9ca99fe2b86847e89272e1276e553358cd097f2b06229c64f1966e9bf1df
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044:
+total 92
+drwx------ 22 nathan nathan 4096 Dec 15 09:24 .
+drwx------ 37 nathan nathan 4096 Dec 15 08:30 ..
+drwx------  2 nathan nathan 4096 Dec 15 08:38 00_meta
+drwx------ 10 nathan nathan 4096 Dec 15 09:24 checks
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-02
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-03
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-04
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-05
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-06
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-07
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-08
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-09
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-10
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-11
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-12
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-13
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-14
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-15
+-rw-------  1 nathan nathan 1295 Dec 15 09:24 qa_step_logs_manifest.json
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-02
+drwx------  3 nathan nathan 4096 Dec 15 08:30 rem-03
+
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/00_meta:
+total 36
+drwx------  2 nathan nathan  4096 Dec 15 08:38 .
+drwx------ 22 nathan nathan  4096 Dec 15 09:24 ..
+-rw-------  1 nathan nathan  9044 Dec 15 08:38 doc_deltas.md
+-rw-------  1 nathan nathan 14875 Dec 15 08:30 evidence_registration.json
+{"qa-01-d0-discovery":{"check_id":"qa-01-d0-discovery","log_path":"audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log","status":"PASS"},"qa-02-step-0b-doc-delta-capture":{"check_id":"qa-02-step-0b-doc-delta-capture","log_path":"audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log","status":"PASS"},"qa-03-ci-selection-at-t":{"check_id":"qa-03-ci-selection-at-t","log_path":"audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log","status":"FAIL_TOOLING"},"qa-04-bound-evidence-at-t":{"check_id":"qa-04-bound-evidence-at-t","log_path":"audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log","status":"PASS"},"qa-05-deployed-identity":{"check_id":"qa-05-deployed-identity","log_path":"audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log","status":"PASS"},"qa-06-deployed-artifact":{"check_id":"qa-06-deployed-artifact","log_path":"audit/qa/hde-epic044/checks/qa-06-deployed-artifact/primary.log","status":"PASS"},"qa-07-deployed-surfaces":{"check_id":"qa-07-deployed-surfaces","log_path":"audit/qa/hde-epic044/checks/qa-07-deployed-surfaces/primary.log","status":"PASS"},"qa-08-deployed-reader-syn":{"check_id":"qa-08-deployed-reader-syn","log_path":"audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log","status":"PASS"}}
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 76
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:13Z
+end: 2026-12-15T09:25:13Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ \"\$2\"\ -c\ \"from\ tools.qa\ import\ qa_harness\ as\ h\;\ print\(h.__file__\)\" _ /var/tmp/hde-epic044-ws/ee /var/tmp/hde-epic044-ws/venv/bin/python
+stdout: 50 bytes, sha256 747221db0443238e91e227f3c50da87f5df23610b969c16b982a69dbf225ff03
+/var/tmp/hde-epic044-ws/ee/tools/qa/qa_harness.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 80
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:27:03Z
+end: 2026-12-15T09:27:03Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 81
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:27:03Z
+end: 2026-12-15T09:27:03Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee status --porcelain --untracked-files=all
+stdout: 640 bytes, sha256 39a5ded0441e161fe6603b4358b9c7b7abfdde09792bfc52f70907a03d8846bf
+?? audit/qa/hde-epic044/00_meta/doc_deltas.md
+?? audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log
+?? audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log
+?? audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log
+?? audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log
+?? audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log
+?? audit/qa/hde-epic044/checks/qa-06-deployed-artifact/primary.log
+?? audit/qa/hde-epic044/checks/qa-07-deployed-surfaces/primary.log
+?? audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log
+?? audit/qa/hde-epic044/qa_step_logs_manifest.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 82
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:27:03Z
+end: 2026-12-15T09:27:03Z
+exit: 0
+argv: bash -c ls\ -la\ \"\$1/audit/qa/hde-epic044\"\ \"\$1/audit/qa/hde-epic044/00_meta\"\;\ if\ \[\ -e\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\ \]\;\ then\ cat\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\;\ else\ echo\ \"MANIFEST\ ABSENT\"\;\ fi _ /var/tmp/hde-epic044-ws/ee
+stdout: 2870 bytes, sha256 813c9ca99fe2b86847e89272e1276e553358cd097f2b06229c64f1966e9bf1df
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044:
+total 92
+drwx------ 22 nathan nathan 4096 Dec 15 09:24 .
+drwx------ 37 nathan nathan 4096 Dec 15 08:30 ..
+drwx------  2 nathan nathan 4096 Dec 15 08:38 00_meta
+drwx------ 10 nathan nathan 4096 Dec 15 09:24 checks
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-02
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-03
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-04
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-05
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-06
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-07
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-08
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-09
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-10
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-11
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-12
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-13
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-14
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-15
+-rw-------  1 nathan nathan 1295 Dec 15 09:24 qa_step_logs_manifest.json
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-02
+drwx------  3 nathan nathan 4096 Dec 15 08:30 rem-03
+
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/00_meta:
+total 36
+drwx------  2 nathan nathan  4096 Dec 15 08:38 .
+drwx------ 22 nathan nathan  4096 Dec 15 09:24 ..
+-rw-------  1 nathan nathan  9044 Dec 15 08:38 doc_deltas.md
+-rw-------  1 nathan nathan 14875 Dec 15 08:30 evidence_registration.json
+{"qa-01-d0-discovery":{"check_id":"qa-01-d0-discovery","log_path":"audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log","status":"PASS"},"qa-02-step-0b-doc-delta-capture":{"check_id":"qa-02-step-0b-doc-delta-capture","log_path":"audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log","status":"PASS"},"qa-03-ci-selection-at-t":{"check_id":"qa-03-ci-selection-at-t","log_path":"audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log","status":"FAIL_TOOLING"},"qa-04-bound-evidence-at-t":{"check_id":"qa-04-bound-evidence-at-t","log_path":"audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log","status":"PASS"},"qa-05-deployed-identity":{"check_id":"qa-05-deployed-identity","log_path":"audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log","status":"PASS"},"qa-06-deployed-artifact":{"check_id":"qa-06-deployed-artifact","log_path":"audit/qa/hde-epic044/checks/qa-06-deployed-artifact/primary.log","status":"PASS"},"qa-07-deployed-surfaces":{"check_id":"qa-07-deployed-surfaces","log_path":"audit/qa/hde-epic044/checks/qa-07-deployed-surfaces/primary.log","status":"PASS"},"qa-08-deployed-reader-syn":{"check_id":"qa-08-deployed-reader-syn","log_path":"audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log","status":"PASS"}}
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 83
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:27:04Z
+end: 2026-12-15T09:27:04Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ \"\$2\"\ -c\ \"from\ tools.qa\ import\ qa_harness\ as\ h\;\ print\(h.__file__\)\" _ /var/tmp/hde-epic044-ws/ee /var/tmp/hde-epic044-ws/venv/bin/python
+stdout: 50 bytes, sha256 747221db0443238e91e227f3c50da87f5df23610b969c16b982a69dbf225ff03
+/var/tmp/hde-epic044-ws/ee/tools/qa/qa_harness.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== COMMANDS ===
+--- command 15
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:56Z
+end: 2026-12-15T09:24:56Z
+exit: 0
+argv: sha256sum catalog/manifest.json
+stdout: 88 bytes, sha256 641a6b3e81f809e63cdebf5caf029a7c927948ea05d0259ee17bc508bbd35d7e
+c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70  catalog/manifest.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 16
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:56Z
+end: 2026-12-15T09:24:56Z
+exit: 0
+argv: bash -c f=0\;\ for\ n\ in\ HD_API_KEY\ GEO_API_KEY\;\ do\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\ \|\|\ \{\ echo\ \"P2\ \$n\ UNSET\"\;\ f=1\;\ \}\;\ done\;\ a=\$\(printenv\ HD_API_BASE_URL\)\;\ b=\$\(printenv\ HDAPI_BASE_URL\)\;\ if\ \[\ -z\ \"\$a\"\ \]\ \&\&\ \[\ -z\ \"\$b\"\ \]\;\ then\ echo\ \"P2\ no\ base\"\;\ f=1\;\ elif\ \[\ -n\ \"\$a\"\ \]\ \&\&\ \[\ -n\ \"\$b\"\ \]\ \&\&\ \[\ \"\$a\"\ \!=\ \"\$b\"\ \]\;\ then\ echo\ \"P2\ BASE_CONFLICT=True\"\;\ f=1\;\ fi\;\ e=\$\(printenv\ ENGINE_ENV\)\;\ if\ \[\ -n\ \"\$e\"\ \]\ \&\&\ \[\ \"\$e\"\ \!=\ dev\ \]\;\ then\ echo\ \"P2\ ENGINE_ENV\ differs\"\;\ f=1\;\ fi\;\ for\ d\ in\ \"\$@\"\;\ do\ \[\ \!\ -e\ \"\$d\"\ \]\ \|\|\ \{\ echo\ \"P1\ not\ fresh\ \$d\"\;\ f=1\;\ \}\;\ done\;\ \[\ \"\$f\"\ =\ 0\ \]\ \&\&\ echo\ PREFLIGHT_HOLDS\;\ exit\ \"\$f\" _ /var/tmp/hde-epic044-qa/L1.reader.json /var/tmp/hde-epic044-qa/L2.reader.json /var/tmp/hde-epic044-qa/L3.reader.json /var/tmp/hde-epic044-qa/L4.reader.json /var/tmp/hde-epic044-qa/L5.reader.json /var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli/L1.sent /var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli/L2.sent /var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli/L3.sent /var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli/L4.sent /var/tmp/hde-epic044-qa/raw/qa-09-live-compat-cli/L5.sent
+stdout: 16 bytes, sha256 4a9eedbeee71bd6c8233ceeaee653354378cf6ee1c9bd5b0e8d8a60c6e2e060b
+PREFLIGHT_HOLDS
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 17
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:56Z
+end: 2026-12-15T09:24:56Z
+exit: 0
+argv: env -u DATABASE_URL bash -c hdctl\ showcompat\ --source\ vendor\ \"\$\{@:2\}\"\ \>\ \"\$1/L0.out\"\ 2\>\ \"\$1/L0.err\"\;\ rc=\$\?\;\ echo\ \"L0\ exit=\$rc\ stdout_bytes=\$\(wc\ -c\ \<\ \"\$1/L0.out\"\ \|\ tr\ -d\ \"\ \"\)\ stderr=\$\(head\ -c\ 200\ \"\$1/L0.err\"\)\"\;\ test\ \"\$rc\"\ =\ 1\ \&\&\ test\ \!\ -s\ \"\$1/L0.out\"\ \&\&\ printf\ \"PROVIDER_REFUSED\\n\"\ \|\ cmp\ -s\ -\ \"\$1/L0.err\"\ \&\&\ echo\ L0_REFUSAL_ASSERTED _ /var/tmp/hde-epic044-qa/qa-09-live-compat-cli --birthdate-a 1990-01-01 --birthtime-a 12:00 --location-a Amsterdam\,\ Netherlands --birthdate-b 1985-07-15 --birthtime-b 08:30 --location-b London\,\ United\ Kingdom
+stdout: 69 bytes, sha256 a9fbad1f9efec9e8a32a4654b5bd2b11c4da1ce6c965133b677c853f6a90c59d
+L0 exit=1 stdout_bytes=0 stderr=PROVIDER_REFUSED
+L0_REFUSAL_ASSERTED
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 18
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:57Z
+end: 2026-12-15T09:24:57Z
+exit: 0
+argv: env -u DATABASE_URL SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"\;\ for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 180 bytes, sha256 6ca39c3935892dddc49980fc6b63e77aadff99ba69713b9c8a998f47faa15863
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+HD_API_KEY=SET
+GEO_API_KEY=SET
+HD_API_BASE_URL=SET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 19
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:57Z
+end: 2026-12-15T09:24:59Z
+exit: 0
+argv: env -u DATABASE_URL SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev hdctl showcompat --source vendor --birthdate-a 1990-01-01 --birthtime-a 12:00 --location-a Amsterdam\,\ Netherlands --birthdate-b 1985-07-15 --birthtime-b 08:30 --location-b London\,\ United\ Kingdom --dump-reader /var/tmp/hde-epic044-qa/L1.reader.json
+stdout: 3329 bytes, sha256 15bd52297a56ec330a57569721d5f7227dfce73e5594c2f47716173da5170fd6
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 20
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:59Z
+end: 2026-12-15T09:24:59Z
+exit: 0
+argv: test \! -s /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/19.err
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 21
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:59Z
+end: 2026-12-15T09:24:59Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/19.out /var/tmp/hde-epic044-qa/L1.reader.json
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 22
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:59Z
+end: 2026-12-15T09:24:59Z
+exit: 0
+argv: cp /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/19.out /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 23
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:59Z
+end: 2026-12-15T09:24:59Z
+exit: 0
+argv: cp /var/tmp/hde-epic044-qa/L1.reader.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 24
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:59Z
+end: 2026-12-15T09:24:59Z
+exit: 0
+argv: python -I /var/tmp/hde-epic044-qa/glue/compatproof.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json schemas/magic10_compat_result_v2.schema.json c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json
+stdout: 258 bytes, sha256 3dbcb599bb69b7b7d9a3308d6c6857c914cd5dd6bd53aa122d8d176df7a582e3
+COMPAT /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json PASS schema_errors=0 categories=10
+BANDS harmony=Open,heat=Open,communication=Open,alignment=Warm,comfort=Open,consistency=Warm,expansion=Warm,creativity=Warm,drive=Glow,balance=Warm
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 25
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:59Z
+end: 2026-12-15T09:25:00Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json v1
+stdout: 185 bytes, sha256 8fb03d74c8a93a4ad52d9cc1c232e732b9a1dbbd7acf2fdbe7366208c8f8d76c
+READER /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json v1 PASS
+RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+BANDS harmony=Open
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 26
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:00Z
+end: 2026-12-15T09:25:00Z
+exit: 0
+argv: env -u DATABASE_URL SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"\;\ for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 180 bytes, sha256 6ca39c3935892dddc49980fc6b63e77aadff99ba69713b9c8a998f47faa15863
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+HD_API_KEY=SET
+GEO_API_KEY=SET
+HD_API_BASE_URL=SET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 27
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:00Z
+end: 2026-12-15T09:25:02Z
+exit: 0
+argv: env -u DATABASE_URL SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev hdctl showcompat --source vendor --birthdate-a 1985-07-15 --birthtime-a 08:30 --location-a London\,\ United\ Kingdom --birthdate-b 1990-01-01 --birthtime-b 12:00 --location-b Amsterdam\,\ Netherlands --dump-reader /var/tmp/hde-epic044-qa/L2.reader.json
+stdout: 3329 bytes, sha256 15bd52297a56ec330a57569721d5f7227dfce73e5594c2f47716173da5170fd6
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 28
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:02Z
+end: 2026-12-15T09:25:02Z
+exit: 0
+argv: test \! -s /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/27.err
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 29
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:02Z
+end: 2026-12-15T09:25:02Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/27.out /var/tmp/hde-epic044-qa/L2.reader.json
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 30
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:02Z
+end: 2026-12-15T09:25:02Z
+exit: 0
+argv: cp /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/27.out /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 31
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:02Z
+end: 2026-12-15T09:25:02Z
+exit: 0
+argv: cp /var/tmp/hde-epic044-qa/L2.reader.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.reader.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 32
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:02Z
+end: 2026-12-15T09:25:03Z
+exit: 0
+argv: python -I /var/tmp/hde-epic044-qa/glue/compatproof.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.json schemas/magic10_compat_result_v2.schema.json c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.reader.json
+stdout: 258 bytes, sha256 581f8dd7d725938deaf685529fe2453baf5d25e7e6887f590d76de84b9991e1a
+COMPAT /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.json PASS schema_errors=0 categories=10
+BANDS harmony=Open,heat=Open,communication=Open,alignment=Warm,comfort=Open,consistency=Warm,expansion=Warm,creativity=Warm,drive=Glow,balance=Warm
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 33
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:03Z
+end: 2026-12-15T09:25:03Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.reader.json v1
+stdout: 185 bytes, sha256 3c978f6fd136508a81003bf40648a2a7c94b574f856f2657877b3a9a66d44790
+READER /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.reader.json v1 PASS
+RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+BANDS harmony=Open
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 34
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:03Z
+end: 2026-12-15T09:25:03Z
+exit: 0
+argv: cmp /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 35
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:03Z
+end: 2026-12-15T09:25:03Z
+exit: 0
+argv: cmp /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run2.reader.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 36
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:03Z
+end: 2026-12-15T09:25:03Z
+exit: 0
+argv: env -u DATABASE_URL SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"\;\ for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 180 bytes, sha256 6ca39c3935892dddc49980fc6b63e77aadff99ba69713b9c8a998f47faa15863
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+HD_API_KEY=SET
+GEO_API_KEY=SET
+HD_API_BASE_URL=SET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 37
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:03Z
+end: 2026-12-15T09:25:05Z
+exit: 0
+argv: env -u DATABASE_URL SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev hdctl showcompat --source vendor --birthdate-a 1990-01-01 --birthtime-a 12:00 --location-a Amsterdam\,\ Netherlands --birthdate-b 1985-07-15 --birthtime-b 08:30 --location-b London\,\ United\ Kingdom --dump-reader /var/tmp/hde-epic044-qa/L3.reader.json
+stdout: 3329 bytes, sha256 15bd52297a56ec330a57569721d5f7227dfce73e5594c2f47716173da5170fd6
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 38
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:05Z
+end: 2026-12-15T09:25:05Z
+exit: 0
+argv: test \! -s /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/37.err
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 39
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:05Z
+end: 2026-12-15T09:25:05Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/37.out /var/tmp/hde-epic044-qa/L3.reader.json
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 40
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:05Z
+end: 2026-12-15T09:25:05Z
+exit: 0
+argv: cp /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/37.out /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 41
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:05Z
+end: 2026-12-15T09:25:05Z
+exit: 0
+argv: cp /var/tmp/hde-epic044-qa/L3.reader.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.reader.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 42
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:05Z
+end: 2026-12-15T09:25:06Z
+exit: 0
+argv: python -I /var/tmp/hde-epic044-qa/glue/compatproof.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.json schemas/magic10_compat_result_v2.schema.json c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.reader.json
+stdout: 258 bytes, sha256 bd8fa5eba572c09785bf433864488ed041f05c7d02085d4729d2215a726a7a3c
+COMPAT /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.json PASS schema_errors=0 categories=10
+BANDS harmony=Open,heat=Open,communication=Open,alignment=Warm,comfort=Open,consistency=Warm,expansion=Warm,creativity=Warm,drive=Glow,balance=Warm
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 43
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:06Z
+end: 2026-12-15T09:25:06Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.reader.json v1
+stdout: 185 bytes, sha256 d6bc18ee532f80be941ca70095393d14aeafc9285297eff0e661d997bf019bdb
+READER /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.reader.json v1 PASS
+RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+BANDS harmony=Open
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 44
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:06Z
+end: 2026-12-15T09:25:06Z
+exit: 0
+argv: cmp /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 45
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:06Z
+end: 2026-12-15T09:25:06Z
+exit: 0
+argv: cmp /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run3.reader.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 46
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:06Z
+end: 2026-12-15T09:25:06Z
+exit: 0
+argv: env -u DATABASE_URL SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"\;\ for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 180 bytes, sha256 6ca39c3935892dddc49980fc6b63e77aadff99ba69713b9c8a998f47faa15863
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+HD_API_KEY=SET
+GEO_API_KEY=SET
+HD_API_BASE_URL=SET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 47
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:06Z
+end: 2026-12-15T09:25:08Z
+exit: 0
+argv: env -u DATABASE_URL SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev hdctl showcompat --source vendor --birthdate-a 1990-01-01 --birthtime-a 07:41 --location-a Amsterdam\,\ NL --birthdate-b 1991-02-02 --birthtime-b 13:00 --location-b Berlin\,\ DE --dump-reader /var/tmp/hde-epic044-qa/L4.reader.json
+stdout: 3317 bytes, sha256 82497fa52fd2bf31515056ccc840e8f817df795a684018d6000d7708799595a3
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 48
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:08Z
+end: 2026-12-15T09:25:08Z
+exit: 0
+argv: test \! -s /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/47.err
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 49
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:08Z
+end: 2026-12-15T09:25:08Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/47.out /var/tmp/hde-epic044-qa/L4.reader.json
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 50
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:08Z
+end: 2026-12-15T09:25:08Z
+exit: 0
+argv: cp /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/47.out /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 51
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:08Z
+end: 2026-12-15T09:25:08Z
+exit: 0
+argv: cp /var/tmp/hde-epic044-qa/L4.reader.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.reader.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 52
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:08Z
+end: 2026-12-15T09:25:08Z
+exit: 0
+argv: python -I /var/tmp/hde-epic044-qa/glue/compatproof.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.json schemas/magic10_compat_result_v2.schema.json c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.reader.json
+stdout: 258 bytes, sha256 8c712f6105b374c45a4b246a653fd4852b0df9e3d0150ac8baecdd91aaaaeb97
+COMPAT /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.json PASS schema_errors=0 categories=10
+BANDS harmony=Open,heat=Cool,communication=Cool,alignment=Cool,comfort=Cool,consistency=Cool,expansion=Cool,creativity=Open,drive=Open,balance=Open
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 53
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:08Z
+end: 2026-12-15T09:25:08Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.reader.json v1
+stdout: 185 bytes, sha256 203d83dbcc346d23d1f98f1588e8736151cb2b953b52233408597748a06eebfc
+READER /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.reader.json v1 PASS
+RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+BANDS harmony=Open
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 54
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:08Z
+end: 2026-12-15T09:25:09Z
+exit: 0
+argv: python -I /var/tmp/hde-epic044-qa/glue/compatproof.py distinct /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.json
+stdout: 31 bytes, sha256 84ce7141cc2c2b0dc358b2aa94656ad0a7f3d67db304a940ee4bacd0e5ad318d
+DISTINCT_WITHOUT_PAIR_KEY True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 55
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:09Z
+end: 2026-12-15T09:25:09Z
+exit: 0
+argv: env -u DATABASE_URL SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"\;\ for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 180 bytes, sha256 6ca39c3935892dddc49980fc6b63e77aadff99ba69713b9c8a998f47faa15863
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+HD_API_KEY=SET
+GEO_API_KEY=SET
+HD_API_BASE_URL=SET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 56
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:09Z
+end: 2026-12-15T09:25:10Z
+exit: 0
+argv: env -u DATABASE_URL SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=dev hdctl showcompat --source vendor --birthdate-a 1991-02-02 --birthtime-a 13:00 --location-a Berlin\,\ DE --birthdate-b 1990-01-01 --birthtime-b 07:41 --location-b Amsterdam\,\ NL --dump-reader /var/tmp/hde-epic044-qa/L5.reader.json
+stdout: 3317 bytes, sha256 82497fa52fd2bf31515056ccc840e8f817df795a684018d6000d7708799595a3
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 57
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:10Z
+end: 2026-12-15T09:25:11Z
+exit: 0
+argv: test \! -s /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/56.err
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 58
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:11Z
+end: 2026-12-15T09:25:11Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/56.out /var/tmp/hde-epic044-qa/L5.reader.json
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 59
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:11Z
+end: 2026-12-15T09:25:11Z
+exit: 0
+argv: cp /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/cap/56.out /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 60
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:11Z
+end: 2026-12-15T09:25:11Z
+exit: 0
+argv: cp /var/tmp/hde-epic044-qa/L5.reader.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.reader.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 61
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:11Z
+end: 2026-12-15T09:25:11Z
+exit: 0
+argv: python -I /var/tmp/hde-epic044-qa/glue/compatproof.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.json schemas/magic10_compat_result_v2.schema.json c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70 /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.reader.json
+stdout: 258 bytes, sha256 3bf59ea2fd75d34a6f7a5013d2a71f3ae9f4761ba8aa881eecb54b52d4e9385a
+COMPAT /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.json PASS schema_errors=0 categories=10
+BANDS harmony=Open,heat=Cool,communication=Cool,alignment=Cool,comfort=Cool,consistency=Cool,expansion=Cool,creativity=Open,drive=Open,balance=Open
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 62
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:11Z
+end: 2026-12-15T09:25:11Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.reader.json v1
+stdout: 185 bytes, sha256 6e5a8d00ad8072740eb3443df15a6fc1151d2fb0342159cfbeaa93cce281be8b
+READER /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.reader.json v1 PASS
+RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+BANDS harmony=Open
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 63
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:11Z
+end: 2026-12-15T09:25:11Z
+exit: 0
+argv: cmp /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 64
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:11Z
+end: 2026-12-15T09:25:11Z
+exit: 0
+argv: cmp /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run4.reader.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run5.reader.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 65
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:11Z
+end: 2026-12-15T09:25:11Z
+exit: 0
+argv: bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 89 bytes, sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 66
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:12Z
+end: 2026-12-15T09:25:12Z
+exit: 0
+argv: bash -c grep\ -n\ -E\ \"\^\(READER\|BANDS\|RELEASE_ID\)\ \"\ \"\$1\"\;\ printf\ \"exit=%s\\n\"\ \"\$\?\" _ /var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log
+stdout: 1001 bytes, sha256 16b11568741c7dd24d99f27a3a8152e7f07adcb9d53b6b300e93be357c03a117
+437:READER /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.body v1 PASS
+438:RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+439:BANDS harmony=Open
+490:READER /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.body v1 PASS
+491:RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+492:BANDS harmony=Open
+551:READER /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.body v2 PASS
+552:RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+553:BANDS harmony=Open,heat=Open,communication=Open,alignment=Warm,comfort=Open,consistency=Warm,expansion=Warm,creativity=Warm,drive=Glow,balance=Warm
+604:READER /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.body v2 PASS
+605:RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+606:BANDS harmony=Open,heat=Open,communication=Open,alignment=Warm,comfort=Open,consistency=Warm,expansion=Warm,creativity=Warm,drive=Glow,balance=Warm
+exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 67
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:12Z
+end: 2026-12-15T09:25:12Z
+exit: 0
+argv: bash -c \{\ cat\ \"\$1\"\;\ printf\ \"Venue:\ %s\\nExecutor:\ %s\\n\"\ \"\$2\"\ \"\$3\"\;\ \}\ \>\ \"\$4\" _ /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/vr.txt Codex\ in\ VS\ Code\ on\ Ubuntu\ 26.04.1\ LTS\,\ bash\ 5.3.9\(1\)-release Codex\ \(QA-100\ executor\) /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_request.txt
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 68
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:12Z
+end: 2026-12-15T09:25:12Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \|\|\ exit\ 2\;\ out=\"vendor_run\$2-vs-run\$3.diff\"\;\ :\ \>\ \"\$out\"\;\ for\ ext\ in\ json\ reader.json\;\ do\ a=\"vendor_run\$2.\$ext\"\;\ b=\"vendor_run\$3.\$ext\"\;\ if\ \[\ -f\ \"\$a\"\ \]\ \&\&\ \[\ -f\ \"\$b\"\ \]\;\ then\ diff\ -u\ --label\ \"\$a\"\ --label\ \"\$b\"\ \"\$a\"\ \"\$b\"\ \>\ \"\$out.part\"\;\ rc=\$\?\;\ echo\ \"diff\ \$a\ \$b\ status=\$rc\"\;\ if\ \[\ \"\$rc\"\ =\ 0\ \]\;\ then\ echo\ \"NO_DIFF\ \$a\ \$b\"\ \>\>\ \"\$out\"\;\ elif\ \[\ \"\$rc\"\ =\ 1\ \]\;\ then\ cat\ \"\$out.part\"\ \>\>\ \"\$out\"\;\ else\ echo\ \"DIFF_TOOL_ERROR\ \$a\ \$b\"\;\ fi\;\ rm\ -f\ \"\$out.part\"\;\ else\ echo\ \"PAIR_UNAVAILABLE\ \$a\ \$b\"\;\ fi\;\ done\;\ test\ -s\ \"\$out\"\ \|\|\ rm\ -f\ \"\$out\" _ /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side 1 2
+stdout: 110 bytes, sha256 3a8064da8b94f615d142eef28ab493bee56e48d588791dd9ccc69a98d86fb43b
+diff vendor_run1.json vendor_run2.json status=0
+diff vendor_run1.reader.json vendor_run2.reader.json status=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 69
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:12Z
+end: 2026-12-15T09:25:12Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \|\|\ exit\ 2\;\ out=\"vendor_run\$2-vs-run\$3.diff\"\;\ :\ \>\ \"\$out\"\;\ for\ ext\ in\ json\ reader.json\;\ do\ a=\"vendor_run\$2.\$ext\"\;\ b=\"vendor_run\$3.\$ext\"\;\ if\ \[\ -f\ \"\$a\"\ \]\ \&\&\ \[\ -f\ \"\$b\"\ \]\;\ then\ diff\ -u\ --label\ \"\$a\"\ --label\ \"\$b\"\ \"\$a\"\ \"\$b\"\ \>\ \"\$out.part\"\;\ rc=\$\?\;\ echo\ \"diff\ \$a\ \$b\ status=\$rc\"\;\ if\ \[\ \"\$rc\"\ =\ 0\ \]\;\ then\ echo\ \"NO_DIFF\ \$a\ \$b\"\ \>\>\ \"\$out\"\;\ elif\ \[\ \"\$rc\"\ =\ 1\ \]\;\ then\ cat\ \"\$out.part\"\ \>\>\ \"\$out\"\;\ else\ echo\ \"DIFF_TOOL_ERROR\ \$a\ \$b\"\;\ fi\;\ rm\ -f\ \"\$out.part\"\;\ else\ echo\ \"PAIR_UNAVAILABLE\ \$a\ \$b\"\;\ fi\;\ done\;\ test\ -s\ \"\$out\"\ \|\|\ rm\ -f\ \"\$out\" _ /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side 1 3
+stdout: 110 bytes, sha256 4c9ee272219ac21bb0472f1cf505540e870e59ca579ae9adfc84f516910aa027
+diff vendor_run1.json vendor_run3.json status=0
+diff vendor_run1.reader.json vendor_run3.reader.json status=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 70
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:12Z
+end: 2026-12-15T09:25:12Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \|\|\ exit\ 2\;\ out=\"vendor_run\$2-vs-run\$3.diff\"\;\ :\ \>\ \"\$out\"\;\ for\ ext\ in\ json\ reader.json\;\ do\ a=\"vendor_run\$2.\$ext\"\;\ b=\"vendor_run\$3.\$ext\"\;\ if\ \[\ -f\ \"\$a\"\ \]\ \&\&\ \[\ -f\ \"\$b\"\ \]\;\ then\ diff\ -u\ --label\ \"\$a\"\ --label\ \"\$b\"\ \"\$a\"\ \"\$b\"\ \>\ \"\$out.part\"\;\ rc=\$\?\;\ echo\ \"diff\ \$a\ \$b\ status=\$rc\"\;\ if\ \[\ \"\$rc\"\ =\ 0\ \]\;\ then\ echo\ \"NO_DIFF\ \$a\ \$b\"\ \>\>\ \"\$out\"\;\ elif\ \[\ \"\$rc\"\ =\ 1\ \]\;\ then\ cat\ \"\$out.part\"\ \>\>\ \"\$out\"\;\ else\ echo\ \"DIFF_TOOL_ERROR\ \$a\ \$b\"\;\ fi\;\ rm\ -f\ \"\$out.part\"\;\ else\ echo\ \"PAIR_UNAVAILABLE\ \$a\ \$b\"\;\ fi\;\ done\;\ test\ -s\ \"\$out\"\ \|\|\ rm\ -f\ \"\$out\" _ /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side 4 5
+stdout: 110 bytes, sha256 43c0660e06161bf4cde3064a231b677815ba9fc7c5e7255d3f414ce723b2935d
+diff vendor_run4.json vendor_run5.json status=0
+diff vendor_run4.reader.json vendor_run5.reader.json status=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 71
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:12Z
+end: 2026-12-15T09:25:12Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ for\ f\ in\ vendor_request.txt\ vendor_run1.json\ vendor_run2.json\ vendor_run3.json\ vendor_run4.json\ vendor_run5.json\ vendor_run1.reader.json\ vendor_run2.reader.json\ vendor_run3.reader.json\ vendor_run4.reader.json\ vendor_run5.reader.json\ vendor_run1-vs-run2.diff\ vendor_run1-vs-run3.diff\ vendor_run4-vs-run5.diff\;\ do\ if\ \[\ -f\ \"\$f\"\ \]\;\ then\ printf\ \"SIDECAR\ %s\ %s\ %s\\n\"\ \"\$f\"\ \"\$\(wc\ -c\ \<\ \"\$f\"\ \|\ tr\ -d\ \"\ \"\)\"\ \"\$\(\"\$\{@:2\}\"\ \"\$f\"\ \|\ cut\ -c1-64\)\"\;\ else\ echo\ \"SIDECAR_ABSENT\ \$f\"\;\ fi\;\ done _ /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side sha256sum
+stdout: 1380 bytes, sha256 3161f9bb3fdf9a82967db9d120a31d6b0a9814503f44a228df55d09f3c7050ac
+SIDECAR vendor_request.txt 1248 330a9830631ae18717e61bd1980fbd86471b227cdb81ad51cb0f58950059794e
+SIDECAR vendor_run1.json 3329 15bd52297a56ec330a57569721d5f7227dfce73e5594c2f47716173da5170fd6
+SIDECAR vendor_run2.json 3329 15bd52297a56ec330a57569721d5f7227dfce73e5594c2f47716173da5170fd6
+SIDECAR vendor_run3.json 3329 15bd52297a56ec330a57569721d5f7227dfce73e5594c2f47716173da5170fd6
+SIDECAR vendor_run4.json 3317 82497fa52fd2bf31515056ccc840e8f817df795a684018d6000d7708799595a3
+SIDECAR vendor_run5.json 3317 82497fa52fd2bf31515056ccc840e8f817df795a684018d6000d7708799595a3
+SIDECAR vendor_run1.reader.json 330 45ca6fb58434385739a959b8e1e96ef039fcfbb4071648471b097bd0e9ea35f0
+SIDECAR vendor_run2.reader.json 330 45ca6fb58434385739a959b8e1e96ef039fcfbb4071648471b097bd0e9ea35f0
+SIDECAR vendor_run3.reader.json 330 45ca6fb58434385739a959b8e1e96ef039fcfbb4071648471b097bd0e9ea35f0
+SIDECAR vendor_run4.reader.json 330 45ca6fb58434385739a959b8e1e96ef039fcfbb4071648471b097bd0e9ea35f0
+SIDECAR vendor_run5.reader.json 330 45ca6fb58434385739a959b8e1e96ef039fcfbb4071648471b097bd0e9ea35f0
+SIDECAR vendor_run1-vs-run2.diff 98 bd0afe71028734ec0d02361fbbfd24d22f623821e63cf09b06b2dbb9eea84ea8
+SIDECAR vendor_run1-vs-run3.diff 98 fe7e48fb27e1b8c28f0fb3a9962ceb9fdaf03fdb2adc645667534589b08e28c7
+SIDECAR vendor_run4-vs-run5.diff 98 bf44d401a7715c01fb5137c5fe105538c1ce15229f73ec0798eaccc98a70b3b0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 72
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:12Z
+end: 2026-12-15T09:25:12Z
+exit: 0
+argv: git status --porcelain
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 77
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:13Z
+end: 2026-12-15T09:25:13Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli /var/tmp/hde-epic044-qa/L1.reader.json /var/tmp/hde-epic044-qa/L2.reader.json /var/tmp/hde-epic044-qa/L3.reader.json /var/tmp/hde-epic044-qa/L4.reader.json /var/tmp/hde-epic044-qa/L5.reader.json
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 78
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:56Z
+end: 2026-12-15T09:25:56Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ \"\$2\"\ -c\ \"from\ pathlib\ import\ Path\;\ import\ json\;\ from\ tools.qa\ import\ qa_harness\ as\ h\;\ print\(json.dumps\(h.verify_manifest_entry\(h.HarnessConfig\(epic_id=\\\"HDE-EPIC044\\\"\,\ repo_root=Path.cwd\(\)\)\,\ \\\"qa-08-deployed-reader-syn\\\"\)\,\ sort_keys=True\)\)\" _ /var/tmp/hde-epic044-ws/ee /var/tmp/hde-epic044-ws/venv/bin/python
+stdout: 141 bytes, sha256 0d3b2a95409bedb9a062bdb0c43b5ac3a8f39e31ac849805876430e8ea91ec9c
+{"check_id": "qa-08-deployed-reader-syn", "log_path": "audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log", "status": "PASS"}
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 79
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:27:03Z
+end: 2026-12-15T09:27:03Z
+exit: 0
+argv: python3 -I -c $'import json, sys\nfrom pathlib import Path\nprimary, cli, dump = map(Path, sys.argv[1:])\nlines = primary.read_text().splitlines()\ndef bands_for(rid):\n    n, = [i for i, line in enumerate(lines) if line.startswith("READER ") and line.split()[1].endswith(f"/{rid}.body")]\n    assert lines[n].endswith(" PASS") and lines[n + 1].startswith("RELEASE_ID ") and lines[n + 2].startswith("BANDS ")\n    return lines[n + 1].split()[1], dict(v.split("=", 1) for v in lines[n + 2][6:].split(","))\nv1, v2 = bands_for("R1"), bands_for("R3")\ncompat, reader = json.loads(cli.read_text()), json.loads(dump.read_text())\nvendor_v1 = {c["id"]: c["band"] for c in reader["categories"]}\nvendor_v2 = {c["category_id"]: c["band"] for c in compat["categories"]}\nassert list(v1[1]) == list(vendor_v1) and list(v2[1]) == list(vendor_v2)\nfor name, (release, deployed), expected in (("v1",v1,vendor_v1), ("v2",v2,vendor_v2)):\n    differences = [key for key in deployed if deployed[key] != expected[key]]\n    print(f"DEPLOYED_CLI_BANDS {name} matching={len(deployed)-len(differences)} total={len(deployed)} release_equal={release == compat[\'release_id\']}")\n    for key in differences: print(f"BAND_DIFFERENCE {name} {key} deployed={deployed[key]} cli={expected[key]}")' /var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json
+stdout: 122 bytes, sha256 bca46f31ca61ddd11b90587b9008104799ea8b6211bf74f0b04f96b7964b1fe7
+DEPLOYED_CLI_BANDS v1 matching=1 total=1 release_equal=True
+DEPLOYED_CLI_BANDS v2 matching=10 total=10 release_equal=True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 84
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:27:04Z
+end: 2026-12-15T09:27:04Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-09-live-compat-cli /var/tmp/hde-epic044-qa/L1.reader.json /var/tmp/hde-epic044-qa/L2.reader.json /var/tmp/hde-epic044-qa/L3.reader.json /var/tmp/hde-epic044-qa/L4.reader.json /var/tmp/hde-epic044-qa/L5.reader.json
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== PREDICATES ===
+P1 L0 refused on closed rails with exit 1, empty stdout and exactly PROVIDER_REFUSED on stderr.
+P2 all five authorized open-rails invocations completed with empty stderr, valid canonical compat results and valid v1 Reader projections.
+P3 both AB/BA comparisons and the P1 repeat match byte-for-byte for CLI and Reader outputs. The two pair results differ after excluding pair_key.
+P4 release identity and canonical result shape passed at T. The capture and dump scans were clean. The source tree remained clean and all 14 sidecars were produced.
+=== NOTES ===
+The approved console variables were loaded in this shell through glowenv initialization. Open rails apply only to each admitted vendor child. The developer workstation rail profile and services keep their current state.
+budget before L1: 0 of 5 invocations used
+budget before L2: 1 of 5 invocations used; at most 2 acquisitions and 6 vendor requests used
+budget before L3: 2 of 5 invocations used; at most 4 acquisitions and 12 vendor requests used
+budget before L4: 3 of 5 invocations used; at most 6 acquisitions and 18 vendor requests used
+budget before L5: 4 of 5 invocations used; at most 8 acquisitions and 24 vendor requests used
+The first offline band-comparison read exited 1 with a Python quoting error before comparing any bytes. Its exact original command and exit follow. This was an observation outside the five vendor invocations and their PASS predicates. Corrected the quoting only, against the identical verified T08 primary and L1 files.
+--- command 79
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:25:56Z
+end: 2026-12-15T09:25:56Z
+exit: 1
+argv: python3 -I -c $'import json, sys\nfrom pathlib import Path\nprimary, cli, dump = map(Path, sys.argv[1:])\nlines = primary.read_text().splitlines()\ndef bands_for(rid):\n    n, = [i for i, line in enumerate(lines) if line.startswith("READER ") and line.split()[1].endswith(f"/{rid}.body")]\n    assert lines[n].endswith(" PASS") and lines[n + 1].startswith("RELEASE_ID ") and lines[n + 2].startswith("BANDS ")\n    return lines[n + 1].split()[1], dict(v.split("=", 1) for v in lines[n + 2][6:].split(","))\nv1, v2 = bands_for("R1"), bands_for("R3")\ncompat, reader = json.loads(cli.read_text()), json.loads(dump.read_text())\nvendor_v1 = {c["id"]: c["band"] for c in reader["categories"]}\nvendor_v2 = {c["category_id"]: c["band"] for c in compat["categories"]}\nassert list(v1[1]) == list(vendor_v1) and list(v2[1]) == list(vendor_v2)\nfor name, (release, deployed), expected in (("v1",v1,vendor_v1), ("v2",v2,vendor_v2)):\n    differences = [key for key in deployed if deployed[key] != expected[key]]\n    print(f"DEPLOYED_CLI_BANDS {name} matching={len(deployed)-len(differences)} total={len(deployed)} release_equal={release == compat[\\"release_id\\"]}")\n    for key in differences: print(f"BAND_DIFFERENCE {name} {key} deployed={deployed[key]} cli={expected[key]}")' /var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.json /var/tmp/hde-epic044-qa/qa-09-live-compat-cli/side/vendor_run1.reader.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 387 bytes, sha256 49d3ad6c8f43a4bfd75ee7b9c6b655686e6ee8245fb86a9a9d727385ae656494
+  File "<string>", line 16
+    print(f"DEPLOYED_CLI_BANDS {name} matching={len(deployed)-len(differences)} total={len(deployed)} release_equal={release == compat[\"release_id\"]}")
+                                                                                                                                        ^
+SyntaxError: unexpected character after line continuation character
+The band comparison joins the verified T08 production and T09 vendor evidence for the same P1 birth inputs, T and release. It is reported as an observation separately from the vendor predicates.
