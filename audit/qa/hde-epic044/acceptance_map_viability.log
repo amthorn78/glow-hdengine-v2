@@ -1,0 +1,37 @@
+HDE-EPIC044 acceptance-map viability
+schema_version=epic_acceptance_map_viability.v1
+epic_id=HDE-EPIC044
+acceptance_map=docs/acceptance_map_epic044.json
+acceptance_map_sha256=95b911d47d99e9ab9a41a45375c171ed7a8d0e87a72958bf68447ce300e30f09
+candidate_source=audit/EPIC-044_close_candidate_source.json
+candidate_source_sha256=7126036450db88acdb78cc462ea81f787c4003efb7489537f845ba1f4d3ace53
+qa_step_logs_manifest=audit/qa/hde-epic044/qa_step_logs_manifest.json
+qa_step_logs_manifest_sha256=b83c9600a1d73cfcf3254c0e0c0483e10f13f9142670d02514a10b28acfd4180
+acceptance_claims_mode=exact_source_requirement_rows_no_token_roster
+token_roster=none
+requirement_ids=R-01,R-02,R-03,R-04,R-05,R-06,R-07,R-08,R-09,R-10,R-11,R-12,R-13,R-14,R-15
+criterion:R-01 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-03-ci-selection-at-t,qa-04-bound-evidence-at-t
+criterion:R-02 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-03-ci-selection-at-t,qa-04-bound-evidence-at-t
+criterion:R-03 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-ci-selection-at-t
+criterion:R-04 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-03-ci-selection-at-t,qa-04-bound-evidence-at-t
+criterion:R-05 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-ci-selection-at-t
+criterion:R-06 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-ci-selection-at-t
+criterion:R-07 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-03-ci-selection-at-t,qa-05-deployed-identity
+criterion:R-08 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-03-ci-selection-at-t,qa-07-deployed-surfaces
+criterion:R-09 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-03-ci-selection-at-t,qa-04-bound-evidence-at-t
+criterion:R-10 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-03-ci-selection-at-t,qa-07-deployed-surfaces
+criterion:R-11 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-ci-selection-at-t
+criterion:R-12 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-04-bound-evidence-at-t
+criterion:R-13 viability=PASS result=MET evidence_bindings=3 passing_checks=qa-03-ci-selection-at-t,qa-04-bound-evidence-at-t
+criterion:R-14 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-04-bound-evidence-at-t
+criterion:R-15 viability=PASS result=MET evidence_bindings=2 passing_checks=qa-03-ci-selection-at-t
+requirement_coverage=15/15
+summary:PASS
+nonclaim:epic_closeout_claimed=false
+nonclaim:ops_completion_claimed=false
+nonclaim:pf09_status_movement_claimed=false
+nonclaim:pf_canon_drainage_claimed=false
+nonclaim:public_reader_scope_claimed=false
+nonclaim:public_route_or_flag_expansion_claimed=false
+nonclaim:qa_pass_claimed=false
+nonclaim:runtime_conformance_claimed=false
