@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/acceptance_map_viability.log
+size_bytes: 2808
+sha256: 8c89a805a965580bc3e24632b3d0cf85206e11906ac94a605f153cd2356d2cb4
+mtime_utc: 2026-12-15T22:39:46Z
+produced_at_utc: 2026-11-20T05:17:35Z

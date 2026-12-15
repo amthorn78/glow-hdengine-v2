@@ -1,0 +1,5 @@
+path: docs/acceptance_map_epic044.json
+size_bytes: 16274
+sha256: 95b911d47d99e9ab9a41a45375c171ed7a8d0e87a72958bf68447ce300e30f09
+mtime_utc: 2026-12-15T22:39:46Z
+produced_at_utc: 2026-11-20T05:17:35Z
