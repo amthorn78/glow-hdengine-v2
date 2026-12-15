@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/close/t4-orientation-check/primary.log
+size_bytes: 610
+sha256: 49d198d77cf51a03fe8af9327d8e93a9f7f95c05e41ed4c4e7a3bd46ecc87bec
+mtime_utc: 2026-12-15T22:40:31Z
+produced_at_utc: 2026-11-20T05:17:35Z

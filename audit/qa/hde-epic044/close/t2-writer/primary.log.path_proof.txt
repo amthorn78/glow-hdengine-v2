@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/close/t2-writer/primary.log
+size_bytes: 785
+sha256: 6aff6ff346c13c9914c5041dca42510e4374126a39befce31bd4546b3a0b34b0
+mtime_utc: 2026-12-15T22:40:31Z
+produced_at_utc: 2026-11-20T05:17:35Z

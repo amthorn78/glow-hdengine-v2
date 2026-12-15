@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/close/t3-index/primary.log
+size_bytes: 647
+sha256: ee7e858f598afb27d5160914e3519297e519bae090f78bfd6b111aa1ab63211c
+mtime_utc: 2026-12-15T22:40:31Z
+produced_at_utc: 2026-11-20T05:17:35Z

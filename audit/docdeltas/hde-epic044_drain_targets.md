@@ -1,0 +1,33 @@
+# HDE-EPIC044 drain targets
+
+- RK-24 — Deferred to Product Owner; Q-06. The admitted warm Router p99 repeatability failure stays observable in both reports. Dedicated runner work remains deferred.
+- MONITORING — Deferred to Product Owner. External request-signal alerting remains for a later change under the narrowed AC-12. SLO populations are below 1,000.
+- ACCESS-POSTURE — Deferred to Product Owner. The current access posture of the version endpoint remains a canon question. HDE-COAG001.4 stays Partial.
+- DEFAULT-500 — Deferred to Product Owner. The default Flask 500 HTML response remains outside the Epic.
+- OB-1 — Deferred to Product Owner. Non-drill A7 remains open. The two drills use the exact CC-5 proof.
+- HDE-COAG001 — Deferred to Product Owner. Task stays Partial. HDE-COAG001.6 has four unfinished clauses, and HDE-COAG001.7 retains its task-wide inventory.
+- HDE-COAG003 — Deferred to Product Owner. Task stays Partial. HDE-COAG003.3 advances to Partial and HDE-COAG003.2 retains the SDK to Reader gate.
+- CL-40-REMAINDER — Deferred to CL-40 with the Product Owner. Carry DELTA-006, RA-20261215-03, RA-20261214-05 and -06, RA-20261214-08 to -12, the two umask-sensitive tests, and the other residual items in the closure decision section 8.
+- CANON-DRAIN — Deferred to Product Owner. Carry DELTA-001 to DELTA-004, DELTA-007 and DELTA-008, DELTA-005 item 9, CCR-E044-01 and CCR-E044-02, CC-1 to CC-5, CC-7, CC-9, CC-12 and the rerun wording in the QA RCA. The PF10 version-label issue was resolved in v15.3.7.
+
+- ISSUE-EPIC044-TI-01 — Resolved by the immutable artifact publication and digest deployment records.
+- ISSUE-EPIC044-TI-02 — Decided by Q-02 for the staging database, credentials and rails posture.
+- ISSUE-EPIC044-TI-03 — Decided by Q-03 and CC-5 for the two drills. The general production A7 question remains with the Product Owner.
+- ISSUE-EPIC044-TI-04 — Resolved by WU-PR-09 under the approved root probe paths.
+- ISSUE-EPIC044-TI-05 — Decided by CC-3 and the approved deployed environment contract.
+- ISSUE-EPIC044-TI-06 — Decided by CC-4. The governed metric vocabulary uses profile. Wording drainage remains with the Product Owner.
+- ISSUE-EPIC044-TI-07 — Decided through Q-05 and approved Specification delta 01. A future automated alert provider is deferred.
+- ISSUE-EPIC044-TI-08 — Bound measurement adopted through the bench units and reviewed comparators.
+- ISSUE-EPIC044-TI-09 — Resolved in the scoped dashboard record. The service has no cache.
+- ISSUE-EPIC044-TI-10 — The approved bench smoke runs the open-rail path with pinned mock responses. The governed Live QA is a separate proof.
+- ISSUE-EPIC044-TI-11 — Dedicated runner deferred under Q-06, with scoped admission decisions for the two reports.
+- ISSUE-EPIC044-TI-12 — Resolved by the lock and the accepted candidate and baseline report bindings.
+- ISSUE-EPIC044-TI-13 — Scoped release and promotion posture delivered through the accepted release and Ops units.
+- ISSUE-EPIC044-TI-14 — Resolved by WU-REM-01, which admits the platform startup name.
+- ISSUE-EPIC044-TI-15 — Decided by Thoth at Specification review.
+- ISSUE-EPIC044-TI-16 — Deferred to the Product Owner for canon. This close uses the existing tokenless map writer.
+- ISSUE-EPIC044-TI-17 — Resolved for this Epic by the authoritative Step-0B capture.
+- ISSUE-EPIC044-TI-18 — Deferred to the Product Owner for Glow Infrastructure maintenance.
+- ISSUE-EPIC044-TI-19 — Deferred to the Product Owner for the documented canon maintenance.
+- ISSUE-EPIC044-TI-20 — Deferred to CL-20, CL-E-20 and CL-40 after closure.
+- ISSUE-EPIC044-TI-21 — Deferred to the Product Owner for the SDK to Reader gate. HDE-COAG003.2 stays Partial.
