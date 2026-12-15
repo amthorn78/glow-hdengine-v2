@@ -1,0 +1,509 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-04-bound-evidence-at-t","check_name":"Bound evidence, listings and the evidence secret scan at the candidate","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["bash","-c","for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["sha256sum","artifacts/bench/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json","audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json"],["python3","-I","-c","import json, sys; [print(p, d[\"overall_result\"], d[\"release_performance_admission\"][\"result\"], d[\"release_performance_admission\"][\"reasons\"]) for p in sys.argv[1:] for d in [json.load(open(p))]]","artifacts/bench/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json","audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json"],["bash","-c","git diff --name-only --diff-filter=AM --no-renames c28686fd9c2b3bbb6c043bb9c5d32e2818bf840f \"$2\" -- $3 | grep -v \"\\.path_proof\\.txt$\" > \"$1/list_t0.txt\"; wc -l < \"$1/list_t0.txt\" | tr -d \" \"; \"${@:4}\" \"$1/list_t0.txt\"","_","/var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t","c68f6b7d1106e632681dc541e27e81da2f543389","artifacts/bench artifacts/ops artifacts/proofs sbom docs/runbooks audit/gates/ops audit/qa/hde-epic044/rem-03 requirements.lock","sha256sum"],["bash","-c","git diff --name-only --diff-filter=AM --no-renames c28686fd9c2b3bbb6c043bb9c5d32e2818bf840f \"$2\" -- $3 | grep -v \"\\.path_proof\\.txt$\" > \"$1/list_t.txt\"; wc -l < \"$1/list_t.txt\" | tr -d \" \"; \"${@:4}\" \"$1/list_t.txt\"","_","/var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t","c68f6b7d1106e632681dc541e27e81da2f543389","artifacts/bench artifacts/ops artifacts/proofs sbom docs/runbooks audit/gates/ops audit/qa/hde-epic044/rem-03 requirements.lock","sha256sum"],["bash","-c","comm -3 \"$1/list_t0.txt\" \"$1/list_t.txt\"; echo COMM_DONE","_","/var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t"],["bash","-c","sort -u \"$1/list_t0.txt\" \"$1/list_t.txt\" > \"$1/list_union.txt\"; python3 -I \"$2\" --listing $(cat \"$1/list_union.txt\"); printf \"exit=%s\\n\" \"$?\"","_","/var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t","/var/tmp/hde-epic044-qa/glue/lookup.py"],["python","tools/evidence/update_evidence_index.py","--check"],["ci/checks/check_evidence_index_hash.sh"],["python3","-I","-c","import json, subprocess, sys\nd = json.load(open(\"audit/ops/hde-epic044/wu-ops-03/drift.json\")); m = json.load(open(\"audit/ops/hde-epic044/wu-ops-03/monitors-after.json\")); b = json.load(open(\"audit/ops/hde-epic044/wu-ops-03/dashboard-after.json\"))\n[print(x[\"id\"], x[\"status\"], \"where_instead_nonempty=\" + str(bool(x[\"where_instead\"]))) for x in d[\"facility_drift\"] if x[\"id\"] in (\"D-08\", \"D-09\", \"D-10\", \"D-11\", \"D-12\", \"D-13\")]\nprint(\"monitors\", len(m[\"monitors\"])); print(\"blocks\", len(b[\"blocks\"]), \"blocks_with_monitors\", sum(1 for x in b[\"blocks\"] if x.get(\"monitorIds\")))\n[print(k, \"blob_equal=\" + str(v == subprocess.run([\"git\", \"rev-parse\", sys.argv[1] + \":\" + k], capture_output=True, text=True).stdout.strip())) for k, v in sorted(d[\"definitions\"][\"files\"].items())]","c68f6b7d1106e632681dc541e27e81da2f543389"],["grep","-n","deployment.json","audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/checksums.sha256"],["bash","-c","cd audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1 && grep -E \"  v[3-6]/deployment[.]json$\" checksums.sha256 | \"$@\" -c -","_","sha256sum"],["python3","-I","-c","import json, sys; [print(p, *(d.get(k) for k in (\"deployment_id\", \"environment\", \"requested_digest\", \"observed_digest\", \"smoke_exit\", \"verification_result\")), \"a3a4=\" + str(d.get(\"a3a4\", {}).get(\"result\")), \"release_id=\" + str(d.get(\"release_id\"))) for p in sys.argv[1:] for d in [json.load(open(p))]]","audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/deployment.json","audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/deployment.json","audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/deployment.json","audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/deployment.json"],["bash","-c","cd \"$1\" && \"${@:2}\" -c --quiet checksums.sha256; rc=$?; echo \"ledger=$1 lines=$(wc -l < checksums.sha256 | tr -d \" \") exit=$rc\"; exit \"$rc\"","_","audit/ops/hde-epic044/wu-ops-01","sha256sum"],["bash","-c","cd \"$1\" && \"${@:2}\" -c --quiet checksums.sha256; rc=$?; echo \"ledger=$1 lines=$(wc -l < checksums.sha256 | tr -d \" \") exit=$rc\"; exit \"$rc\"","_","audit/ops/hde-epic044/wu-ops-02","sha256sum"],["bash","-c","cd \"$1\" && \"${@:2}\" -c --quiet checksums.sha256; rc=$?; echo \"ledger=$1 lines=$(wc -l < checksums.sha256 | tr -d \" \") exit=$rc\"; exit \"$rc\"","_","audit/ops/hde-epic044/wu-ops-02/attempt-2","sha256sum"],["bash","-c","cd \"$1\" && \"${@:2}\" -c --quiet checksums.sha256; rc=$?; echo \"ledger=$1 lines=$(wc -l < checksums.sha256 | tr -d \" \") exit=$rc\"; exit \"$rc\"","_","audit/ops/hde-epic044/wu-ops-02/attempt-3","sha256sum"],["bash","-c","cd \"$1\" && \"${@:2}\" -c --quiet checksums.sha256; rc=$?; echo \"ledger=$1 lines=$(wc -l < checksums.sha256 | tr -d \" \") exit=$rc\"; exit \"$rc\"","_","audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1","sha256sum"],["bash","-c","cd \"$1\" && \"${@:2}\" -c --quiet checksums.sha256; rc=$?; echo \"ledger=$1 lines=$(wc -l < checksums.sha256 | tr -d \" \") exit=$rc\"; exit \"$rc\"","_","audit/ops/hde-epic044/wu-ops-03","sha256sum"],["bash","-c","python3 -I \"$1\" --fixtures tests audit/qa/hde-epic044 audit/ops/hde-epic044 artifacts/bench artifacts/proofs artifacts/ops; printf \"exit=%s\\n\" \"$?\"","_","/var/tmp/hde-epic044-qa/glue/scan.py"],["bash","-c","python3 -I \"$1\" --fixtures tests sbom docs/runbooks audit/gates/ops requirements.lock; printf \"exit=%s\\n\" \"$?\"","_","/var/tmp/hde-epic044-qa/glue/scan.py"],["bash","-c","f=$(grep -h \"^HIT \" \"$2\" \"$3\" | cut -d\" \" -f2 | grep \"[.]json$\" | sort -u); if [ -n \"$f\" ]; then python3 -I \"$1\" --json-paths $f; else echo \"NO_JSON_HITS\"; fi","_","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t/cap/27.out","/var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t/cap/28.out"],["python3","-I","-c","import json, sys; [print(p, f, \"present=\" + str(f in d), \"value_length=\" + str(len(str(d.get(f, \"\"))))) for p, f in ((\"audit/ops/hde-epic044/wu-ops-02/attempt-3/result.json\", \"executing_operator\"), (\"audit/ops/hde-epic044/wu-ops-03/result.json\", \"operator\")) for d in [json.load(open(p))]]"],["bash","-c","for r in \"$@\"; do printf \"%s regular=%s symlinks=%s\\n\" \"$r\" \"$(find \"$r\" -type f | wc -l | tr -d \" \")\" \"$(find \"$r\" -type l | wc -l | tr -d \" \")\"; done; find \"$@\" -type l -exec ls -l {} \\;; find \"$@\" -type f | sed -E \"s/.*\\.//\" | sort | uniq -c","_","audit/qa/hde-epic044","audit/ops/hde-epic044","artifacts/bench","artifacts/proofs","artifacts/ops"],["git","status","--porcelain"],["git","-C","/var/tmp/hde-epic044-ws/ee","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/ee","status","--porcelain","--untracked-files=all"],["bash","-c","ls -la \"$1/audit/qa/hde-epic044\" \"$1/audit/qa/hde-epic044/00_meta\"; if [ -e \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\" ]; then cat \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"; else echo \"MANIFEST ABSENT\"; fi","_","/var/tmp/hde-epic044-ws/ee"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" \"$2\" -c \"from tools.qa import qa_harness as h; print(h.__file__)\"","_","/var/tmp/hde-epic044-ws/ee","/var/tmp/hde-epic044-ws/venv/bin/python"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t"],["python3","-I","-c","import json, re, sys; d=json.load(open(sys.argv[1], encoding=\"utf-8\")); rx=re.compile(r\"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9.-]+\"); p=[c[\"purl\"] for c in d[\"components\"] if rx.search(c.get(\"purl\", \"\"))]; print(\"PURL field matches\", len(p), \"all package URLs\", all(v.startswith(\"pkg:\") and \"@\" in v for v in p)); sys.exit(0 if len(p)==17 and all(v.startswith(\"pkg:\") and \"@\" in v for v in p) else 1)","sbom/cyclonedx.json"]],"command_provenance":"QA Plan v1.1 CHECK 4; QA-90 collection v1.0 task T04 attempt 1; N-1 N-4 N-5 N-7; I-12","evidence_artifacts":["audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF04-Canon-HDE-Governance","PF09.7-Canon-HDE-Build-Checklist-Coagulation"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-15T09:21:20Z"}
+=== CONTEXT ===
+check qa-04-bound-evidence-at-t; task T04; attempt 1
+collection docs/ephemeral/HDE-EPIC044-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs) blob e3f8e740687ac11741aa006141cca768d964d35b
+plan docs/ephemeral/HDE-EPIC044-QA-50-qa-plan-v1.1.md 9d3bf04c6226d33cd29d81f6c9185f33017aad67; review docs/ephemeral/HDE-EPIC044-QA-70-qa-plan-review-v1.1.md ffd3ac3d9d22d5d20fa05a5c59e3551c636bf25f; audit docs/ephemeral/HDE-EPIC044-QA-50-qa-audit-v1.0.md d39b30ec738304c0c2a1f4d19fb09f580187dbf1
+T c68f6b7d1106e632681dc541e27e81da2f543389 tree e41d3fb4a575244b84a4ced6bf248e5e74a4058b
+venue Codex in VS Code on Ubuntu 26.04.1 LTS, bash 5.3.9(1)-release; executor Codex (QA-100 executor); sandbox danger-full-access. Approval policy never. Network limited to the targets and phases in QA-90 section 5.1.; SCRATCH /var/tmp/hde-epic044-qa; glue SHA256SUMS f613853c7468c154685b6c2b4de98490e4794fc2295e28caf3ba4268ef63d4f4
+start 2026-12-15T09:20:46Z
+environment E-L; rails default; no network; every read is read-only
+end 2026-12-15T09:21:20Z
+=== READINESS ===
+--- command 1
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:46Z
+end: 2026-12-15T09:20:46Z
+exit: 0
+argv: git rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 2
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:46Z
+end: 2026-12-15T09:20:47Z
+exit: 0
+argv: git rev-parse --is-shallow-repository
+stdout: 6 bytes, sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 3
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:47Z
+end: 2026-12-15T09:20:47Z
+exit: 0
+argv: git status --porcelain
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 4
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:47Z
+end: 2026-12-15T09:20:47Z
+exit: 0
+argv: python --version
+stdout: 15 bytes, sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 5
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:47Z
+end: 2026-12-15T09:20:47Z
+exit: 0
+argv: python -m pytest --version
+stdout: 13 bytes, sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 6
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:47Z
+end: 2026-12-15T09:20:47Z
+exit: 0
+argv: python -c import\ engine\;\ print\(engine.__file__\)
+stdout: 46 bytes, sha256 8bef64a5b27ae696ba5f590bfec4894a19b662abbef40db0a979384db7f2f310
+/var/tmp/hde-epic044-ws/el/engine/__init__.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 7
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:47Z
+end: 2026-12-15T09:20:47Z
+exit: 0
+argv: bash -c for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 97 bytes, sha256 defe6f7ddd7a851541054cc80611386ed59336f0bdd34f54c523726ba69ff53b
+HD_API_KEY=UNSET
+GEO_API_KEY=UNSET
+HD_API_BASE_URL=UNSET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 8
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:47Z
+end: 2026-12-15T09:20:48Z
+exit: 0
+argv: bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 89 bytes, sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 33
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:52Z
+end: 2026-12-15T09:20:52Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 34
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:52Z
+end: 2026-12-15T09:20:52Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee status --porcelain --untracked-files=all
+stdout: 301 bytes, sha256 b7c4b5ecf75e267fb3b886657da29b784306db7cba5350a251da823293d2dde0
+?? audit/qa/hde-epic044/00_meta/doc_deltas.md
+?? audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log
+?? audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log
+?? audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log
+?? audit/qa/hde-epic044/qa_step_logs_manifest.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 35
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:52Z
+end: 2026-12-15T09:20:52Z
+exit: 0
+argv: bash -c ls\ -la\ \"\$1/audit/qa/hde-epic044\"\ \"\$1/audit/qa/hde-epic044/00_meta\"\;\ if\ \[\ -e\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\ \]\;\ then\ cat\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\;\ else\ echo\ \"MANIFEST\ ABSENT\"\;\ fi _ /var/tmp/hde-epic044-ws/ee
+stdout: 2068 bytes, sha256 f09312abad25a32bd257634e225128ebcfdc5872f94020227075f197116ba540
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044:
+total 92
+drwx------ 22 nathan nathan 4096 Dec 15 09:20 .
+drwx------ 37 nathan nathan 4096 Dec 15 08:30 ..
+drwx------  2 nathan nathan 4096 Dec 15 08:38 00_meta
+drwx------  5 nathan nathan 4096 Dec 15 09:20 checks
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-02
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-03
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-04
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-05
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-06
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-07
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-08
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-09
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-10
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-11
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-12
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-13
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-14
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-15
+-rw-------  1 nathan nathan  493 Dec 15 09:20 qa_step_logs_manifest.json
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-02
+drwx------  3 nathan nathan 4096 Dec 15 08:30 rem-03
+
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/00_meta:
+total 36
+drwx------  2 nathan nathan  4096 Dec 15 08:38 .
+drwx------ 22 nathan nathan  4096 Dec 15 09:20 ..
+-rw-------  1 nathan nathan  9044 Dec 15 08:38 doc_deltas.md
+-rw-------  1 nathan nathan 14875 Dec 15 08:30 evidence_registration.json
+{"qa-01-d0-discovery":{"check_id":"qa-01-d0-discovery","log_path":"audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log","status":"PASS"},"qa-02-step-0b-doc-delta-capture":{"check_id":"qa-02-step-0b-doc-delta-capture","log_path":"audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log","status":"PASS"},"qa-03-ci-selection-at-t":{"check_id":"qa-03-ci-selection-at-t","log_path":"audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log","status":"FAIL_TOOLING"}}
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 36
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:52Z
+end: 2026-12-15T09:20:52Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ \"\$2\"\ -c\ \"from\ tools.qa\ import\ qa_harness\ as\ h\;\ print\(h.__file__\)\" _ /var/tmp/hde-epic044-ws/ee /var/tmp/hde-epic044-ws/venv/bin/python
+stdout: 50 bytes, sha256 747221db0443238e91e227f3c50da87f5df23610b969c16b982a69dbf225ff03
+/var/tmp/hde-epic044-ws/ee/tools/qa/qa_harness.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== COMMANDS ===
+--- command 9
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:48Z
+end: 2026-12-15T09:20:48Z
+exit: 0
+argv: sha256sum artifacts/bench/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json
+stdout: 342 bytes, sha256 99c85264fe7d776db8827ec0bb70de478dee5c0da871d9907c6cb773f13e5f28
+bfbaf23b55d2e934bbf07f5cc14c50338fc33e7292b8818589ce1e02b70af936  artifacts/bench/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json
+7c694b46c35c5558f2b94eb1eb11544c88ec9837e8acfe8f5cdf857750b3a10a  audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 10
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:48Z
+end: 2026-12-15T09:20:48Z
+exit: 0
+argv: python3 -I -c import\ json\,\ sys\;\ \[print\(p\,\ d\[\"overall_result\"\]\,\ d\[\"release_performance_admission\"\]\[\"result\"\]\,\ d\[\"release_performance_admission\"\]\[\"reasons\"\]\)\ for\ p\ in\ sys.argv\[1:\]\ for\ d\ in\ \[json.load\(open\(p\)\)\]\] artifacts/bench/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json
+stdout: 366 bytes, sha256 6caf862cb4e4a1f8b01c33cf91be944cb355da92112ae2044b4fcf6c0f9d6c90
+artifacts/bench/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json FAIL FAIL ['bound:p99:repeatability:narrative_selection_router.default.warm']
+audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json FAIL FAIL ['bound:p99:repeatability:narrative_selection_router.default.warm']
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 11
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:48Z
+end: 2026-12-15T09:20:48Z
+exit: 0
+argv: bash -c git\ diff\ --name-only\ --diff-filter=AM\ --no-renames\ c28686fd9c2b3bbb6c043bb9c5d32e2818bf840f\ \"\$2\"\ --\ \$3\ \|\ grep\ -v\ \"\\.path_proof\\.txt\$\"\ \>\ \"\$1/list_t0.txt\"\;\ wc\ -l\ \<\ \"\$1/list_t0.txt\"\ \|\ tr\ -d\ \"\ \"\;\ \"\$\{@:4\}\"\ \"\$1/list_t0.txt\" _ /var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t c68f6b7d1106e632681dc541e27e81da2f543389 artifacts/bench\ artifacts/ops\ artifacts/proofs\ sbom\ docs/runbooks\ audit/gates/ops\ audit/qa/hde-epic044/rem-03\ requirements.lock sha256sum
+stdout: 131 bytes, sha256 3376fe62df60f894f66e3a06591bffcc182bf20da0308f3983d6649304c2bee7
+47
+894f5c6d31c7dc06bc6c160e54f263f8550f97317e0f851da21e1e1effbe2f65  /var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t/list_t0.txt
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 12
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:48Z
+end: 2026-12-15T09:20:48Z
+exit: 0
+argv: bash -c git\ diff\ --name-only\ --diff-filter=AM\ --no-renames\ c28686fd9c2b3bbb6c043bb9c5d32e2818bf840f\ \"\$2\"\ --\ \$3\ \|\ grep\ -v\ \"\\.path_proof\\.txt\$\"\ \>\ \"\$1/list_t.txt\"\;\ wc\ -l\ \<\ \"\$1/list_t.txt\"\ \|\ tr\ -d\ \"\ \"\;\ \"\$\{@:4\}\"\ \"\$1/list_t.txt\" _ /var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t c68f6b7d1106e632681dc541e27e81da2f543389 artifacts/bench\ artifacts/ops\ artifacts/proofs\ sbom\ docs/runbooks\ audit/gates/ops\ audit/qa/hde-epic044/rem-03\ requirements.lock sha256sum
+stdout: 130 bytes, sha256 a9fd77fe0daa288cf22a6588f038d88d1b29477fb343b296cf4eaabde313e0eb
+47
+894f5c6d31c7dc06bc6c160e54f263f8550f97317e0f851da21e1e1effbe2f65  /var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t/list_t.txt
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 13
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:48Z
+end: 2026-12-15T09:20:48Z
+exit: 0
+argv: bash -c comm\ -3\ \"\$1/list_t0.txt\"\ \"\$1/list_t.txt\"\;\ echo\ COMM_DONE _ /var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t
+stdout: 10 bytes, sha256 eac5d13fb84a5025318a954d0a62025b480940bb62572e31eb00941840900226
+COMM_DONE
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 14
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:48Z
+end: 2026-12-15T09:20:48Z
+exit: 0
+argv: bash -c sort\ -u\ \"\$1/list_t0.txt\"\ \"\$1/list_t.txt\"\ \>\ \"\$1/list_union.txt\"\;\ python3\ -I\ \"\$2\"\ --listing\ \$\(cat\ \"\$1/list_union.txt\"\)\;\ printf\ \"exit=%s\\n\"\ \"\$\?\" _ /var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t /var/tmp/hde-epic044-qa/glue/lookup.py
+stdout: 12847 bytes, sha256 6fb34bf8acef9a877b08a140634418fb0393c00d40d87c893aba71e55f6d8991
+LOOKUP artifacts/bench/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json key=bench.bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/bench/parity_identity_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.log key=bench.parity_identity_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70_log file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/error_no_store.headers.txt key=bench.transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.error_no_store_headers_txt file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt key=bench.transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.reader_cond_304_headers_txt file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_get_200.headers.txt key=bench.transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.reader_get_200_headers_txt file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_head_200.headers.txt key=bench.transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.reader_head_200_headers_txt file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/writer_no_store.headers.txt key=bench.transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.writer_no_store_headers_txt file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/alerts/a7_header_health.json key=ops.alerts.a7_header_health_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/alerts/cache_budget.json key=ops.alerts.cache_budget_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/alerts/circuit_breaker_activation.json key=ops.alerts.circuit_breaker_activation_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/alerts/dashboard_hde_production.json key=ops.alerts.dashboard_hde_production_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/alerts/evidence_index_failure.json key=ops.alerts.evidence_index_failure_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/alerts/http_5xx_spike.json key=ops.alerts.http_5xx_spike_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/alerts/reader_availability_burn_rate.json key=ops.alerts.reader_availability_burn_rate_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/alerts/vendor_429_spike.json key=ops.alerts.vendor_429_spike_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/internal_version/body_get.json key=INTVER_BODY_GET_V1 file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/internal_version/body_get.sha256 key=INTVER_BODY_GET_SHA256_V1 file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/internal_version/headers_cond_if_modified_since.txt key=INTVER_HEADERS_COND_IF_MODIFIED_SINCE_V1 file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/internal_version/headers_cond_if_none_match.txt key=INTVER_HEADERS_COND_IF_NONE_MATCH_V1 file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/internal_version/headers_get.txt key=INTVER_HEADERS_GET_V1 file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/internal_version/headers_head.txt key=INTVER_HEADERS_HEAD_V1 file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/internal_version/request_chain_manifest.json key=INTVER_REQUEST_CHAIN_MANIFEST_V1 file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/internal_version/two_run_identity.log key=INTVER_TWO_RUN_IDENTITY_V1 file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/probes/healthz_200.headers.txt key=ops.probes.healthz_200_headers_txt file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/probes/healthz_200.json key=ops.probes.healthz_200_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/probes/readyz_200.headers.txt key=ops.probes.readyz_200_headers_txt file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/probes/readyz_200.json key=ops.probes.readyz_200_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/probes/readyz_not_ready_503.headers.txt key=ops.probes.readyz_not_ready_503_headers_txt file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/probes/readyz_not_ready_503.json key=ops.probes.readyz_not_ready_503_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/ops/probes/shutdown_sigterm.log key=ops.probes.shutdown_sigterm_log file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/proofs/env_pins.txt key=runtime.env_pins_txt file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/proofs/production_log_redaction.txt key=proofs.production_log_redaction_txt file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/proofs/production_writers_errors_headers.txt key=proofs.production_writers_errors_headers_txt file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP artifacts/proofs/start_command_capture.txt key=runtime.start_command_capture_txt file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP audit/gates/ops/release_dryrun.log key=ops.gates.release_dryrun_log file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json key=audit.qa.hde_epic044.rem03.bench_report file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP audit/qa/hde-epic044/rem-03/parity_identity_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.log key=audit.qa.hde_epic044.rem03.parity_identity file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP audit/qa/hde-epic044/rem-03/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/error_no_store.headers.txt key=audit.qa.hde_epic044.rem03.transport_headers.error_no_store file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP audit/qa/hde-epic044/rem-03/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt key=audit.qa.hde_epic044.rem03.transport_headers.reader_cond_304 file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP audit/qa/hde-epic044/rem-03/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_get_200.headers.txt key=audit.qa.hde_epic044.rem03.transport_headers.reader_get_200 file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP audit/qa/hde-epic044/rem-03/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_head_200.headers.txt key=audit.qa.hde_epic044.rem03.transport_headers.reader_head_200 file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP audit/qa/hde-epic044/rem-03/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/writer_no_store.headers.txt key=audit.qa.hde_epic044.rem03.transport_headers.writer_no_store file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP audit/qa/hde-epic044/rem-03/wu_rem_03_result.md key=audit.qa.hde_epic044.rem03.wu_rem_03_result file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP docs/runbooks/build_verify_release_rollback.md key=runbooks.build_verify_release_rollback_md file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP requirements.lock key=build.requirements_lock file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP sbom/cyclonedx.json key=build.sbom.cyclonedx_json file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP sbom/cyclonedx.json.sha256 key=build.sbom.cyclonedx_json_sha256 file_present=True index_entry_once=True mirror_row_once=True sha256_equal=True size_equal=True proof_binds_bytes=True produced_at_utc_valid=True
+LOOKUP_SUMMARY paths=47 all_true=True
+exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 15
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:48Z
+end: 2026-12-15T09:20:50Z
+exit: 0
+argv: python tools/evidence/update_evidence_index.py --check
+stdout: 78 bytes, sha256 82ea36a3eb90ae8477d61e1c51eeb918e8c5139890885823dd52b6f4c3add06d
+[evidence-index] env pins: ALLOW_NETWORK=0,LANG=C,LC_ALL=C,SAFE_MODE=1,TZ=UTC
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 16
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:50Z
+end: 2026-12-15T09:20:50Z
+exit: 0
+argv: ci/checks/check_evidence_index_hash.sh
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 17
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:50Z
+end: 2026-12-15T09:20:50Z
+exit: 0
+argv: python3 -I -c $'import json, subprocess, sys\nd = json.load(open("audit/ops/hde-epic044/wu-ops-03/drift.json")); m = json.load(open("audit/ops/hde-epic044/wu-ops-03/monitors-after.json")); b = json.load(open("audit/ops/hde-epic044/wu-ops-03/dashboard-after.json"))\n[print(x["id"], x["status"], "where_instead_nonempty=" + str(bool(x["where_instead"]))) for x in d["facility_drift"] if x["id"] in ("D-08", "D-09", "D-10", "D-11", "D-12", "D-13")]\nprint("monitors", len(m["monitors"])); print("blocks", len(b["blocks"]), "blocks_with_monitors", sum(1 for x in b["blocks"] if x.get("monitorIds")))\n[print(k, "blob_equal=" + str(v == subprocess.run(["git", "rev-parse", sys.argv[1] + ":" + k], capture_output=True, text=True).stdout.strip())) for k, v in sorted(d["definitions"]["files"].items())]' c68f6b7d1106e632681dc541e27e81da2f543389
+stdout: 841 bytes, sha256 72c56ef263d9ebc22e7a6a7bea3f70a1bc0c3f8d12c9ade0d5bf24f4029341ef
+D-08 NOT_EXPRESSIBLE where_instead_nonempty=True
+D-09 NOT_EXPRESSIBLE where_instead_nonempty=True
+D-10 NOT_EXPRESSIBLE where_instead_nonempty=True
+D-11 NOT_EXPRESSIBLE where_instead_nonempty=True
+D-12 NOT_EXPRESSIBLE where_instead_nonempty=True
+D-13 NOT_EXPRESSIBLE where_instead_nonempty=True
+monitors 0
+blocks 32 blocks_with_monitors 0
+artifacts/ops/alerts/a7_header_health.json blob_equal=True
+artifacts/ops/alerts/cache_budget.json blob_equal=True
+artifacts/ops/alerts/circuit_breaker_activation.json blob_equal=True
+artifacts/ops/alerts/dashboard_hde_production.json blob_equal=True
+artifacts/ops/alerts/evidence_index_failure.json blob_equal=True
+artifacts/ops/alerts/http_5xx_spike.json blob_equal=True
+artifacts/ops/alerts/reader_availability_burn_rate.json blob_equal=True
+artifacts/ops/alerts/vendor_429_spike.json blob_equal=True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 18
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:50Z
+end: 2026-12-15T09:20:50Z
+exit: 0
+argv: grep -n deployment.json audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/checksums.sha256
+stdout: 440 bytes, sha256 65d3c4d8d1497c50d87fc86dc4fd5b6f4f62c19cd7571f2aa5b19d0d636be64c
+11:43ea0c75dead083e2fefd6b60ccd8a8d781fa88c5dbf61a5048cb6e9fb8bd35f  v2/deployment.json
+30:0d5e2075823be843f0802c9d388677dbf6816f3bdd86d6c2a8058d62199cfcd0  v3/deployment.json
+49:35dfc65ae246f56f41083428cec2c4d0f30118f0d239c75967dfdd2c1f791385  v4/deployment.json
+68:451934fcfb82443d4f3671edac85986bf0b47d2987e4e4cb9f824d803c002c48  v5/deployment.json
+87:be26ec565243fd81521b07a89240ffe364270383d6f1dbeb58de1d8d1bd76275  v6/deployment.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 19
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:50Z
+end: 2026-12-15T09:20:50Z
+exit: 0
+argv: bash -c cd\ audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1\ \&\&\ grep\ -E\ \"\ \ v\[3-6\]/deployment\[.\]json\$\"\ checksums.sha256\ \|\ \"\$@\"\ -c\ - _ sha256sum
+stdout: 92 bytes, sha256 2c2d83f10cc8bab3a209a514dfce70fe7a4abf3f258d08b2ce430d2dfb740e15
+v3/deployment.json: OK
+v4/deployment.json: OK
+v5/deployment.json: OK
+v6/deployment.json: OK
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 20
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:50Z
+end: 2026-12-15T09:20:50Z
+exit: 0
+argv: python3 -I -c import\ json\,\ sys\;\ \[print\(p\,\ \*\(d.get\(k\)\ for\ k\ in\ \(\"deployment_id\"\,\ \"environment\"\,\ \"requested_digest\"\,\ \"observed_digest\"\,\ \"smoke_exit\"\,\ \"verification_result\"\)\)\,\ \"a3a4=\"\ +\ str\(d.get\(\"a3a4\"\,\ \{\}\).get\(\"result\"\)\)\,\ \"release_id=\"\ +\ str\(d.get\(\"release_id\"\)\)\)\ for\ p\ in\ sys.argv\[1:\]\ for\ d\ in\ \[json.load\(open\(p\)\)\]\] audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/deployment.json audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/deployment.json audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/deployment.json audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/deployment.json
+stdout: 1413 bytes, sha256 a2ae8da5b842c87218f066f97b062979c795e3ab66f269ec74a2b0ff209d6f50
+audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/deployment.json 5120c89f-b9be-44ff-8e56-fc23867c1bb7 staging sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e 0 PASS a3a4=PASS release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/deployment.json e198af1e-298c-4863-8f94-9db88442e491 production sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e 0 PASS a3a4=PASS release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/deployment.json 5a2c3315-18f7-4f2c-b044-b958d83f0852 production sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad 0 PASS a3a4=PASS release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/deployment.json c79eb9f9-4700-462b-93aa-3823e35e6174 production sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e 0 PASS a3a4=PASS release_id=c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 21
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:50Z
+end: 2026-12-15T09:20:50Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ \"\$\{@:2\}\"\ -c\ --quiet\ checksums.sha256\;\ rc=\$\?\;\ echo\ \"ledger=\$1\ lines=\$\(wc\ -l\ \<\ checksums.sha256\ \|\ tr\ -d\ \"\ \"\)\ exit=\$rc\"\;\ exit\ \"\$rc\" _ audit/ops/hde-epic044/wu-ops-01 sha256sum
+stdout: 54 bytes, sha256 71917a5d673ffee1b84f250d7269ddc72bb6681f4c8522b24cc05d9fccbd4a68
+ledger=audit/ops/hde-epic044/wu-ops-01 lines=9 exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 22
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:50Z
+end: 2026-12-15T09:20:50Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ \"\$\{@:2\}\"\ -c\ --quiet\ checksums.sha256\;\ rc=\$\?\;\ echo\ \"ledger=\$1\ lines=\$\(wc\ -l\ \<\ checksums.sha256\ \|\ tr\ -d\ \"\ \"\)\ exit=\$rc\"\;\ exit\ \"\$rc\" _ audit/ops/hde-epic044/wu-ops-02 sha256sum
+stdout: 55 bytes, sha256 423759c8fc0c1bc1d28f77038460af5801373d7caf46baa2aef8d5ac1c8fe0ed
+ledger=audit/ops/hde-epic044/wu-ops-02 lines=18 exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 23
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:50Z
+end: 2026-12-15T09:20:51Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ \"\$\{@:2\}\"\ -c\ --quiet\ checksums.sha256\;\ rc=\$\?\;\ echo\ \"ledger=\$1\ lines=\$\(wc\ -l\ \<\ checksums.sha256\ \|\ tr\ -d\ \"\ \"\)\ exit=\$rc\"\;\ exit\ \"\$rc\" _ audit/ops/hde-epic044/wu-ops-02/attempt-2 sha256sum
+stdout: 65 bytes, sha256 36f0bbf96f813d618f8a94c52951b69ab5efa1da6eb2867602b4af873ebc8dcf
+ledger=audit/ops/hde-epic044/wu-ops-02/attempt-2 lines=43 exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 24
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:51Z
+end: 2026-12-15T09:20:51Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ \"\$\{@:2\}\"\ -c\ --quiet\ checksums.sha256\;\ rc=\$\?\;\ echo\ \"ledger=\$1\ lines=\$\(wc\ -l\ \<\ checksums.sha256\ \|\ tr\ -d\ \"\ \"\)\ exit=\$rc\"\;\ exit\ \"\$rc\" _ audit/ops/hde-epic044/wu-ops-02/attempt-3 sha256sum
+stdout: 65 bytes, sha256 7caea854549451c3207daebb65f463497d6675da044171078f14152fb9ebe6f8
+ledger=audit/ops/hde-epic044/wu-ops-02/attempt-3 lines=16 exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 25
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:51Z
+end: 2026-12-15T09:20:51Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ \"\$\{@:2\}\"\ -c\ --quiet\ checksums.sha256\;\ rc=\$\?\;\ echo\ \"ledger=\$1\ lines=\$\(wc\ -l\ \<\ checksums.sha256\ \|\ tr\ -d\ \"\ \"\)\ exit=\$rc\"\;\ exit\ \"\$rc\" _ audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1 sha256sum
+stdout: 74 bytes, sha256 a25d04c07fc6c43608b03be55419790a34f3d62459185b9c934c153a81f3afc2
+ledger=audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1 lines=104 exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 26
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:51Z
+end: 2026-12-15T09:20:51Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ \"\$\{@:2\}\"\ -c\ --quiet\ checksums.sha256\;\ rc=\$\?\;\ echo\ \"ledger=\$1\ lines=\$\(wc\ -l\ \<\ checksums.sha256\ \|\ tr\ -d\ \"\ \"\)\ exit=\$rc\"\;\ exit\ \"\$rc\" _ audit/ops/hde-epic044/wu-ops-03 sha256sum
+stdout: 55 bytes, sha256 357df5f1319468620df709bb287d04aeb3fe74dc836b337aec061dbc16dd40e1
+ledger=audit/ops/hde-epic044/wu-ops-03 lines=16 exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 27
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:51Z
+end: 2026-12-15T09:20:51Z
+exit: 0
+argv: bash -c python3\ -I\ \"\$1\"\ --fixtures\ tests\ audit/qa/hde-epic044\ audit/ops/hde-epic044\ artifacts/bench\ artifacts/proofs\ artifacts/ops\;\ printf\ \"exit=%s\\n\"\ \"\$\?\" _ /var/tmp/hde-epic044-qa/glue/scan.py
+stdout: 126 bytes, sha256 c71ffba49548148c0faf7217477305f99b53864fb6afc4de2034576083a030e5
+FILES 598 SKIPPED_NON_UTF8 0
+HIT audit/qa/hde-epic044/pr-08/wu_pr_08_result.md 81 postgres_userinfo/TEST_FIXTURE_QUOTE
+exit=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 28
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:51Z
+end: 2026-12-15T09:20:51Z
+exit: 0
+argv: bash -c python3\ -I\ \"\$1\"\ --fixtures\ tests\ sbom\ docs/runbooks\ audit/gates/ops\ requirements.lock\;\ printf\ \"exit=%s\\n\"\ \"\$\?\" _ /var/tmp/hde-epic044-qa/glue/scan.py
+stdout: 800 bytes, sha256 d3a9e2dc5e2871ca06e761ea7e0439c1f5771799bebf8a4fb32d810ba64cbc7f
+FILES 11 SKIPPED_NON_UTF8 0
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+HIT sbom/cyclonedx.json 1 email/UNCLASSIFIED
+exit=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 29
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:51Z
+end: 2026-12-15T09:20:52Z
+exit: 0
+argv: bash -c f=\$\(grep\ -h\ \"\^HIT\ \"\ \"\$2\"\ \"\$3\"\ \|\ cut\ -d\"\ \"\ -f2\ \|\ grep\ \"\[.\]json\$\"\ \|\ sort\ -u\)\;\ if\ \[\ -n\ \"\$f\"\ \]\;\ then\ python3\ -I\ \"\$1\"\ --json-paths\ \$f\;\ else\ echo\ \"NO_JSON_HITS\"\;\ fi _ /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t/cap/27.out /var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t/cap/28.out
+stdout: 54 bytes, sha256 a9f99fce0cc9f900fae08659b9321984fc2fa6cc3ffc0a82da11869b861f7b14
+FIELD sbom/cyclonedx.json /components[]/purl email 17
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 30
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:52Z
+end: 2026-12-15T09:20:52Z
+exit: 0
+argv: python3 -I -c import\ json\,\ sys\;\ \[print\(p\,\ f\,\ \"present=\"\ +\ str\(f\ in\ d\)\,\ \"value_length=\"\ +\ str\(len\(str\(d.get\(f\,\ \"\"\)\)\)\)\)\ for\ p\,\ f\ in\ \(\(\"audit/ops/hde-epic044/wu-ops-02/attempt-3/result.json\"\,\ \"executing_operator\"\)\,\ \(\"audit/ops/hde-epic044/wu-ops-03/result.json\"\,\ \"operator\"\)\)\ for\ d\ in\ \[json.load\(open\(p\)\)\]\]
+stdout: 184 bytes, sha256 ebeafe7d4fc09961945115c2bfa6c314eaa54de6c40c0f8558855e69a54fbb44
+audit/ops/hde-epic044/wu-ops-02/attempt-3/result.json executing_operator present=True value_length=37
+audit/ops/hde-epic044/wu-ops-03/result.json operator present=True value_length=52
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 31
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:52Z
+end: 2026-12-15T09:20:52Z
+exit: 0
+argv: bash -c for\ r\ in\ \"\$@\"\;\ do\ printf\ \"%s\ regular=%s\ symlinks=%s\\n\"\ \"\$r\"\ \"\$\(find\ \"\$r\"\ -type\ f\ \|\ wc\ -l\ \|\ tr\ -d\ \"\ \"\)\"\ \"\$\(find\ \"\$r\"\ -type\ l\ \|\ wc\ -l\ \|\ tr\ -d\ \"\ \"\)\"\;\ done\;\ find\ \"\$@\"\ -type\ l\ -exec\ ls\ -l\ \{\}\ \\\;\;\ find\ \"\$@\"\ -type\ f\ \|\ sed\ -E\ \"s/.\*\\.//\"\ \|\ sort\ \|\ uniq\ -c _ audit/qa/hde-epic044 audit/ops/hde-epic044 artifacts/bench artifacts/proofs artifacts/ops
+stdout: 404 bytes, sha256 ec936309ed39a8966d744578aaf0aae6acad2de7a3a9a3a7dc45c269dd108778
+audit/qa/hde-epic044 regular=53 symlinks=0
+audit/ops/hde-epic044 regular=425 symlinks=0
+artifacts/bench regular=14 symlinks=0
+artifacts/proofs regular=48 symlinks=0
+artifacts/ops regular=58 symlinks=1
+lrwxrwxrwx 1 nathan nathan 15 Dec 15 08:30 artifacts/ops/internal_version/body_get.json.sha256 -> body_get.sha256
+    125 json
+      1 jsonl
+     14 log
+     25 md
+      2 out
+     13 sha256
+    418 txt
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 32
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:52Z
+end: 2026-12-15T09:20:52Z
+exit: 0
+argv: git status --porcelain
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 37
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:20:52Z
+end: 2026-12-15T09:20:53Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-04-bound-evidence-at-t
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 38
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:21:19Z
+end: 2026-12-15T09:21:20Z
+exit: 0
+argv: python3 -I -c import\ json\,\ re\,\ sys\;\ d=json.load\(open\(sys.argv\[1\]\,\ encoding=\"utf-8\"\)\)\;\ rx=re.compile\(r\"\[a-zA-Z0-9_.+-\]+@\[a-zA-Z0-9-\]+\\.\[a-zA-Z0-9.-\]+\"\)\;\ p=\[c\[\"purl\"\]\ for\ c\ in\ d\[\"components\"\]\ if\ rx.search\(c.get\(\"purl\"\,\ \"\"\)\)\]\;\ print\(\"PURL\ field\ matches\"\,\ len\(p\)\,\ \"all\ package\ URLs\"\,\ all\(v.startswith\(\"pkg:\"\)\ and\ \"@\"\ in\ v\ for\ v\ in\ p\)\)\;\ sys.exit\(0\ if\ len\(p\)==17\ and\ all\(v.startswith\(\"pkg:\"\)\ and\ \"@\"\ in\ v\ for\ v\ in\ p\)\ else\ 1\) sbom/cyclonedx.json
+stdout: 44 bytes, sha256 acb87529a064b09ea50aea3848391d31d949984fd03a7e9441e8e703ba0b5149
+PURL field matches 17 all package URLs True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== PREDICATES ===
+P1 both committed bench outputs matched the two named SHA-256 values and retained their original FAIL result and reason. The two scoped performance admission decisions remain recorded facts.
+P2 the T0 and T listing sets match across all 47 paths by digest and exact membership. The canonical updater check and Index hash check passed. Six ledgers verified all 206 entries.
+P3 all six scoped facility drift entries disclose their substitutes. The dashboard record contains 32 blocks without monitor bindings, and each of the eight definition blobs matches T. The monitor list is empty.
+P4 the ledger verified V-3 through V-6 before use. V-3 and V-4 bind the candidate, V-5 binds the rollback digest, and the smoke and A3/A4 records passed. The accepted WU-OPS-02 receipt v1.2 §2 rows 8–11 binds the A7 drill components and distinguishes the V-6 re-promotion.
+P5 the original five roots contained 598 UTF-8 text files and one accounted symlink. The only scan hit was a quoted synthetic fixture with an exact tracked test match. The supplemental eleven-file scan flagged only the 17 package URLs in CycloneDX /components[]/purl, which matched their expected producer field. The two historical operator fields are reported by name and length only.
+=== NOTES ===
+The scanner covers the named indicators, field-path inspection, historical operator-field presence and symlink inventory. Its results apply to the selected artifact set and these detection rules.

@@ -1,0 +1,541 @@
+{"captured_env":{"ALLOW_NETWORK":"1","APP_ENV":"prod","LANG":"C","LC_ALL":"C","SAFE_MODE":"0","TZ":"UTC"},"check_id":"qa-07-deployed-surfaces","check_name":"The Epic's own live surfaces: probes and typed refusals on production","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["bash","-c","for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["curl","--version"],["python3","--version"],["bash","-c","for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["bash","-c","c=\"$1/audit/qa/hde-epic044/checks\"; python3 -I -c \"import json, sys; d = json.load(open(sys.argv[1])); s = {c: d.get(c, {}).get(\\\"status\\\") for c in (\\\"qa-05-deployed-identity\\\", \\\"qa-06-deployed-artifact\\\")}; print(\\\"MANIFEST_STATUS\\\", s); sys.exit(0 if set(s.values()) == {\\\"PASS\\\"} else 1)\" \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\" && grep -x \"DEPLOYED_RELEASE=MATCH\" \"$c/qa-05-deployed-identity/primary.log\" && grep -x \"DEPLOYED_ARTIFACT=CANDIDATE\" \"$c/qa-06-deployed-artifact/primary.log\" && echo PREREQUISITES_HOLD","_","/var/tmp/hde-epic044-ws/ee"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","/var/tmp/hde-epic044-qa/glue/httpcap.sh","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S1","https://glow-hdengine-v2-production.up.railway.app/healthz"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S1.hdr","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S1.body","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S1.err","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S1.meta"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S1","status:200","transport_ok","stderr_empty","nostore","no_etag","json_ct"],["cmp","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S1.body","artifacts/ops/probes/healthz_200.json"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","/var/tmp/hde-epic044-qa/glue/httpcap.sh","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S2","https://glow-hdengine-v2-production.up.railway.app/healthz","-I"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S2.hdr","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S2.body","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S2.err","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S2.meta"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S2","status:200","transport_ok","stderr_empty","nostore","no_etag","json_ct","head_empty"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","/var/tmp/hde-epic044-qa/glue/httpcap.sh","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S3","https://glow-hdengine-v2-production.up.railway.app/readyz"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S3.hdr","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S3.body","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S3.err","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S3.meta"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S3","status:200","transport_ok","stderr_empty","nostore","no_etag","json_ct"],["cmp","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S3.body","artifacts/ops/probes/readyz_200.json"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","/var/tmp/hde-epic044-qa/glue/httpcap.sh","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S4","https://glow-hdengine-v2-production.up.railway.app/readyz","-I"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S4.hdr","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S4.body","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S4.err","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S4.meta"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S4","status:200","transport_ok","stderr_empty","nostore","no_etag","json_ct","head_empty"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","/var/tmp/hde-epic044-qa/glue/httpcap.sh","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S5","https://glow-hdengine-v2-production.up.railway.app/reader?v=1"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S5.hdr","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S5.body","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S5.err","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S5.meta"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S5","status:403","transport_ok","stderr_empty","nostore","no_etag","json_ct","json_object","code:ERR_READER_FORBIDDEN"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","/var/tmp/hde-epic044-qa/glue/httpcap.sh","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S6","https://glow-hdengine-v2-production.up.railway.app/qa-hde-epic044-unknown-path"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S6.hdr","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S6.body","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S6.err","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S6.meta"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S6","status:404","transport_ok","stderr_empty","nostore","no_etag","json_ct","json_object","code:ERR_NOT_FOUND"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","/var/tmp/hde-epic044-qa/glue/httpcap.sh","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S7","https://glow-hdengine-v2-production.up.railway.app/api/reader"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S7.hdr","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S7.body","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S7.err","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S7.meta"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S7","status:405","transport_ok","stderr_empty","nostore","no_etag","json_ct","json_object","code:ERR_NOT_FOUND","allow_post"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","/var/tmp/hde-epic044-qa/glue/httpcap.sh","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S8","https://glow-hdengine-v2-production.up.railway.app/ops/writer/diagnostic","-I"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S8.hdr","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S8.body","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S8.err","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S8.meta"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces","S8","status:404","transport_ok","stderr_empty","nostore","no_etag","head_empty"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["git","-C","/var/tmp/hde-epic044-ws/ee","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/ee","status","--porcelain","--untracked-files=all"],["bash","-c","ls -la \"$1/audit/qa/hde-epic044\" \"$1/audit/qa/hde-epic044/00_meta\"; if [ -e \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\" ]; then cat \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"; else echo \"MANIFEST ABSENT\"; fi","_","/var/tmp/hde-epic044-ws/ee"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" \"$2\" -c \"from tools.qa import qa_harness as h; print(h.__file__)\"","_","/var/tmp/hde-epic044-ws/ee","/var/tmp/hde-epic044-ws/venv/bin/python"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-07-deployed-surfaces","/var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces"]],"command_provenance":"QA Plan v1.1 CHECK 7; QA-90 collection v1.0 task T07 attempt 1; N-2 N-4 N-5 N-6","evidence_artifacts":["audit/qa/hde-epic044/checks/qa-07-deployed-surfaces/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-15T09:22:32Z"}
+=== CONTEXT ===
+check qa-07-deployed-surfaces; task T07; attempt 1
+collection docs/ephemeral/HDE-EPIC044-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs) blob e3f8e740687ac11741aa006141cca768d964d35b
+plan docs/ephemeral/HDE-EPIC044-QA-50-qa-plan-v1.1.md 9d3bf04c6226d33cd29d81f6c9185f33017aad67; review docs/ephemeral/HDE-EPIC044-QA-70-qa-plan-review-v1.1.md ffd3ac3d9d22d5d20fa05a5c59e3551c636bf25f; audit docs/ephemeral/HDE-EPIC044-QA-50-qa-audit-v1.0.md d39b30ec738304c0c2a1f4d19fb09f580187dbf1
+T c68f6b7d1106e632681dc541e27e81da2f543389 tree e41d3fb4a575244b84a4ced6bf248e5e74a4058b
+venue Codex in VS Code on Ubuntu 26.04.1 LTS, bash 5.3.9(1)-release; executor Codex (QA-100 executor); sandbox danger-full-access. Approval policy never. Network limited to the targets and phases in QA-90 section 5.1.; SCRATCH /var/tmp/hde-epic044-qa; glue SHA256SUMS f613853c7468c154685b6c2b4de98490e4794fc2295e28caf3ba4268ef63d4f4
+start 2026-12-15T09:22:05Z
+EI-3 task authorization reference: docs/ephemeral/HDE-EPIC044-QA-90-qa-task-collection-v1.0.md section 3.2 EI-3 (amthorn78/glow-docs), the Product Owner, 2026-12-15, "Authorize all six"; limit as section 3.3; attempt 1 only
+Evidence class: Ops evidence under HDE Governance section 3.4, recorded under the QA root as Glow QA Guide section 3.5.7 requires; it feeds QA only through this check's predicates
+environment E-P (curl; python3 -I offline) with two E-L comparisons; rails SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod recorded for S1 to S8; network: HTTPS to the production base only; no credential header
+prerequisites: T05 qa-05-deployed-identity PASS with DEPLOYED_RELEASE=MATCH and T06 qa-06-deployed-artifact PASS with DEPLOYED_ARTIFACT=CANDIDATE, same window
+end 2026-12-15T09:22:32Z
+=== READINESS ===
+--- command 1
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:05Z
+end: 2026-12-15T09:22:05Z
+exit: 0
+argv: git rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 2
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:05Z
+end: 2026-12-15T09:22:05Z
+exit: 0
+argv: git rev-parse --is-shallow-repository
+stdout: 6 bytes, sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 3
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:05Z
+end: 2026-12-15T09:22:05Z
+exit: 0
+argv: git status --porcelain
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 4
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:05Z
+end: 2026-12-15T09:22:05Z
+exit: 0
+argv: python --version
+stdout: 15 bytes, sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 5
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:05Z
+end: 2026-12-15T09:22:06Z
+exit: 0
+argv: python -m pytest --version
+stdout: 13 bytes, sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 6
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:06Z
+end: 2026-12-15T09:22:06Z
+exit: 0
+argv: python -c import\ engine\;\ print\(engine.__file__\)
+stdout: 46 bytes, sha256 8bef64a5b27ae696ba5f590bfec4894a19b662abbef40db0a979384db7f2f310
+/var/tmp/hde-epic044-ws/el/engine/__init__.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 7
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:06Z
+end: 2026-12-15T09:22:06Z
+exit: 0
+argv: bash -c for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 97 bytes, sha256 defe6f7ddd7a851541054cc80611386ed59336f0bdd34f54c523726ba69ff53b
+HD_API_KEY=UNSET
+GEO_API_KEY=UNSET
+HD_API_BASE_URL=UNSET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 8
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:06Z
+end: 2026-12-15T09:22:06Z
+exit: 0
+argv: bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 89 bytes, sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 9
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:06Z
+end: 2026-12-15T09:22:06Z
+exit: 0
+argv: curl --version
+stdout: 579 bytes, sha256 4870e27617372477dc169f5899702e7181c831502810d4c9310ae350ed43a077
+curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.10
+Release-Date: 2026-01-07, security patched: 8.18.0-1ubuntu2.8
+Protocols: dict file ftp ftps gopher gophers http https imap imaps ipfs ipns ldap ldaps mqtt pop3 pop3s rtmp rtsp scp sftp smb smbs smtp smtps telnet tftp ws wss
+Features: alt-svc AsynchDNS brotli GSS-API HSTS HTTP2 HTTPS-proxy IDN IPv6 Kerberos Largefile libz NTLM PSL SPNEGO SSL threadsafe TLS-SRP UnixSockets zstd
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 10
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:06Z
+end: 2026-12-15T09:22:06Z
+exit: 0
+argv: python3 --version
+stdout: 15 bytes, sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 11
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:06Z
+end: 2026-12-15T09:22:06Z
+exit: 0
+argv: bash -c for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 97 bytes, sha256 defe6f7ddd7a851541054cc80611386ed59336f0bdd34f54c523726ba69ff53b
+HD_API_KEY=UNSET
+GEO_API_KEY=UNSET
+HD_API_BASE_URL=UNSET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 12
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:06Z
+end: 2026-12-15T09:22:06Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 90 bytes, sha256 c86a034954b3e45e0fb6f6d5ad7922c25c6cac67ec74fe7cfac32b25543788d3
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 41
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:11Z
+end: 2026-12-15T09:22:11Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 42
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:11Z
+end: 2026-12-15T09:22:11Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee status --porcelain --untracked-files=all
+stdout: 504 bytes, sha256 22e975aad8315b41811c4d38def3be6af9efa093d2cebf8759a3e7650c14d3f1
+?? audit/qa/hde-epic044/00_meta/doc_deltas.md
+?? audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log
+?? audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log
+?? audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log
+?? audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log
+?? audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log
+?? audit/qa/hde-epic044/checks/qa-06-deployed-artifact/primary.log
+?? audit/qa/hde-epic044/qa_step_logs_manifest.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 43
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:11Z
+end: 2026-12-15T09:22:12Z
+exit: 0
+argv: bash -c ls\ -la\ \"\$1/audit/qa/hde-epic044\"\ \"\$1/audit/qa/hde-epic044/00_meta\"\;\ if\ \[\ -e\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\ \]\;\ then\ cat\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\;\ else\ echo\ \"MANIFEST\ ABSENT\"\;\ fi _ /var/tmp/hde-epic044-ws/ee
+stdout: 2548 bytes, sha256 36b42589df2f89d580b0dd15d12157d29ff48bb479f700a5c083d0a5f84e2735
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044:
+total 92
+drwx------ 22 nathan nathan 4096 Dec 15 09:22 .
+drwx------ 37 nathan nathan 4096 Dec 15 08:30 ..
+drwx------  2 nathan nathan 4096 Dec 15 08:38 00_meta
+drwx------  8 nathan nathan 4096 Dec 15 09:22 checks
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-02
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-03
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-04
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-05
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-06
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-07
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-08
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-09
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-10
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-11
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-12
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-13
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-14
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-15
+-rw-------  1 nathan nathan  973 Dec 15 09:22 qa_step_logs_manifest.json
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-02
+drwx------  3 nathan nathan 4096 Dec 15 08:30 rem-03
+
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/00_meta:
+total 36
+drwx------  2 nathan nathan  4096 Dec 15 08:38 .
+drwx------ 22 nathan nathan  4096 Dec 15 09:22 ..
+-rw-------  1 nathan nathan  9044 Dec 15 08:38 doc_deltas.md
+-rw-------  1 nathan nathan 14875 Dec 15 08:30 evidence_registration.json
+{"qa-01-d0-discovery":{"check_id":"qa-01-d0-discovery","log_path":"audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log","status":"PASS"},"qa-02-step-0b-doc-delta-capture":{"check_id":"qa-02-step-0b-doc-delta-capture","log_path":"audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log","status":"PASS"},"qa-03-ci-selection-at-t":{"check_id":"qa-03-ci-selection-at-t","log_path":"audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log","status":"FAIL_TOOLING"},"qa-04-bound-evidence-at-t":{"check_id":"qa-04-bound-evidence-at-t","log_path":"audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log","status":"PASS"},"qa-05-deployed-identity":{"check_id":"qa-05-deployed-identity","log_path":"audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log","status":"PASS"},"qa-06-deployed-artifact":{"check_id":"qa-06-deployed-artifact","log_path":"audit/qa/hde-epic044/checks/qa-06-deployed-artifact/primary.log","status":"PASS"}}
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 44
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:12Z
+end: 2026-12-15T09:22:12Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ \"\$2\"\ -c\ \"from\ tools.qa\ import\ qa_harness\ as\ h\;\ print\(h.__file__\)\" _ /var/tmp/hde-epic044-ws/ee /var/tmp/hde-epic044-ws/venv/bin/python
+stdout: 50 bytes, sha256 747221db0443238e91e227f3c50da87f5df23610b969c16b982a69dbf225ff03
+/var/tmp/hde-epic044-ws/ee/tools/qa/qa_harness.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== COMMANDS ===
+--- command 13
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:06Z
+end: 2026-12-15T09:22:07Z
+exit: 0
+argv: bash -c c=\"\$1/audit/qa/hde-epic044/checks\"\;\ python3\ -I\ -c\ \"import\ json\,\ sys\;\ d\ =\ json.load\(open\(sys.argv\[1\]\)\)\;\ s\ =\ \{c:\ d.get\(c\,\ \{\}\).get\(\\\"status\\\"\)\ for\ c\ in\ \(\\\"qa-05-deployed-identity\\\"\,\ \\\"qa-06-deployed-artifact\\\"\)\}\;\ print\(\\\"MANIFEST_STATUS\\\"\,\ s\)\;\ sys.exit\(0\ if\ set\(s.values\(\)\)\ ==\ \{\\\"PASS\\\"\}\ else\ 1\)\"\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\ \&\&\ grep\ -x\ \"DEPLOYED_RELEASE=MATCH\"\ \"\$c/qa-05-deployed-identity/primary.log\"\ \&\&\ grep\ -x\ \"DEPLOYED_ARTIFACT=CANDIDATE\"\ \"\$c/qa-06-deployed-artifact/primary.log\"\ \&\&\ echo\ PREREQUISITES_HOLD _ /var/tmp/hde-epic044-ws/ee
+stdout: 157 bytes, sha256 893bf02a47d7631ba36ae7784aa596b9601367ab956941e66723b17ce948c4b1
+MANIFEST_STATUS {'qa-05-deployed-identity': 'PASS', 'qa-06-deployed-artifact': 'PASS'}
+DEPLOYED_RELEASE=MATCH
+DEPLOYED_ARTIFACT=CANDIDATE
+PREREQUISITES_HOLD
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 14
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:07Z
+end: 2026-12-15T09:22:07Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S1 https://glow-hdengine-v2-production.up.railway.app/healthz
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 15
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:07Z
+end: 2026-12-15T09:22:07Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S1.hdr /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S1.body /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S1.err /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S1.meta
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 16
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:07Z
+end: 2026-12-15T09:22:07Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S1 status:200 transport_ok stderr_empty nostore no_etag json_ct
+stdout: 459 bytes, sha256 9d95b46de5c2b1a27a1787c92a2799eb34339745f83a3812b888708cc2f7a6d4
+REQ S1 http_code=200 http_version=1.1 transport_exit=0 size_download=16 blocks=1 stderr_bytes=0 body_bytes=16 body_sha256=6489d6d7a33c5d40e18fc61eeb6c34c341279ee61816394dde5189aa4ad8fae5
+HEADERS S1 cache-control,connection,content-length,content-type,date,server,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK S1 status:200 True
+CHECK S1 transport_ok True
+CHECK S1 stderr_empty True
+CHECK S1 nostore True
+CHECK S1 no_etag True
+CHECK S1 json_ct True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 17
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:07Z
+end: 2026-12-15T09:22:07Z
+exit: 0
+argv: cmp /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S1.body artifacts/ops/probes/healthz_200.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 18
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:07Z
+end: 2026-12-15T09:22:08Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S2 https://glow-hdengine-v2-production.up.railway.app/healthz -I
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 19
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:08Z
+end: 2026-12-15T09:22:08Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S2.hdr /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S2.body /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S2.err /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S2.meta
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 20
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:08Z
+end: 2026-12-15T09:22:08Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S2 status:200 transport_ok stderr_empty nostore no_etag json_ct head_empty
+stdout: 484 bytes, sha256 01f79f8128d78bd0cb88bec45e5163b43638d5b52b23f4e1af44f32ad4210812
+REQ S2 http_code=200 http_version=1.1 transport_exit=0 size_download=0 blocks=1 stderr_bytes=0 body_bytes=291 body_sha256=2577444e2e5bc8de33d6435e0d44a235f4684f1e603c19566f93505403484153
+HEADERS S2 cache-control,connection,content-length,content-type,date,server,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK S2 status:200 True
+CHECK S2 transport_ok True
+CHECK S2 stderr_empty True
+CHECK S2 nostore True
+CHECK S2 no_etag True
+CHECK S2 json_ct True
+CHECK S2 head_empty True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 21
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:08Z
+end: 2026-12-15T09:22:08Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S3 https://glow-hdengine-v2-production.up.railway.app/readyz
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 22
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:08Z
+end: 2026-12-15T09:22:08Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S3.hdr /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S3.body /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S3.err /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S3.meta
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 23
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:08Z
+end: 2026-12-15T09:22:08Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S3 status:200 transport_ok stderr_empty nostore no_etag json_ct
+stdout: 459 bytes, sha256 5f75c6316c356f197a1edba2405f83ef7367e8fefc4a4cfecee81ddb4d22662b
+REQ S3 http_code=200 http_version=1.1 transport_exit=0 size_download=72 blocks=1 stderr_bytes=0 body_bytes=72 body_sha256=b1536c03f7b9878162822ba0cd411e78dc985f881866a4a7889e7ebe85af311c
+HEADERS S3 cache-control,connection,content-length,content-type,date,server,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK S3 status:200 True
+CHECK S3 transport_ok True
+CHECK S3 stderr_empty True
+CHECK S3 nostore True
+CHECK S3 no_etag True
+CHECK S3 json_ct True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 24
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:08Z
+end: 2026-12-15T09:22:08Z
+exit: 0
+argv: cmp /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S3.body artifacts/ops/probes/readyz_200.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 25
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:08Z
+end: 2026-12-15T09:22:09Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S4 https://glow-hdengine-v2-production.up.railway.app/readyz -I
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 26
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:09Z
+end: 2026-12-15T09:22:09Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S4.hdr /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S4.body /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S4.err /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S4.meta
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 27
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:09Z
+end: 2026-12-15T09:22:09Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S4 status:200 transport_ok stderr_empty nostore no_etag json_ct head_empty
+stdout: 484 bytes, sha256 1f87b52c83edbdf66d4ac7cfa75352db804737f6ed312fb154dbdfe75bcabdf1
+REQ S4 http_code=200 http_version=1.1 transport_exit=0 size_download=0 blocks=1 stderr_bytes=0 body_bytes=291 body_sha256=88a5bf415e1d47bacaef2a97d110dc36577feb8a22afdadc91ba71be3ee6ada6
+HEADERS S4 cache-control,connection,content-length,content-type,date,server,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK S4 status:200 True
+CHECK S4 transport_ok True
+CHECK S4 stderr_empty True
+CHECK S4 nostore True
+CHECK S4 no_etag True
+CHECK S4 json_ct True
+CHECK S4 head_empty True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 28
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:09Z
+end: 2026-12-15T09:22:09Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S5 https://glow-hdengine-v2-production.up.railway.app/reader\?v=1
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 29
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:09Z
+end: 2026-12-15T09:22:09Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S5.hdr /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S5.body /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S5.err /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S5.meta
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 30
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:09Z
+end: 2026-12-15T09:22:10Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S5 status:403 transport_ok stderr_empty nostore no_etag json_ct json_object code:ERR_READER_FORBIDDEN
+stdout: 525 bytes, sha256 465fb806314dc9150bca38f07c3f62ee953f598eac527ab33e83783f32603a11
+REQ S5 http_code=403 http_version=1.1 transport_exit=0 size_download=92 blocks=1 stderr_bytes=0 body_bytes=92 body_sha256=cbf3de126393c739e0f538498c2550504911a743dc4f6e9cc370120fae8e7c33
+HEADERS S5 cache-control,connection,content-length,content-type,date,server,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK S5 status:403 True
+CHECK S5 transport_ok True
+CHECK S5 stderr_empty True
+CHECK S5 nostore True
+CHECK S5 no_etag True
+CHECK S5 json_ct True
+CHECK S5 json_object True
+CHECK S5 code:ERR_READER_FORBIDDEN True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 31
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:10Z
+end: 2026-12-15T09:22:10Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S6 https://glow-hdengine-v2-production.up.railway.app/qa-hde-epic044-unknown-path
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 32
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:10Z
+end: 2026-12-15T09:22:10Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S6.hdr /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S6.body /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S6.err /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S6.meta
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 33
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:10Z
+end: 2026-12-15T09:22:10Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S6 status:404 transport_ok stderr_empty nostore no_etag json_ct json_object code:ERR_NOT_FOUND
+stdout: 518 bytes, sha256 cab3330b43517a7b298294ed74c3459572fb8980f7f11808b9153ba84c50fc7a
+REQ S6 http_code=404 http_version=1.1 transport_exit=0 size_download=70 blocks=1 stderr_bytes=0 body_bytes=70 body_sha256=80c608ed33e9592b3e268e6ab8f66dd4444df3328ad379edae087530c77f6629
+HEADERS S6 cache-control,connection,content-length,content-type,date,server,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK S6 status:404 True
+CHECK S6 transport_ok True
+CHECK S6 stderr_empty True
+CHECK S6 nostore True
+CHECK S6 no_etag True
+CHECK S6 json_ct True
+CHECK S6 json_object True
+CHECK S6 code:ERR_NOT_FOUND True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 34
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:10Z
+end: 2026-12-15T09:22:10Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S7 https://glow-hdengine-v2-production.up.railway.app/api/reader
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 35
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:10Z
+end: 2026-12-15T09:22:10Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S7.hdr /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S7.body /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S7.err /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S7.meta
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 36
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:11Z
+end: 2026-12-15T09:22:11Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S7 status:405 transport_ok stderr_empty nostore no_etag json_ct json_object code:ERR_NOT_FOUND allow_post
+stdout: 549 bytes, sha256 a0b1b40d364baf54533cac1c80460c8a5389921e77bf778ab10b9c3143f3865f
+REQ S7 http_code=405 http_version=1.1 transport_exit=0 size_download=70 blocks=1 stderr_bytes=0 body_bytes=70 body_sha256=80c608ed33e9592b3e268e6ab8f66dd4444df3328ad379edae087530c77f6629
+HEADERS S7 allow,cache-control,connection,content-length,content-type,date,server,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK S7 status:405 True
+CHECK S7 transport_ok True
+CHECK S7 stderr_empty True
+CHECK S7 nostore True
+CHECK S7 no_etag True
+CHECK S7 json_ct True
+CHECK S7 json_object True
+CHECK S7 code:ERR_NOT_FOUND True
+CHECK S7 allow_post True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 37
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:11Z
+end: 2026-12-15T09:22:11Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S8 https://glow-hdengine-v2-production.up.railway.app/ops/writer/diagnostic -I
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 38
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:11Z
+end: 2026-12-15T09:22:11Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S8.hdr /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S8.body /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S8.err /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces/S8.meta
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 39
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:11Z
+end: 2026-12-15T09:22:11Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces S8 status:404 transport_ok stderr_empty nostore no_etag head_empty
+stdout: 462 bytes, sha256 453e809f11c582e9d64e6b850de5ea9a38d4b271b1c4122c4ea64af5d2599344
+REQ S8 http_code=404 http_version=1.1 transport_exit=0 size_download=0 blocks=1 stderr_bytes=0 body_bytes=298 body_sha256=252d2642485f47965925d4d06c615a5d0708fd40d40f9f935e76e46ce0a71db9
+HEADERS S8 cache-control,connection,content-length,content-type,date,server,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK S8 status:404 True
+CHECK S8 transport_ok True
+CHECK S8 stderr_empty True
+CHECK S8 nostore True
+CHECK S8 no_etag True
+CHECK S8 head_empty True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 40
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:11Z
+end: 2026-12-15T09:22:11Z
+exit: 0
+argv: bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 89 bytes, sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 45
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:12Z
+end: 2026-12-15T09:22:12Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-07-deployed-surfaces /var/tmp/hde-epic044-qa/raw/qa-07-deployed-surfaces
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== PREDICATES ===
+P1 both production probe GETs returned 200 with the tracked body bytes. Both HEAD responses returned 200 with zero entity bytes and the required content type.
+P2 the governed refusal statuses were 403, 404, 405 and 404. S5 emitted ERR_READER_FORBIDDEN, S6 and S7 emitted ERR_NOT_FOUND, S7 allowed POST, and the S8 HEAD returned zero entity bytes.
+P3 all eight HTTP/1.1 responses met no-store and no-ETag checks. Neither stderr nor the capture scans reported an issue.
+=== NOTES ===
+The approved G4 scan also checks each received capture before any next request, under the approved CHECK 5 protocol. Per-request open rails are confined to the authorized curl child.
+Before S1, EI-3 governs this request to the canonical production base. 0 of 8 requests had been sent.
+Before S2, EI-3 governs this request to the canonical production base. 1 of 8 requests had been sent.
+Before S3, EI-3 governs this request to the canonical production base. 2 of 8 requests had been sent.
+Before S4, EI-3 governs this request to the canonical production base. 3 of 8 requests had been sent.
+Before S5, EI-3 governs this request to the canonical production base. 4 of 8 requests had been sent.
+Before S6, EI-3 governs this request to the canonical production base. 5 of 8 requests had been sent.
+Before S7, EI-3 governs this request to the canonical production base. 6 of 8 requests had been sent.
+Before S8, EI-3 governs this request to the canonical production base. 7 of 8 requests had been sent.

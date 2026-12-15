@@ -1,0 +1,390 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-02-step-0b-doc-delta-capture","check_name":"Step-0B Doc Delta Capture","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["bash","-c","for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["bash","-c","f=\"$1/$2\"; if [ -e \"$f\" ]; then ls -l \"$f\" && \"${@:3}\" \"$f\"; else echo \"ABSENT $1 $2\"; fi","_","/var/tmp/hde-epic044-ws/el","audit/qa/hde-epic044/00_meta/doc_deltas.md","sha256sum"],["bash","-c","f=\"$1/$2\"; if [ -e \"$f\" ]; then ls -l \"$f\" && \"${@:3}\" \"$f\"; else echo \"ABSENT $1 $2\"; fi","_","/var/tmp/hde-epic044-ws/el","audit/docdeltas/hde-epic044_doc_deltas.md","sha256sum"],["bash","-c","f=\"$1/$2\"; if [ -e \"$f\" ]; then ls -l \"$f\" && \"${@:3}\" \"$f\"; else echo \"ABSENT $1 $2\"; fi","_","/var/tmp/hde-epic044-ws/ee","audit/qa/hde-epic044/00_meta/doc_deltas.md","sha256sum"],["bash","-c","f=\"$1/$2\"; if [ -e \"$f\" ]; then ls -l \"$f\" && \"${@:3}\" \"$f\"; else echo \"ABSENT $1 $2\"; fi","_","/var/tmp/hde-epic044-ws/ee","audit/docdeltas/hde-epic044_doc_deltas.md","sha256sum"],["head","-1","ci/checks/check_mirror_schema.sh"],["python3","-I","-c","import json, sys; print(len(json.load(open(sys.argv[1]))[\"monitors\"]))","audit/ops/hde-epic044/wu-ops-03/monitors-after.json"],["bash","-c","grep -n \"Railway uses gunicorn via Procfile\" adapter/http_reader.py; printf \"exit=%s\\n\" \"$?\""],["bash","-c","ls Procfile; printf \"exit=%s\\n\" \"$?\""],["git","diff","--name-only","c68f6b7d1106e632681dc541e27e81da2f543389","c68f6b7d1106e632681dc541e27e81da2f543389"],["bash","-c","f=\"$1/state/ei2-presence.txt\"; if [ -s \"$f\" ]; then cat \"$f\"; if grep -qx HD_API_KEY=SET \"$f\" && grep -qx GEO_API_KEY=SET \"$f\" && grep -qE \"^(HD_API_BASE_URL|HDAPI_BASE_URL)=SET$\" \"$f\"; then echo EI2_IN_PLACE=yes; else echo EI2_IN_PLACE=no; fi; else echo \"EI2_IN_PLACE=no (no presence read from the vendor shell; block EI-V)\"; fi","_","/var/tmp/hde-epic044-qa"],["bash","-c","if command -v railway >/dev/null 2>&1; then echo \"RAILWAY_CLI present\"; else echo \"RAILWAY_CLI absent\"; fi; python3 -I \"$1\" --link \"$HOME/.railway/config.json\" \"$2\" ample-illumination production > \"$4\"; echo \"link_read_exit=$?\"; cat \"$4\"; python3 -I \"$1\" --o5 \"$3\" \"$4\"; echo \"o5_read_exit=$?\"; true","_","/var/tmp/hde-epic044-qa/glue/t06red.py","/var/tmp/hde-epic044-ws/railway-link","/var/tmp/hde-epic044-qa/state/o5-verification.txt","/var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/ei4_link.txt"],["ls","-d","requirements.lock","tools/bench/fixture_manifest.json","artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/error_no_store.headers.txt","artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt","artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_get_200.headers.txt","artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_head_200.headers.txt","artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/writer_no_store.headers.txt","artifacts/ops/probes/healthz_200.json","artifacts/ops/probes/healthz_200.headers.txt","artifacts/ops/probes/readyz_200.json","artifacts/ops/probes/readyz_200.headers.txt","artifacts/ops/probes/readyz_not_ready_503.json","artifacts/ops/probes/readyz_not_ready_503.headers.txt","artifacts/ops/probes/shutdown_sigterm.log","artifacts/proofs/production_writers_errors_headers.txt","artifacts/proofs/production_log_redaction.txt","artifacts/ops/alerts/a7_header_health.json","artifacts/ops/alerts/cache_budget.json","artifacts/ops/alerts/circuit_breaker_activation.json","artifacts/ops/alerts/evidence_index_failure.json","artifacts/ops/alerts/http_5xx_spike.json","artifacts/ops/alerts/reader_availability_burn_rate.json","artifacts/ops/alerts/vendor_429_spike.json","artifacts/ops/alerts/dashboard_hde_production.json","audit/qa/hde-epic044/00_meta/evidence_registration.json","audit/qa/hde-epic044/pr-01/wu_pr_01_result.md","audit/qa/hde-epic044/pr-07/wu_pr_07_result.md","audit/qa/hde-epic044/pr-15/wu_pr_15_result.md","audit/qa/hde-epic044/rem-03","audit/ops/hde-epic044/00_meta/evidence_registration.json","audit/ops/hde-epic044/wu-ops-01","audit/ops/hde-epic044/wu-ops-02","audit/ops/hde-epic044/wu-ops-03","config/env_key_table_v1.json","audit/ops/hde-epic044/wu-ops-02/v1/deployment.json","artifacts/bench/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json","audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json","audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/reader_refusal_get.txt","audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/reader_refusal_get.txt","audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/reader_refusal_get.txt","audit/ops/hde-epic044/wu-ops-02/attempt-2/a7-baseline/bench_report.json","docs/runbooks/build_verify_release_rollback.md","artifacts/ops/internal_version/headers_cond_if_none_match.txt","artifacts/ops/internal_version/headers_cond_if_modified_since.txt","artifacts/ops/internal_version/body_get.json.sha256","artifacts/ops/internal_version/body_get.sha256","audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/deployment.json","audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/deployment.json","audit/ops/hde-epic044/wu-ops-03/monitors-after.json","audit/ops/hde-epic044/wu-ops-03/dashboard-after.json","audit/ops/hde-epic044/wu-ops-03/drift.json"],["bash","-c","set -u; d=\"$1\"; out=\"$2\"; t=\"$3\"; shift 3\nfor f in ci/checks/check_mirror_schema.sh audit/ops/hde-epic044/wu-ops-03/monitors-after.json adapter/http_reader.py; do test -r \"$f\" || { echo \"STOP unreadable $f\"; exit 3; }; done\ntest ! -e \"$out\" || { echo \"STOP $out exists\"; exit 3; }\ne2=\"$1\"; e4=\"$2\"; shift 2\n{ cat \"$d/C-head.md\"; b=0\n  if ! { grep -qx \"RAILWAY_CLI present\" \"$e4\" && grep -qx \"LINK_MATCH True\" \"$e4\" && grep -qx \"O5_MATCH True\" \"$e4\"; }; then cat \"$d/C-blocker-010.md\"; b=1; fi\n  if ! grep -q \"^EI2_IN_PLACE=yes$\" \"$e2\"; then cat \"$d/C-blocker-011.md\"; b=1; fi\n  if [ \"$b\" = 0 ]; then cat \"$d/C-none.md\"; fi\n  cat \"$d/C-caveats.md\"\n  if [ \"$(head -1 ci/checks/check_mirror_schema.sh)\" = \"#!/usr/bin/env python3\" ]; then cat \"$d/C-delta-001.md\"; fi\n  if [ \"$(python3 -I -c \"import json, sys; print(len(json.load(open(sys.argv[1]))[\\\"monitors\\\"]))\" audit/ops/hde-epic044/wu-ops-03/monitors-after.json)\" = 0 ]; then cat \"$d/C-delta-002.md\"; fi\n  if grep -q \"Railway uses gunicorn via Procfile\" adapter/http_reader.py && ! ls Procfile >/dev/null 2>&1; then cat \"$d/C-delta-003.md\"; fi\n  cat \"$d/C-delta-004-008.md\"\n  n=$(git diff --name-only c68f6b7d1106e632681dc541e27e81da2f543389 \"$t\" | wc -l | tr -d \" \")\n  if [ \"$n\" = 0 ]; then cat \"$d/C-tail-nodrift.md\"\n  else printf -- \"- DELTA-009 \u00b7 Classification: drift, main advanced from T0 to T \u00b7 Drives decision: No \u00b7 Target: QA-110 review of the affected claims \u00b7 Owner: Kronos \u00b7 Detail: %s changed paths from c68f6b7d1106e632681dc541e27e81da2f543389 to %s, list SHA-256 %s \u00b7 Proof: qa-01 primary, step 2 difference list\\n\" \"$n\" \"$t\" \"$(git diff --name-only c68f6b7d1106e632681dc541e27e81da2f543389 \"$t\" | \"$@\" | cut -c1-64)\"; fi\n} > \"$out\"; echo \"RENDERED $out\"","_","/var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/tpl","/var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/side/doc_deltas.md","c68f6b7d1106e632681dc541e27e81da2f543389","/var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/cap/18.out","/var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/cap/19.out","sha256sum"],["bash","-c","grep -n -E \"^#|^none$|^- DELTA-|^  [1-9]\\. |^qa-01 reports\" \"$1\"; printf \"exit=%s\\n\" \"$?\"","_","/var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/side/doc_deltas.md"],["bash","-c","tail -c 2 \"$1\" | od -An -c; \"${@:2}\" \"$1\"; wc -c < \"$1\"","_","/var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/side/doc_deltas.md","sha256sum"],["git","-C","/var/tmp/hde-epic044-ws/ee","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/ee","status","--porcelain","--untracked-files=all"],["bash","-c","ls -la \"$1/audit/qa/hde-epic044\" \"$1/audit/qa/hde-epic044/00_meta\"; if [ -e \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\" ]; then cat \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"; else echo \"MANIFEST ABSENT\"; fi","_","/var/tmp/hde-epic044-ws/ee"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" \"$2\" -c \"from tools.qa import qa_harness as h; print(h.__file__)\"","_","/var/tmp/hde-epic044-ws/ee","/var/tmp/hde-epic044-ws/venv/bin/python"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture"]],"command_provenance":"QA Plan v1.1 CHECK 2; QA-90 collection v1.0 task T02 attempt 1; N-1 N-4; I-8 I-9","evidence_artifacts":["audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log","audit/qa/hde-epic044/00_meta/doc_deltas.md"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF27-Canon-Plan-Templates","PF06-Canon-Change-Process-Guide"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-15T08:38:38Z"}
+=== CONTEXT ===
+check qa-02-step-0b-doc-delta-capture; task T02; attempt 1
+collection docs/ephemeral/HDE-EPIC044-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs) blob e3f8e740687ac11741aa006141cca768d964d35b
+plan docs/ephemeral/HDE-EPIC044-QA-50-qa-plan-v1.1.md 9d3bf04c6226d33cd29d81f6c9185f33017aad67; review docs/ephemeral/HDE-EPIC044-QA-70-qa-plan-review-v1.1.md ffd3ac3d9d22d5d20fa05a5c59e3551c636bf25f; audit docs/ephemeral/HDE-EPIC044-QA-50-qa-audit-v1.0.md d39b30ec738304c0c2a1f4d19fb09f580187dbf1
+T c68f6b7d1106e632681dc541e27e81da2f543389 tree e41d3fb4a575244b84a4ced6bf248e5e74a4058b
+venue Codex in VS Code on Ubuntu 26.04.1 LTS, bash 5.3.9(1)-release; executor Codex (QA-100 executor); sandbox danger-full-access. Approval policy never. Network limited to the targets and phases in QA-90 section 5.1.; SCRATCH /var/tmp/hde-epic044-qa; glue SHA256SUMS f613853c7468c154685b6c2b4de98490e4794fc2295e28caf3ba4268ef63d4f4
+start 2026-12-15T08:37:37Z
+environment E-L for the reads, E-E for the recording; rails default; no network
+end 2026-12-15T08:38:38Z
+=== READINESS ===
+--- command 1
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:37Z
+end: 2026-12-15T08:37:37Z
+exit: 0
+argv: git rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 2
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:37Z
+end: 2026-12-15T08:37:37Z
+exit: 0
+argv: git rev-parse --is-shallow-repository
+stdout: 6 bytes, sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 3
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:37Z
+end: 2026-12-15T08:37:37Z
+exit: 0
+argv: git status --porcelain
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 4
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:37Z
+end: 2026-12-15T08:37:37Z
+exit: 0
+argv: python --version
+stdout: 15 bytes, sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 5
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:37Z
+end: 2026-12-15T08:37:37Z
+exit: 0
+argv: python -m pytest --version
+stdout: 13 bytes, sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 6
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:37Z
+end: 2026-12-15T08:37:38Z
+exit: 0
+argv: python -c import\ engine\;\ print\(engine.__file__\)
+stdout: 46 bytes, sha256 8bef64a5b27ae696ba5f590bfec4894a19b662abbef40db0a979384db7f2f310
+/var/tmp/hde-epic044-ws/el/engine/__init__.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 7
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:38Z
+end: 2026-12-15T08:37:38Z
+exit: 0
+argv: bash -c for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 97 bytes, sha256 defe6f7ddd7a851541054cc80611386ed59336f0bdd34f54c523726ba69ff53b
+HD_API_KEY=UNSET
+GEO_API_KEY=UNSET
+HD_API_BASE_URL=UNSET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 8
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:38Z
+end: 2026-12-15T08:37:38Z
+exit: 0
+argv: bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 89 bytes, sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 24
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:39Z
+end: 2026-12-15T08:37:39Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 25
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:39Z
+end: 2026-12-15T08:37:40Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee status --porcelain --untracked-files=all
+stdout: 113 bytes, sha256 85409a1bc37b9e9bd086cb811cc3bdef93e12ae468098ddc5d8b3daa5e120770
+?? audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log
+?? audit/qa/hde-epic044/qa_step_logs_manifest.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 26
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:40Z
+end: 2026-12-15T08:37:40Z
+exit: 0
+argv: bash -c ls\ -la\ \"\$1/audit/qa/hde-epic044\"\ \"\$1/audit/qa/hde-epic044/00_meta\"\;\ if\ \[\ -e\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\ \]\;\ then\ cat\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\;\ else\ echo\ \"MANIFEST\ ABSENT\"\;\ fi _ /var/tmp/hde-epic044-ws/ee
+stdout: 1659 bytes, sha256 4319337639290106898f63c1f03b9fa45b8fa5e86f43e52ec7b845abff4d2737
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044:
+total 92
+drwx------ 22 nathan nathan 4096 Dec 15 08:37 .
+drwx------ 37 nathan nathan 4096 Dec 15 08:30 ..
+drwx------  2 nathan nathan 4096 Dec 15 08:30 00_meta
+drwx------  3 nathan nathan 4096 Dec 15 08:37 checks
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-02
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-03
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-04
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-05
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-06
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-07
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-08
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-09
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-10
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-11
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-12
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-13
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-14
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-15
+-rw-------  1 nathan nathan  145 Dec 15 08:37 qa_step_logs_manifest.json
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-02
+drwx------  3 nathan nathan 4096 Dec 15 08:30 rem-03
+
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/00_meta:
+total 24
+drwx------  2 nathan nathan  4096 Dec 15 08:30 .
+drwx------ 22 nathan nathan  4096 Dec 15 08:37 ..
+-rw-------  1 nathan nathan 14875 Dec 15 08:30 evidence_registration.json
+{"qa-01-d0-discovery":{"check_id":"qa-01-d0-discovery","log_path":"audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log","status":"PASS"}}
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 27
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:40Z
+end: 2026-12-15T08:37:40Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ \"\$2\"\ -c\ \"from\ tools.qa\ import\ qa_harness\ as\ h\;\ print\(h.__file__\)\" _ /var/tmp/hde-epic044-ws/ee /var/tmp/hde-epic044-ws/venv/bin/python
+stdout: 50 bytes, sha256 747221db0443238e91e227f3c50da87f5df23610b969c16b982a69dbf225ff03
+/var/tmp/hde-epic044-ws/ee/tools/qa/qa_harness.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== COMMANDS ===
+--- command 9
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:38Z
+end: 2026-12-15T08:37:38Z
+exit: 0
+argv: bash -c f=\"\$1/\$2\"\;\ if\ \[\ -e\ \"\$f\"\ \]\;\ then\ ls\ -l\ \"\$f\"\ \&\&\ \"\$\{@:3\}\"\ \"\$f\"\;\ else\ echo\ \"ABSENT\ \$1\ \$2\"\;\ fi _ /var/tmp/hde-epic044-ws/el audit/qa/hde-epic044/00_meta/doc_deltas.md sha256sum
+stdout: 77 bytes, sha256 38803ff760249d8192e1d98238f61eb528d6b499e27de71d990bb5df26075251
+ABSENT /var/tmp/hde-epic044-ws/el audit/qa/hde-epic044/00_meta/doc_deltas.md
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 10
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:38Z
+end: 2026-12-15T08:37:38Z
+exit: 0
+argv: bash -c f=\"\$1/\$2\"\;\ if\ \[\ -e\ \"\$f\"\ \]\;\ then\ ls\ -l\ \"\$f\"\ \&\&\ \"\$\{@:3\}\"\ \"\$f\"\;\ else\ echo\ \"ABSENT\ \$1\ \$2\"\;\ fi _ /var/tmp/hde-epic044-ws/el audit/docdeltas/hde-epic044_doc_deltas.md sha256sum
+stdout: 76 bytes, sha256 2e620608afcc0f32cd42260ae100171793c83a1cbe5fc7bc0c2136c586502173
+ABSENT /var/tmp/hde-epic044-ws/el audit/docdeltas/hde-epic044_doc_deltas.md
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 11
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:38Z
+end: 2026-12-15T08:37:38Z
+exit: 0
+argv: bash -c f=\"\$1/\$2\"\;\ if\ \[\ -e\ \"\$f\"\ \]\;\ then\ ls\ -l\ \"\$f\"\ \&\&\ \"\$\{@:3\}\"\ \"\$f\"\;\ else\ echo\ \"ABSENT\ \$1\ \$2\"\;\ fi _ /var/tmp/hde-epic044-ws/ee audit/qa/hde-epic044/00_meta/doc_deltas.md sha256sum
+stdout: 77 bytes, sha256 00e51165975a37952dc61970b5e9b82b24c14e00049d535a0976cb69dc945723
+ABSENT /var/tmp/hde-epic044-ws/ee audit/qa/hde-epic044/00_meta/doc_deltas.md
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 12
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:38Z
+end: 2026-12-15T08:37:38Z
+exit: 0
+argv: bash -c f=\"\$1/\$2\"\;\ if\ \[\ -e\ \"\$f\"\ \]\;\ then\ ls\ -l\ \"\$f\"\ \&\&\ \"\$\{@:3\}\"\ \"\$f\"\;\ else\ echo\ \"ABSENT\ \$1\ \$2\"\;\ fi _ /var/tmp/hde-epic044-ws/ee audit/docdeltas/hde-epic044_doc_deltas.md sha256sum
+stdout: 76 bytes, sha256 999e5f27329d224333f404aa069befff02c65f0e69e4a7cc41d4c5d23f8c2ad0
+ABSENT /var/tmp/hde-epic044-ws/ee audit/docdeltas/hde-epic044_doc_deltas.md
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 13
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:38Z
+end: 2026-12-15T08:37:38Z
+exit: 0
+argv: head -1 ci/checks/check_mirror_schema.sh
+stdout: 23 bytes, sha256 d682cbdb4c8b07518bf486c58990fc391783aa20a916bfb27ad211eb1d5c3642
+#!/usr/bin/env python3
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 14
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:38Z
+end: 2026-12-15T08:37:38Z
+exit: 0
+argv: python3 -I -c import\ json\,\ sys\;\ print\(len\(json.load\(open\(sys.argv\[1\]\)\)\[\"monitors\"\]\)\) audit/ops/hde-epic044/wu-ops-03/monitors-after.json
+stdout: 2 bytes, sha256 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 15
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:38Z
+end: 2026-12-15T08:37:38Z
+exit: 0
+argv: bash -c grep\ -n\ \"Railway\ uses\ gunicorn\ via\ Procfile\"\ adapter/http_reader.py\;\ printf\ \"exit=%s\\n\"\ \"\$\?\"
+stdout: 95 bytes, sha256 4b4baedc0c6f715fdf31b1c3f9b84d86f1a707caad9ea7c036320459926d6338
+1316:    # dev runner (Railway uses gunicorn via Procfile): loopback only, debugger and
+exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 16
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:38Z
+end: 2026-12-15T08:37:39Z
+exit: 0
+argv: bash -c ls\ Procfile\;\ printf\ \"exit=%s\\n\"\ \"\$\?\"
+stdout: 7 bytes, sha256 5f8bd21203fdbe78b3339b6c8102f5a67cea53316e7b8797aa7aea63e498d985
+exit=2
+stderr: 56 bytes, sha256 23d5e7c42ac02220f8c7774947f3cdcd8f13731c429f6340b0d400115e62eb40
+ls: cannot access 'Procfile': No such file or directory
+--- command 17
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:39Z
+end: 2026-12-15T08:37:39Z
+exit: 0
+argv: git diff --name-only c68f6b7d1106e632681dc541e27e81da2f543389 c68f6b7d1106e632681dc541e27e81da2f543389
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 18
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:39Z
+end: 2026-12-15T08:37:39Z
+exit: 0
+argv: bash -c f=\"\$1/state/ei2-presence.txt\"\;\ if\ \[\ -s\ \"\$f\"\ \]\;\ then\ cat\ \"\$f\"\;\ if\ grep\ -qx\ HD_API_KEY=SET\ \"\$f\"\ \&\&\ grep\ -qx\ GEO_API_KEY=SET\ \"\$f\"\ \&\&\ grep\ -qE\ \"\^\(HD_API_BASE_URL\|HDAPI_BASE_URL\)=SET\$\"\ \"\$f\"\;\ then\ echo\ EI2_IN_PLACE=yes\;\ else\ echo\ EI2_IN_PLACE=no\;\ fi\;\ else\ echo\ \"EI2_IN_PLACE=no\ \(no\ presence\ read\ from\ the\ vendor\ shell\;\ block\ EI-V\)\"\;\ fi _ /var/tmp/hde-epic044-qa
+stdout: 89 bytes, sha256 243d50dabdfba799a5786df83b0dca84ea769cba74903be03773f3828461bba5
+HD_API_KEY=SET
+GEO_API_KEY=SET
+HD_API_BASE_URL=SET
+HDAPI_BASE_URL=UNSET
+EI2_IN_PLACE=yes
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 19
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:39Z
+end: 2026-12-15T08:37:39Z
+exit: 0
+argv: bash -c if\ command\ -v\ railway\ \>/dev/null\ 2\>\&1\;\ then\ echo\ \"RAILWAY_CLI\ present\"\;\ else\ echo\ \"RAILWAY_CLI\ absent\"\;\ fi\;\ python3\ -I\ \"\$1\"\ --link\ \"\$HOME/.railway/config.json\"\ \"\$2\"\ ample-illumination\ production\ \>\ \"\$4\"\;\ echo\ \"link_read_exit=\$\?\"\;\ cat\ \"\$4\"\;\ python3\ -I\ \"\$1\"\ --o5\ \"\$3\"\ \"\$4\"\;\ echo\ \"o5_read_exit=\$\?\"\;\ true _ /var/tmp/hde-epic044-qa/glue/t06red.py /var/tmp/hde-epic044-ws/railway-link /var/tmp/hde-epic044-qa/state/o5-verification.txt /var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/ei4_link.txt
+stdout: 561 bytes, sha256 d6771367a1463d1d7afd043b2fa9490c30a1e72e9eca4bf684acc72f3cfad45d
+RAILWAY_CLI present
+link_read_exit=0
+LINK project=ce01529f-679f-4f52-a979-23113299a59b name=ample-illumination environment=a06b149a-2876-40bf-84a0-7880feaf8b67 environmentName=production service=62e7b993-6d30-48b4-9059-c1884b16e90b
+LINK_MATCH True
+O5 verifier=EI-4 observer owner method=railway status verified_at=2026-12-15T08:33:40Z project=ce01529f-679f-4f52-a979-23113299a59b environment=a06b149a-2876-40bf-84a0-7880feaf8b67 service=62e7b993-6d30-48b4-9059-c1884b16e90b
+O5_EQUALS_LINK project=True environment=True service=True
+O5_MATCH True
+o5_read_exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 20
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:39Z
+end: 2026-12-15T08:37:39Z
+exit: 0
+argv: ls -d requirements.lock tools/bench/fixture_manifest.json artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/error_no_store.headers.txt artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_get_200.headers.txt artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_head_200.headers.txt artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/writer_no_store.headers.txt artifacts/ops/probes/healthz_200.json artifacts/ops/probes/healthz_200.headers.txt artifacts/ops/probes/readyz_200.json artifacts/ops/probes/readyz_200.headers.txt artifacts/ops/probes/readyz_not_ready_503.json artifacts/ops/probes/readyz_not_ready_503.headers.txt artifacts/ops/probes/shutdown_sigterm.log artifacts/proofs/production_writers_errors_headers.txt artifacts/proofs/production_log_redaction.txt artifacts/ops/alerts/a7_header_health.json artifacts/ops/alerts/cache_budget.json artifacts/ops/alerts/circuit_breaker_activation.json artifacts/ops/alerts/evidence_index_failure.json artifacts/ops/alerts/http_5xx_spike.json artifacts/ops/alerts/reader_availability_burn_rate.json artifacts/ops/alerts/vendor_429_spike.json artifacts/ops/alerts/dashboard_hde_production.json audit/qa/hde-epic044/00_meta/evidence_registration.json audit/qa/hde-epic044/pr-01/wu_pr_01_result.md audit/qa/hde-epic044/pr-07/wu_pr_07_result.md audit/qa/hde-epic044/pr-15/wu_pr_15_result.md audit/qa/hde-epic044/rem-03 audit/ops/hde-epic044/00_meta/evidence_registration.json audit/ops/hde-epic044/wu-ops-01 audit/ops/hde-epic044/wu-ops-02 audit/ops/hde-epic044/wu-ops-03 config/env_key_table_v1.json audit/ops/hde-epic044/wu-ops-02/v1/deployment.json artifacts/bench/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/reader_refusal_get.txt audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/reader_refusal_get.txt audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/reader_refusal_get.txt audit/ops/hde-epic044/wu-ops-02/attempt-2/a7-baseline/bench_report.json docs/runbooks/build_verify_release_rollback.md artifacts/ops/internal_version/headers_cond_if_none_match.txt artifacts/ops/internal_version/headers_cond_if_modified_since.txt artifacts/ops/internal_version/body_get.json.sha256 artifacts/ops/internal_version/body_get.sha256 audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/deployment.json audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/deployment.json audit/ops/hde-epic044/wu-ops-03/monitors-after.json audit/ops/hde-epic044/wu-ops-03/dashboard-after.json audit/ops/hde-epic044/wu-ops-03/drift.json
+stdout: 3011 bytes, sha256 d7cb048c2ae788be3ed806c8dc04f0c8249277cb182e79afb7162b7c56f4048f
+artifacts/bench/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json
+artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/error_no_store.headers.txt
+artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt
+artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_get_200.headers.txt
+artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_head_200.headers.txt
+artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/writer_no_store.headers.txt
+artifacts/ops/alerts/a7_header_health.json
+artifacts/ops/alerts/cache_budget.json
+artifacts/ops/alerts/circuit_breaker_activation.json
+artifacts/ops/alerts/dashboard_hde_production.json
+artifacts/ops/alerts/evidence_index_failure.json
+artifacts/ops/alerts/http_5xx_spike.json
+artifacts/ops/alerts/reader_availability_burn_rate.json
+artifacts/ops/alerts/vendor_429_spike.json
+artifacts/ops/internal_version/body_get.json.sha256
+artifacts/ops/internal_version/body_get.sha256
+artifacts/ops/internal_version/headers_cond_if_modified_since.txt
+artifacts/ops/internal_version/headers_cond_if_none_match.txt
+artifacts/ops/probes/healthz_200.headers.txt
+artifacts/ops/probes/healthz_200.json
+artifacts/ops/probes/readyz_200.headers.txt
+artifacts/ops/probes/readyz_200.json
+artifacts/ops/probes/readyz_not_ready_503.headers.txt
+artifacts/ops/probes/readyz_not_ready_503.json
+artifacts/ops/probes/shutdown_sigterm.log
+artifacts/proofs/production_log_redaction.txt
+artifacts/proofs/production_writers_errors_headers.txt
+audit/ops/hde-epic044/00_meta/evidence_registration.json
+audit/ops/hde-epic044/wu-ops-01
+audit/ops/hde-epic044/wu-ops-02
+audit/ops/hde-epic044/wu-ops-02/attempt-2/a7-baseline/bench_report.json
+audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/deployment.json
+audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/reader_refusal_get.txt
+audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v4/smoke/reader_refusal_get.txt
+audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v5/smoke/reader_refusal_get.txt
+audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/deployment.json
+audit/ops/hde-epic044/wu-ops-02/v1/deployment.json
+audit/ops/hde-epic044/wu-ops-03
+audit/ops/hde-epic044/wu-ops-03/dashboard-after.json
+audit/ops/hde-epic044/wu-ops-03/drift.json
+audit/ops/hde-epic044/wu-ops-03/monitors-after.json
+audit/qa/hde-epic044/00_meta/evidence_registration.json
+audit/qa/hde-epic044/pr-01/wu_pr_01_result.md
+audit/qa/hde-epic044/pr-07/wu_pr_07_result.md
+audit/qa/hde-epic044/pr-15/wu_pr_15_result.md
+audit/qa/hde-epic044/rem-03
+audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json
+config/env_key_table_v1.json
+docs/runbooks/build_verify_release_rollback.md
+requirements.lock
+tools/bench/fixture_manifest.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 21
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:39Z
+end: 2026-12-15T08:37:39Z
+exit: 0
+argv: bash -c $'set -u; d="$1"; out="$2"; t="$3"; shift 3\nfor f in ci/checks/check_mirror_schema.sh audit/ops/hde-epic044/wu-ops-03/monitors-after.json adapter/http_reader.py; do test -r "$f" || { echo "STOP unreadable $f"; exit 3; }; done\ntest ! -e "$out" || { echo "STOP $out exists"; exit 3; }\ne2="$1"; e4="$2"; shift 2\n{ cat "$d/C-head.md"; b=0\n  if ! { grep -qx "RAILWAY_CLI present" "$e4" && grep -qx "LINK_MATCH True" "$e4" && grep -qx "O5_MATCH True" "$e4"; }; then cat "$d/C-blocker-010.md"; b=1; fi\n  if ! grep -q "^EI2_IN_PLACE=yes$" "$e2"; then cat "$d/C-blocker-011.md"; b=1; fi\n  if [ "$b" = 0 ]; then cat "$d/C-none.md"; fi\n  cat "$d/C-caveats.md"\n  if [ "$(head -1 ci/checks/check_mirror_schema.sh)" = "#!/usr/bin/env python3" ]; then cat "$d/C-delta-001.md"; fi\n  if [ "$(python3 -I -c "import json, sys; print(len(json.load(open(sys.argv[1]))[\\"monitors\\"]))" audit/ops/hde-epic044/wu-ops-03/monitors-after.json)" = 0 ]; then cat "$d/C-delta-002.md"; fi\n  if grep -q "Railway uses gunicorn via Procfile" adapter/http_reader.py && ! ls Procfile >/dev/null 2>&1; then cat "$d/C-delta-003.md"; fi\n  cat "$d/C-delta-004-008.md"\n  n=$(git diff --name-only c68f6b7d1106e632681dc541e27e81da2f543389 "$t" | wc -l | tr -d " ")\n  if [ "$n" = 0 ]; then cat "$d/C-tail-nodrift.md"\n  else printf -- "- DELTA-009 \302\267 Classification: drift, main advanced from T0 to T \302\267 Drives decision: No \302\267 Target: QA-110 review of the affected claims \302\267 Owner: Kronos \302\267 Detail: %s changed paths from c68f6b7d1106e632681dc541e27e81da2f543389 to %s, list SHA-256 %s \302\267 Proof: qa-01 primary, step 2 difference list\\n" "$n" "$t" "$(git diff --name-only c68f6b7d1106e632681dc541e27e81da2f543389 "$t" | "$@" | cut -c1-64)"; fi\n} > "$out"; echo "RENDERED $out"' _ /var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/tpl /var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/side/doc_deltas.md c68f6b7d1106e632681dc541e27e81da2f543389 /var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/cap/18.out /var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/cap/19.out sha256sum
+stdout: 84 bytes, sha256 7d72cbf7334d279c031db72391e1886f71dc30da81e107b72388400c9247f497
+RENDERED /var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/side/doc_deltas.md
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 22
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:39Z
+end: 2026-12-15T08:37:39Z
+exit: 0
+argv: bash -c grep\ -n\ -E\ \"\^#\|\^none\$\|\^-\ DELTA-\|\^\ \ \[1-9\]\\.\ \|\^qa-01\ reports\"\ \"\$1\"\;\ printf\ \"exit=%s\\n\"\ \"\$\?\" _ /var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/side/doc_deltas.md
+stdout: 9107 bytes, sha256 cd3af32d61f3edda7bc2a8e0390b6853f08a0aee5c57eae8cf6ff2ca554db2f8
+1:# HDE-EPIC044 doc deltas (Step-0B)
+3:## BLOCKERS
+5:none
+7:## CAVEATS
+9:- DELTA-001 · Classification: documentation mismatch, command wording · Drives decision: No · Target: Implementation Plan v1.3 section 7 common acceptance, which writes `bash ci/checks/check_mirror_schema.sh` (amthorn78/glow-docs docs/ephemeral/HDE-EPIC044-implementation-plan-v1.3.md) · Owner: the Product Owner · Detail: amthorn78/glow-hdengine-v2 ci/checks/check_mirror_schema.sh starts `#!/usr/bin/env python3` and runs directly (PF10 2.13 D-3, 2.25 OB-1) · Proof: qa-02 primary, step 2 read of its first line
+10:- DELTA-002 · Classification: documentation mismatch, risk mitigation wording · Drives decision: No · Target: Implementation Plan v1.3 risk RK-24's mitigation, which names "WU-OPS-03's alerts" · Owner: the Product Owner · Detail: no monitor exists; the `monitors` list of amthorn78/glow-hdengine-v2 audit/ops/hde-epic044/wu-ops-03/monitors-after.json has length 0 (RA-20261215-05) · Proof: qa-02 primary, step 2 monitors read
+11:- DELTA-003 · Classification: stale code comment · Drives decision: No · Target: the comment in amthorn78/glow-hdengine-v2 adapter/http_reader.py, in a later change · Owner: the Product Owner · Detail: the file says "Railway uses gunicorn via Procfile" while `Procfile` is absent; ci/image/Containerfile's CMD is the only start definition (RA-20261214-08) · Proof: qa-02 primary, step 2 grep and ls reads
+12:- DELTA-004 · Classification: canon gap, PF07-gap · Drives decision: No · Target: Glow Infrastructure sections 2.2 and 2.6 (amthorn78/glow-docs docs/hde/pfcanon/PF07-Canon-Glow-Infrastructure-v2.3.9.md) · Owner: the Product Owner · Detail: section 2.2 holds no Railway environment or service identifier for the HD Engine and the project identifier is TBD, while qa-06 observes that target (QA50-F08) · Proof: QA Audit v1.0 K-016; QA-80 report v1.0 M-5
+13:- DELTA-005 · Classification: the carried documentation items of Implementation Plan v1.3 section 8.1, in its order · Drives decision: No · Target: the CL-05 Doc-Delta ledger and its equal staging copy audit/docdeltas/hde-epic044_doc_deltas.md at close · Owner: the close operator · Source: amthorn78/glow-docs docs/ephemeral/HDE-EPIC044-implementation-plan-v1.3.md section 8.1, with the accepted records of docs/ephemeral/HDE-EPIC044-WU-DOC-01-documentation-completion-v2.0.md section 9 · Proof: qa-02 primary, step 2 pointer read at T
+14:  1. EC-17 paths as the Implementation Plan's "Evidence paths the Audit assigned" assigns them, by the delivered inventory in amthorn78/glow-hdengine-v2: requirements.lock; tools/bench/fixture_manifest.json; the five members of artifacts/bench/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/ (error_no_store.headers.txt, reader_cond_304.headers.txt, reader_get_200.headers.txt, reader_head_200.headers.txt, writer_no_store.headers.txt); artifacts/ops/probes/ with the six probe captures (healthz_200.json, healthz_200.headers.txt, readyz_200.json, readyz_200.headers.txt, readyz_not_ready_503.json, readyz_not_ready_503.headers.txt) and the distinct shutdown log shutdown_sigterm.log; artifacts/proofs/production_writers_errors_headers.txt and artifacts/proofs/production_log_redaction.txt; artifacts/ops/alerts/ with the seven alert files (a7_header_health.json, cache_budget.json, circuit_breaker_activation.json, evidence_index_failure.json, http_5xx_spike.json, reader_availability_burn_rate.json, vendor_429_spike.json) and dashboard_hde_production.json; audit/qa/hde-epic044/00_meta/evidence_registration.json, pr-01 to pr-15 and rem-01 to rem-03; WU-REM-03's bench report, parity log and transport headers under audit/qa/hde-epic044/rem-03/; audit/ops/hde-epic044/wu-ops-01/, wu-ops-02/ and wu-ops-03/; each governed artifact with its sibling .path_proof.txt. Accepted records (amthorn78/glow-docs docs/ephemeral/): HDE-EPIC044-WU-PR-08 (d9298ea1), WU-PR-09 (8b6546cd), WU-PR-10 (4ec4663d), WU-PR-12 v2.0 (6300916c), WU-REM-03 (4c3a0fff) pr-work-unit lineage reviews
+15:  2. QA and Ops registration use evidence_registration.v1 (amthorn78/glow-hdengine-v2 tools/evidence/update_evidence_index.py). The QA file audit/qa/hde-epic044/00_meta/evidence_registration.json takes the two Epic key-prefix forms `audit.qa.hde_epic044.` and `epic044.`; the Ops file audit/ops/hde-epic044/00_meta/evidence_registration.json takes `audit.ops.hde_epic044.`. Identity comes from the directory name. Refusals, each `EVIDENCE_REGISTRATION_<NAME>`: NOT_REGULAR_FILE, NOT_STRICT_JSON, INVALID_DOCUMENT, SCHEMA_VERSION, FOREIGN_CHANGE, UNKNOWN_FIELD, INVALID_ENTRY, ENTRY_OUTSIDE_ROOT, ENTRY_NOT_REGULAR_FILE, FOREIGN_KEY_PREFIX, DUPLICATE_KEY and DERIVED_ROW for the QA file; ROW_COLLISION for the Ops file. Migration boundary: rows under a QA root move, rows outside stay static, carried rows are untouched; rows outside QA roots are not migrated (audit/qa/hde-epic044/pr-01/wu_pr_01_result.md; audit/qa/hde-epic044/pr-15/wu_pr_15_result.md). Accepted records: WU-PR-01 (4e7e5ae3), WU-PR-15 (07bb1562)
+16:  3. The admitted platform names are config/env_key_table_v1.json `platform_keys` (WU-PR-08, accepted d9298ea1), with the start-up name `container` added by WU-REM-01 (accepted dfac85c1) after it was observed at start-up in audit/ops/hde-epic044/wu-ops-02/v1/deployment.json
+17:  4. WU-PR-13's recorded warm Router repeatability FAIL stands (accepted 4745ad0e): artifacts/bench/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json records `FAIL` with the one reason `bound:p99:repeatability:narrative_selection_router.default.warm`. CC-11 admits only that original candidate. CC-5 covers drill A7 only
+18:  5. WU-REM-03's same bound failed on the replacement (accepted 4c3a0fff): audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json records the same `FAIL` and reason. CC-13 covers only that report and image. CC-5's A7 proof sources are re-pointed as WU-OPS-02 receipt v1.2 records (docs/ephemeral/HDE-EPIC044-WU-OPS-02-ops-task-receipt-v1.2.md, accepted d41ea0af): the digest and the deployed refusal captures audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/smoke/reader_refusal_get.txt, the same under v4 and v5, and audit/ops/hde-epic044/wu-ops-02/attempt-2/a7-baseline/bench_report.json for the rollback
+19:  6. WU-REM-02 (accepted f8272a85) corrected docs/runbooks/build_verify_release_rollback.md: health-gated staging activation, the representative launch environment and the platform start-up name
+20:  7. The replacement baseline and final candidate differ only in files the service does not execute, so neither the drills nor WU-REM-03's regression comparison shows a behavioural or performance difference between them (RK-26). The second report lives under audit/qa/hde-epic044/rem-03/ (CC-12)
+21:  8. D07's drift against WU-PR-07 (accepted 4c2b2202): the HDE-COAG001.4 row's two `cond_if_` header-capture spellings against the delivered artifacts/ops/internal_version/headers_cond_if_none_match.txt and headers_cond_if_modified_since.txt; the row's `provenance_note.json`; and the tracked symlink artifacts/ops/internal_version/body_get.json.sha256 to body_get.sha256, a duplicate with no Index row (audit/qa/hde-epic044/pr-07/wu_pr_07_result.md)
+22:  9. Facts for Glow Infrastructure from WU-OPS-01 (docs/ephemeral/HDE-EPIC044-WU-OPS-01-ops-task-receipt-v1.0.md, accepted 4f3836dd), WU-OPS-02 (v1.2, accepted d41ea0af) and WU-OPS-03 (docs/ephemeral/HDE-EPIC044-WU-OPS-03-ops-task-receipt-v1.0.md, accepted a1089723): the staging environment of Railway project `ample-illumination`; the artifact by digest `ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e`; the deployment-record names audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v3/deployment.json to v6/deployment.json; the monitoring bindings audit/ops/hde-epic044/wu-ops-03/monitors-after.json, dashboard-after.json and drift.json. Production has no automated alert (Specification delta 01; PF10 2.31 R-2)
+23:- DELTA-006 · Classification: carried drift remainder · Drives decision: No · Target: the Candidate CRD Items List at close · Owner: CL-40 · Detail: D-01 to D-15 of amthorn78/glow-hdengine-v2 audit/ops/hde-epic044/wu-ops-03/drift.json, with RA-20261215-03's missing p50 blocks · Proof: the drift record; QA-10 v1.1 records
+24:- DELTA-007 · Classification: stale canon statements · Drives decision: No · Target: their PF homes at close · Owner: the Product Owner · Detail: OB-14 to OB-20 and F-3 of amthorn78/glow-docs docs/ephemeral/HDE-EPIC044-WU-DOC-01-documentation-completion-v2.0.md section 5 · Proof: that record
+25:- DELTA-008 · Classification: canon index gap · Drives decision: No · Target: HDE Build Notes maintenance · Owner: the Product Owner · Detail: PF10's index has no line for addendum 2.11 (PF10 2.13 D-4) · Proof: QA Audit v1.0 QA50-F17
+27:qa-01 reports no drift: the difference list from T0 c68f6b7d1106e632681dc541e27e81da2f543389 to T is empty.
+exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 23
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:39Z
+end: 2026-12-15T08:37:39Z
+exit: 0
+argv: bash -c tail\ -c\ 2\ \"\$1\"\ \|\ od\ -An\ -c\;\ \"\$\{@:2\}\"\ \"\$1\"\;\ wc\ -c\ \<\ \"\$1\" _ /var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/side/doc_deltas.md sha256sum
+stdout: 155 bytes, sha256 57f2d363033ce937cc4dd85faa0730db439cbc73ad8773ce88d4370e97b27a18
+   .  \n
+991c2b4ff27b87f5e24b5cfa6e714ffffbe675fd5863cb8f22df7f455c7fbfbf  /var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture/side/doc_deltas.md
+9044
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 28
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:37:40Z
+end: 2026-12-15T08:37:40Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-02-step-0b-doc-delta-capture
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== PREDICATES ===
+P1 both named paths were absent in E-L and E-E, so the new capture requires no replacement. Commands 9–12.
+P2 Step-0B rendered eight ordered caveats and nine source-bound DELTA-005 parts, with one final LF. EI-2 and EI-4 both read ready and the blocker list is empty. Commands 13–24.
+P3 command transcript binds the capture's SHA-256 and source reads. Byte comparison follows recording.
+=== NOTES ===

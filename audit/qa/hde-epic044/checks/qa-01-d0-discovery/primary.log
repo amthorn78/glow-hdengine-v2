@@ -1,0 +1,987 @@
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-01-d0-discovery","check_name":"D0 Discovery and tooling bootstrap","claimed_tokens":[],"command":[["git","ls-remote","https://github.com/amthorn78/glow-hdengine-v2.git","refs/heads/main"],["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain","--untracked-files=all"],["bash","-c","m=$(cut -f1 \"$1\"); h=$(git rev-parse HEAD); if [ \"$m\" = \"$h\" ]; then printf \"%s\\n\" \"$h\" > \"$2\"; echo \"OBSERVED_MAIN_MATCH=True T=$h\"; else echo \"OBSERVED_MAIN_MATCH=False\"; exit 1; fi","_","/var/tmp/hde-epic044-qa/qa-01-d0-discovery/cap/1.out","/var/tmp/hde-epic044-ws/T"],["git","-C","/var/tmp/hde-epic044-ws/ee","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/ee","status","--porcelain","--untracked-files=all"],["bash","-c","ls -la \"$1/audit/qa/hde-epic044\" \"$1/audit/qa/hde-epic044/00_meta\"","_","/var/tmp/hde-epic044-ws/ee"],["python3.12","--version"],["python3.12","-m","venv","/var/tmp/hde-epic044-ws/venv"],["python","-m","pip","install","--require-hashes","--only-binary=:all:","-r","requirements.lock"],["python","-m","pip","install","setuptools>=68","wheel","-r","requirements-dev.txt","-e","."],["python","tools/ci/requirements_lock.py","installed","--mode","subset"],["python","-m","pytest","--version"],["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["bash","-c","for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["git","rev-parse","HEAD"],["git","rev-parse","HEAD^{tree}"],["git","log","-1","--format=%cI"],["bash","-c","git merge-base --is-ancestor c68f6b7d1106e632681dc541e27e81da2f543389 HEAD; printf \"exit=%s\\n\" \"$?\""],["git","diff","--name-only","c68f6b7d1106e632681dc541e27e81da2f543389","HEAD"],["sha256sum","catalog/manifest.json"],["ls",".github/workflows/ci.yml","ci/checks/classify_ci_changes.py","ci/checks/check_env_pins.sh","ci/jobs/bench_math_transport.yml","ci/jobs/bench_vendor_open.yml","ci/jobs/slo_verify.yml","tools/qa/qa_harness.py","tools/evidence/update_evidence_index.py","tools/evidence/orientation_demo.py","tools/evidence/refresh_step_logs_manifest.py","tools/evidence/validate_evidence_paths.py","tools/evidence/check_lf_endings.py","tools/evidence/generate_architecture_snapshot.py","ci/checks/check_mirror_schema.sh","ci/checks/check_evidence_index_hash.sh","ci/checks/check_final_lf.sh","ci/checks/check_release_identity.sh","tools/ci/requirements_lock.py","requirements.lock","schemas/magic10_compat_result_v2.schema.json","docs/ENDPOINTS_CATALOG.json","docs/run/EPIC011_TEST_IDENTITIES.md","audit/qa/hde-epic044/00_meta/evidence_registration.json"],["hdctl","showcompat","--help"],["python","tools/evidence/update_evidence_index.py","--help"],["python","ci/checks/classify_ci_changes.py","--help"],["python","tools/ci/requirements_lock.py","installed","--help"],["head","-1","ci/checks/check_mirror_schema.sh"],["head","-1","ci/checks/check_release_identity.sh"],["head","-1","ci/checks/check_evidence_index_hash.sh"],["head","-1","ci/checks/check_final_lf.sh"],["python","-c","from tools.qa import qa_harness as h; print(\" \".join(m.name for m in h.Status)); print(\" \".join(str(hasattr(h, n)) for n in (\"HarnessConfig\", \"CheckResult\", \"record_check\", \"verify_manifest_entry\")))"],["grep","-n","id:",".github/workflows/ci.yml"],["grep","-n","live_vendor_calls: forbidden","ci/jobs/bench_math_transport.yml","ci/jobs/bench_vendor_open.yml","ci/jobs/slo_verify.yml"],["python3","-I","-c","import json, sys; raw = open(sys.argv[1], \"rb\").read(); d = json.loads(raw); print(\"ENTRIES\", len(d[\"entries\"])); print(\"ROUNDTRIP=\" + str((json.dumps(d, indent=2, ensure_ascii=False, sort_keys=True) + \"\\n\").encode(\"utf-8\") == raw))","audit/qa/hde-epic044/00_meta/evidence_registration.json"],["which","ruby","curl","bash","git"],["ruby","--version"],["bash","-c","echo \"BASH_MAJOR=${BASH_VERSINFO[0]}\""],["ls","audit/qa/hde-epic044"],["bash","-c","for p in \"$@\"; do if [ -e \"$p\" ]; then echo \"PRESENT $p\"; else echo \"ABSENT $p\"; fi; done","_","audit/qa/hde-epic044/00_meta/doc_deltas.md","audit/docdeltas/hde-epic044_doc_deltas.md","audit/qa/hde-epic044/qa_step_logs_manifest.json"],["bash","-c","git check-ignore -v audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log; printf \"exit=%s\\n\" \"$?\""],["git","status","--porcelain"],["printf","%s\\n","D0 reach: qa-01 through qa-04 local CLI, repository and isolated CI tests including offline smoke with mocked open-conformance and vendor-open fixture jobs, no provider I/O. qa-05, qa-07 and qa-08 read https://glow-hdengine-v2-production.up.railway.app without credentials. qa-06 at most two read-only Railway calls. qa-09 and qa-10 use hdctl showcompat --source vendor with APP_ENV=dev and open rails only for the authorized calls. Each live check needs its own Product Owner authorization and cap. No production override, database-backed compat, production write, A7 success probe, image build or release bench."],["python3","ci/checks/classify_ci_changes.py","--base","c28686fd9c2b3bbb6c043bb9c5d32e2818bf840f","--head","c68f6b7d1106e632681dc541e27e81da2f543389","--event-name","push","--github-output","/var/tmp/hde-epic044-qa/d0-selection/gh.txt","--changed-tests-output","/var/tmp/hde-epic044-qa/d0-selection/ci-changed-test-targets.txt"],["cat","/var/tmp/hde-epic044-qa/d0-selection/gh.txt"],["sha256sum","/var/tmp/hde-epic044-qa/d0-selection/ci-changed-test-targets.txt"],["bash","-c","cd \"$1\" && unset GH_TOKEN && export PYTHONPATH=\"$1\" && shift && python -m pytest --collect-only -q -p no:cacheprovider -- \"$@\"","_","/var/tmp/hde-epic044-ws/src/ct","tests/adapter/test_chart_orchestration.py","tests/adapter/test_compat_http_dev.py","tests/adapter/test_compat_writer_transport.py","tests/adapter/test_dev_sampler_http.py","tests/adapter/test_diagnostic_writer.py","tests/adapter/test_env_allow_list.py","tests/adapter/test_env_guard_forbidden_matrix.py","tests/adapter/test_env_guard_import.py","tests/adapter/test_env_guard_import_purity.py","tests/adapter/test_env_guard_prod_variants.py","tests/adapter/test_env_guard_silence_and_idempotence.py","tests/adapter/test_env_read_scan.py","tests/adapter/test_gate_auth.py","tests/adapter/test_headers_and_determinism.py","tests/arch/test_arch_guards.py","tests/artifacts/test_env_guard_artifact_bytes.py","tests/bodygraph/test_bg_resolve_route_policy.py","tests/bodygraph/test_check_magic10_gate_readiness.py","tests/bodygraph/test_gates.py","tests/bodygraph/test_projection.py","tests/bodygraph/test_projection_gate_ingress.py","tests/bodygraph/test_resolve_compat_chart.py","tests/bodygraph/test_resolver_vendor.py","tests/bodygraph/test_v2_adapter.py","tests/bodygraph/test_v2_mapped_cache.py","tests/bodygraph/test_vendor_client.py","tests/bodygraph/test_vendor_prod_override.py","tests/categories/test_registry_and_purity.py","tests/charts/test_chart_loader_import_guard.py","tests/charts/test_chart_pure_interface.py","tests/charts/test_chart_pure_purity.py","tests/cli/test_aux_preview.py","tests/cli/test_bg_resolve.py","tests/cli/test_cli_file_inputs.py","tests/cli/test_cli_install_help.py","tests/cli/test_dev_sampler_cli.py","tests/cli/test_showcompat_sources.py","tests/compare/test_arrays_as_sets.py","tests/compat/test_abba_parity.py","tests/compat/test_compat_admission_once.py","tests/compat/test_compat_public_ab_ba_identity.py","tests/compat/test_compat_public_lf_bom.py","tests/compat/test_conjunction_no_user_boundary.py","tests/compat/test_evaluate_pair_eligibility.py","tests/compat/test_hde_epic037_v2_adapter_to_compat.py","tests/compliance/test_cli_admin_gate_sidecar_perms_and_stdout_hash_invariance.py","tests/compliance/test_invocation_tag_accept_reject_and_roundtrip.py","tests/compliance/test_log_shape_snapshot.py","tests/compliance/test_logging_filter_keys_only_and_redactions.py","tests/compliance/test_production_log_redaction.py","tests/compliance/test_production_request_line_labels.py","tests/compliance/test_reader_etag_and_conditional.py","tests/compliance/test_reader_etag_compression_invariance.py","tests/compliance/test_release_id_precedence_and_grep_guard.py","tests/config/test_alias_policy_enforcement.py","tests/config/test_config_artifacts.py","tests/config/test_config_loader_unknown_ids_fail_closed.py","tests/config/test_execution_coherence.py","tests/config/test_magic10_v2_contracts.py","tests/config/test_magic10_v2_loader.py","tests/config/test_manifest_schema.py","tests/config/test_production_admission.py","tests/config/test_registry_catalog_contract.py","tests/config/test_registry_report.py","tests/config/test_registry_report_determinism.py","tests/config/test_registry_report_indexing.py","tests/config/test_typed_bundles.py","tests/core/test_engine_core_abba.py","tests/core/test_engine_core_determinism.py","tests/core/test_engine_core_purity.py","tests/epic003/test_error_message_map.py","tests/epic003/test_http_home_single_path.py","tests/epic003/test_legacy_imports_denied.py","tests/epic003/test_meta_invocation_ok.py","tests/evidence/test_aux_preview_identity_parity.py","tests/evidence/test_bodygraph_policy_proofs.py","tests/evidence/test_canonical_json_gate_check_outputs.py","tests/evidence/test_cli_conformance_artifacts.py","tests/evidence/test_d23_evidence_index_snapshot_contract.py","tests/evidence/test_db_runtime_posture.py","tests/evidence/test_determinism_gate_proofs.py","tests/evidence/test_dev_conjunction_identity.py","tests/evidence/test_engine_core_evidence.py","tests/evidence/test_env_matrix_snapshot_v3.py","tests/evidence/test_epic024_acceptance_map_viability.py","tests/evidence/test_epic024_evidence_path_binding_validation.py","tests/evidence/test_epic030_pr01_pr03_fail_closed_evidence.py","tests/evidence/test_epic030_pr04_band_thresholds_evidence.py","tests/evidence/test_epic030_pr05_category_framework_evidence.py","tests/evidence/test_evidence_index_env.py","tests/evidence/test_evidence_index_snapshot.py","tests/evidence/test_evidence_index_token_sets.py","tests/evidence/test_evidence_tool_ownership.py","tests/evidence/test_hdapi_v2_contract_inventory.py","tests/evidence/test_hde_epic037_v2_adapter.py","tests/evidence/test_hde_epic038_direct_db_selection.py","tests/evidence/test_hde_epic042_tuning_identity_hash.py","tests/evidence/test_hde_epic042_v2_contract_evidence.py","tests/evidence/test_hde_epic043_cut_record.py","tests/evidence/test_hde_epic043_ferm009_observation_report.py","tests/evidence/test_hde_epic043_v2_bundle_evidence.py","tests/evidence/test_hde_epic043_v2_integration_evidence.py","tests/evidence/test_hde_epic043_v2_proof_family_record.py","tests/evidence/test_http_reader_ci_ownership.py","tests/evidence/test_identity_provenance.py","tests/evidence/test_internal_version_manifest_captures.py","tests/evidence/test_open_rails_abba_proof.py","tests/evidence/test_po_006_token_registry_validity.py","tests/evidence/test_presenter_evidence_ownership.py","tests/evidence/test_refresh_epic024_step_logs_manifest.py","tests/evidence/test_refresh_policy_snapshot.py","tests/evidence/test_release_bindings.py","tests/evidence/test_release_preflight.py","tests/evidence/test_release_preflight_defects.py","tests/evidence/test_retained_evidence_safety.py","tests/evidence/test_sanity_evidence_index.py","tests/evidence/test_v2_mapped_cache_evidence.py","tests/hdctl/test_cli_admin_sidecar_invariance.py","tests/hdctl/test_cli_showcompat_parity.py","tests/hdctl/test_cli_streams_and_exits.py","tests/hdctl/test_cli_two_run_identity.py","tests/http/test_compat_endpoint_contract.py","tests/http/test_dev_conjunction_http.py","tests/http/test_endpoint_catalog.py","tests/http/test_production_no_store_matrix.py","tests/http/test_production_probes.py","tests/http/test_reader_a7_transport.py","tests/http/test_reader_post_v1.py","tests/http/test_reader_post_v2.py","tests/infra/test_hash_coupling.py","tests/infra/test_sercanon_bytes.py","tests/integration/test_normalized_fixture.py","tests/invariance/test_bytes_identity.py","tests/invariance/test_determinism_env_helper.py","tests/invariance/test_locale_tz.py","tests/loader/test_load_chart_fixture_only.py","tests/loader/test_loader_hdapi_ignores_tz.py","tests/loader/test_loader_logs_keys_only.py","tests/loader/test_pinned_lists_not_empty.py","tests/loader/test_validators_strict.py","tests/m10/test_defs_order.py","tests/m10/test_m10_symmetry_identity.py","tests/m10/test_thresholds_rounding.py","tests/m10_v2/test_calculation_bands.py","tests/m10_v2/test_calculation_components.py","tests/m10_v2/test_calculation_result.py","tests/m10_v2/test_compat_reader_projection.py","tests/m10_v2/test_compat_refusals.py","tests/m10_v2/test_compat_result.py","tests/m10_v2/test_compat_static_guards.py","tests/m10_v2/test_family_config_rejection.py","tests/m10_v2/test_family_goldens.py","tests/m10_v2/test_family_identity_and_reader.py","tests/m10_v2/test_family_kernel.py","tests/m10_v2/test_family_signals_calculation.py","tests/m10_v2/test_family_surface.py","tests/m10_v2/test_kernel_channel_states.py","tests/m10_v2/test_kernel_mechanics.py","tests/m10_v2/test_kernel_refusals.py","tests/m10_v2/test_kernel_static_guards.py","tests/m10_v2/test_no_legacy_scorers.py","tests/m10_v2/test_proof_family_index.py","tests/m10_v2/test_signals.py","tests/m10_v2/test_signals_calculation_refusals.py","tests/m10_v2/test_signals_calculation_static_guards.py","tests/m10_v2/test_switch.py","tests/m10_v2/test_v2_unreachable_from_production.py","tests/mech/test_arrays_as_sets.py","tests/mech/test_constants.py","tests/ops/test_alert_definitions.py","tests/ops/test_evidence_index.py","tests/ops/test_hde_epic038_ops03.py","tests/ops/test_metrics_vocabulary.py","tests/ops/test_post_deploy_smoke.py","tests/ops/test_production_probe_shutdown.py","tests/ops/test_production_start_posture.py","tests/ops/test_runbook_commands.py","tests/provider/test_hdapi_error_mapping.py","tests/provider/test_hdapi_json_headers.py","tests/provider/test_provider_interface_contract.py","tests/provider/test_prtest_precedence_and_artifact.py","tests/provider/test_resolve_log_correlation_id.py","tests/provider/test_secrets_dir_invalid.py","tests/provider/test_secrets_unknown_provider_is_misconfigured.py","tests/provider/test_startup_logging.py","tests/provider/test_vendor_and_prod_guard.py","tests/provider/test_vendor_and_prod_guard_min.py","tests/provider/test_vendor_call_rails_and_config.py","tests/provider/test_vendor_guard_min.py","tests/qa/test_cli_admin_dumps.py","tests/qa/test_cli_admin_parity.py","tests/qa/test_epic021_scaffolding.py","tests/qa/test_epic023_acceptance_alignment.py","tests/qa/test_epic024_bootstrap_status.py","tests/qa/test_generate_epic_close_pack.py","tests/qa/test_qa_tool_ownership.py","tests/reader_v1/test_emitter.py","tests/reader_v1/test_goldens.py","tests/reader_v1/test_release_pack.py","tests/reader_v1/test_schema.py","tests/runtime/test_emit_public_legacy_helper.py","tests/scripts/test_cut_release_manifest.py","tests/scripts/test_dev_sampler_healthcheck.py","tests/scripts/test_dev_start_reader.py","tests/scripts/test_m10_cutover_guard.py","tests/scripts/test_make_compat_determinism_artifacts.py","tests/scripts/test_release_id_recompute.py","tests/support/test_change_gates.py","tests/tools/test_bench_compare.py","tests/tools/test_bench_corpus.py","tests/tools/test_bench_expected.py","tests/tools/test_bench_governance_table.py","tests/tools/test_bench_harness.py","tests/tools/test_bench_parity.py","tests/tools/test_bench_report.py","tests/tools/test_bench_slo_verify.py","tests/tools/test_bench_stats.py","tests/tools/test_bench_vendor_profile.py","tests/tools/test_epic020_bundle_tool.py","tests/tools/test_image_shutdown_proof.py","tests/tools/test_internal_version_artifacts.py","tests/tools/test_magic10_release_attestation_contract.py","tests/tools/test_pf_document_reader_guard.py","tests/tools/test_pf_tool_inputs.py","tests/tools/test_prepush_check.py","tests/tools/test_probe_artifacts.py","tests/tools/test_production_posture_proofs.py","tests/tools/test_release_bench.py","tests/tools/test_release_image.py","tests/tools/test_requirements_lock.py","tests/tools/test_sbom.py","tests/tools/test_score_distribution.py","tests/tools/test_start_command_capture.py","tests/transport/test_a7_transport_proofs.py","tests/transport/test_aux_narrative.py","tests/transport/test_ops_rails_refusal.py","tests/transport/test_writers_errors_headers.py","tests/unit/test_narratives_composer.py","tests/unit/test_narratives_loader.py","tests/unit/test_narratives_router.py","tests/unit/test_no_io_guard.py","tests/unit/test_sampler_core.py","tests/unit/test_viewer_prefs_normalization.py"],["bash","-c","cd \"$1\" && unset GH_TOKEN && export PYTHONPATH=\"$1\" && shift && python -m pytest --collect-only -q -p no:cacheprovider -- \"$@\"","_","/var/tmp/hde-epic044-ws/el","tests/evidence/test_architecture_snapshot.py","tests/mech/test_order_properties.py","tests/order","tests/unit/test_check_agents_md_citations.py"],["bash","-c","cd \"$1\" && unset GH_TOKEN && export PYTHONPATH=\"$1\" && shift && python -m pytest --collect-only -q -p no:cacheprovider -- \"$@\"","_","/var/tmp/hde-epic044-ws/el","tests/adapter/test_compat_http_dev.py","tests/adapter/test_compat_http_parity.py","tests/adapter/test_jsonschema.py","tests/cli/test_cli_canonical_bytes.py","tests/cli/test_cli_usage_and_errors.py","tests/cli/test_errors_parity.py","tests/cli/test_serializer_guards.py","tests/cli/test_showcompat_parity_and_identity.py","tests/http/test_compat_endpoint_contract.py","tests/transport/test_internal_version_contract.py"],["bash","-c","cd \"$1\" && unset GH_TOKEN && export PYTHONPATH=\"$1\" && shift && python -m pytest --collect-only -q -p no:cacheprovider -- \"$@\"","_","/var/tmp/hde-epic044-ws/el","tests/bodygraph/test_bg_resolve_v2_mapped_cache.py","tests/bodygraph/test_hde_epic038_mapped_cache_smoke.py","tests/bodygraph/test_ingest.py","tests/db","tests/ops/test_capture_rails_open_scope.py","tests/ops/test_http_logging.py","tests/unit/test_check_direct_db_contract.py"],["bash","-c","cd \"$1\" && unset GH_TOKEN && export PYTHONPATH=\"$1\" && shift && python -m pytest --collect-only -q -p no:cacheprovider -- \"$@\"","_","/var/tmp/hde-epic044-ws/el","tests/evidence/test_rails_ci_workflow_integration.py"],["bash","-c","cd \"$1\" && unset GH_TOKEN && export PYTHONPATH=\"$1\" && shift && python -m pytest --collect-only -q -p no:cacheprovider -- \"$@\"","_","/var/tmp/hde-epic044-ws/el","tests/evidence/test_evidence_index_missing_state.py","tests/evidence/test_evidence_skeleton.py","tests/evidence/test_machine_mirror_self_proof.py","tests/evidence/test_orientation_demo.py","tests/ops/test_evidence_index.py","tests/qa/test_epic020_qa_docs.py"],["bash","-c","cd \"$1\" && unset GH_TOKEN && export PYTHONPATH=\"$1\" && shift && python -m pytest --collect-only -q -p no:cacheprovider -- \"$@\"","_","/var/tmp/hde-epic044-ws/src/qs","tests/qa/test_epic021_acceptance_alignment.py","tests/qa/test_epic021_harness_entrypoint.py","tests/qa/test_epic029_requalification.py","tests/qa/test_generic_qa_harness.py","tests/qa/test_qa_harness_followup.py","tests/qa/test_tooling_bootstrap.py","tests/qa/test_viability_generator_wrappers.py"],["bash","-c","cd \"$1\" && unset GH_TOKEN && export PYTHONPATH=\"$1\" && shift && python -m pytest --collect-only -q -p no:cacheprovider -- \"$@\"","_","/var/tmp/hde-epic044-ws/src/rs","tests/evidence/test_release_attestation.py","tests/evidence/test_release_manifest_content_binding.py","tests/evidence/test_sanity_pipeline.py","tests/runtime/test_identity.py"],["bash","-c","cd \"$1\" && unset GH_TOKEN && export PYTHONPATH=\"$1\" && shift && python -m pytest --collect-only -q -p no:cacheprovider -- \"$@\"","_","/var/tmp/hde-epic044-ws/el","tests/bodygraph/test_resolver_vendor.py"],["bash","-c","cd \"$1\" && unset GH_TOKEN && export PYTHONPATH=\"$1\" && shift && python -m pytest --collect-only -q -p no:cacheprovider -- \"$@\"","_","/var/tmp/hde-epic044-ws/el","tests/bodygraph/test_vendor_client.py","tests/evidence/test_open_rails_abba_proof.py"],["bash","-c","cd \"$1\" && unset GH_TOKEN && export PYTHONPATH=\"$1\" && shift && python -m pytest --collect-only -q -p no:cacheprovider -- \"$@\"","_","/var/tmp/hde-epic044-ws/el","tests/bodygraph/test_resolver_vendor.py","tests/bodygraph/test_vendor_client.py"],["git","-C","/var/tmp/hde-epic044-ws/ee","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/ee","status","--porcelain","--untracked-files=all"],["bash","-c","ls -la \"$1/audit/qa/hde-epic044\" \"$1/audit/qa/hde-epic044/00_meta\"; if [ -e \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\" ]; then cat \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"; else echo \"MANIFEST ABSENT\"; fi","_","/var/tmp/hde-epic044-ws/ee"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" \"$2\" -c \"from tools.qa import qa_harness as h; print(h.__file__)\"","_","/var/tmp/hde-epic044-ws/ee","/var/tmp/hde-epic044-ws/venv/bin/python"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-01-d0-discovery"]],"command_provenance":"QA Plan v1.1 CHECK 1; QA-90 collection v1.0 task T01 attempt 1; N-1 N-4 N-5 N-7 N-8; I-5","evidence_artifacts":["audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF06-Canon-Change-Process-Guide","PF27-Canon-Plan-Templates"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-15T08:37:25Z"}
+=== CONTEXT ===
+check qa-01-d0-discovery; task T01; attempt 1
+collection docs/ephemeral/HDE-EPIC044-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs) blob e3f8e740687ac11741aa006141cca768d964d35b
+plan docs/ephemeral/HDE-EPIC044-QA-50-qa-plan-v1.1.md 9d3bf04c6226d33cd29d81f6c9185f33017aad67; review docs/ephemeral/HDE-EPIC044-QA-70-qa-plan-review-v1.1.md ffd3ac3d9d22d5d20fa05a5c59e3551c636bf25f; audit docs/ephemeral/HDE-EPIC044-QA-50-qa-audit-v1.0.md d39b30ec738304c0c2a1f4d19fb09f580187dbf1
+T  tree ^{tree}
+venue Codex in VS Code on Ubuntu 26.04.1 LTS, bash 5.3.9(1)-release; executor Codex (QA-100 executor); sandbox danger-full-access. Approval policy never. Network limited to the targets and phases in QA-90 section 5.1.; SCRATCH /var/tmp/hde-epic044-qa; glue SHA256SUMS f613853c7468c154685b6c2b4de98490e4794fc2295e28caf3ba4268ef63d4f4
+start 2026-12-15T08:32:30Z
+environment E-L supplied by the provider, interpreter bootstrap here; rails default; network: GitHub (git ls-remote) and the package index (two pip installations) only
+candidate T c68f6b7d1106e632681dc541e27e81da2f543389 tree e41d3fb4a575244b84a4ced6bf248e5e74a4058b established at the first main observation
+end 2026-12-15T08:37:24Z
+=== READINESS ===
+--- command 15
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:39Z
+end: 2026-12-15T08:33:39Z
+exit: 0
+argv: git rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 16
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:40Z
+end: 2026-12-15T08:33:40Z
+exit: 0
+argv: git rev-parse --is-shallow-repository
+stdout: 6 bytes, sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 17
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:40Z
+end: 2026-12-15T08:33:40Z
+exit: 0
+argv: git status --porcelain
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 18
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:40Z
+end: 2026-12-15T08:33:40Z
+exit: 0
+argv: python --version
+stdout: 15 bytes, sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 19
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:40Z
+end: 2026-12-15T08:33:40Z
+exit: 0
+argv: python -m pytest --version
+stdout: 13 bytes, sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 20
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:40Z
+end: 2026-12-15T08:33:40Z
+exit: 0
+argv: python -c import\ engine\;\ print\(engine.__file__\)
+stdout: 46 bytes, sha256 8bef64a5b27ae696ba5f590bfec4894a19b662abbef40db0a979384db7f2f310
+/var/tmp/hde-epic044-ws/el/engine/__init__.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 21
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:40Z
+end: 2026-12-15T08:33:40Z
+exit: 0
+argv: bash -c for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 97 bytes, sha256 defe6f7ddd7a851541054cc80611386ed59336f0bdd34f54c523726ba69ff53b
+HD_API_KEY=UNSET
+GEO_API_KEY=UNSET
+HD_API_BASE_URL=UNSET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 22
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:40Z
+end: 2026-12-15T08:33:41Z
+exit: 0
+argv: bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 89 bytes, sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 50
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:31Z
+end: 2026-12-15T08:34:33Z
+exit: 0
+argv: python3 ci/checks/classify_ci_changes.py --base c28686fd9c2b3bbb6c043bb9c5d32e2818bf840f --head c68f6b7d1106e632681dc541e27e81da2f543389 --event-name push --github-output /var/tmp/hde-epic044-qa/d0-selection/gh.txt --changed-tests-output /var/tmp/hde-epic044-qa/d0-selection/ci-changed-test-targets.txt
+stdout: 124 bytes, sha256 67ded0a7649120093044fdbf2684067ea635a73e0f3ecfc4021961e7a2b3bde8
+CI_CHANGE_CLASSIFICATION:event=push;reason=selected_lanes;paths=728;lanes=product,compat,db,rails,evidence,qa,release,bench
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 51
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:33Z
+end: 2026-12-15T08:34:33Z
+exit: 0
+argv: cat /var/tmp/hde-epic044-qa/d0-selection/gh.txt
+stdout: 164 bytes, sha256 06a259dd40b6c87f1d73652a605fdffeaf4d68f747fe71608804507ad630fa9d
+product=true
+compat=true
+db=true
+rails=true
+evidence=true
+qa=true
+release=true
+bench=true
+needs_python=true
+changed_tests=true
+reason=selected_lanes
+path_count=728
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 52
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:33Z
+end: 2026-12-15T08:34:33Z
+exit: 0
+argv: sha256sum /var/tmp/hde-epic044-qa/d0-selection/ci-changed-test-targets.txt
+stdout: 131 bytes, sha256 41ce2f8b8d7ed2813f1d1204465c4d82da84f9bfb66dfd05c616baa4a4a134fd
+e2195316757c937dd055bbad689d428ccaba3c2896c530de4d68382cd54edee2  /var/tmp/hde-epic044-qa/d0-selection/ci-changed-test-targets.txt
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 53
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:33Z
+end: 2026-12-15T08:34:46Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ unset\ GH_TOKEN\ \&\&\ export\ PYTHONPATH=\"\$1\"\ \&\&\ shift\ \&\&\ python\ -m\ pytest\ --collect-only\ -q\ -p\ no:cacheprovider\ --\ \"\$@\" _ /var/tmp/hde-epic044-ws/src/ct tests/adapter/test_chart_orchestration.py tests/adapter/test_compat_http_dev.py tests/adapter/test_compat_writer_transport.py tests/adapter/test_dev_sampler_http.py tests/adapter/test_diagnostic_writer.py tests/adapter/test_env_allow_list.py tests/adapter/test_env_guard_forbidden_matrix.py tests/adapter/test_env_guard_import.py tests/adapter/test_env_guard_import_purity.py tests/adapter/test_env_guard_prod_variants.py tests/adapter/test_env_guard_silence_and_idempotence.py tests/adapter/test_env_read_scan.py tests/adapter/test_gate_auth.py tests/adapter/test_headers_and_determinism.py tests/arch/test_arch_guards.py tests/artifacts/test_env_guard_artifact_bytes.py tests/bodygraph/test_bg_resolve_route_policy.py tests/bodygraph/test_check_magic10_gate_readiness.py tests/bodygraph/test_gates.py tests/bodygraph/test_projection.py tests/bodygraph/test_projection_gate_ingress.py tests/bodygraph/test_resolve_compat_chart.py tests/bodygraph/test_resolver_vendor.py tests/bodygraph/test_v2_adapter.py tests/bodygraph/test_v2_mapped_cache.py tests/bodygraph/test_vendor_client.py tests/bodygraph/test_vendor_prod_override.py tests/categories/test_registry_and_purity.py tests/charts/test_chart_loader_import_guard.py tests/charts/test_chart_pure_interface.py tests/charts/test_chart_pure_purity.py tests/cli/test_aux_preview.py tests/cli/test_bg_resolve.py tests/cli/test_cli_file_inputs.py tests/cli/test_cli_install_help.py tests/cli/test_dev_sampler_cli.py tests/cli/test_showcompat_sources.py tests/compare/test_arrays_as_sets.py tests/compat/test_abba_parity.py tests/compat/test_compat_admission_once.py tests/compat/test_compat_public_ab_ba_identity.py tests/compat/test_compat_public_lf_bom.py tests/compat/test_conjunction_no_user_boundary.py tests/compat/test_evaluate_pair_eligibility.py tests/compat/test_hde_epic037_v2_adapter_to_compat.py tests/compliance/test_cli_admin_gate_sidecar_perms_and_stdout_hash_invariance.py tests/compliance/test_invocation_tag_accept_reject_and_roundtrip.py tests/compliance/test_log_shape_snapshot.py tests/compliance/test_logging_filter_keys_only_and_redactions.py tests/compliance/test_production_log_redaction.py tests/compliance/test_production_request_line_labels.py tests/compliance/test_reader_etag_and_conditional.py tests/compliance/test_reader_etag_compression_invariance.py tests/compliance/test_release_id_precedence_and_grep_guard.py tests/config/test_alias_policy_enforcement.py tests/config/test_config_artifacts.py tests/config/test_config_loader_unknown_ids_fail_closed.py tests/config/test_execution_coherence.py tests/config/test_magic10_v2_contracts.py tests/config/test_magic10_v2_loader.py tests/config/test_manifest_schema.py tests/config/test_production_admission.py tests/config/test_registry_catalog_contract.py tests/config/test_registry_report.py tests/config/test_registry_report_determinism.py tests/config/test_registry_report_indexing.py tests/config/test_typed_bundles.py tests/core/test_engine_core_abba.py tests/core/test_engine_core_determinism.py tests/core/test_engine_core_purity.py tests/epic003/test_error_message_map.py tests/epic003/test_http_home_single_path.py tests/epic003/test_legacy_imports_denied.py tests/epic003/test_meta_invocation_ok.py tests/evidence/test_aux_preview_identity_parity.py tests/evidence/test_bodygraph_policy_proofs.py tests/evidence/test_canonical_json_gate_check_outputs.py tests/evidence/test_cli_conformance_artifacts.py tests/evidence/test_d23_evidence_index_snapshot_contract.py tests/evidence/test_db_runtime_posture.py tests/evidence/test_determinism_gate_proofs.py tests/evidence/test_dev_conjunction_identity.py tests/evidence/test_engine_core_evidence.py tests/evidence/test_env_matrix_snapshot_v3.py tests/evidence/test_epic024_acceptance_map_viability.py tests/evidence/test_epic024_evidence_path_binding_validation.py tests/evidence/test_epic030_pr01_pr03_fail_closed_evidence.py tests/evidence/test_epic030_pr04_band_thresholds_evidence.py tests/evidence/test_epic030_pr05_category_framework_evidence.py tests/evidence/test_evidence_index_env.py tests/evidence/test_evidence_index_snapshot.py tests/evidence/test_evidence_index_token_sets.py tests/evidence/test_evidence_tool_ownership.py tests/evidence/test_hdapi_v2_contract_inventory.py tests/evidence/test_hde_epic037_v2_adapter.py tests/evidence/test_hde_epic038_direct_db_selection.py tests/evidence/test_hde_epic042_tuning_identity_hash.py tests/evidence/test_hde_epic042_v2_contract_evidence.py tests/evidence/test_hde_epic043_cut_record.py tests/evidence/test_hde_epic043_ferm009_observation_report.py tests/evidence/test_hde_epic043_v2_bundle_evidence.py tests/evidence/test_hde_epic043_v2_integration_evidence.py tests/evidence/test_hde_epic043_v2_proof_family_record.py tests/evidence/test_http_reader_ci_ownership.py tests/evidence/test_identity_provenance.py tests/evidence/test_internal_version_manifest_captures.py tests/evidence/test_open_rails_abba_proof.py tests/evidence/test_po_006_token_registry_validity.py tests/evidence/test_presenter_evidence_ownership.py tests/evidence/test_refresh_epic024_step_logs_manifest.py tests/evidence/test_refresh_policy_snapshot.py tests/evidence/test_release_bindings.py tests/evidence/test_release_preflight.py tests/evidence/test_release_preflight_defects.py tests/evidence/test_retained_evidence_safety.py tests/evidence/test_sanity_evidence_index.py tests/evidence/test_v2_mapped_cache_evidence.py tests/hdctl/test_cli_admin_sidecar_invariance.py tests/hdctl/test_cli_showcompat_parity.py tests/hdctl/test_cli_streams_and_exits.py tests/hdctl/test_cli_two_run_identity.py tests/http/test_compat_endpoint_contract.py tests/http/test_dev_conjunction_http.py tests/http/test_endpoint_catalog.py tests/http/test_production_no_store_matrix.py tests/http/test_production_probes.py tests/http/test_reader_a7_transport.py tests/http/test_reader_post_v1.py tests/http/test_reader_post_v2.py tests/infra/test_hash_coupling.py tests/infra/test_sercanon_bytes.py tests/integration/test_normalized_fixture.py tests/invariance/test_bytes_identity.py tests/invariance/test_determinism_env_helper.py tests/invariance/test_locale_tz.py tests/loader/test_load_chart_fixture_only.py tests/loader/test_loader_hdapi_ignores_tz.py tests/loader/test_loader_logs_keys_only.py tests/loader/test_pinned_lists_not_empty.py tests/loader/test_validators_strict.py tests/m10/test_defs_order.py tests/m10/test_m10_symmetry_identity.py tests/m10/test_thresholds_rounding.py tests/m10_v2/test_calculation_bands.py tests/m10_v2/test_calculation_components.py tests/m10_v2/test_calculation_result.py tests/m10_v2/test_compat_reader_projection.py tests/m10_v2/test_compat_refusals.py tests/m10_v2/test_compat_result.py tests/m10_v2/test_compat_static_guards.py tests/m10_v2/test_family_config_rejection.py tests/m10_v2/test_family_goldens.py tests/m10_v2/test_family_identity_and_reader.py tests/m10_v2/test_family_kernel.py tests/m10_v2/test_family_signals_calculation.py tests/m10_v2/test_family_surface.py tests/m10_v2/test_kernel_channel_states.py tests/m10_v2/test_kernel_mechanics.py tests/m10_v2/test_kernel_refusals.py tests/m10_v2/test_kernel_static_guards.py tests/m10_v2/test_no_legacy_scorers.py tests/m10_v2/test_proof_family_index.py tests/m10_v2/test_signals.py tests/m10_v2/test_signals_calculation_refusals.py tests/m10_v2/test_signals_calculation_static_guards.py tests/m10_v2/test_switch.py tests/m10_v2/test_v2_unreachable_from_production.py tests/mech/test_arrays_as_sets.py tests/mech/test_constants.py tests/ops/test_alert_definitions.py tests/ops/test_evidence_index.py tests/ops/test_hde_epic038_ops03.py tests/ops/test_metrics_vocabulary.py tests/ops/test_post_deploy_smoke.py tests/ops/test_production_probe_shutdown.py tests/ops/test_production_start_posture.py tests/ops/test_runbook_commands.py tests/provider/test_hdapi_error_mapping.py tests/provider/test_hdapi_json_headers.py tests/provider/test_provider_interface_contract.py tests/provider/test_prtest_precedence_and_artifact.py tests/provider/test_resolve_log_correlation_id.py tests/provider/test_secrets_dir_invalid.py tests/provider/test_secrets_unknown_provider_is_misconfigured.py tests/provider/test_startup_logging.py tests/provider/test_vendor_and_prod_guard.py tests/provider/test_vendor_and_prod_guard_min.py tests/provider/test_vendor_call_rails_and_config.py tests/provider/test_vendor_guard_min.py tests/qa/test_cli_admin_dumps.py tests/qa/test_cli_admin_parity.py tests/qa/test_epic021_scaffolding.py tests/qa/test_epic023_acceptance_alignment.py tests/qa/test_epic024_bootstrap_status.py tests/qa/test_generate_epic_close_pack.py tests/qa/test_qa_tool_ownership.py tests/reader_v1/test_emitter.py tests/reader_v1/test_goldens.py tests/reader_v1/test_release_pack.py tests/reader_v1/test_schema.py tests/runtime/test_emit_public_legacy_helper.py tests/scripts/test_cut_release_manifest.py tests/scripts/test_dev_sampler_healthcheck.py tests/scripts/test_dev_start_reader.py tests/scripts/test_m10_cutover_guard.py tests/scripts/test_make_compat_determinism_artifacts.py tests/scripts/test_release_id_recompute.py tests/support/test_change_gates.py tests/tools/test_bench_compare.py tests/tools/test_bench_corpus.py tests/tools/test_bench_expected.py tests/tools/test_bench_governance_table.py tests/tools/test_bench_harness.py tests/tools/test_bench_parity.py tests/tools/test_bench_report.py tests/tools/test_bench_slo_verify.py tests/tools/test_bench_stats.py tests/tools/test_bench_vendor_profile.py tests/tools/test_epic020_bundle_tool.py tests/tools/test_image_shutdown_proof.py tests/tools/test_internal_version_artifacts.py tests/tools/test_magic10_release_attestation_contract.py tests/tools/test_pf_document_reader_guard.py tests/tools/test_pf_tool_inputs.py tests/tools/test_prepush_check.py tests/tools/test_probe_artifacts.py tests/tools/test_production_posture_proofs.py tests/tools/test_release_bench.py tests/tools/test_release_image.py tests/tools/test_requirements_lock.py tests/tools/test_sbom.py tests/tools/test_score_distribution.py tests/tools/test_start_command_capture.py tests/transport/test_a7_transport_proofs.py tests/transport/test_aux_narrative.py tests/transport/test_ops_rails_refusal.py tests/transport/test_writers_errors_headers.py tests/unit/test_narratives_composer.py tests/unit/test_narratives_loader.py tests/unit/test_narratives_router.py tests/unit/test_no_io_guard.py tests/unit/test_sampler_core.py tests/unit/test_viewer_prefs_normalization.py
+stdout: 984706 bytes, sha256 635163b7703edf031f32ec61232483a9cef3577d685cb17e2fb9a51bd57d2392
+tests/unit/test_viewer_prefs_normalization.py::test_weight_handoff_rejects_unknown_top_category
+
+8648 tests collected in 10.69s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 54
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:46Z
+end: 2026-12-15T08:34:46Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ unset\ GH_TOKEN\ \&\&\ export\ PYTHONPATH=\"\$1\"\ \&\&\ shift\ \&\&\ python\ -m\ pytest\ --collect-only\ -q\ -p\ no:cacheprovider\ --\ \"\$@\" _ /var/tmp/hde-epic044-ws/el tests/evidence/test_architecture_snapshot.py tests/mech/test_order_properties.py tests/order tests/unit/test_check_agents_md_citations.py
+stdout: 9247 bytes, sha256 6f2d230de36beef3e2fdd0b9436cb14f07a3b3b0388d7409a54a4ea637641ff8
+tests/unit/test_check_agents_md_citations.py::test_separate_quotes_are_not_joined
+
+85 tests collected in 0.25s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 55
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:47Z
+end: 2026-12-15T08:34:48Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ unset\ GH_TOKEN\ \&\&\ export\ PYTHONPATH=\"\$1\"\ \&\&\ shift\ \&\&\ python\ -m\ pytest\ --collect-only\ -q\ -p\ no:cacheprovider\ --\ \"\$@\" _ /var/tmp/hde-epic044-ws/el tests/adapter/test_compat_http_dev.py tests/adapter/test_compat_http_parity.py tests/adapter/test_jsonschema.py tests/cli/test_cli_canonical_bytes.py tests/cli/test_cli_usage_and_errors.py tests/cli/test_errors_parity.py tests/cli/test_serializer_guards.py tests/cli/test_showcompat_parity_and_identity.py tests/http/test_compat_endpoint_contract.py tests/transport/test_internal_version_contract.py
+stdout: 21749 bytes, sha256 7fc733ec7f68106715acf85e72c342dedaccfd7a9bf0fa21fac579e676b2430f
+tests/transport/test_internal_version_contract.py::test_internal_version_invariants_and_artifacts
+
+204 tests collected in 0.75s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 56
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:48Z
+end: 2026-12-15T08:34:49Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ unset\ GH_TOKEN\ \&\&\ export\ PYTHONPATH=\"\$1\"\ \&\&\ shift\ \&\&\ python\ -m\ pytest\ --collect-only\ -q\ -p\ no:cacheprovider\ --\ \"\$@\" _ /var/tmp/hde-epic044-ws/el tests/bodygraph/test_bg_resolve_v2_mapped_cache.py tests/bodygraph/test_hde_epic038_mapped_cache_smoke.py tests/bodygraph/test_ingest.py tests/db tests/ops/test_capture_rails_open_scope.py tests/ops/test_http_logging.py tests/unit/test_check_direct_db_contract.py
+stdout: 28668 bytes, sha256 f1772c8c2428bddd393184b9c0790604038a1657434bad8eab1be9f2addcf6e1
+tests/unit/test_check_direct_db_contract.py::test_negated_and_historical_retained_key_lines_remain_refusal_only
+
+270 tests collected in 0.45s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 57
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:49Z
+end: 2026-12-15T08:34:50Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ unset\ GH_TOKEN\ \&\&\ export\ PYTHONPATH=\"\$1\"\ \&\&\ shift\ \&\&\ python\ -m\ pytest\ --collect-only\ -q\ -p\ no:cacheprovider\ --\ \"\$@\" _ /var/tmp/hde-epic044-ws/el tests/evidence/test_rails_ci_workflow_integration.py
+stdout: 43613 bytes, sha256 a8e79992c94069906149ecfb64b79b451ba1a2bed9672da94b3a3b9e4c69c57f
+tests/evidence/test_rails_ci_workflow_integration.py::test_the_bench_lane_is_selected_by_what_can_move_a_measured_surface[migrations/0001_example.sql-False]
+
+312 tests collected in 0.74s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 58
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:50Z
+end: 2026-12-15T08:34:51Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ unset\ GH_TOKEN\ \&\&\ export\ PYTHONPATH=\"\$1\"\ \&\&\ shift\ \&\&\ python\ -m\ pytest\ --collect-only\ -q\ -p\ no:cacheprovider\ --\ \"\$@\" _ /var/tmp/hde-epic044-ws/el tests/evidence/test_evidence_index_missing_state.py tests/evidence/test_evidence_skeleton.py tests/evidence/test_machine_mirror_self_proof.py tests/evidence/test_orientation_demo.py tests/ops/test_evidence_index.py tests/qa/test_epic020_qa_docs.py
+stdout: 27378 bytes, sha256 4c6b86349f41f8077606809c387ff8e6ec254cc03be890a55b0b3f2de16c8a79
+tests/qa/test_epic020_qa_docs.py::test_env_pin_artifact_is_indexed
+
+221 tests collected in 0.66s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 59
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:51Z
+end: 2026-12-15T08:34:53Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ unset\ GH_TOKEN\ \&\&\ export\ PYTHONPATH=\"\$1\"\ \&\&\ shift\ \&\&\ python\ -m\ pytest\ --collect-only\ -q\ -p\ no:cacheprovider\ --\ \"\$@\" _ /var/tmp/hde-epic044-ws/src/qs tests/qa/test_epic021_acceptance_alignment.py tests/qa/test_epic021_harness_entrypoint.py tests/qa/test_epic029_requalification.py tests/qa/test_generic_qa_harness.py tests/qa/test_qa_harness_followup.py tests/qa/test_tooling_bootstrap.py tests/qa/test_viability_generator_wrappers.py
+stdout: 55542 bytes, sha256 05611af0d61888699b95196a5071707aa776069b40d409c432422940a94ff2de
+tests/qa/test_viability_generator_wrappers.py::test_epic028_close_pack_counts_canonical_flat_manifest
+
+488 tests collected in 0.85s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 60
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:53Z
+end: 2026-12-15T08:34:54Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ unset\ GH_TOKEN\ \&\&\ export\ PYTHONPATH=\"\$1\"\ \&\&\ shift\ \&\&\ python\ -m\ pytest\ --collect-only\ -q\ -p\ no:cacheprovider\ --\ \"\$@\" _ /var/tmp/hde-epic044-ws/src/rs tests/evidence/test_release_attestation.py tests/evidence/test_release_manifest_content_binding.py tests/evidence/test_sanity_pipeline.py tests/runtime/test_identity.py
+stdout: 11148 bytes, sha256 d5b6f88e6bcd6bbdeabf080198f8a5d2bde6646c74046b0e4b3955b9a6f5ac26
+tests/runtime/test_identity.py::test_build_commit_and_emitter_digest_are_the_packaged_manifests_and_malformed_values_refuse
+
+103 tests collected in 0.69s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 61
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:54Z
+end: 2026-12-15T08:34:55Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ unset\ GH_TOKEN\ \&\&\ export\ PYTHONPATH=\"\$1\"\ \&\&\ shift\ \&\&\ python\ -m\ pytest\ --collect-only\ -q\ -p\ no:cacheprovider\ --\ \"\$@\" _ /var/tmp/hde-epic044-ws/el tests/bodygraph/test_resolver_vendor.py
+stdout: 14248 bytes, sha256 bd07bc86b3d55087b38445086e073a1b628da1a21b2c6fe15dbe699f67346e2b
+tests/bodygraph/test_resolver_vendor.py::test_s19_legacy_vendor_run_writes_no_log_under_the_working_directory[production_override]
+
+120 tests collected in 0.12s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 62
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:55Z
+end: 2026-12-15T08:34:56Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ unset\ GH_TOKEN\ \&\&\ export\ PYTHONPATH=\"\$1\"\ \&\&\ shift\ \&\&\ python\ -m\ pytest\ --collect-only\ -q\ -p\ no:cacheprovider\ --\ \"\$@\" _ /var/tmp/hde-epic044-ws/el tests/bodygraph/test_vendor_client.py tests/evidence/test_open_rails_abba_proof.py
+stdout: 13215 bytes, sha256 338c95e2425c9d9f5cc7d361c973b257ce90014914fec7abbe684bcc8d6c91fc
+tests/evidence/test_open_rails_abba_proof.py::test_live_check_mode_rejects_closed_shape_and_safety_drift[secret_value_under_allowed_key-INVALID_LIVE_PROOF|UNSAFE_LIVE_PROOF]
+
+113 tests collected in 0.41s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 63
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:56Z
+end: 2026-12-15T08:34:56Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ unset\ GH_TOKEN\ \&\&\ export\ PYTHONPATH=\"\$1\"\ \&\&\ shift\ \&\&\ python\ -m\ pytest\ --collect-only\ -q\ -p\ no:cacheprovider\ --\ \"\$@\" _ /var/tmp/hde-epic044-ws/el tests/bodygraph/test_resolver_vendor.py tests/bodygraph/test_vendor_client.py
+stdout: 17667 bytes, sha256 a889744f94c0754c225f3d76a297ce98f492831eee30203faf35ca6fefcfff9d
+tests/bodygraph/test_vendor_client.py::test_closed_rails_default_request_refuses_before_url_opener
+
+155 tests collected in 0.20s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 64
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:56Z
+end: 2026-12-15T08:34:56Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 65
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:56Z
+end: 2026-12-15T08:34:56Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee status --porcelain --untracked-files=all
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 66
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:56Z
+end: 2026-12-15T08:34:56Z
+exit: 0
+argv: bash -c ls\ -la\ \"\$1/audit/qa/hde-epic044\"\ \"\$1/audit/qa/hde-epic044/00_meta\"\;\ if\ \[\ -e\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\ \]\;\ then\ cat\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\;\ else\ echo\ \"MANIFEST\ ABSENT\"\;\ fi _ /var/tmp/hde-epic044-ws/ee
+stdout: 1404 bytes, sha256 5f1f94f433e16044740e57683c45bbaf5274cf91e3c1d40a684984216c7bc1bd
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044:
+total 84
+drwx------ 21 nathan nathan 4096 Dec 15 08:30 .
+drwx------ 37 nathan nathan 4096 Dec 15 08:30 ..
+drwx------  2 nathan nathan 4096 Dec 15 08:30 00_meta
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-02
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-03
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-04
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-05
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-06
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-07
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-08
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-09
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-10
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-11
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-12
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-13
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-14
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-15
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-02
+drwx------  3 nathan nathan 4096 Dec 15 08:30 rem-03
+
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/00_meta:
+total 24
+drwx------  2 nathan nathan  4096 Dec 15 08:30 .
+drwx------ 21 nathan nathan  4096 Dec 15 08:30 ..
+-rw-------  1 nathan nathan 14875 Dec 15 08:30 evidence_registration.json
+MANIFEST ABSENT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 67
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:57Z
+end: 2026-12-15T08:34:57Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ \"\$2\"\ -c\ \"from\ tools.qa\ import\ qa_harness\ as\ h\;\ print\(h.__file__\)\" _ /var/tmp/hde-epic044-ws/ee /var/tmp/hde-epic044-ws/venv/bin/python
+stdout: 50 bytes, sha256 747221db0443238e91e227f3c50da87f5df23610b969c16b982a69dbf225ff03
+/var/tmp/hde-epic044-ws/ee/tools/qa/qa_harness.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== COMMANDS ===
+--- command 1
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:30Z
+end: 2026-12-15T08:32:31Z
+exit: 0
+argv: git ls-remote https://github.com/amthorn78/glow-hdengine-v2.git refs/heads/main
+stdout: 57 bytes, sha256 557e76139f5331515a42538163983326aa0af8edbdcb882f07359cc3b3960d9b
+c68f6b7d1106e632681dc541e27e81da2f543389	refs/heads/main
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 2
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:31Z
+end: 2026-12-15T08:32:31Z
+exit: 0
+argv: git rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 3
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:31Z
+end: 2026-12-15T08:32:31Z
+exit: 0
+argv: git rev-parse --is-shallow-repository
+stdout: 6 bytes, sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 4
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:31Z
+end: 2026-12-15T08:32:31Z
+exit: 0
+argv: git status --porcelain --untracked-files=all
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 5
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:31Z
+end: 2026-12-15T08:32:31Z
+exit: 0
+argv: bash -c m=\$\(cut\ -f1\ \"\$1\"\)\;\ h=\$\(git\ rev-parse\ HEAD\)\;\ if\ \[\ \"\$m\"\ =\ \"\$h\"\ \]\;\ then\ printf\ \"%s\\n\"\ \"\$h\"\ \>\ \"\$2\"\;\ echo\ \"OBSERVED_MAIN_MATCH=True\ T=\$h\"\;\ else\ echo\ \"OBSERVED_MAIN_MATCH=False\"\;\ exit\ 1\;\ fi _ /var/tmp/hde-epic044-qa/qa-01-d0-discovery/cap/1.out /var/tmp/hde-epic044-ws/T
+stdout: 68 bytes, sha256 590c512d10ba3d4975f4586e3be420b746323d4ad08ddcd095797c4473f9ad66
+OBSERVED_MAIN_MATCH=True T=c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 6
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:31Z
+end: 2026-12-15T08:32:31Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 7
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:31Z
+end: 2026-12-15T08:32:31Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee status --porcelain --untracked-files=all
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 8
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:31Z
+end: 2026-12-15T08:32:31Z
+exit: 0
+argv: bash -c ls\ -la\ \"\$1/audit/qa/hde-epic044\"\ \"\$1/audit/qa/hde-epic044/00_meta\" _ /var/tmp/hde-epic044-ws/ee
+stdout: 1388 bytes, sha256 a33d6868a76dd1f8a89106670c3a1941ecc2116ad11744aaabe875a3092c6664
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044:
+total 84
+drwx------ 21 nathan nathan 4096 Dec 15 08:30 .
+drwx------ 37 nathan nathan 4096 Dec 15 08:30 ..
+drwx------  2 nathan nathan 4096 Dec 15 08:30 00_meta
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-02
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-03
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-04
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-05
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-06
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-07
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-08
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-09
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-10
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-11
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-12
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-13
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-14
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-15
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-02
+drwx------  3 nathan nathan 4096 Dec 15 08:30 rem-03
+
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/00_meta:
+total 24
+drwx------  2 nathan nathan  4096 Dec 15 08:30 .
+drwx------ 21 nathan nathan  4096 Dec 15 08:30 ..
+-rw-------  1 nathan nathan 14875 Dec 15 08:30 evidence_registration.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 9
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:31Z
+end: 2026-12-15T08:32:31Z
+exit: 0
+argv: python3.12 --version
+stdout: 15 bytes, sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 10
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:31Z
+end: 2026-12-15T08:32:34Z
+exit: 0
+argv: python3.12 -m venv /var/tmp/hde-epic044-ws/venv
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 11
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:34Z
+end: 2026-12-15T08:32:38Z
+exit: 0
+argv: python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+stdout: 2862 bytes, sha256 152c9c6f028a2f06cdb67c25832c8a9fa479ccd991cbdd635e41582852d33875
+Collecting attrs==26.1.0 (from -r requirements.lock (line 7))
+  Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+Collecting blinker==1.9.0 (from -r requirements.lock (line 13))
+  Using cached blinker-1.9.0-py3-none-any.whl (8.5 kB)
+Collecting click==8.5.1 (from -r requirements.lock (line 17))
+  Using cached click-8.5.1-py3-none-any.whl (126 kB)
+Collecting flask==2.3.3 (from -r requirements.lock (line 21))
+  Using cached flask-2.3.3-py3-none-any.whl (96 kB)
+Collecting gunicorn==21.2.0 (from -r requirements.lock (line 25))
+  Using cached gunicorn-21.2.0-py3-none-any.whl (80 kB)
+Collecting itsdangerous==2.2.0 (from -r requirements.lock (line 29))
+  Using cached itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+Collecting jinja2==3.1.6 (from -r requirements.lock (line 33))
+  Using cached jinja2-3.1.6-py3-none-any.whl (134 kB)
+Collecting jsonschema==4.23.0 (from -r requirements.lock (line 37))
+  Using cached jsonschema-4.23.0-py3-none-any.whl (88 kB)
+Collecting jsonschema-specifications==2025.9.1 (from -r requirements.lock (line 41))
+  Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Collecting markupsafe==3.0.4 (from -r requirements.lock (line 45))
+  Using cached markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Collecting packaging==26.4 (from -r requirements.lock (line 200))
+  Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Collecting psycopg==3.2.13 (from psycopg[binary]==3.2.13->-r requirements.lock (line 204))
+  Using cached psycopg-3.2.13-py3-none-any.whl (206 kB)
+Collecting psycopg-binary==3.2.13 (from -r requirements.lock (line 208))
+  Using cached psycopg_binary-3.2.13-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
+Collecting referencing==0.37.0 (from -r requirements.lock (line 272))
+  Using cached referencing-0.37.0-py3-none-any.whl (26 kB)
+Collecting rpds-py==2026.9.1 (from -r requirements.lock (line 278))
+  Using cached rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+Collecting typing-extensions==4.16.0 (from -r requirements.lock (line 410))
+  Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting werkzeug==3.1.9 (from -r requirements.lock (line 416))
+  Using cached werkzeug-3.1.9-py3-none-any.whl (228 kB)
+Installing collected packages: typing-extensions, rpds-py, psycopg-binary, packaging, markupsafe, itsdangerous, click, blinker, attrs, werkzeug, referencing, psycopg, jinja2, gunicorn, jsonschema-specifications, flask, jsonschema
+
+Successfully installed attrs-26.1.0 blinker-1.9.0 click-8.5.1 flask-2.3.3 gunicorn-21.2.0 itsdangerous-2.2.0 jinja2-3.1.6 jsonschema-4.23.0 jsonschema-specifications-2025.9.1 markupsafe-3.0.4 packaging-26.4 psycopg-3.2.13 psycopg-binary-3.2.13 referencing-0.37.0 rpds-py-2026.9.1 typing-extensions-4.16.0 werkzeug-3.1.9
+stderr: 113 bytes, sha256 c278b9395fcad438edcfeafbe514d5316d0a81d8676321cb6ac20150b5619d20
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+--- command 12
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:38Z
+end: 2026-12-15T08:32:47Z
+exit: 0
+argv: python -m pip install setuptools\>=68 wheel -r requirements-dev.txt -e .
+stdout: 4824 bytes, sha256 5b919431f3bcc332eb3c731c57ef0db82ddba079d811dd4d132563320f544f04
+Obtaining file:///var/tmp/hde-epic044-ws/el
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting setuptools>=68
+  Using cached setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+Collecting wheel
+  Using cached wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+Requirement already satisfied: jsonschema==4.23.0 in /var/tmp/hde-epic044-ws/venv/lib/python3.12/site-packages (from -r requirements-dev.txt (line 2)) (4.23.0)
+Collecting ephem==4.2.1 (from -r requirements-dev.txt (line 4))
+  Using cached ephem-4.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (6.3 kB)
+Collecting pytest<9.0,>=7.4 (from -r requirements-dev.txt (line 7))
+  Using cached pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+Collecting pytest-cov<5.0,>=4.1 (from -r requirements-dev.txt (line 8))
+  Using cached pytest_cov-4.1.0-py3-none-any.whl.metadata (26 kB)
+Collecting pytest-mock<4.0,>=3.12 (from -r requirements-dev.txt (line 9))
+  Using cached pytest_mock-3.17.0-py3-none-any.whl.metadata (3.9 kB)
+Requirement already satisfied: attrs>=22.2.0 in /var/tmp/hde-epic044-ws/venv/lib/python3.12/site-packages (from jsonschema==4.23.0->-r requirements-dev.txt (line 2)) (26.1.0)
+Requirement already satisfied: jsonschema-specifications>=2023.03.6 in /var/tmp/hde-epic044-ws/venv/lib/python3.12/site-packages (from jsonschema==4.23.0->-r requirements-dev.txt (line 2)) (2025.9.1)
+Requirement already satisfied: referencing>=0.28.4 in /var/tmp/hde-epic044-ws/venv/lib/python3.12/site-packages (from jsonschema==4.23.0->-r requirements-dev.txt (line 2)) (0.37.0)
+Requirement already satisfied: rpds-py>=0.7.1 in /var/tmp/hde-epic044-ws/venv/lib/python3.12/site-packages (from jsonschema==4.23.0->-r requirements-dev.txt (line 2)) (2026.9.1)
+Collecting iniconfig>=1 (from pytest<9.0,>=7.4->-r requirements-dev.txt (line 7))
+  Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Requirement already satisfied: packaging>=20 in /var/tmp/hde-epic044-ws/venv/lib/python3.12/site-packages (from pytest<9.0,>=7.4->-r requirements-dev.txt (line 7)) (26.4)
+Collecting pluggy<2,>=1.5 (from pytest<9.0,>=7.4->-r requirements-dev.txt (line 7))
+  Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.7.2 (from pytest<9.0,>=7.4->-r requirements-dev.txt (line 7))
+  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting coverage>=5.2.1 (from coverage[toml]>=5.2.1->pytest-cov<5.0,>=4.1->-r requirements-dev.txt (line 8))
+  Using cached coverage-7.18.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (8.3 kB)
+Requirement already satisfied: typing-extensions>=4.4.0 in /var/tmp/hde-epic044-ws/venv/lib/python3.12/site-packages (from referencing>=0.28.4->jsonschema==4.23.0->-r requirements-dev.txt (line 2)) (4.16.0)
+Using cached ephem-4.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.8 MB)
+Using cached pytest-8.4.2-py3-none-any.whl (365 kB)
+Using cached pytest_cov-4.1.0-py3-none-any.whl (21 kB)
+Using cached pytest_mock-3.17.0-py3-none-any.whl (11 kB)
+Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+Using cached setuptools-84.2.1-py3-none-any.whl (876 kB)
+Using cached wheel-0.48.0-py3-none-any.whl (33 kB)
+Using cached coverage-7.18.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (266 kB)
+Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Building wheels for collected packages: glow-hdengine
+  Building editable for glow-hdengine (pyproject.toml): started
+  Building editable for glow-hdengine (pyproject.toml): finished with status 'done'
+  Created wheel for glow-hdengine: filename=glow_hdengine-0.0.0-0.editable-py3-none-any.whl size=48346 sha256=a2cd4f53f857a515a48c062eef96371a638a06368539deea13f847ec1eb57d5b
+  Stored in directory: /home/nathan/.tmp/pip-ephem-wheel-cache-nwqm6xvc/wheels/b8/8c/f8/ede06597ab476ba4a6262dfcf6ae9a0b8fa5e5452d4e68e2b2
+Successfully built glow-hdengine
+Installing collected packages: ephem, wheel, setuptools, pygments, pluggy, iniconfig, glow-hdengine, coverage, pytest, pytest-mock, pytest-cov
+
+Successfully installed coverage-7.18.0 ephem-4.2.1 glow-hdengine-0.0.0 iniconfig-2.3.1 pluggy-1.7.0 pygments-2.21.0 pytest-8.4.2 pytest-cov-4.1.0 pytest-mock-3.17.0 setuptools-84.2.1 wheel-0.48.0
+stderr: 113 bytes, sha256 c278b9395fcad438edcfeafbe514d5316d0a81d8676321cb6ac20150b5619d20
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+--- command 13
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:47Z
+end: 2026-12-15T08:32:47Z
+exit: 0
+argv: python tools/ci/requirements_lock.py installed --mode subset
+stdout: 27 bytes, sha256 818132cf45f73e9328db3130f627f679c565374b50722c3d1773facb8814d291
+INSTALLED_SET_OK:subset:17
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 14
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:32:47Z
+end: 2026-12-15T08:32:48Z
+exit: 0
+argv: python -m pytest --version
+stdout: 13 bytes, sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 23
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:41Z
+end: 2026-12-15T08:33:41Z
+exit: 0
+argv: git rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 24
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:41Z
+end: 2026-12-15T08:33:41Z
+exit: 0
+argv: git rev-parse HEAD\^\{tree\}
+stdout: 41 bytes, sha256 b239efeaf99f6cbc074ec2ac3b57aa03f454942aa57d69e0d5f25b33800cd512
+e41d3fb4a575244b84a4ced6bf248e5e74a4058b
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 25
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:41Z
+end: 2026-12-15T08:33:41Z
+exit: 0
+argv: git log -1 --format=%cI
+stdout: 21 bytes, sha256 f464e574528a3044a806615c5697b5b3719721d76bce69a21619e8e156bb2bf5
+2026-12-14T21:35:06Z
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 26
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:41Z
+end: 2026-12-15T08:33:41Z
+exit: 0
+argv: bash -c git\ merge-base\ --is-ancestor\ c68f6b7d1106e632681dc541e27e81da2f543389\ HEAD\;\ printf\ \"exit=%s\\n\"\ \"\$\?\"
+stdout: 7 bytes, sha256 19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061
+exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 27
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:41Z
+end: 2026-12-15T08:33:41Z
+exit: 0
+argv: git diff --name-only c68f6b7d1106e632681dc541e27e81da2f543389 HEAD
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 28
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:41Z
+end: 2026-12-15T08:33:41Z
+exit: 0
+argv: sha256sum catalog/manifest.json
+stdout: 88 bytes, sha256 641a6b3e81f809e63cdebf5caf029a7c927948ea05d0259ee17bc508bbd35d7e
+c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70  catalog/manifest.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 29
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:41Z
+end: 2026-12-15T08:33:41Z
+exit: 0
+argv: ls .github/workflows/ci.yml ci/checks/classify_ci_changes.py ci/checks/check_env_pins.sh ci/jobs/bench_math_transport.yml ci/jobs/bench_vendor_open.yml ci/jobs/slo_verify.yml tools/qa/qa_harness.py tools/evidence/update_evidence_index.py tools/evidence/orientation_demo.py tools/evidence/refresh_step_logs_manifest.py tools/evidence/validate_evidence_paths.py tools/evidence/check_lf_endings.py tools/evidence/generate_architecture_snapshot.py ci/checks/check_mirror_schema.sh ci/checks/check_evidence_index_hash.sh ci/checks/check_final_lf.sh ci/checks/check_release_identity.sh tools/ci/requirements_lock.py requirements.lock schemas/magic10_compat_result_v2.schema.json docs/ENDPOINTS_CATALOG.json docs/run/EPIC011_TEST_IDENTITIES.md audit/qa/hde-epic044/00_meta/evidence_registration.json
+stdout: 790 bytes, sha256 aa224f8310c2fda67d8ce9bfe84149268fd2b2fd799a0bbb99091392fadc9bb7
+.github/workflows/ci.yml
+audit/qa/hde-epic044/00_meta/evidence_registration.json
+ci/checks/check_env_pins.sh
+ci/checks/check_evidence_index_hash.sh
+ci/checks/check_final_lf.sh
+ci/checks/check_mirror_schema.sh
+ci/checks/check_release_identity.sh
+ci/checks/classify_ci_changes.py
+ci/jobs/bench_math_transport.yml
+ci/jobs/bench_vendor_open.yml
+ci/jobs/slo_verify.yml
+docs/ENDPOINTS_CATALOG.json
+docs/run/EPIC011_TEST_IDENTITIES.md
+requirements.lock
+schemas/magic10_compat_result_v2.schema.json
+tools/ci/requirements_lock.py
+tools/evidence/check_lf_endings.py
+tools/evidence/generate_architecture_snapshot.py
+tools/evidence/orientation_demo.py
+tools/evidence/refresh_step_logs_manifest.py
+tools/evidence/update_evidence_index.py
+tools/evidence/validate_evidence_paths.py
+tools/qa/qa_harness.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 30
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:41Z
+end: 2026-12-15T08:33:42Z
+exit: 0
+argv: hdctl showcompat --help
+stdout: 2721 bytes, sha256 c73c1252cfc1794f1d3258241081011a540c5ef448eb57cf33b8faffe3e3a5dc
+usage: hdctl showcompat [-h] [--pair-file PAIR_FILE] [--a-file A_FILE]
+                        [--b-file B_FILE] [--a A_FILE] [--b B_FILE]
+                        [--dump-reader DUMP_READER]
+                        [--dump-admin-dir DUMP_ADMIN_DIR]
+                        [--source {db,vendor,auto}] [--conjunction]
+                        [--viewer-prefs-file VIEWER_PREFS_FILE]
+                        [--user-a USER_A] [--user-b USER_B]
+                        [--birthdate-a BIRTHDATE_A]
+                        [--birthtime-a BIRTHTIME_A] [--location-a LOCATION_A]
+                        [--birthdate-b BIRTHDATE_B]
+                        [--birthtime-b BIRTHTIME_B] [--location-b LOCATION_B]
+                        [--allow-prod-vendor AUTHORIZATION_REF]
+
+options:
+  -h, --help            show this help message and exit
+  --pair-file PAIR_FILE
+                        Path to JSON with left/right payloads
+  --a-file A_FILE       Path to JSON file containing the left payload
+  --b-file B_FILE       Path to JSON file containing the right payload
+  --a A_FILE            Alias for --a-file
+  --b B_FILE            Alias for --b-file
+  --dump-reader DUMP_READER
+                        Optional path to write public Reader JSON (canonical
+                        bytes)
+  --dump-admin-dir DUMP_ADMIN_DIR
+                        Directory for admin proofs (writes 0600 JSON + .sha256
+                        sidecars)
+  --source {db,vendor,auto}
+                        Explicit BodyGraph source (db, vendor, or auto)
+  --conjunction         Emit conjunction contract JSON (requires
+                        --user-a/--user-b or conjunction pair input; uses SAFE
+                        rails resolver gating)
+  --viewer-prefs-file VIEWER_PREFS_FILE
+                        Path to JSON viewer prefs (top_category + weights)
+  --user-a USER_A       DB user identifier for party A
+  --user-b USER_B       DB user identifier for party B
+  --birthdate-a BIRTHDATE_A
+                        Birthdate for party A (YYYY-MM-DD)
+  --birthtime-a BIRTHTIME_A
+                        Birth time for party A (HH:MM)
+  --location-a LOCATION_A
+                        Location for party A
+  --birthdate-b BIRTHDATE_B
+                        Birthdate for party B (YYYY-MM-DD)
+  --birthtime-b BIRTHTIME_B
+                        Birth time for party B (HH:MM)
+  --location-b LOCATION_B
+                        Location for party B
+  --allow-prod-vendor AUTHORIZATION_REF
+                        Production-like environments only, with --source
+                        vendor or --conjunction without --source db/auto:
+                        audit reference of the approved work item (not a
+                        credential)
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 31
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:42Z
+end: 2026-12-15T08:33:42Z
+exit: 0
+argv: python tools/evidence/update_evidence_index.py --help
+stdout: 593 bytes, sha256 51c77abdf6bfa55f7fa7e751cef76530f03cc5e4f54d87be31f7d807fb00b10b
+usage: update_evidence_index.py [-h] [--check] [--rebind-sanity-log]
+                                [--epic-id EPIC_ID]
+
+Maintain the evidence index and mirror
+
+options:
+  -h, --help           show this help message and exit
+  --check              Fail if files would change
+  --rebind-sanity-log  Rebind only the canonical sanity log: after a failed
+                       pipeline run, or to the exact generic PASS model at the
+                       canonical run's sealing stage
+  --epic-id EPIC_ID    Integrate epic-specific governed artifacts (e.g. HDE-
+                       EPIC020)
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 32
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:42Z
+end: 2026-12-15T08:33:42Z
+exit: 0
+argv: python ci/checks/classify_ci_changes.py --help
+stdout: 843 bytes, sha256 796e871c46aaa1c9e5500a4afe516d2eeaa022e1dc5df61c92f1c9fec1fe7783
+usage: classify_ci_changes.py [-h] --base BASE --head HEAD --event-name
+                              {pull_request,push} [--repo-root REPO_ROOT]
+                              [--github-output GITHUB_OUTPUT]
+                              [--changed-tests-output CHANGED_TESTS_OUTPUT]
+
+Classify an exact Git change into the smallest safe CI lane set. The
+classifier is deliberately repository-owned and fail-safe. Known paths select
+only the lanes whose protected inputs they can affect. Unclassified paths and
+Git events without a usable comparison base fail explicitly rather than
+silently skipping protection.
+
+options:
+  -h, --help            show this help message and exit
+  --base BASE
+  --head HEAD
+  --event-name {pull_request,push}
+  --repo-root REPO_ROOT
+  --github-output GITHUB_OUTPUT
+  --changed-tests-output CHANGED_TESTS_OUTPUT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 33
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:42Z
+end: 2026-12-15T08:33:43Z
+exit: 0
+argv: python tools/ci/requirements_lock.py installed --help
+stdout: 305 bytes, sha256 c85141c7d4357cbd88287636e8f2981d14e8e42f33858d28c3e2e8aa9768f8ff
+usage: requirements_lock.py installed [-h] --mode {exact,subset}
+                                      [--from-json FROM_JSON]
+
+options:
+  -h, --help            show this help message and exit
+  --mode {exact,subset}
+  --from-json FROM_JSON
+                        probe output; default: this interpreter
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 34
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:43Z
+end: 2026-12-15T08:33:43Z
+exit: 0
+argv: head -1 ci/checks/check_mirror_schema.sh
+stdout: 23 bytes, sha256 d682cbdb4c8b07518bf486c58990fc391783aa20a916bfb27ad211eb1d5c3642
+#!/usr/bin/env python3
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 35
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:43Z
+end: 2026-12-15T08:33:43Z
+exit: 0
+argv: head -1 ci/checks/check_release_identity.sh
+stdout: 23 bytes, sha256 d682cbdb4c8b07518bf486c58990fc391783aa20a916bfb27ad211eb1d5c3642
+#!/usr/bin/env python3
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 36
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:43Z
+end: 2026-12-15T08:33:43Z
+exit: 0
+argv: head -1 ci/checks/check_evidence_index_hash.sh
+stdout: 20 bytes, sha256 1d95fc04a80c952f49ce4188627c53b0fbe8c44041b952d592acd1de99861466
+#!/usr/bin/env bash
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 37
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:43Z
+end: 2026-12-15T08:33:43Z
+exit: 0
+argv: head -1 ci/checks/check_final_lf.sh
+stdout: 20 bytes, sha256 1d95fc04a80c952f49ce4188627c53b0fbe8c44041b952d592acd1de99861466
+#!/usr/bin/env bash
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 38
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:43Z
+end: 2026-12-15T08:33:43Z
+exit: 0
+argv: python -c from\ tools.qa\ import\ qa_harness\ as\ h\;\ print\(\"\ \".join\(m.name\ for\ m\ in\ h.Status\)\)\;\ print\(\"\ \".join\(str\(hasattr\(h\,\ n\)\)\ for\ n\ in\ \(\"HarnessConfig\"\,\ \"CheckResult\"\,\ \"record_check\"\,\ \"verify_manifest_entry\"\)\)\)
+stdout: 75 bytes, sha256 9ceeaa5ee265d80d8267e321e78af7f24a10622cac958ac453c3750d4e11014c
+PASS FAIL_BEHAVIOR FAIL_TOOLING TOOLING_BLOCKED PARKED
+True True True True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 39
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:43Z
+end: 2026-12-15T08:33:43Z
+exit: 0
+argv: grep -n id: .github/workflows/ci.yml
+stdout: 414 bytes, sha256 c9b72349d4a7b88d367e3422ac44375267b14ba178fcf3f3dc0e9a00ee53067f
+62:        id: classify
+81:        id: python_setup
+88:        id: dependencies
+100:        id: pytest_readiness
+105:        id: env_pins
+110:        id: changed_tests
+138:        id: product_lane
+152:        id: compat_lane
+173:        id: db_lane
+189:        id: rails_lane
+225:        id: evidence_lane
+247:        id: bench_lane
+261:        id: qa_lane
+292:        id: release_lane
+364:        id: final_audit
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 40
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:43Z
+end: 2026-12-15T08:33:43Z
+exit: 0
+argv: grep -n live_vendor_calls:\ forbidden ci/jobs/bench_math_transport.yml ci/jobs/bench_vendor_open.yml ci/jobs/slo_verify.yml
+stdout: 179 bytes, sha256 e35efb16da4fc72aadd9991382df219cab8698a3edb041e8c3425ef2fc5feaec
+ci/jobs/bench_math_transport.yml:9:live_vendor_calls: forbidden
+ci/jobs/bench_vendor_open.yml:9:live_vendor_calls: forbidden
+ci/jobs/slo_verify.yml:9:live_vendor_calls: forbidden
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 41
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:43Z
+end: 2026-12-15T08:33:43Z
+exit: 0
+argv: python3 -I -c import\ json\,\ sys\;\ raw\ =\ open\(sys.argv\[1\]\,\ \"rb\"\).read\(\)\;\ d\ =\ json.loads\(raw\)\;\ print\(\"ENTRIES\"\,\ len\(d\[\"entries\"\]\)\)\;\ print\(\"ROUNDTRIP=\"\ +\ str\(\(json.dumps\(d\,\ indent=2\,\ ensure_ascii=False\,\ sort_keys=True\)\ +\ \"\\n\"\).encode\(\"utf-8\"\)\ ==\ raw\)\) audit/qa/hde-epic044/00_meta/evidence_registration.json
+stdout: 26 bytes, sha256 669491fcf91d9e243c5cb7112d7ae814924fc5197322f985a451ca8ba32f1151
+ENTRIES 26
+ROUNDTRIP=True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 42
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:43Z
+end: 2026-12-15T08:33:43Z
+exit: 0
+argv: which ruby curl bash git
+stdout: 55 bytes, sha256 00f108f46fb5554568577b0ca84315c85d6d52193dd5496bd9254ab5b95b6407
+/usr/bin/ruby
+/usr/bin/curl
+/usr/bin/bash
+/usr/bin/git
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 43
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:43Z
+end: 2026-12-15T08:33:43Z
+exit: 0
+argv: ruby --version
+stdout: 63 bytes, sha256 7a1a50d03223264b8483e121685383eda0aa5c611a273a06b1b29ab90ce0c22f
+ruby 3.3.8 (2025-04-09 revision b200bad6cd) [x86_64-linux-gnu]
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 44
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:44Z
+end: 2026-12-15T08:33:44Z
+exit: 0
+argv: bash -c echo\ \"BASH_MAJOR=\$\{BASH_VERSINFO\[0\]\}\"
+stdout: 13 bytes, sha256 e0d274157d7f1873ddcc9b51dc0e0511ea91f27878f7fc1328e3e649dbdb1e1a
+BASH_MAJOR=5
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 45
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:44Z
+end: 2026-12-15T08:33:44Z
+exit: 0
+argv: ls audit/qa/hde-epic044
+stdout: 119 bytes, sha256 515cd5609d3fb353dfe11fd2417b87f973b9f460439c814315b2869f72991ad7
+00_meta
+pr-01
+pr-02
+pr-03
+pr-04
+pr-05
+pr-06
+pr-07
+pr-08
+pr-09
+pr-10
+pr-11
+pr-12
+pr-13
+pr-14
+pr-15
+rem-01
+rem-02
+rem-03
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 46
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:44Z
+end: 2026-12-15T08:33:44Z
+exit: 0
+argv: bash -c for\ p\ in\ \"\$@\"\;\ do\ if\ \[\ -e\ \"\$p\"\ \]\;\ then\ echo\ \"PRESENT\ \$p\"\;\ else\ echo\ \"ABSENT\ \$p\"\;\ fi\;\ done _ audit/qa/hde-epic044/00_meta/doc_deltas.md audit/docdeltas/hde-epic044_doc_deltas.md audit/qa/hde-epic044/qa_step_logs_manifest.json
+stdout: 154 bytes, sha256 cc47ac2f0c8225b66e953cb52339c3b20e9814efba0062b5621fe5f81d95fa42
+ABSENT audit/qa/hde-epic044/00_meta/doc_deltas.md
+ABSENT audit/docdeltas/hde-epic044_doc_deltas.md
+ABSENT audit/qa/hde-epic044/qa_step_logs_manifest.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 47
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:44Z
+end: 2026-12-15T08:33:44Z
+exit: 0
+argv: bash -c git\ check-ignore\ -v\ audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log\;\ printf\ \"exit=%s\\n\"\ \"\$\?\"
+stdout: 7 bytes, sha256 cf205dbb8cea84897b488abcc281bf96698d5e94b1096b16657b4caba9082a22
+exit=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 48
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:44Z
+end: 2026-12-15T08:33:44Z
+exit: 0
+argv: git status --porcelain
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 49
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:33:44Z
+end: 2026-12-15T08:33:44Z
+exit: 0
+argv: printf %s\\n D0\ reach:\ qa-01\ through\ qa-04\ local\ CLI\,\ repository\ and\ isolated\ CI\ tests\ including\ offline\ smoke\ with\ mocked\ open-conformance\ and\ vendor-open\ fixture\ jobs\,\ no\ provider\ I/O.\ qa-05\,\ qa-07\ and\ qa-08\ read\ https://glow-hdengine-v2-production.up.railway.app\ without\ credentials.\ qa-06\ at\ most\ two\ read-only\ Railway\ calls.\ qa-09\ and\ qa-10\ use\ hdctl\ showcompat\ --source\ vendor\ with\ APP_ENV=dev\ and\ open\ rails\ only\ for\ the\ authorized\ calls.\ Each\ live\ check\ needs\ its\ own\ Product\ Owner\ authorization\ and\ cap.\ No\ production\ override\,\ database-backed\ compat\,\ production\ write\,\ A7\ success\ probe\,\ image\ build\ or\ release\ bench.
+stdout: 614 bytes, sha256 3641d7eb5682629fad85e7f73dfb5f6e9fcf6bf0e0ddd96c6de00fafd1ac25db
+D0 reach: qa-01 through qa-04 local CLI, repository and isolated CI tests including offline smoke with mocked open-conformance and vendor-open fixture jobs, no provider I/O. qa-05, qa-07 and qa-08 read https://glow-hdengine-v2-production.up.railway.app without credentials. qa-06 at most two read-only Railway calls. qa-09 and qa-10 use hdctl showcompat --source vendor with APP_ENV=dev and open rails only for the authorized calls. Each live check needs its own Product Owner authorization and cap. No production override, database-backed compat, production write, A7 success probe, image build or release bench.
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 68
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:36:57Z
+end: 2026-12-15T08:36:57Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-01-d0-discovery
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== PREDICATES ===
+P1 main identity, tree isolation, locked installation and rule A hold. Commands 1–24 and 64–67.
+P2 every named entry point exists. Command 29.
+P3 all four help reads exit 0 and showcompat exposes every required option. Commands 30–33.
+P4 interpreter lines, harness status set and API, CI IDs, bench declarations, registration round trip and required executables hold. Commands 34–44.
+P5 final execution candidate status is empty. Command 48.
+P6 the D0 reach statement printed. Command 49.
+=== NOTES ===
+Nathan instructed both scoped publication routes before execution in this session. W-1 supplied two clean, full-history detached engine clones at T and the merged glow-docs source.
+Before the first governed receipt, Plan section 5.4 selection and collection preflight ran in E-L and the three separate sources. Collection executed no test bodies. T03 will use the same selected targets and CI lane identities.
+Pre-seal assembly receipt: the collection-only preflight stdout for command 53 included six matches in pytest fixture parameter IDs. Each matched value was present in its tracked test source at T. No configured protected value matched. The raw stream's SHA-256 was 635163b7703edf031f32ec61232483a9cef3577d685cb17e2fb9a51bd57d2392.
+The initial assembly and its raw collection transcript are retained privately at /var/tmp/hde-epic044-qa/quarantine/qa-01-collection-preseal.20261215T083657Z/K. The corrected assembly retains the exact preflight command, exit, digest and safe tail from the original transcript. It leaves the raw parameter stream in private scratch. The pre-seal verifier command and exit follow. No QA test or collection operation was repeated.
+--- command 68
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T08:34:57Z
+end: 2026-12-15T08:34:59Z
+exit: 1
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-01-d0-discovery
+stdout: 426 bytes, sha256 736ccad8d6f6f67df10a430de685c6fe4faf7e4f42f2fe6d86b7196db96858c2
+HIT /var/tmp/hde-epic044-qa/qa-01-d0-discovery/cap/53.out 4315 postgres_userinfo
+HIT /var/tmp/hde-epic044-qa/qa-01-d0-discovery/cap/53.out 4315 email
+HIT /var/tmp/hde-epic044-qa/qa-01-d0-discovery/cap/53.out 4485 email
+HIT /var/tmp/hde-epic044-qa/qa-01-d0-discovery/cap/53.out 8367 email
+HIT /var/tmp/hde-epic044-qa/qa-01-d0-discovery/cap/53.out 8368 email
+HIT /var/tmp/hde-epic044-qa/qa-01-d0-discovery/cap/53.out 8369 email
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+T equals the planning baseline. Its tracked difference list is empty. D0 discovery applies to that exact tree.

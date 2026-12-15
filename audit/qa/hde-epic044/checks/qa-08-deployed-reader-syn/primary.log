@@ -1,0 +1,646 @@
+{"captured_env":{"ALLOW_NETWORK":"1","APP_ENV":"prod","LANG":"C","LC_ALL":"C","SAFE_MODE":"0","TZ":"UTC"},"check_id":"qa-08-deployed-reader-syn","check_name":"Production Reader on SYN-A and SYN-B, both versions, both orders","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["bash","-c","for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["curl","--version"],["python3","--version"],["bash","-c","for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["bash","-c","c=\"$1/audit/qa/hde-epic044/checks\"; python3 -I -c \"import json, sys; d = json.load(open(sys.argv[1])); s = {c: d.get(c, {}).get(\\\"status\\\") for c in (\\\"qa-05-deployed-identity\\\", \\\"qa-06-deployed-artifact\\\")}; print(\\\"MANIFEST_STATUS\\\", s); sys.exit(0 if set(s.values()) == {\\\"PASS\\\"} else 1)\" \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\" && grep -x \"DEPLOYED_RELEASE=MATCH\" \"$c/qa-05-deployed-identity/primary.log\" && grep -x \"DEPLOYED_ARTIFACT=CANDIDATE\" \"$c/qa-06-deployed-artifact/primary.log\" && echo PREREQUISITES_HOLD","_","/var/tmp/hde-epic044-ws/ee"],["python3","-I","-c","import json, sys; [open(f\"{sys.argv[1]}/{n}.json\", \"w\").write(json.dumps({\"a_id\": a, \"b_id\": b}, separators=(\",\", \":\"))) for n, a, b in ((\"AB\", sys.argv[2], sys.argv[3]), (\"BA\", sys.argv[3], sys.argv[2]))]","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn","9cff60ae-6eb6-5618-aec5-8acaa4f290d2","57f0c055-ff09-5fdb-aedb-def880437e6f"],["sha256sum","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/AB.json","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/BA.json"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","/var/tmp/hde-epic044-qa/glue/httpcap.sh","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn","R1","https://glow-hdengine-v2-production.up.railway.app/api/reader?v=1","-H","Content-Type: application/json; charset=utf-8","--data-binary","@/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/AB.json"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.hdr","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.body","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.err","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.meta"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn","R1","status:200","transport_ok","stderr_empty","json_ct","nostore","no_etag","json_object"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn","R1","code:ERR_M10_PERSON_UNRESOLVED","code:ERR_M10_RESOLVER_UNAVAILABLE"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["bash","-c","grep -h \"^FIELD R1 release_id \" \"$1\"; printf \"exit=%s\\n\" \"$?\"","_","/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log"],["git","-C","/var/tmp/hde-epic044-ws/ee","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/ee","status","--porcelain","--untracked-files=all"],["bash","-c","ls -la \"$1/audit/qa/hde-epic044\" \"$1/audit/qa/hde-epic044/00_meta\"; if [ -e \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\" ]; then cat \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"; else echo \"MANIFEST ABSENT\"; fi","_","/var/tmp/hde-epic044-ws/ee"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" \"$2\" -c \"from tools.qa import qa_harness as h; print(h.__file__)\"","_","/var/tmp/hde-epic044-ws/ee","/var/tmp/hde-epic044-ws/venv/bin/python"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-08-deployed-reader-syn","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn","R1","status:200","transport_ok","stderr_empty","json_ct","no_etag","json_object"],["python3","-I","-c","import re, sys\nfrom collections import defaultdict\nd = defaultdict(list)\nfor line in re.split(rb\"\\r?\\n\", open(sys.argv[1], \"rb\").read())[1:]:\n    key, sep, value = line.partition(b\":\")\n    if sep: d[key.strip().lower()].append(value.strip())\nok = d[b\"cache-control\"] == [b\"private, max-age=0, must-revalidate\"] and d[b\"vary\"] == [b\"Authorization, Accept-Encoding\"] and not d[b\"etag\"]\nprint(\"READER_POST_SUCCESS_CACHE_AND_VARY\", ok)\nsys.exit(0 if ok else 1)","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.hdr"],["python3","-I","/var/tmp/hde-epic044-qa/glue/readerproof.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.body","v1"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","/var/tmp/hde-epic044-qa/glue/httpcap.sh","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn","R2","https://glow-hdengine-v2-production.up.railway.app/api/reader?v=1","-H","Content-Type: application/json; charset=utf-8","--data-binary","@/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/BA.json"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.hdr","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.body","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.err","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.meta"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn","R2","status:200","transport_ok","stderr_empty","json_ct","no_etag","json_object"],["python3","-I","-c","import re, sys\nfrom collections import defaultdict\nd = defaultdict(list)\nfor line in re.split(rb\"\\r?\\n\", open(sys.argv[1], \"rb\").read())[1:]:\n    key, sep, value = line.partition(b\":\")\n    if sep: d[key.strip().lower()].append(value.strip())\nok = d[b\"cache-control\"] == [b\"private, max-age=0, must-revalidate\"] and d[b\"vary\"] == [b\"Authorization, Accept-Encoding\"] and not d[b\"etag\"]\nprint(\"READER_POST_SUCCESS_CACHE_AND_VARY\", ok)\nsys.exit(0 if ok else 1)","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.hdr"],["python3","-I","/var/tmp/hde-epic044-qa/glue/readerproof.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.body","v1"],["cmp","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.body","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.body"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","/var/tmp/hde-epic044-qa/glue/httpcap.sh","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn","R3","https://glow-hdengine-v2-production.up.railway.app/api/reader?v=2","-H","Content-Type: application/json; charset=utf-8","--data-binary","@/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/AB.json"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.hdr","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.body","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.err","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.meta"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn","R3","status:200","transport_ok","stderr_empty","json_ct","no_etag","json_object"],["python3","-I","-c","import re, sys\nfrom collections import defaultdict\nd = defaultdict(list)\nfor line in re.split(rb\"\\r?\\n\", open(sys.argv[1], \"rb\").read())[1:]:\n    key, sep, value = line.partition(b\":\")\n    if sep: d[key.strip().lower()].append(value.strip())\nok = d[b\"cache-control\"] == [b\"private, max-age=0, must-revalidate\"] and d[b\"vary\"] == [b\"Authorization, Accept-Encoding\"] and not d[b\"etag\"]\nprint(\"READER_POST_SUCCESS_CACHE_AND_VARY\", ok)\nsys.exit(0 if ok else 1)","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.hdr"],["python3","-I","/var/tmp/hde-epic044-qa/glue/readerproof.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.body","v2"],["env","SAFE_MODE=0","ALLOW_NETWORK=1","APP_ENV=prod","bash","/var/tmp/hde-epic044-qa/glue/httpcap.sh","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn","R4","https://glow-hdengine-v2-production.up.railway.app/api/reader?v=2","-H","Content-Type: application/json; charset=utf-8","--data-binary","@/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/BA.json"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.hdr","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.body","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.err","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.meta"],["python3","-I","/var/tmp/hde-epic044-qa/glue/httpred.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn","R4","status:200","transport_ok","stderr_empty","json_ct","no_etag","json_object"],["python3","-I","-c","import re, sys\nfrom collections import defaultdict\nd = defaultdict(list)\nfor line in re.split(rb\"\\r?\\n\", open(sys.argv[1], \"rb\").read())[1:]:\n    key, sep, value = line.partition(b\":\")\n    if sep: d[key.strip().lower()].append(value.strip())\nok = d[b\"cache-control\"] == [b\"private, max-age=0, must-revalidate\"] and d[b\"vary\"] == [b\"Authorization, Accept-Encoding\"] and not d[b\"etag\"]\nprint(\"READER_POST_SUCCESS_CACHE_AND_VARY\", ok)\nsys.exit(0 if ok else 1)","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.hdr"],["python3","-I","/var/tmp/hde-epic044-qa/glue/readerproof.py","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.body","v2"],["cmp","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.body","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.body"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["git","-C","/var/tmp/hde-epic044-ws/ee","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/ee","status","--porcelain","--untracked-files=all"],["bash","-c","ls -la \"$1/audit/qa/hde-epic044\" \"$1/audit/qa/hde-epic044/00_meta\"; if [ -e \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\" ]; then cat \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"; else echo \"MANIFEST ABSENT\"; fi","_","/var/tmp/hde-epic044-ws/ee"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" \"$2\" -c \"from tools.qa import qa_harness as h; print(h.__file__)\"","_","/var/tmp/hde-epic044-ws/ee","/var/tmp/hde-epic044-ws/venv/bin/python"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-08-deployed-reader-syn","/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn"]],"command_provenance":"QA Plan v1.1 CHECK 8; QA-90 collection v1.0 task T08 attempt 1; N-3 N-4 N-5 N-6. Bounded Moon Loop: preserved R1 and replaced the nonapplicable no-store gate with the PF05 production POST success check. R2-R4 used the same attempt and request budget.","evidence_artifacts":["audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF05-Canon-HDE-CLI-API-Vendor-Ref"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-15T09:24:54Z"}
+=== CONTEXT ===
+check qa-08-deployed-reader-syn; task T08; attempt 1
+collection docs/ephemeral/HDE-EPIC044-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs) blob e3f8e740687ac11741aa006141cca768d964d35b
+plan docs/ephemeral/HDE-EPIC044-QA-50-qa-plan-v1.1.md 9d3bf04c6226d33cd29d81f6c9185f33017aad67; review docs/ephemeral/HDE-EPIC044-QA-70-qa-plan-review-v1.1.md ffd3ac3d9d22d5d20fa05a5c59e3551c636bf25f; audit docs/ephemeral/HDE-EPIC044-QA-50-qa-audit-v1.0.md d39b30ec738304c0c2a1f4d19fb09f580187dbf1
+T c68f6b7d1106e632681dc541e27e81da2f543389 tree e41d3fb4a575244b84a4ced6bf248e5e74a4058b
+venue Codex in VS Code on Ubuntu 26.04.1 LTS, bash 5.3.9(1)-release; executor Codex (QA-100 executor); sandbox danger-full-access. Approval policy never. Network limited to the targets and phases in QA-90 section 5.1.; SCRATCH /var/tmp/hde-epic044-qa; glue SHA256SUMS f613853c7468c154685b6c2b4de98490e4794fc2295e28caf3ba4268ef63d4f4
+start 2026-12-15T09:22:32Z
+EI-3 task authorization reference: docs/ephemeral/HDE-EPIC044-QA-90-qa-task-collection-v1.0.md section 3.2 EI-3 (amthorn78/glow-docs), the Product Owner, 2026-12-15, "Authorize all six"; limit as section 3.3; attempt 1 only
+Evidence class: Ops evidence under HDE Governance section 3.4, recorded under the QA root as Glow QA Guide section 3.5.7 requires; it feeds QA only through this check's predicates
+environment E-P (curl; python3 -I offline); rails SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod recorded for R1 to R4; network: HTTPS to the production base only; no credential header
+inputs: AB = {a_id: SYN-A 9cff60ae-6eb6-5618-aec5-8acaa4f290d2, b_id: SYN-B 57f0c055-ff09-5fdb-aedb-def880437e6f}; BA = the same swapped; prerequisites as T07
+end 2026-12-15T09:24:53Z
+=== READINESS ===
+--- command 1
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:32Z
+end: 2026-12-15T09:22:32Z
+exit: 0
+argv: git rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 2
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:32Z
+end: 2026-12-15T09:22:32Z
+exit: 0
+argv: git rev-parse --is-shallow-repository
+stdout: 6 bytes, sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
+false
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 3
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:32Z
+end: 2026-12-15T09:22:32Z
+exit: 0
+argv: git status --porcelain
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 4
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:32Z
+end: 2026-12-15T09:22:32Z
+exit: 0
+argv: python --version
+stdout: 15 bytes, sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 5
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:33Z
+end: 2026-12-15T09:22:33Z
+exit: 0
+argv: python -m pytest --version
+stdout: 13 bytes, sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
+pytest 8.4.2
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 6
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:33Z
+end: 2026-12-15T09:22:33Z
+exit: 0
+argv: python -c import\ engine\;\ print\(engine.__file__\)
+stdout: 46 bytes, sha256 8bef64a5b27ae696ba5f590bfec4894a19b662abbef40db0a979384db7f2f310
+/var/tmp/hde-epic044-ws/el/engine/__init__.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 7
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:33Z
+end: 2026-12-15T09:22:33Z
+exit: 0
+argv: bash -c for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 97 bytes, sha256 defe6f7ddd7a851541054cc80611386ed59336f0bdd34f54c523726ba69ff53b
+HD_API_KEY=UNSET
+GEO_API_KEY=UNSET
+HD_API_BASE_URL=UNSET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 8
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:33Z
+end: 2026-12-15T09:22:33Z
+exit: 0
+argv: bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 89 bytes, sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 9
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:33Z
+end: 2026-12-15T09:22:33Z
+exit: 0
+argv: curl --version
+stdout: 579 bytes, sha256 4870e27617372477dc169f5899702e7181c831502810d4c9310ae350ed43a077
+curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.10
+Release-Date: 2026-01-07, security patched: 8.18.0-1ubuntu2.8
+Protocols: dict file ftp ftps gopher gophers http https imap imaps ipfs ipns ldap ldaps mqtt pop3 pop3s rtmp rtsp scp sftp smb smbs smtp smtps telnet tftp ws wss
+Features: alt-svc AsynchDNS brotli GSS-API HSTS HTTP2 HTTPS-proxy IDN IPv6 Kerberos Largefile libz NTLM PSL SPNEGO SSL threadsafe TLS-SRP UnixSockets zstd
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 10
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:33Z
+end: 2026-12-15T09:22:33Z
+exit: 0
+argv: python3 --version
+stdout: 15 bytes, sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
+Python 3.12.15
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 11
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:33Z
+end: 2026-12-15T09:22:33Z
+exit: 0
+argv: bash -c for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
+stdout: 97 bytes, sha256 defe6f7ddd7a851541054cc80611386ed59336f0bdd34f54c523726ba69ff53b
+HD_API_KEY=UNSET
+GEO_API_KEY=UNSET
+HD_API_BASE_URL=UNSET
+HDAPI_BASE_URL=UNSET
+DATABASE_URL=UNSET
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 12
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:34Z
+end: 2026-12-15T09:22:34Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 90 bytes, sha256 c86a034954b3e45e0fb6f6d5ad7922c25c6cac67ec74fe7cfac32b25543788d3
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 22
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:35Z
+end: 2026-12-15T09:22:35Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 23
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:35Z
+end: 2026-12-15T09:22:35Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee status --porcelain --untracked-files=all
+stdout: 571 bytes, sha256 0d5f720b42b8a89b9c9907103fe268e56746d24507c61c9a7ac7f637d6bbe450
+?? audit/qa/hde-epic044/00_meta/doc_deltas.md
+?? audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log
+?? audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log
+?? audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log
+?? audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log
+?? audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log
+?? audit/qa/hde-epic044/checks/qa-06-deployed-artifact/primary.log
+?? audit/qa/hde-epic044/checks/qa-07-deployed-surfaces/primary.log
+?? audit/qa/hde-epic044/qa_step_logs_manifest.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 24
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:35Z
+end: 2026-12-15T09:22:35Z
+exit: 0
+argv: bash -c ls\ -la\ \"\$1/audit/qa/hde-epic044\"\ \"\$1/audit/qa/hde-epic044/00_meta\"\;\ if\ \[\ -e\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\ \]\;\ then\ cat\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\;\ else\ echo\ \"MANIFEST\ ABSENT\"\;\ fi _ /var/tmp/hde-epic044-ws/ee
+stdout: 2706 bytes, sha256 ce863f716783f844330dc9b49dcbf3fdb279e23bd930f31b5c1cec3a2ed486c9
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044:
+total 92
+drwx------ 22 nathan nathan 4096 Dec 15 09:22 .
+drwx------ 37 nathan nathan 4096 Dec 15 08:30 ..
+drwx------  2 nathan nathan 4096 Dec 15 08:38 00_meta
+drwx------  9 nathan nathan 4096 Dec 15 09:22 checks
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-02
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-03
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-04
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-05
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-06
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-07
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-08
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-09
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-10
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-11
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-12
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-13
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-14
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-15
+-rw-------  1 nathan nathan 1131 Dec 15 09:22 qa_step_logs_manifest.json
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-02
+drwx------  3 nathan nathan 4096 Dec 15 08:30 rem-03
+
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/00_meta:
+total 36
+drwx------  2 nathan nathan  4096 Dec 15 08:38 .
+drwx------ 22 nathan nathan  4096 Dec 15 09:22 ..
+-rw-------  1 nathan nathan  9044 Dec 15 08:38 doc_deltas.md
+-rw-------  1 nathan nathan 14875 Dec 15 08:30 evidence_registration.json
+{"qa-01-d0-discovery":{"check_id":"qa-01-d0-discovery","log_path":"audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log","status":"PASS"},"qa-02-step-0b-doc-delta-capture":{"check_id":"qa-02-step-0b-doc-delta-capture","log_path":"audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log","status":"PASS"},"qa-03-ci-selection-at-t":{"check_id":"qa-03-ci-selection-at-t","log_path":"audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log","status":"FAIL_TOOLING"},"qa-04-bound-evidence-at-t":{"check_id":"qa-04-bound-evidence-at-t","log_path":"audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log","status":"PASS"},"qa-05-deployed-identity":{"check_id":"qa-05-deployed-identity","log_path":"audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log","status":"PASS"},"qa-06-deployed-artifact":{"check_id":"qa-06-deployed-artifact","log_path":"audit/qa/hde-epic044/checks/qa-06-deployed-artifact/primary.log","status":"PASS"},"qa-07-deployed-surfaces":{"check_id":"qa-07-deployed-surfaces","log_path":"audit/qa/hde-epic044/checks/qa-07-deployed-surfaces/primary.log","status":"PASS"}}
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 25
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:35Z
+end: 2026-12-15T09:22:36Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ \"\$2\"\ -c\ \"from\ tools.qa\ import\ qa_harness\ as\ h\;\ print\(h.__file__\)\" _ /var/tmp/hde-epic044-ws/ee /var/tmp/hde-epic044-ws/venv/bin/python
+stdout: 50 bytes, sha256 747221db0443238e91e227f3c50da87f5df23610b969c16b982a69dbf225ff03
+/var/tmp/hde-epic044-ws/ee/tools/qa/qa_harness.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 48
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:07Z
+end: 2026-12-15T09:24:07Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee rev-parse HEAD
+stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
+c68f6b7d1106e632681dc541e27e81da2f543389
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 49
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:07Z
+end: 2026-12-15T09:24:07Z
+exit: 0
+argv: git -C /var/tmp/hde-epic044-ws/ee status --porcelain --untracked-files=all
+stdout: 571 bytes, sha256 0d5f720b42b8a89b9c9907103fe268e56746d24507c61c9a7ac7f637d6bbe450
+?? audit/qa/hde-epic044/00_meta/doc_deltas.md
+?? audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log
+?? audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log
+?? audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log
+?? audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log
+?? audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log
+?? audit/qa/hde-epic044/checks/qa-06-deployed-artifact/primary.log
+?? audit/qa/hde-epic044/checks/qa-07-deployed-surfaces/primary.log
+?? audit/qa/hde-epic044/qa_step_logs_manifest.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 50
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:07Z
+end: 2026-12-15T09:24:07Z
+exit: 0
+argv: bash -c ls\ -la\ \"\$1/audit/qa/hde-epic044\"\ \"\$1/audit/qa/hde-epic044/00_meta\"\;\ if\ \[\ -e\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\ \]\;\ then\ cat\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\;\ else\ echo\ \"MANIFEST\ ABSENT\"\;\ fi _ /var/tmp/hde-epic044-ws/ee
+stdout: 2706 bytes, sha256 ce863f716783f844330dc9b49dcbf3fdb279e23bd930f31b5c1cec3a2ed486c9
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044:
+total 92
+drwx------ 22 nathan nathan 4096 Dec 15 09:22 .
+drwx------ 37 nathan nathan 4096 Dec 15 08:30 ..
+drwx------  2 nathan nathan 4096 Dec 15 08:38 00_meta
+drwx------  9 nathan nathan 4096 Dec 15 09:22 checks
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-02
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-03
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-04
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-05
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-06
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-07
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-08
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-09
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-10
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-11
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-12
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-13
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-14
+drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-15
+-rw-------  1 nathan nathan 1131 Dec 15 09:22 qa_step_logs_manifest.json
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-01
+drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-02
+drwx------  3 nathan nathan 4096 Dec 15 08:30 rem-03
+
+/var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/00_meta:
+total 36
+drwx------  2 nathan nathan  4096 Dec 15 08:38 .
+drwx------ 22 nathan nathan  4096 Dec 15 09:22 ..
+-rw-------  1 nathan nathan  9044 Dec 15 08:38 doc_deltas.md
+-rw-------  1 nathan nathan 14875 Dec 15 08:30 evidence_registration.json
+{"qa-01-d0-discovery":{"check_id":"qa-01-d0-discovery","log_path":"audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log","status":"PASS"},"qa-02-step-0b-doc-delta-capture":{"check_id":"qa-02-step-0b-doc-delta-capture","log_path":"audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log","status":"PASS"},"qa-03-ci-selection-at-t":{"check_id":"qa-03-ci-selection-at-t","log_path":"audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log","status":"FAIL_TOOLING"},"qa-04-bound-evidence-at-t":{"check_id":"qa-04-bound-evidence-at-t","log_path":"audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log","status":"PASS"},"qa-05-deployed-identity":{"check_id":"qa-05-deployed-identity","log_path":"audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log","status":"PASS"},"qa-06-deployed-artifact":{"check_id":"qa-06-deployed-artifact","log_path":"audit/qa/hde-epic044/checks/qa-06-deployed-artifact/primary.log","status":"PASS"},"qa-07-deployed-surfaces":{"check_id":"qa-07-deployed-surfaces","log_path":"audit/qa/hde-epic044/checks/qa-07-deployed-surfaces/primary.log","status":"PASS"}}
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 51
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:08Z
+end: 2026-12-15T09:24:08Z
+exit: 0
+argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ \"\$2\"\ -c\ \"from\ tools.qa\ import\ qa_harness\ as\ h\;\ print\(h.__file__\)\" _ /var/tmp/hde-epic044-ws/ee /var/tmp/hde-epic044-ws/venv/bin/python
+stdout: 50 bytes, sha256 747221db0443238e91e227f3c50da87f5df23610b969c16b982a69dbf225ff03
+/var/tmp/hde-epic044-ws/ee/tools/qa/qa_harness.py
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== COMMANDS ===
+--- command 13
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:34Z
+end: 2026-12-15T09:22:34Z
+exit: 0
+argv: bash -c c=\"\$1/audit/qa/hde-epic044/checks\"\;\ python3\ -I\ -c\ \"import\ json\,\ sys\;\ d\ =\ json.load\(open\(sys.argv\[1\]\)\)\;\ s\ =\ \{c:\ d.get\(c\,\ \{\}\).get\(\\\"status\\\"\)\ for\ c\ in\ \(\\\"qa-05-deployed-identity\\\"\,\ \\\"qa-06-deployed-artifact\\\"\)\}\;\ print\(\\\"MANIFEST_STATUS\\\"\,\ s\)\;\ sys.exit\(0\ if\ set\(s.values\(\)\)\ ==\ \{\\\"PASS\\\"\}\ else\ 1\)\"\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\ \&\&\ grep\ -x\ \"DEPLOYED_RELEASE=MATCH\"\ \"\$c/qa-05-deployed-identity/primary.log\"\ \&\&\ grep\ -x\ \"DEPLOYED_ARTIFACT=CANDIDATE\"\ \"\$c/qa-06-deployed-artifact/primary.log\"\ \&\&\ echo\ PREREQUISITES_HOLD _ /var/tmp/hde-epic044-ws/ee
+stdout: 157 bytes, sha256 893bf02a47d7631ba36ae7784aa596b9601367ab956941e66723b17ce948c4b1
+MANIFEST_STATUS {'qa-05-deployed-identity': 'PASS', 'qa-06-deployed-artifact': 'PASS'}
+DEPLOYED_RELEASE=MATCH
+DEPLOYED_ARTIFACT=CANDIDATE
+PREREQUISITES_HOLD
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 14
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:34Z
+end: 2026-12-15T09:22:34Z
+exit: 0
+argv: python3 -I -c import\ json\,\ sys\;\ \[open\(f\"\{sys.argv\[1\]\}/\{n\}.json\"\,\ \"w\"\).write\(json.dumps\(\{\"a_id\":\ a\,\ \"b_id\":\ b\}\,\ separators=\(\"\,\"\,\ \":\"\)\)\)\ for\ n\,\ a\,\ b\ in\ \(\(\"AB\"\,\ sys.argv\[2\]\,\ sys.argv\[3\]\)\,\ \(\"BA\"\,\ sys.argv\[3\]\,\ sys.argv\[2\]\)\)\] /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn 9cff60ae-6eb6-5618-aec5-8acaa4f290d2 57f0c055-ff09-5fdb-aedb-def880437e6f
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 15
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:34Z
+end: 2026-12-15T09:22:34Z
+exit: 0
+argv: sha256sum /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/AB.json /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/BA.json
+stdout: 256 bytes, sha256 23940c8177ccb68bcea21f7a6149d5b3d5c7105e6b5e9a87a502b747a4f8c889
+46ece8bc6c7e87674040f99a594e3a711f8ad96ad6c23e5fd9be600b0db40d72  /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/AB.json
+cb4d5acd3d7a1232b8566753628529bf8ea5b6088b8924629651c9e2f719d9ee  /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/BA.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 16
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:34Z
+end: 2026-12-15T09:22:34Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R1 https://glow-hdengine-v2-production.up.railway.app/api/reader\?v=1 -H Content-Type:\ application/json\;\ charset=utf-8 --data-binary @/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/AB.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 17
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:34Z
+end: 2026-12-15T09:22:35Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.hdr /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.body /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.err /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.meta
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 18
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:35Z
+end: 2026-12-15T09:22:35Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R1 status:200 transport_ok stderr_empty json_ct nostore no_etag json_object
+stdout: 493 bytes, sha256 23a578dea5c18ea6981152632f90603c4343908b2d61885bcdd06406e141138f
+REQ R1 http_code=200 http_version=1.1 transport_exit=0 size_download=330 blocks=1 stderr_bytes=0 body_bytes=330 body_sha256=45ca6fb58434385739a959b8e1e96ef039fcfbb4071648471b097bd0e9ea35f0
+HEADERS R1 cache-control,connection,content-length,content-type,date,server,vary,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK R1 status:200 True
+CHECK R1 transport_ok True
+CHECK R1 stderr_empty True
+CHECK R1 json_ct True
+CHECK R1 nostore False
+CHECK R1 no_etag True
+CHECK R1 json_object True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 19
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:35Z
+end: 2026-12-15T09:22:35Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R1 code:ERR_M10_PERSON_UNRESOLVED code:ERR_M10_RESOLVER_UNAVAILABLE
+stdout: 416 bytes, sha256 bccfc8b5bfd074f69052dfc1c6b0473c1c6c6eaec3cc56eeed3b43b50a3cc572
+REQ R1 http_code=200 http_version=1.1 transport_exit=0 size_download=330 blocks=1 stderr_bytes=0 body_bytes=330 body_sha256=45ca6fb58434385739a959b8e1e96ef039fcfbb4071648471b097bd0e9ea35f0
+HEADERS R1 cache-control,connection,content-length,content-type,date,server,vary,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK R1 code:ERR_M10_PERSON_UNRESOLVED False
+CHECK R1 code:ERR_M10_RESOLVER_UNAVAILABLE False
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- not run (stop rule): python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.body v1
+--- not run (stop rule): env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R2 https://glow-hdengine-v2-production.up.railway.app/api/reader\?v=1 -H Content-Type:\ application/json\;\ charset=utf-8 --data-binary @/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/BA.json
+--- not run (stop rule): python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.hdr /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.body /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.err /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.meta
+--- not run (stop rule): python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R2 status:200 transport_ok stderr_empty json_ct nostore no_etag json_object
+--- not run (stop rule): python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.body v1
+--- not run (stop rule): cmp /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.body /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.body
+--- not run (stop rule): env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R3 https://glow-hdengine-v2-production.up.railway.app/api/reader\?v=2 -H Content-Type:\ application/json\;\ charset=utf-8 --data-binary @/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/AB.json
+--- not run (stop rule): python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.hdr /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.body /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.err /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.meta
+--- not run (stop rule): python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R3 status:200 transport_ok stderr_empty json_ct nostore no_etag json_object
+--- not run (stop rule): python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.body v2
+--- not run (stop rule): env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R4 https://glow-hdengine-v2-production.up.railway.app/api/reader\?v=2 -H Content-Type:\ application/json\;\ charset=utf-8 --data-binary @/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/BA.json
+--- not run (stop rule): python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.hdr /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.body /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.err /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.meta
+--- not run (stop rule): python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R4 status:200 transport_ok stderr_empty json_ct nostore no_etag json_object
+--- not run (stop rule): python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.body v2
+--- not run (stop rule): cmp /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.body /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.body
+--- command 20
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:35Z
+end: 2026-12-15T09:22:35Z
+exit: 0
+argv: bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 89 bytes, sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 21
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:35Z
+end: 2026-12-15T09:22:35Z
+exit: 0
+argv: bash -c grep\ -h\ \"\^FIELD\ R1\ release_id\ \"\ \"\$1\"\;\ printf\ \"exit=%s\\n\"\ \"\$\?\" _ /var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log
+stdout: 92 bytes, sha256 4c794cee0db21b6147fef69b5179a1f1183359a9fa77d55fb1aa27711258b279
+FIELD R1 release_id c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+exit=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 26
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:22:36Z
+end: 2026-12-15T09:22:36Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-08-deployed-reader-syn /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 27
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:04Z
+end: 2026-12-15T09:24:04Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R1 status:200 transport_ok stderr_empty json_ct no_etag json_object
+stdout: 470 bytes, sha256 6e7cc90957bcb7cb3f531733511f1bd53ecdd16762c051b9dc17a6aec6a190cb
+REQ R1 http_code=200 http_version=1.1 transport_exit=0 size_download=330 blocks=1 stderr_bytes=0 body_bytes=330 body_sha256=45ca6fb58434385739a959b8e1e96ef039fcfbb4071648471b097bd0e9ea35f0
+HEADERS R1 cache-control,connection,content-length,content-type,date,server,vary,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK R1 status:200 True
+CHECK R1 transport_ok True
+CHECK R1 stderr_empty True
+CHECK R1 json_ct True
+CHECK R1 no_etag True
+CHECK R1 json_object True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 28
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:04Z
+end: 2026-12-15T09:24:04Z
+exit: 0
+argv: python3 -I -c $'import re, sys\nfrom collections import defaultdict\nd = defaultdict(list)\nfor line in re.split(rb"\\r?\\n", open(sys.argv[1], "rb").read())[1:]:\n    key, sep, value = line.partition(b":")\n    if sep: d[key.strip().lower()].append(value.strip())\nok = d[b"cache-control"] == [b"private, max-age=0, must-revalidate"] and d[b"vary"] == [b"Authorization, Accept-Encoding"] and not d[b"etag"]\nprint("READER_POST_SUCCESS_CACHE_AND_VARY", ok)\nsys.exit(0 if ok else 1)' /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.hdr
+stdout: 40 bytes, sha256 b3f3bf59da0594b9ff4746000a62a4c834d4bc4bc9d4104e1ddf9a74f3e6502c
+READER_POST_SUCCESS_CACHE_AND_VARY True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 29
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:04Z
+end: 2026-12-15T09:24:04Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.body v1
+stdout: 172 bytes, sha256 f961a847d21fc2a2595fab3c224e9b37312cd830aa7531e8a635553170d4c9c2
+READER /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.body v1 PASS
+RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+BANDS harmony=Open
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 30
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:04Z
+end: 2026-12-15T09:24:04Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R2 https://glow-hdengine-v2-production.up.railway.app/api/reader\?v=1 -H Content-Type:\ application/json\;\ charset=utf-8 --data-binary @/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/BA.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 31
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:05Z
+end: 2026-12-15T09:24:05Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.hdr /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.body /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.err /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.meta
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 32
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:05Z
+end: 2026-12-15T09:24:05Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R2 status:200 transport_ok stderr_empty json_ct no_etag json_object
+stdout: 470 bytes, sha256 5f5930eadb4d77f3d633bf69637e3e6df9c28e265ba76f9abbbdfb84e22912c0
+REQ R2 http_code=200 http_version=1.1 transport_exit=0 size_download=330 blocks=1 stderr_bytes=0 body_bytes=330 body_sha256=45ca6fb58434385739a959b8e1e96ef039fcfbb4071648471b097bd0e9ea35f0
+HEADERS R2 cache-control,connection,content-length,content-type,date,server,vary,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK R2 status:200 True
+CHECK R2 transport_ok True
+CHECK R2 stderr_empty True
+CHECK R2 json_ct True
+CHECK R2 no_etag True
+CHECK R2 json_object True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 33
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:05Z
+end: 2026-12-15T09:24:05Z
+exit: 0
+argv: python3 -I -c $'import re, sys\nfrom collections import defaultdict\nd = defaultdict(list)\nfor line in re.split(rb"\\r?\\n", open(sys.argv[1], "rb").read())[1:]:\n    key, sep, value = line.partition(b":")\n    if sep: d[key.strip().lower()].append(value.strip())\nok = d[b"cache-control"] == [b"private, max-age=0, must-revalidate"] and d[b"vary"] == [b"Authorization, Accept-Encoding"] and not d[b"etag"]\nprint("READER_POST_SUCCESS_CACHE_AND_VARY", ok)\nsys.exit(0 if ok else 1)' /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.hdr
+stdout: 40 bytes, sha256 b3f3bf59da0594b9ff4746000a62a4c834d4bc4bc9d4104e1ddf9a74f3e6502c
+READER_POST_SUCCESS_CACHE_AND_VARY True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 34
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:05Z
+end: 2026-12-15T09:24:05Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.body v1
+stdout: 172 bytes, sha256 2c67f49de07d8433e621bad6ae66f5b0efdfc57d51237f3d5434a76726432269
+READER /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.body v1 PASS
+RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+BANDS harmony=Open
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 35
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:05Z
+end: 2026-12-15T09:24:05Z
+exit: 0
+argv: cmp /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R1.body /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R2.body
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 36
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:05Z
+end: 2026-12-15T09:24:06Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R3 https://glow-hdengine-v2-production.up.railway.app/api/reader\?v=2 -H Content-Type:\ application/json\;\ charset=utf-8 --data-binary @/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/AB.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 37
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:06Z
+end: 2026-12-15T09:24:06Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.hdr /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.body /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.err /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.meta
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 38
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:06Z
+end: 2026-12-15T09:24:06Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R3 status:200 transport_ok stderr_empty json_ct no_etag json_object
+stdout: 470 bytes, sha256 a0fc3456bec81774a97aed5885feb3022378add780adb6e6aed471a0bd15bfcf
+REQ R3 http_code=200 http_version=1.1 transport_exit=0 size_download=621 blocks=1 stderr_bytes=0 body_bytes=621 body_sha256=6b5eff7cdc86945ec2811c0ebf66295f2accb094d6a129955e49ac2d56704135
+HEADERS R3 cache-control,connection,content-length,content-type,date,server,vary,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK R3 status:200 True
+CHECK R3 transport_ok True
+CHECK R3 stderr_empty True
+CHECK R3 json_ct True
+CHECK R3 no_etag True
+CHECK R3 json_object True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 39
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:06Z
+end: 2026-12-15T09:24:06Z
+exit: 0
+argv: python3 -I -c $'import re, sys\nfrom collections import defaultdict\nd = defaultdict(list)\nfor line in re.split(rb"\\r?\\n", open(sys.argv[1], "rb").read())[1:]:\n    key, sep, value = line.partition(b":")\n    if sep: d[key.strip().lower()].append(value.strip())\nok = d[b"cache-control"] == [b"private, max-age=0, must-revalidate"] and d[b"vary"] == [b"Authorization, Accept-Encoding"] and not d[b"etag"]\nprint("READER_POST_SUCCESS_CACHE_AND_VARY", ok)\nsys.exit(0 if ok else 1)' /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.hdr
+stdout: 40 bytes, sha256 b3f3bf59da0594b9ff4746000a62a4c834d4bc4bc9d4104e1ddf9a74f3e6502c
+READER_POST_SUCCESS_CACHE_AND_VARY True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 40
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:06Z
+end: 2026-12-15T09:24:06Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.body v2
+stdout: 301 bytes, sha256 43ba8473c9a396f183946af5986e18dc41512f45d60977cd40b6eb4327d5b649
+READER /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.body v2 PASS
+RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+BANDS harmony=Open,heat=Open,communication=Open,alignment=Warm,comfort=Open,consistency=Warm,expansion=Warm,creativity=Warm,drive=Glow,balance=Warm
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 41
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:06Z
+end: 2026-12-15T09:24:06Z
+exit: 0
+argv: env SAFE_MODE=0 ALLOW_NETWORK=1 APP_ENV=prod bash /var/tmp/hde-epic044-qa/glue/httpcap.sh /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R4 https://glow-hdengine-v2-production.up.railway.app/api/reader\?v=2 -H Content-Type:\ application/json\;\ charset=utf-8 --data-binary @/var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/BA.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 42
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:07Z
+end: 2026-12-15T09:24:07Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.hdr /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.body /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.err /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.meta
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 43
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:07Z
+end: 2026-12-15T09:24:07Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/httpred.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn R4 status:200 transport_ok stderr_empty json_ct no_etag json_object
+stdout: 470 bytes, sha256 73f549c6b5676d3a5668c89b4df77b9470e1128d96294cfb28a4ecffc3f3fd5f
+REQ R4 http_code=200 http_version=1.1 transport_exit=0 size_download=621 blocks=1 stderr_bytes=0 body_bytes=621 body_sha256=6b5eff7cdc86945ec2811c0ebf66295f2accb094d6a129955e49ac2d56704135
+HEADERS R4 cache-control,connection,content-length,content-type,date,server,vary,x-hikari-trace,x-railway-edge,x-railway-request-id
+CHECK R4 status:200 True
+CHECK R4 transport_ok True
+CHECK R4 stderr_empty True
+CHECK R4 json_ct True
+CHECK R4 no_etag True
+CHECK R4 json_object True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 44
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:07Z
+end: 2026-12-15T09:24:07Z
+exit: 0
+argv: python3 -I -c $'import re, sys\nfrom collections import defaultdict\nd = defaultdict(list)\nfor line in re.split(rb"\\r?\\n", open(sys.argv[1], "rb").read())[1:]:\n    key, sep, value = line.partition(b":")\n    if sep: d[key.strip().lower()].append(value.strip())\nok = d[b"cache-control"] == [b"private, max-age=0, must-revalidate"] and d[b"vary"] == [b"Authorization, Accept-Encoding"] and not d[b"etag"]\nprint("READER_POST_SUCCESS_CACHE_AND_VARY", ok)\nsys.exit(0 if ok else 1)' /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.hdr
+stdout: 40 bytes, sha256 b3f3bf59da0594b9ff4746000a62a4c834d4bc4bc9d4104e1ddf9a74f3e6502c
+READER_POST_SUCCESS_CACHE_AND_VARY True
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 45
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:07Z
+end: 2026-12-15T09:24:07Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/readerproof.py /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.body v2
+stdout: 301 bytes, sha256 f47ec60ac26b6ac7ed9ec5f8c4e9eb27cd77494b19b73b939216e4e9d3bb1155
+READER /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.body v2 PASS
+RELEASE_ID c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
+BANDS harmony=Open,heat=Open,communication=Open,alignment=Warm,comfort=Open,consistency=Warm,expansion=Warm,creativity=Warm,drive=Glow,balance=Warm
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 46
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:07Z
+end: 2026-12-15T09:24:07Z
+exit: 0
+argv: cmp /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R3.body /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn/R4.body
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 47
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:07Z
+end: 2026-12-15T09:24:07Z
+exit: 0
+argv: bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
+stdout: 89 bytes, sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
+LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 52
+cwd: /var/tmp/hde-epic044-ws/el
+start: 2026-12-15T09:24:08Z
+end: 2026-12-15T09:24:08Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-08-deployed-reader-syn /var/tmp/hde-epic044-qa/raw/qa-08-deployed-reader-syn
+stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
+NO_HIT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== PREDICATES ===
+P1 all four requests returned 200 with the canonical success content type, cache policy and Vary. The complete R1 through R4 projection and proof checks passed for v1 and v2.
+P2 v1 AB and BA are byte-identical. v2 AB and BA are byte-identical. Both synthetic fixtures resolved and were eligible in every response.
+P3 all four release IDs match the production handshake. T09 will compare the recorded R1 and R3 bands with its validated L1 output.
+=== NOTES ===
+The approved G4 scan also checks each received capture before any next request, under the approved CHECK 5 protocol. Per-request open rails are confined to the authorized curl child.
+Before R1, EI-3 governs this request to the canonical production base. 0 of 4 requests had been sent.
+Comparison with the T09 L1 vendor result is pending the T09 recording.
+Bounded Moon Loop after the first R1 reduction stopped. The task's no-store assertion reaches a successful Reader POST, while approved QA Plan v1.1 CHECK 8 and HDE CLI/API/Vendor Reference §5.1.0 govern this surface. The normative successful POST headers are private-cache plus Vary and no ETag. The original C-08 and no-store observation are preserved.
+The original R1 bytes passed status, transport, canonical success headers and the full v1 eligibility and projection proof. R1's send marker remains in place. The outstanding R2 to R4 requests keep the original target, operands, contract and EI-3 budget.
+Before R2, EI-3 governs this request to the canonical production base. 1 of 4 requests had been sent.
+Before R3, EI-3 governs this request to the canonical production base. 2 of 4 requests had been sent.
+Before R4, EI-3 governs this request to the canonical production base. 3 of 4 requests had been sent.

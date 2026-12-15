@@ -1,0 +1,2 @@
+NO_DIFF vendor_run1.json vendor_run2.json
+NO_DIFF vendor_run1.reader.json vendor_run2.reader.json
