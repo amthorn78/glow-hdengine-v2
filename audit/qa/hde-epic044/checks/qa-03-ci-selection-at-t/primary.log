@@ -1,71 +1,72 @@
-{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-03-ci-selection-at-t","check_name":"CI's own whole-Epic selection at the candidate","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["bash","-c","for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["which","ruby","curl","bash","git"],["bash","-c","echo \"BASH_MAJOR=${BASH_VERSINFO[0]}\""],["bash","-c","for d in \"$@\"; do if [ -e \"$d\" ]; then echo \"PRESENT $d\"; else echo \"ABSENT $d\"; fi; done","_","/var/tmp/hde-epic044-qa/runner_temp","/tmp/hde-bench-math-transport","/tmp/hde-bench-vendor-open"],["git","-C","/var/tmp/hde-epic044-ws/src/ct","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/src/ct","rev-parse","HEAD^{tree}"],["git","-C","/var/tmp/hde-epic044-ws/src/ct","rev-parse","--is-shallow-repository"],["git","-C","/var/tmp/hde-epic044-ws/src/ct","status","--porcelain","--untracked-files=all"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" python -c \"import engine; print(engine.__file__)\"","_","/var/tmp/hde-epic044-ws/src/ct"],["git","-C","/var/tmp/hde-epic044-ws/src/qs","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/src/qs","rev-parse","HEAD^{tree}"],["git","-C","/var/tmp/hde-epic044-ws/src/qs","rev-parse","--is-shallow-repository"],["git","-C","/var/tmp/hde-epic044-ws/src/qs","status","--porcelain","--untracked-files=all"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" python -c \"import engine; print(engine.__file__)\"","_","/var/tmp/hde-epic044-ws/src/qs"],["git","-C","/var/tmp/hde-epic044-ws/src/rs","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/src/rs","rev-parse","HEAD^{tree}"],["git","-C","/var/tmp/hde-epic044-ws/src/rs","rev-parse","--is-shallow-repository"],["git","-C","/var/tmp/hde-epic044-ws/src/rs","status","--porcelain","--untracked-files=all"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" python -c \"import engine; print(engine.__file__)\"","_","/var/tmp/hde-epic044-ws/src/rs"],["sha256sum",".github/workflows/ci.yml","ci/jobs/bench_math_transport.yml","ci/jobs/bench_vendor_open.yml","ci/jobs/slo_verify.yml","ci/jobs/rails_closed_refusal.yml","ci/jobs/rails_open_conformance.yml","ci/jobs/logs_keys_only_redaction.yml","ci/checks/run_rails_job_definitions.py"],["bash","-c","cut() { sed -n \"$2,$3p\" .github/workflows/ci.yml | sed \"s/^          //\" > \"$1/$4.sh\"; }\ncut \"$1\" 142 149 product_lane; cut \"$1\" 156 170 compat_lane; cut \"$1\" 177 186 db_lane; cut \"$1\" 193 222 rails_lane; cut \"$1\" 229 244 evidence_lane; cut \"$1\" 251 258 bench_lane\nsed -n \"114,135p\" .github/workflows/ci.yml | sed \"s/^          //\" | sed -e \"4,7d;11d;21,22d\" -e \"2s/.*/changed_test_source=\\\"\\$1\\\"/\" > \"$1/changed_tests.sh\"\nsed -n \"265,289p\" .github/workflows/ci.yml | sed \"s/^          //\" | sed -e \"3,7d;24,25d\" -e \"2s/.*/qa_source=\\\"\\$1\\\"/\" > \"$1/qa_lane.sh\"\nsed -n \"296,362p\" .github/workflows/ci.yml | sed \"s/^          //\" | sed -e \"4,7d;9d;12d;24,25d\" -e \"3s/.*/release_test_source=\\\"\\$1\\\"/\" > \"$1/release_lane.sh\"\necho CUT","_","/var/tmp/hde-epic044-qa/lanes"],["bash","-c","cd \"$1\" && \"${@:2}\" -c SHA256SUMS","_","/var/tmp/hde-epic044-qa/lanes","sha256sum"],["bash","-c","sed -n \"114,135p\" .github/workflows/ci.yml | sed \"s/^          //\" | diff - \"$1/changed_tests.sh\"; sed -n \"265,289p\" .github/workflows/ci.yml | sed \"s/^          //\" | diff - \"$1/qa_lane.sh\"; sed -n \"296,362p\" .github/workflows/ci.yml | sed \"s/^          //\" | diff - \"$1/release_lane.sh\"; echo DIFFS_SHOWN","_","/var/tmp/hde-epic044-qa/lanes"],["python3","ci/checks/classify_ci_changes.py","--base","c28686fd9c2b3bbb6c043bb9c5d32e2818bf840f","--head","c68f6b7d1106e632681dc541e27e81da2f543389","--event-name","push","--github-output","/var/tmp/hde-epic044-qa/runner_temp/gh.txt","--changed-tests-output","/var/tmp/hde-epic044-qa/runner_temp/ci-changed-test-targets.txt"],["cat","/var/tmp/hde-epic044-qa/runner_temp/gh.txt"],["bash","-c","wc -l < \"$1\" | tr -d \" \"; \"${@:2}\" \"$1\"","_","/var/tmp/hde-epic044-qa/runner_temp/ci-changed-test-targets.txt","sha256sum"],["python3","ci/checks/classify_ci_changes.py","--base","d77f1531d7935015218edb043f1025561c7ec4d6","--head","c68f6b7d1106e632681dc541e27e81da2f543389","--event-name","push","--github-output","/var/tmp/hde-epic044-qa/runner_temp/gh-f.txt","--changed-tests-output","/var/tmp/hde-epic044-qa/runner_temp/ci-changed-test-targets-f.txt"],["cat","/var/tmp/hde-epic044-qa/runner_temp/gh-f.txt"],["bash","-c","wc -l < \"$1\" | tr -d \" \"","_","/var/tmp/hde-epic044-qa/runner_temp/ci-changed-test-targets-f.txt"],["ci/checks/check_env_pins.sh"],["bash","--noprofile","--norc","-eo","pipefail","/var/tmp/hde-epic044-qa/lanes/changed_tests.sh","/var/tmp/hde-epic044-ws/src/ct"],["grep","-n","-E","^name:|^scope:|SAFE_MODE|ALLOW_NETWORK|live_vendor_calls","ci/jobs/rails_closed_refusal.yml","ci/jobs/rails_open_conformance.yml","ci/jobs/logs_keys_only_redaction.yml","ci/jobs/bench_math_transport.yml","ci/jobs/slo_verify.yml","ci/jobs/bench_vendor_open.yml"],["grep","-n","-E","rails_open_conformance|bench_vendor_open|live_vendor_calls","ci/checks/run_rails_job_definitions.py"],["bash","-c","for d in \"$@\"; do if [ -e \"$d\" ]; then echo \"PRESENT $d\"; else echo \"ABSENT $d\"; fi; done","_","/tmp/hde-bench-math-transport","/tmp/hde-bench-vendor-open"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["bash","-c","git grep -l -E \"goldens(/|\\.json)|golden\" -- \"tests/*.py\" | tee \"$1/golden_consumers.txt\"","_","/var/tmp/hde-epic044-qa/runner_temp"],["bash","-c","grep -F -x -f \"$1/golden_consumers.txt\" \"$1/ci-changed-test-targets.txt\"; printf \"exit=%s\\n\" \"$?\"","_","/var/tmp/hde-epic044-qa/runner_temp"],["bash","-c","git diff --name-only d77f1531d7935015218edb043f1025561c7ec4d6 \"$1\" | wc -l | tr -d \" \"; git diff --name-only d77f1531d7935015218edb043f1025561c7ec4d6 \"$1\" | cut -d/ -f1-2 | sort | uniq -c","_","c68f6b7d1106e632681dc541e27e81da2f543389"],["bash","-c","p=$(git diff --name-only d77f1531d7935015218edb043f1025561c7ec4d6 \"$1\" -- . \":(exclude)audit\" \":(exclude)docs\" \":(exclude)README.md\" \":(exclude)CHANGELOG.md\" \":(exclude)AGENTS.md\" \":(exclude)artifacts/evidence_index.jsonl\" \":(exclude)artifacts/evidence_index.jsonl.sha256\" \":(exclude)*.path_proof.txt\"); if [ -z \"$p\" ]; then echo \"RUNTIME_RELEVANT_PATHS_F_TO_T 0\"; else printf \"%s\\n\" \"$p\"; echo \"RUNTIME_RELEVANT_PATHS_F_TO_T $(printf \"%s\\n\" \"$p\" | wc -l | tr -d \" \")\"; fi","_","c68f6b7d1106e632681dc541e27e81da2f543389"],["git","status","--porcelain","--untracked-files=all"],["git","-C","/var/tmp/hde-epic044-ws/ee","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/ee","status","--porcelain","--untracked-files=all"],["bash","-c","ls -la \"$1/audit/qa/hde-epic044\" \"$1/audit/qa/hde-epic044/00_meta\"; if [ -e \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\" ]; then cat \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"; else echo \"MANIFEST ABSENT\"; fi","_","/var/tmp/hde-epic044-ws/ee"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" \"$2\" -c \"from tools.qa import qa_harness as h; print(h.__file__)\"","_","/var/tmp/hde-epic044-ws/ee","/var/tmp/hde-epic044-ws/venv/bin/python"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/qa-03-ci-selection-at-t"],["cat","/var/tmp/hde-epic044-qa/state/t03-pytest-process.txt"],["cat","/var/tmp/hde-epic044-qa/state/t03-checkout-mode-proof.txt"],["stat","-c","%a %n","/var/tmp/hde-epic044-ws/src/ct/catalog/manifest.json","/home/nathan/.tmp/pytest-of-nathan/pytest-2/test_manifest_cut_callback_att0/catalog/manifest.json","/home/nathan/.tmp/pytest-of-nathan/pytest-2/test_s08_a_bound_input_rederiv0/repo/audit/EPIC-041_close_report.md","/home/nathan/.tmp/pytest-of-nathan/pytest-2/test_s08_a_bound_input_rederiv0/repo/audit/EPIC-041_MANIFEST.json"],["git","-C","/var/tmp/hde-epic044-ws/src/ct","status","--porcelain","--untracked-files=all"]],"command_provenance":"QA Plan v1.1 CHECK 3; QA-90 collection v1.0 task T03 attempt 1; N-1 N-4 N-5 N-7; I-6 I-7","evidence_artifacts":["audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log"],"exit_code":1,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF27-Canon-Plan-Templates","PF09.6-Canon-HDE-Build-Checklist-Distillation","PF09.7-Canon-HDE-Build-Checklist-Coagulation"],"schema_version":"pf27.step_log_header.v2","status":"FAIL_TOOLING","status_reason":"T03's private checkout and pytest umask produced 0600 fixture modes. The changed-tests command exited 1 on two mode-sensitive assertions, so the eight following lanes were stopped.","timestamp_utc":"2026-12-15T09:20:46Z"}
+{"captured_env":{"ALLOW_NETWORK":"0","APP_ENV":"dev","LANG":"C","LC_ALL":"C","SAFE_MODE":"1","TZ":"UTC"},"check_id":"qa-03-ci-selection-at-t","check_name":"CI's own whole-Epic selection at the candidate","claimed_tokens":[],"command":[["git","rev-parse","HEAD"],["git","rev-parse","--is-shallow-repository"],["git","status","--porcelain"],["python","--version"],["python","-m","pytest","--version"],["python","-c","import engine; print(engine.__file__)"],["bash","-c","for n in \"$@\"; do if [ -n \"$(printenv \"$n\")\" ]; then echo \"$n=SET\"; else echo \"$n=UNSET\"; fi; done","_","HD_API_KEY","GEO_API_KEY","HD_API_BASE_URL","HDAPI_BASE_URL","DATABASE_URL"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["which","ruby","curl","bash","git"],["bash","-c","echo \"BASH_MAJOR=${BASH_VERSINFO[0]}\""],["bash","-c","for d in \"$@\"; do if [ -e \"$d\" ]; then echo \"PRESENT $d\"; else echo \"ABSENT $d\"; fi; done","_","/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp","/tmp/hde-bench-math-transport","/tmp/hde-bench-vendor-open"],["git","-C","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct","rev-parse","HEAD^{tree}"],["git","-C","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct","rev-parse","--is-shallow-repository"],["git","-C","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct","status","--porcelain","--untracked-files=all"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" python -c \"import engine; print(engine.__file__)\"","_","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct"],["git","-C","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs","rev-parse","HEAD^{tree}"],["git","-C","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs","rev-parse","--is-shallow-repository"],["git","-C","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs","status","--porcelain","--untracked-files=all"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" python -c \"import engine; print(engine.__file__)\"","_","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs"],["git","-C","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs","rev-parse","HEAD^{tree}"],["git","-C","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs","rev-parse","--is-shallow-repository"],["git","-C","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs","status","--porcelain","--untracked-files=all"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" python -c \"import engine; print(engine.__file__)\"","_","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs"],["sha256sum",".github/workflows/ci.yml","ci/jobs/bench_math_transport.yml","ci/jobs/bench_vendor_open.yml","ci/jobs/slo_verify.yml","ci/jobs/rails_closed_refusal.yml","ci/jobs/rails_open_conformance.yml","ci/jobs/logs_keys_only_redaction.yml","ci/checks/run_rails_job_definitions.py"],["bash","-c","cut() { sed -n \"$2,$3p\" .github/workflows/ci.yml | sed \"s/^          //\" > \"$1/$4.sh\"; }\ncut \"$1\" 142 149 product_lane; cut \"$1\" 156 170 compat_lane; cut \"$1\" 177 186 db_lane; cut \"$1\" 193 222 rails_lane; cut \"$1\" 229 244 evidence_lane; cut \"$1\" 251 258 bench_lane\nsed -n \"114,135p\" .github/workflows/ci.yml | sed \"s/^          //\" | sed -e \"4,7d;11d;21,22d\" -e \"2s/.*/changed_test_source=\\\"\\$1\\\"/\" > \"$1/changed_tests.sh\"\nsed -n \"265,289p\" .github/workflows/ci.yml | sed \"s/^          //\" | sed -e \"3,7d;24,25d\" -e \"2s/.*/qa_source=\\\"\\$1\\\"/\" > \"$1/qa_lane.sh\"\nsed -n \"296,362p\" .github/workflows/ci.yml | sed \"s/^          //\" | sed -e \"4,7d;9d;12d;24,25d\" -e \"3s/.*/release_test_source=\\\"\\$1\\\"/\" > \"$1/release_lane.sh\"\necho CUT","_","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes"],["bash","-c","cd \"$1\" && \"${@:2}\" -c SHA256SUMS","_","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes","sha256sum"],["bash","-c","sed -n \"114,135p\" .github/workflows/ci.yml | sed \"s/^          //\" | diff - \"$1/changed_tests.sh\"; sed -n \"265,289p\" .github/workflows/ci.yml | sed \"s/^          //\" | diff - \"$1/qa_lane.sh\"; sed -n \"296,362p\" .github/workflows/ci.yml | sed \"s/^          //\" | diff - \"$1/release_lane.sh\"; echo DIFFS_SHOWN","_","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes"],["python3","ci/checks/classify_ci_changes.py","--base","c28686fd9c2b3bbb6c043bb9c5d32e2818bf840f","--head","c68f6b7d1106e632681dc541e27e81da2f543389","--event-name","push","--github-output","/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/gh.txt","--changed-tests-output","/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/ci-changed-test-targets.txt"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/gh.txt"],["bash","-c","wc -l < \"$1\" | tr -d \" \"; \"${@:2}\" \"$1\"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/ci-changed-test-targets.txt","sha256sum"],["python3","ci/checks/classify_ci_changes.py","--base","d77f1531d7935015218edb043f1025561c7ec4d6","--head","c68f6b7d1106e632681dc541e27e81da2f543389","--event-name","push","--github-output","/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/gh-f.txt","--changed-tests-output","/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/ci-changed-test-targets-f.txt"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/gh-f.txt"],["bash","-c","wc -l < \"$1\" | tr -d \" \"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/ci-changed-test-targets-f.txt"],["ci/checks/check_env_pins.sh"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/authorization.txt"],["cat","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/source-readiness.log"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/lock-validation.txt"],["sha256sum","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/regression.log"],["grep","-n","-E","^scope:|SAFE_MODE|ALLOW_NETWORK|live_vendor_calls","ci/jobs/rails_open_conformance.yml"],["grep","-n","-E","^scope:|SAFE_MODE|ALLOW_NETWORK|live_vendor_calls","ci/jobs/bench_vendor_open.yml"],["grep","-n","-E","rails_open_conformance|bench_vendor_open|live_vendor_calls","ci/checks/run_rails_job_definitions.py"],["bash","--noprofile","--norc","-eo","pipefail","-c","umask 0022; exec bash --noprofile --norc -eo pipefail \"$@\"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes/changed_tests.sh","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct"],["bash","--noprofile","--norc","-eo","pipefail","-c","umask 0022; exec bash --noprofile --norc -eo pipefail \"$@\"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes/product_lane.sh"],["bash","--noprofile","--norc","-eo","pipefail","-c","umask 0022; exec bash --noprofile --norc -eo pipefail \"$@\"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes/compat_lane.sh"],["bash","--noprofile","--norc","-eo","pipefail","-c","umask 0022; exec bash --noprofile --norc -eo pipefail \"$@\"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes/db_lane.sh"],["bash","--noprofile","--norc","-eo","pipefail","-c","umask 0022; exec bash --noprofile --norc -eo pipefail \"$@\"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes/rails_lane.sh"],["bash","--noprofile","--norc","-eo","pipefail","-c","umask 0022; exec bash --noprofile --norc -eo pipefail \"$@\"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes/evidence_lane.sh"],["bash","-c","for folder in \"$@\"; do test ! -e \"$folder\" && test ! -L \"$folder\" || exit 1; printf \"ABSENT %s\\n\" \"$folder\"; done","_","/tmp/hde-bench-math-transport","/tmp/hde-bench-vendor-open"],["bash","--noprofile","--norc","-eo","pipefail","-c","umask 0022; exec bash --noprofile --norc -eo pipefail \"$@\"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes/bench_lane.sh"],["bash","--noprofile","--norc","-eo","pipefail","-c","umask 0022; exec bash --noprofile --norc -eo pipefail \"$@\"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes/qa_lane.sh","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs"],["bash","--noprofile","--norc","-eo","pipefail","-c","umask 0022; exec bash --noprofile --norc -eo pipefail \"$@\"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes/release_lane.sh","/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs"],["bash","-c","printf \"LC_ALL=%s LANG=%s TZ=%s SAFE_MODE=%s ALLOW_NETWORK=%s APP_ENV=%s PYTHONDONTWRITEBYTECODE=%s\\n\" \"$LC_ALL\" \"$LANG\" \"$TZ\" \"$SAFE_MODE\" \"$ALLOW_NETWORK\" \"$APP_ENV\" \"$PYTHONDONTWRITEBYTECODE\""],["bash","-c","git grep -l -E \"goldens(/|\\.json)|golden\" -- \"tests/*.py\" | tee \"$1/golden_consumers.txt\"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp"],["bash","-c","grep -F -x -f \"$1/golden_consumers.txt\" \"$1/ci-changed-test-targets.txt\"; printf \"exit=%s\\n\" \"$?\"","_","/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp"],["bash","-c","git diff --name-only d77f1531d7935015218edb043f1025561c7ec4d6 \"$1\" | wc -l | tr -d \" \"; git diff --name-only d77f1531d7935015218edb043f1025561c7ec4d6 \"$1\" | cut -d/ -f1-2 | sort | uniq -c","_","c68f6b7d1106e632681dc541e27e81da2f543389"],["bash","-c","p=$(git diff --name-only d77f1531d7935015218edb043f1025561c7ec4d6 \"$1\" -- . \":(exclude)audit\" \":(exclude)docs\" \":(exclude)README.md\" \":(exclude)CHANGELOG.md\" \":(exclude)AGENTS.md\" \":(exclude)artifacts/evidence_index.jsonl\" \":(exclude)artifacts/evidence_index.jsonl.sha256\" \":(exclude)*.path_proof.txt\"); if [ -z \"$p\" ]; then echo \"RUNTIME_RELEVANT_PATHS_F_TO_T 0\"; else printf \"%s\\n\" \"$p\"; echo \"RUNTIME_RELEVANT_PATHS_F_TO_T $(printf \"%s\\n\" \"$p\" | wc -l | tr -d \" \")\"; fi","_","c68f6b7d1106e632681dc541e27e81da2f543389"],["git","status","--porcelain","--untracked-files=all"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/prestart-recovery.txt"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/readiness-readback.txt"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/changed-tests-process.txt"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/f-to-t-comparison.txt"],["sha256sum","/var/tmp/hde-epic044-qa/t03-attempt-2/f-to-t-object-diff.txt"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/lanes.tsv"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/changed-test-proof.txt"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/relatime-proof-receipt.txt"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/bench-digests.txt"],["cat","/var/tmp/hde-epic044-qa/t03-attempt-2/pytest-exceptions.txt"],["git","-C","/var/tmp/hde-epic044-ws/ee","rev-parse","HEAD"],["git","-C","/var/tmp/hde-epic044-ws/ee","status","--porcelain","--untracked-files=all"],["bash","-c","ls -la \"$1/audit/qa/hde-epic044\" \"$1/audit/qa/hde-epic044/00_meta\"; if [ -e \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\" ]; then cat \"$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"; else echo \"MANIFEST ABSENT\"; fi","_","/var/tmp/hde-epic044-ws/ee"],["bash","-c","cd \"$1\" && PYTHONPATH=\"$1\" \"$2\" -c \"from tools.qa import qa_harness as h; print(h.__file__)\"","_","/var/tmp/hde-epic044-ws/ee","/var/tmp/hde-epic044-ws/venv/bin/python"],["python3","-I","/var/tmp/hde-epic044-qa/glue/scan.py","/var/tmp/hde-epic044-qa/t03-attempt-2/qa-03-ci-selection-at-t"]],"command_provenance":"QA Plan v1.1 CHECK 3; QA-90 v1.0 T03 attempt 2 under Nathan's T03-only direction. Applied umask 0022 only to the disposable Git checkouts and isolated CI children. The exact original lanes, inputs and rails were retained. Attempt 1 remains in engine PR #923 at 20c0789cb71049140d9117507e60747113402791.","evidence_artifacts":["audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log"],"exit_code":0,"intended_tokens":[],"pf_refs":["PF19-Canon-Glow-QA-Guide","PF06-Canon-Change-Process-Guide","PF27-Canon-Plan-Templates","PF09.6-Canon-HDE-Build-Checklist-Distillation","PF09.7-Canon-HDE-Build-Checklist-Coagulation"],"schema_version":"pf27.step_log_header.v2","status":"PASS","status_reason":"","timestamp_utc":"2026-12-15T11:14:40Z"}
 === CONTEXT ===
-check qa-03-ci-selection-at-t; task T03; attempt 1
+check qa-03-ci-selection-at-t; task T03; attempt 2
 collection docs/ephemeral/HDE-EPIC044-QA-90-qa-task-collection-v1.0.md (amthorn78/glow-docs) blob e3f8e740687ac11741aa006141cca768d964d35b
 plan docs/ephemeral/HDE-EPIC044-QA-50-qa-plan-v1.1.md 9d3bf04c6226d33cd29d81f6c9185f33017aad67; review docs/ephemeral/HDE-EPIC044-QA-70-qa-plan-review-v1.1.md ffd3ac3d9d22d5d20fa05a5c59e3551c636bf25f; audit docs/ephemeral/HDE-EPIC044-QA-50-qa-audit-v1.0.md d39b30ec738304c0c2a1f4d19fb09f580187dbf1
 T c68f6b7d1106e632681dc541e27e81da2f543389 tree e41d3fb4a575244b84a4ced6bf248e5e74a4058b
-venue Codex in VS Code on Ubuntu 26.04.1 LTS, bash 5.3.9(1)-release; executor Codex (QA-100 executor); sandbox danger-full-access. Approval policy never. Network limited to the targets and phases in QA-90 section 5.1.; SCRATCH /var/tmp/hde-epic044-qa; glue SHA256SUMS f613853c7468c154685b6c2b4de98490e4794fc2295e28caf3ba4268ef63d4f4
-start 2026-12-15T08:38:38Z
-environment E-L with provider sources /var/tmp/hde-epic044-ws/src/ct, /var/tmp/hde-epic044-ws/src/qs, /var/tmp/hde-epic044-ws/src/rs; rails default, per-job rails by the CI runner for the two mocked open jobs; no network
-end 2026-12-15T09:20:46Z
+venue Codex in VS Code, Bash 5.3.9(1)-release, CPython 3.12.15; executor Codex under Nathan’s T03-only Product Owner instruction; sandbox Private workspace. Closed deterministic rails. Two plan-defined non-live jobs use mocked open rails.; SCRATCH /var/tmp/hde-epic044-qa/t03-attempt-2; glue SHA256SUMS f613853c7468c154685b6c2b4de98490e4794fc2295e28caf3ba4268ef63d4f4
+start 2026-12-15T10:06:52Z
+environment E-L with provider sources /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct, /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs, /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs; rails default, per-job rails by the CI runner for the two mocked open jobs; no network
+end 2026-12-15T11:14:02Z
+closed and sealed 2026-12-15T11:14:40Z
 === READINESS ===
 --- command 1
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:38Z
-end: 2026-12-15T08:38:38Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:52Z
+end: 2026-12-15T10:06:52Z
 exit: 0
 argv: git rev-parse HEAD
 stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
 c68f6b7d1106e632681dc541e27e81da2f543389
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 2
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:38Z
-end: 2026-12-15T08:38:38Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:52Z
+end: 2026-12-15T10:06:52Z
 exit: 0
 argv: git rev-parse --is-shallow-repository
 stdout: 6 bytes, sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
 false
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 3
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:38Z
-end: 2026-12-15T08:38:38Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:52Z
+end: 2026-12-15T10:06:52Z
 exit: 0
 argv: git status --porcelain
 stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 4
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:38Z
-end: 2026-12-15T08:38:39Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:52Z
+end: 2026-12-15T10:06:52Z
 exit: 0
 argv: python --version
 stdout: 15 bytes, sha256 9bdce2f3bc127762fcb79db8faf0385c42e81e916436db64486d7162bc1d04e0
 Python 3.12.15
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 5
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:39Z
-end: 2026-12-15T08:38:39Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:52Z
+end: 2026-12-15T10:06:53Z
 exit: 0
 argv: python -m pytest --version
 stdout: 13 bytes, sha256 685b9763c7c58cdbc18e815709783c8df7d25180b45147d87452e201d5532e49
 pytest 8.4.2
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 6
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:39Z
-end: 2026-12-15T08:38:39Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:53Z
+end: 2026-12-15T10:06:53Z
 exit: 0
 argv: python -c import\ engine\;\ print\(engine.__file__\)
-stdout: 46 bytes, sha256 8bef64a5b27ae696ba5f590bfec4894a19b662abbef40db0a979384db7f2f310
-/var/tmp/hde-epic044-ws/el/engine/__init__.py
+stdout: 70 bytes, sha256 73b51bea58a29da48316f993957c82d03f1f45560d358213e2891a92341e88b4
+/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine/engine/__init__.py
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 7
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:39Z
-end: 2026-12-15T08:38:39Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:53Z
+end: 2026-12-15T10:06:53Z
 exit: 0
 argv: bash -c for\ n\ in\ \"\$@\"\;\ do\ if\ \[\ -n\ \"\$\(printenv\ \"\$n\"\)\"\ \]\;\ then\ echo\ \"\$n=SET\"\;\ else\ echo\ \"\$n=UNSET\"\;\ fi\;\ done _ HD_API_KEY GEO_API_KEY HD_API_BASE_URL HDAPI_BASE_URL DATABASE_URL
 stdout: 97 bytes, sha256 defe6f7ddd7a851541054cc80611386ed59336f0bdd34f54c523726ba69ff53b
@@ -76,18 +77,18 @@ HDAPI_BASE_URL=UNSET
 DATABASE_URL=UNSET
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 8
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:39Z
-end: 2026-12-15T08:38:39Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:53Z
+end: 2026-12-15T10:06:53Z
 exit: 0
 argv: bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
 stdout: 89 bytes, sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
 LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 9
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:39Z
-end: 2026-12-15T08:38:39Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:53Z
+end: 2026-12-15T10:06:53Z
 exit: 0
 argv: which ruby curl bash git
 stdout: 55 bytes, sha256 00f108f46fb5554568577b0ca84315c85d6d52193dd5496bd9254ab5b95b6407
@@ -97,48 +98,89 @@ stdout: 55 bytes, sha256 00f108f46fb5554568577b0ca84315c85d6d52193dd5496bd9254ab
 /usr/bin/git
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 10
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:39Z
-end: 2026-12-15T08:38:39Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:53Z
+end: 2026-12-15T10:06:53Z
 exit: 0
 argv: bash -c echo\ \"BASH_MAJOR=\$\{BASH_VERSINFO\[0\]\}\"
 stdout: 13 bytes, sha256 e0d274157d7f1873ddcc9b51dc0e0511ea91f27878f7fc1328e3e649dbdb1e1a
 BASH_MAJOR=5
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 48
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:40Z
-end: 2026-12-15T09:19:40Z
+--- command 38
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:57Z
+end: 2026-12-15T10:06:58Z
+exit: 0
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/authorization.txt
+stdout: 1542 bytes, sha256 e4f0602f660c3d63e380351ba6542b3c23c7c72ed033a29690aa6c9ded8e9fc3
+HDE-EPIC044 T03 attempt 2, one-time Product Owner direction dated 2026-12-15.
+Nathan’s directions in this session: “I authoris as PO”; “I told you to fix it”; “No it doesn't I authorized in 3 times now”. The last direction addressed the proposed QA-110 predecision and explicitly directed the one T03 rerun without waiting for that predecision. Kronos retains evidence review and acceptance responsibilities.
+Trigger: attempt 1 recorded FAIL_TOOLING on engine PR #923 at 20c0789cb71049140d9117507e60747113402791. The 0077 checkout and pytest umask made Git checkout and fixture modes 0600. Eight later lanes stopped.
+Exact candidate c68f6b7d1106e632681dc541e27e81da2f543389. Only T03 runs once, with QA Plan v1.1 CHECK 3’s selected commands, outcome criteria and evidence identity. Apply umask 0022 inside 0700 workspace parents for disposable Git checkouts and isolated CI subprocesses. Capture under umask 0077. Default closed rails and the plan’s two strictly mocked, non-live open job definitions are the only postures. No vendor, deployment, or production access is part of the rerun.
+Completion gate: original T03 conjunction of CI-T and AC-17-g, with command receipts, data-safety scans, exact failure history and independent review. New externally published scope is governed by the exact commit instruction.
+Sources: Glow QA Guide §§3.4.8, 10.6; Change Process Guide §§3.5.5 and Extended Moon Loop; Plan Templates Step-0B; Plan v1.1 CHECK 3 and §11; QA-90 v1.0 §§5.2, 5.3, 5.10 and T03.
+2026-12-15T10:06:30Z
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 39
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:58Z
+end: 2026-12-15T10:06:58Z
+exit: 0
+argv: cat /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/source-readiness.log
+stdout: 542 bytes, sha256 a93266d3b3f912cf1c3e3ef0fdab454a9615b87527312436ceb8c53ba24adfa9
+Checkout child umask 0022, source parent mode 700
+ct head=c68f6b7d1106e632681dc541e27e81da2f543389 tree=e41d3fb4a575244b84a4ced6bf248e5e74a4058b full_history=yes clean=yes catalog_mode=0644 checkout_directory=0700
+qs head=c68f6b7d1106e632681dc541e27e81da2f543389 tree=e41d3fb4a575244b84a4ced6bf248e5e74a4058b full_history=yes clean=yes catalog_mode=0644 checkout_directory=0700
+rs head=c68f6b7d1106e632681dc541e27e81da2f543389 tree=e41d3fb4a575244b84a4ced6bf248e5e74a4058b full_history=yes clean=yes catalog_mode=0644 checkout_directory=0700
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 40
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:58Z
+end: 2026-12-15T10:06:58Z
+exit: 0
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/lock-validation.txt
+stdout: 27 bytes, sha256 818132cf45f73e9328db3130f627f679c565374b50722c3d1773facb8814d291
+INSTALLED_SET_OK:subset:17
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 41
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:58Z
+end: 2026-12-15T10:06:58Z
+exit: 0
+argv: sha256sum /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/regression.log
+stdout: 125 bytes, sha256 f29db6d06e469ac3be646d740e3c97e33467adf6f74c2fd5ec95c6442b1280ee
+69ae012ab11ae6251e8a885bb04c6381257710498be24f257ca9ea6525fa3eb0  /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/regression.log
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 71
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:39Z
+end: 2026-12-15T11:14:39Z
 exit: 0
 argv: git -C /var/tmp/hde-epic044-ws/ee rev-parse HEAD
-stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
-c68f6b7d1106e632681dc541e27e81da2f543389
+stdout: 41 bytes, sha256 543d33360e75e73b8544772977292e76c4e7762131e877f41236dccf00b8033c
+20c0789cb71049140d9117507e60747113402791
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 49
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:40Z
-end: 2026-12-15T09:19:40Z
+--- command 72
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:39Z
+end: 2026-12-15T11:14:39Z
 exit: 0
 argv: git -C /var/tmp/hde-epic044-ws/ee status --porcelain --untracked-files=all
-stdout: 234 bytes, sha256 4ca6b9b74add0081a9c14a423091b9989e87344627e3f05da775510fc291686b
-?? audit/qa/hde-epic044/00_meta/doc_deltas.md
-?? audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log
-?? audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log
-?? audit/qa/hde-epic044/qa_step_logs_manifest.json
+stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 50
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:40Z
-end: 2026-12-15T09:19:40Z
+--- command 73
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:39Z
+end: 2026-12-15T11:14:40Z
 exit: 0
 argv: bash -c ls\ -la\ \"\$1/audit/qa/hde-epic044\"\ \"\$1/audit/qa/hde-epic044/00_meta\"\;\ if\ \[\ -e\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\ \]\;\ then\ cat\ \"\$1/audit/qa/hde-epic044/qa_step_logs_manifest.json\"\;\ else\ echo\ \"MANIFEST\ ABSENT\"\;\ fi _ /var/tmp/hde-epic044-ws/ee
-stdout: 1902 bytes, sha256 2a799ae824cd769eac367950163a4190e1e63e1d48fa95494093d65f2569e586
+stdout: 3359 bytes, sha256 4a0e98d9c302aa99e6afedad6351e892b588549349445653747793988ff985e0
 /var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044:
-total 92
-drwx------ 22 nathan nathan 4096 Dec 15 08:38 .
+total 96
+drwx------ 22 nathan nathan 4096 Dec 15 09:28 .
 drwx------ 37 nathan nathan 4096 Dec 15 08:30 ..
-drwx------  2 nathan nathan 4096 Dec 15 08:38 00_meta
-drwx------  4 nathan nathan 4096 Dec 15 08:38 checks
+drwx------  2 nathan nathan 4096 Dec 15 09:28 00_meta
+drwx------ 12 nathan nathan 4096 Dec 15 09:27 checks
 drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-01
 drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-02
 drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-03
@@ -154,23 +196,25 @@ drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-12
 drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-13
 drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-14
 drwx------  2 nathan nathan 4096 Dec 15 08:30 pr-15
--rw-------  1 nathan nathan  327 Dec 15 08:38 qa_step_logs_manifest.json
+-rw-------  1 nathan nathan 1620 Dec 15 09:27 qa_step_logs_manifest.json
+-rw-r--r--  1 nathan nathan  214 Dec 15 09:28 qa_step_logs_manifest.json.path_proof.txt
 drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-01
 drwx------  2 nathan nathan 4096 Dec 15 08:30 rem-02
 drwx------  3 nathan nathan 4096 Dec 15 08:30 rem-03
 
 /var/tmp/hde-epic044-ws/ee/audit/qa/hde-epic044/00_meta:
-total 36
-drwx------  2 nathan nathan  4096 Dec 15 08:38 .
-drwx------ 22 nathan nathan  4096 Dec 15 08:38 ..
+total 44
+drwx------  2 nathan nathan  4096 Dec 15 09:28 .
+drwx------ 22 nathan nathan  4096 Dec 15 09:28 ..
 -rw-------  1 nathan nathan  9044 Dec 15 08:38 doc_deltas.md
--rw-------  1 nathan nathan 14875 Dec 15 08:30 evidence_registration.json
-{"qa-01-d0-discovery":{"check_id":"qa-01-d0-discovery","log_path":"audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log","status":"PASS"},"qa-02-step-0b-doc-delta-capture":{"check_id":"qa-02-step-0b-doc-delta-capture","log_path":"audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log","status":"PASS"}}
+-rw-r--r--  1 nathan nathan   209 Dec 15 09:28 doc_deltas.md.path_proof.txt
+-rw-------  1 nathan nathan 20383 Dec 15 09:27 evidence_registration.json
+{"qa-01-d0-discovery":{"check_id":"qa-01-d0-discovery","log_path":"audit/qa/hde-epic044/checks/qa-01-d0-discovery/primary.log","status":"PASS"},"qa-02-step-0b-doc-delta-capture":{"check_id":"qa-02-step-0b-doc-delta-capture","log_path":"audit/qa/hde-epic044/checks/qa-02-step-0b-doc-delta-capture/primary.log","status":"PASS"},"qa-03-ci-selection-at-t":{"check_id":"qa-03-ci-selection-at-t","log_path":"audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log","status":"FAIL_TOOLING"},"qa-04-bound-evidence-at-t":{"check_id":"qa-04-bound-evidence-at-t","log_path":"audit/qa/hde-epic044/checks/qa-04-bound-evidence-at-t/primary.log","status":"PASS"},"qa-05-deployed-identity":{"check_id":"qa-05-deployed-identity","log_path":"audit/qa/hde-epic044/checks/qa-05-deployed-identity/primary.log","status":"PASS"},"qa-06-deployed-artifact":{"check_id":"qa-06-deployed-artifact","log_path":"audit/qa/hde-epic044/checks/qa-06-deployed-artifact/primary.log","status":"PASS"},"qa-07-deployed-surfaces":{"check_id":"qa-07-deployed-surfaces","log_path":"audit/qa/hde-epic044/checks/qa-07-deployed-surfaces/primary.log","status":"PASS"},"qa-08-deployed-reader-syn":{"check_id":"qa-08-deployed-reader-syn","log_path":"audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log","status":"PASS"},"qa-09-live-compat-cli":{"check_id":"qa-09-live-compat-cli","log_path":"audit/qa/hde-epic044/checks/qa-09-live-compat-cli/primary.log","status":"PASS"},"qa-10-live-vendor-functional":{"check_id":"qa-10-live-vendor-functional","log_path":"audit/qa/hde-epic044/checks/qa-10-live-vendor-functional/primary.log","status":"PASS"}}
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 51
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:40Z
-end: 2026-12-15T09:19:41Z
+--- command 74
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:40Z
+end: 2026-12-15T11:14:40Z
 exit: 0
 argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ \"\$2\"\ -c\ \"from\ tools.qa\ import\ qa_harness\ as\ h\;\ print\(h.__file__\)\" _ /var/tmp/hde-epic044-ws/ee /var/tmp/hde-epic044-ws/venv/bin/python
 stdout: 50 bytes, sha256 747221db0443238e91e227f3c50da87f5df23610b969c16b982a69dbf225ff03
@@ -178,152 +222,152 @@ stdout: 50 bytes, sha256 747221db0443238e91e227f3c50da87f5df23610b969c16b982a69d
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 === COMMANDS ===
 --- command 11
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:39Z
-end: 2026-12-15T08:38:40Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:53Z
+end: 2026-12-15T10:06:53Z
 exit: 0
-argv: bash -c for\ d\ in\ \"\$@\"\;\ do\ if\ \[\ -e\ \"\$d\"\ \]\;\ then\ echo\ \"PRESENT\ \$d\"\;\ else\ echo\ \"ABSENT\ \$d\"\;\ fi\;\ done _ /var/tmp/hde-epic044-qa/runner_temp /tmp/hde-bench-math-transport /tmp/hde-bench-vendor-open
-stdout: 114 bytes, sha256 2a0f29a7419ccc296041dfd8c902b75c3ee1128049a78b0fa085e761c76bcbae
-ABSENT /var/tmp/hde-epic044-qa/runner_temp
+argv: bash -c for\ d\ in\ \"\$@\"\;\ do\ if\ \[\ -e\ \"\$d\"\ \]\;\ then\ echo\ \"PRESENT\ \$d\"\;\ else\ echo\ \"ABSENT\ \$d\"\;\ fi\;\ done _ /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp /tmp/hde-bench-math-transport /tmp/hde-bench-vendor-open
+stdout: 128 bytes, sha256 1796247d7cd5f332155dee05bc7b5ba2dc06a50d2f90b85f234cd901145d3f6e
+ABSENT /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp
 ABSENT /tmp/hde-bench-math-transport
 ABSENT /tmp/hde-bench-vendor-open
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 12
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:40Z
-end: 2026-12-15T08:38:40Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:53Z
+end: 2026-12-15T10:06:53Z
 exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/ct rev-parse HEAD
+argv: git -C /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct rev-parse HEAD
 stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
 c68f6b7d1106e632681dc541e27e81da2f543389
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 13
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:40Z
-end: 2026-12-15T08:38:40Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:53Z
+end: 2026-12-15T10:06:53Z
 exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/ct rev-parse HEAD\^\{tree\}
+argv: git -C /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct rev-parse HEAD\^\{tree\}
 stdout: 41 bytes, sha256 b239efeaf99f6cbc074ec2ac3b57aa03f454942aa57d69e0d5f25b33800cd512
 e41d3fb4a575244b84a4ced6bf248e5e74a4058b
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 14
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:40Z
-end: 2026-12-15T08:38:40Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:53Z
+end: 2026-12-15T10:06:53Z
 exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/ct rev-parse --is-shallow-repository
+argv: git -C /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct rev-parse --is-shallow-repository
 stdout: 6 bytes, sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
 false
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 15
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:40Z
-end: 2026-12-15T08:38:40Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:53Z
+end: 2026-12-15T10:06:53Z
 exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/ct status --porcelain --untracked-files=all
+argv: git -C /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct status --porcelain --untracked-files=all
 stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 16
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:40Z
-end: 2026-12-15T08:38:40Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:53Z
+end: 2026-12-15T10:06:54Z
 exit: 0
-argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ python\ -c\ \"import\ engine\;\ print\(engine.__file__\)\" _ /var/tmp/hde-epic044-ws/src/ct
-stdout: 50 bytes, sha256 f47fe4dd56e20471cf826ce6a5c3da55465491a32c024d12701e4a499e028838
-/var/tmp/hde-epic044-ws/src/ct/engine/__init__.py
+argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ python\ -c\ \"import\ engine\;\ print\(engine.__file__\)\" _ /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct
+stdout: 70 bytes, sha256 a0befc0996c4ec1cf644ca9cf6d7e4ebffa1dccb524139cd4b64e93db3284108
+/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct/engine/__init__.py
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 17
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:40Z
-end: 2026-12-15T08:38:40Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:54Z
+end: 2026-12-15T10:06:54Z
 exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/qs rev-parse HEAD
+argv: git -C /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs rev-parse HEAD
 stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
 c68f6b7d1106e632681dc541e27e81da2f543389
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 18
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:40Z
-end: 2026-12-15T08:38:40Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:54Z
+end: 2026-12-15T10:06:54Z
 exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/qs rev-parse HEAD\^\{tree\}
+argv: git -C /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs rev-parse HEAD\^\{tree\}
 stdout: 41 bytes, sha256 b239efeaf99f6cbc074ec2ac3b57aa03f454942aa57d69e0d5f25b33800cd512
 e41d3fb4a575244b84a4ced6bf248e5e74a4058b
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 19
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:40Z
-end: 2026-12-15T08:38:40Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:54Z
+end: 2026-12-15T10:06:54Z
 exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/qs rev-parse --is-shallow-repository
+argv: git -C /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs rev-parse --is-shallow-repository
 stdout: 6 bytes, sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
 false
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 20
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:40Z
-end: 2026-12-15T08:38:40Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:54Z
+end: 2026-12-15T10:06:54Z
 exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/qs status --porcelain --untracked-files=all
+argv: git -C /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs status --porcelain --untracked-files=all
 stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 21
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:41Z
-end: 2026-12-15T08:38:41Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:54Z
+end: 2026-12-15T10:06:54Z
 exit: 0
-argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ python\ -c\ \"import\ engine\;\ print\(engine.__file__\)\" _ /var/tmp/hde-epic044-ws/src/qs
-stdout: 50 bytes, sha256 243bf76d00eb30c0dc4c7054f430f1722598cf2a811aca695de861832c5f8bdb
-/var/tmp/hde-epic044-ws/src/qs/engine/__init__.py
+argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ python\ -c\ \"import\ engine\;\ print\(engine.__file__\)\" _ /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs
+stdout: 70 bytes, sha256 aeb125422a082a847a706e32deb4a928a19fc7c652fad8469033bf81a3b67f28
+/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs/engine/__init__.py
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 22
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:41Z
-end: 2026-12-15T08:38:41Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:54Z
+end: 2026-12-15T10:06:54Z
 exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/rs rev-parse HEAD
+argv: git -C /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs rev-parse HEAD
 stdout: 41 bytes, sha256 e93130064486545a4b6f3136c5c10329609f99f111a25e04af4913683dcb7009
 c68f6b7d1106e632681dc541e27e81da2f543389
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 23
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:41Z
-end: 2026-12-15T08:38:41Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:54Z
+end: 2026-12-15T10:06:54Z
 exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/rs rev-parse HEAD\^\{tree\}
+argv: git -C /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs rev-parse HEAD\^\{tree\}
 stdout: 41 bytes, sha256 b239efeaf99f6cbc074ec2ac3b57aa03f454942aa57d69e0d5f25b33800cd512
 e41d3fb4a575244b84a4ced6bf248e5e74a4058b
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 24
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:41Z
-end: 2026-12-15T08:38:41Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:54Z
+end: 2026-12-15T10:06:54Z
 exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/rs rev-parse --is-shallow-repository
+argv: git -C /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs rev-parse --is-shallow-repository
 stdout: 6 bytes, sha256 2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0
 false
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 25
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:41Z
-end: 2026-12-15T08:38:41Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:54Z
+end: 2026-12-15T10:06:54Z
 exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/rs status --porcelain --untracked-files=all
+argv: git -C /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs status --porcelain --untracked-files=all
 stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 26
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:41Z
-end: 2026-12-15T08:38:41Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:54Z
+end: 2026-12-15T10:06:54Z
 exit: 0
-argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ python\ -c\ \"import\ engine\;\ print\(engine.__file__\)\" _ /var/tmp/hde-epic044-ws/src/rs
-stdout: 50 bytes, sha256 d02524f6eab523cb073fade3fcd57ba16c663b52db544954796f9afa96d52855
-/var/tmp/hde-epic044-ws/src/rs/engine/__init__.py
+argv: bash -c cd\ \"\$1\"\ \&\&\ PYTHONPATH=\"\$1\"\ python\ -c\ \"import\ engine\;\ print\(engine.__file__\)\" _ /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs
+stdout: 70 bytes, sha256 991705d75129463e4f746e23968e0fc835e7e6c51c80628375de3351cfd5d5b3
+/var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs/engine/__init__.py
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 27
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:41Z
-end: 2026-12-15T08:38:41Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:54Z
+end: 2026-12-15T10:06:55Z
 exit: 0
 argv: sha256sum .github/workflows/ci.yml ci/jobs/bench_math_transport.yml ci/jobs/bench_vendor_open.yml ci/jobs/slo_verify.yml ci/jobs/rails_closed_refusal.yml ci/jobs/rails_open_conformance.yml ci/jobs/logs_keys_only_redaction.yml ci/checks/run_rails_job_definitions.py
 stdout: 783 bytes, sha256 e61c9a0068b28b44fd85ce2d2a14c193fbcc78fcd88991acb8389229600cabbb
@@ -337,20 +381,20 @@ bdafe5b5b5a8928e3e1ac7ebd22432f068ce9118aecd01387f5154c83a0a5617  ci/jobs/slo_ve
 7199c08c5aeabcd94188b20cdeda9798a2a7e4411bab41535754776340376d97  ci/checks/run_rails_job_definitions.py
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 28
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:41Z
-end: 2026-12-15T08:38:41Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:55Z
+end: 2026-12-15T10:06:55Z
 exit: 0
-argv: bash -c $'cut() { sed -n "$2,$3p" .github/workflows/ci.yml | sed "s/^          //" > "$1/$4.sh"; }\ncut "$1" 142 149 product_lane; cut "$1" 156 170 compat_lane; cut "$1" 177 186 db_lane; cut "$1" 193 222 rails_lane; cut "$1" 229 244 evidence_lane; cut "$1" 251 258 bench_lane\nsed -n "114,135p" .github/workflows/ci.yml | sed "s/^          //" | sed -e "4,7d;11d;21,22d" -e "2s/.*/changed_test_source=\\"\\$1\\"/" > "$1/changed_tests.sh"\nsed -n "265,289p" .github/workflows/ci.yml | sed "s/^          //" | sed -e "3,7d;24,25d" -e "2s/.*/qa_source=\\"\\$1\\"/" > "$1/qa_lane.sh"\nsed -n "296,362p" .github/workflows/ci.yml | sed "s/^          //" | sed -e "4,7d;9d;12d;24,25d" -e "3s/.*/release_test_source=\\"\\$1\\"/" > "$1/release_lane.sh"\necho CUT' _ /var/tmp/hde-epic044-qa/lanes
+argv: bash -c $'cut() { sed -n "$2,$3p" .github/workflows/ci.yml | sed "s/^          //" > "$1/$4.sh"; }\ncut "$1" 142 149 product_lane; cut "$1" 156 170 compat_lane; cut "$1" 177 186 db_lane; cut "$1" 193 222 rails_lane; cut "$1" 229 244 evidence_lane; cut "$1" 251 258 bench_lane\nsed -n "114,135p" .github/workflows/ci.yml | sed "s/^          //" | sed -e "4,7d;11d;21,22d" -e "2s/.*/changed_test_source=\\"\\$1\\"/" > "$1/changed_tests.sh"\nsed -n "265,289p" .github/workflows/ci.yml | sed "s/^          //" | sed -e "3,7d;24,25d" -e "2s/.*/qa_source=\\"\\$1\\"/" > "$1/qa_lane.sh"\nsed -n "296,362p" .github/workflows/ci.yml | sed "s/^          //" | sed -e "4,7d;9d;12d;24,25d" -e "3s/.*/release_test_source=\\"\\$1\\"/" > "$1/release_lane.sh"\necho CUT' _ /var/tmp/hde-epic044-qa/t03-attempt-2/lanes
 stdout: 4 bytes, sha256 2103009af8b5efb290c21f5d16d3de31827d550dbbe3c24a16755fded541fcff
 CUT
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 29
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:41Z
-end: 2026-12-15T08:38:41Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:55Z
+end: 2026-12-15T10:06:55Z
 exit: 0
-argv: bash -c cd\ \"\$1\"\ \&\&\ \"\$\{@:2\}\"\ -c\ SHA256SUMS _ /var/tmp/hde-epic044-qa/lanes sha256sum
+argv: bash -c cd\ \"\$1\"\ \&\&\ \"\$\{@:2\}\"\ -c\ SHA256SUMS _ /var/tmp/hde-epic044-qa/t03-attempt-2/lanes sha256sum
 stdout: 167 bytes, sha256 d8638a93668f24795fff149857198d8d20f7193fa1f6854147fdc626a4f58461
 changed_tests.sh: OK
 product_lane.sh: OK
@@ -363,11 +407,11 @@ qa_lane.sh: OK
 release_lane.sh: OK
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 30
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:41Z
-end: 2026-12-15T08:38:41Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:55Z
+end: 2026-12-15T10:06:55Z
 exit: 0
-argv: bash -c sed\ -n\ \"114\,135p\"\ .github/workflows/ci.yml\ \|\ sed\ \"s/\^\ \ \ \ \ \ \ \ \ \ //\"\ \|\ diff\ -\ \"\$1/changed_tests.sh\"\;\ sed\ -n\ \"265\,289p\"\ .github/workflows/ci.yml\ \|\ sed\ \"s/\^\ \ \ \ \ \ \ \ \ \ //\"\ \|\ diff\ -\ \"\$1/qa_lane.sh\"\;\ sed\ -n\ \"296\,362p\"\ .github/workflows/ci.yml\ \|\ sed\ \"s/\^\ \ \ \ \ \ \ \ \ \ //\"\ \|\ diff\ -\ \"\$1/release_lane.sh\"\;\ echo\ DIFFS_SHOWN _ /var/tmp/hde-epic044-qa/lanes
+argv: bash -c sed\ -n\ \"114\,135p\"\ .github/workflows/ci.yml\ \|\ sed\ \"s/\^\ \ \ \ \ \ \ \ \ \ //\"\ \|\ diff\ -\ \"\$1/changed_tests.sh\"\;\ sed\ -n\ \"265\,289p\"\ .github/workflows/ci.yml\ \|\ sed\ \"s/\^\ \ \ \ \ \ \ \ \ \ //\"\ \|\ diff\ -\ \"\$1/qa_lane.sh\"\;\ sed\ -n\ \"296\,362p\"\ .github/workflows/ci.yml\ \|\ sed\ \"s/\^\ \ \ \ \ \ \ \ \ \ //\"\ \|\ diff\ -\ \"\$1/release_lane.sh\"\;\ echo\ DIFFS_SHOWN _ /var/tmp/hde-epic044-qa/t03-attempt-2/lanes
 stdout: 996 bytes, sha256 1a5b1f07ec20b2daa75508c75138da89c461f23bab7615b16d581a51f5da6ad0
 2c2
 < changed_test_source="$RUNNER_TEMP/hde-changed-test-source"
@@ -413,20 +457,20 @@ stdout: 996 bytes, sha256 1a5b1f07ec20b2daa75508c75138da89c461f23bab7615b16d581a
 DIFFS_SHOWN
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 31
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:41Z
-end: 2026-12-15T08:38:43Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:55Z
+end: 2026-12-15T10:06:57Z
 exit: 0
-argv: python3 ci/checks/classify_ci_changes.py --base c28686fd9c2b3bbb6c043bb9c5d32e2818bf840f --head c68f6b7d1106e632681dc541e27e81da2f543389 --event-name push --github-output /var/tmp/hde-epic044-qa/runner_temp/gh.txt --changed-tests-output /var/tmp/hde-epic044-qa/runner_temp/ci-changed-test-targets.txt
+argv: python3 ci/checks/classify_ci_changes.py --base c28686fd9c2b3bbb6c043bb9c5d32e2818bf840f --head c68f6b7d1106e632681dc541e27e81da2f543389 --event-name push --github-output /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/gh.txt --changed-tests-output /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/ci-changed-test-targets.txt
 stdout: 124 bytes, sha256 67ded0a7649120093044fdbf2684067ea635a73e0f3ecfc4021961e7a2b3bde8
 CI_CHANGE_CLASSIFICATION:event=push;reason=selected_lanes;paths=728;lanes=product,compat,db,rails,evidence,qa,release,bench
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 32
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:43Z
-end: 2026-12-15T08:38:43Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:57Z
+end: 2026-12-15T10:06:57Z
 exit: 0
-argv: cat /var/tmp/hde-epic044-qa/runner_temp/gh.txt
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/gh.txt
 stdout: 164 bytes, sha256 06a259dd40b6c87f1d73652a605fdffeaf4d68f747fe71608804507ad630fa9d
 product=true
 compat=true
@@ -442,30 +486,30 @@ reason=selected_lanes
 path_count=728
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 33
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:43Z
-end: 2026-12-15T08:38:43Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:57Z
+end: 2026-12-15T10:06:57Z
 exit: 0
-argv: bash -c wc\ -l\ \<\ \"\$1\"\ \|\ tr\ -d\ \"\ \"\;\ \"\$\{@:2\}\"\ \"\$1\" _ /var/tmp/hde-epic044-qa/runner_temp/ci-changed-test-targets.txt sha256sum
-stdout: 134 bytes, sha256 41be92e37538c81fdad60b052e8c70df9c9e2c68b30bb46be7467842fd65ce3d
+argv: bash -c wc\ -l\ \<\ \"\$1\"\ \|\ tr\ -d\ \"\ \"\;\ \"\$\{@:2\}\"\ \"\$1\" _ /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/ci-changed-test-targets.txt sha256sum
+stdout: 148 bytes, sha256 52224fb13ec4b1283942b53c4fe2b543442d9a986d46c4fdafebb6eb49e91646
 243
-e2195316757c937dd055bbad689d428ccaba3c2896c530de4d68382cd54edee2  /var/tmp/hde-epic044-qa/runner_temp/ci-changed-test-targets.txt
+e2195316757c937dd055bbad689d428ccaba3c2896c530de4d68382cd54edee2  /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/ci-changed-test-targets.txt
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 34
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:43Z
-end: 2026-12-15T08:38:44Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:57Z
+end: 2026-12-15T10:06:57Z
 exit: 0
-argv: python3 ci/checks/classify_ci_changes.py --base d77f1531d7935015218edb043f1025561c7ec4d6 --head c68f6b7d1106e632681dc541e27e81da2f543389 --event-name push --github-output /var/tmp/hde-epic044-qa/runner_temp/gh-f.txt --changed-tests-output /var/tmp/hde-epic044-qa/runner_temp/ci-changed-test-targets-f.txt
+argv: python3 ci/checks/classify_ci_changes.py --base d77f1531d7935015218edb043f1025561c7ec4d6 --head c68f6b7d1106e632681dc541e27e81da2f543389 --event-name push --github-output /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/gh-f.txt --changed-tests-output /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/ci-changed-test-targets-f.txt
 stdout: 91 bytes, sha256 c9dc2925bac56ca93ee77e5167049f31a7d180b0debfd13159a59c96c6e86b6c
 CI_CHANGE_CLASSIFICATION:event=push;reason=selected_lanes;paths=401;lanes=evidence,release
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 35
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:44Z
-end: 2026-12-15T08:38:44Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:57Z
+end: 2026-12-15T10:06:57Z
 exit: 0
-argv: cat /var/tmp/hde-epic044-qa/runner_temp/gh-f.txt
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/gh-f.txt
 stdout: 171 bytes, sha256 215ba113f9f5e5f6f4ee109c7a27fb180d180200fe8c30a5ad653e524f9dd8f5
 product=false
 compat=false
@@ -481,114 +525,51 @@ reason=selected_lanes
 path_count=401
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 36
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:44Z
-end: 2026-12-15T08:38:44Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:57Z
+end: 2026-12-15T10:06:57Z
 exit: 0
-argv: bash -c wc\ -l\ \<\ \"\$1\"\ \|\ tr\ -d\ \"\ \" _ /var/tmp/hde-epic044-qa/runner_temp/ci-changed-test-targets-f.txt
+argv: bash -c wc\ -l\ \<\ \"\$1\"\ \|\ tr\ -d\ \"\ \" _ /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/ci-changed-test-targets-f.txt
 stdout: 2 bytes, sha256 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
 0
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 --- command 37
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:44Z
-end: 2026-12-15T08:38:44Z
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:57Z
+end: 2026-12-15T10:06:57Z
 exit: 0
 argv: ci/checks/check_env_pins.sh
 stdout: 66 bytes, sha256 07b8aa0767f67679de0fd671b4c3e2f3d5845cd874dfbf089de8c0e6e9fb6a3b
 [env-pins] OK: ALLOW_NETWORK=0,LANG=C,LC_ALL=C,SAFE_MODE=1,TZ=UTC
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 38
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T08:38:44Z
-end: 2026-12-15T09:19:39Z
-exit: 1
-argv: bash --noprofile --norc -eo pipefail /var/tmp/hde-epic044-qa/lanes/changed_tests.sh /var/tmp/hde-epic044-ws/src/ct
-stdout: 17590 bytes, sha256 9a5a283d954d4d30600966a175adba4fcbd19495e09811d4dc5d65c94451f446
-    ) -> None:
-        repo, source_rel, report_rel, manifest_rel = _s08_committed_pack(tmp_path, monkeypatch, kind)
-        _s08_rederive_bound_evidence(repo)
-        capsys.readouterr()
-        assert _run(repo, monkeypatch, "--source", source_rel, "--check") == 0
-        assert _git(repo, "status", "--porcelain=v1", "--untracked-files=all", "--ignored") == ""
-        capsys.readouterr()
-        drifted_head = _git(repo, "rev-parse", "HEAD")
-    
-        # A change to one of the pack's own artifacts is still refused.
-        own_artifacts = {
-            report_rel: (b"## Key outputs\n", b"## Key outputs \n", "REPORT_HASH_MISMATCH"),
-            manifest_rel: (None, None, "MANIFEST_BINDING_MISMATCH"),
-        }
-        if kind == "epic_with_map":
-            own_artifacts[EPIC_VIABILITY_REL] = (b"summary:PASS", b"summary:FAIL", "ACCEPTANCE_MAP_STALE")
-        for rel, (old, new, expected) in own_artifacts.items():
-            _git(repo, "reset", "--quiet", "--hard", drifted_head)
-            path = repo / rel
-            if old is None:
-                manifest = json.loads(path.read_text(encoding="utf-8"))
-                manifest["nonclaims"] = manifest["nonclaims"][::-1]
-                _write_json(path, manifest)
-            else:
-                payload = path.read_bytes()
-                assert old in payload
-                path.write_bytes(payload.replace(old, new, 1))
-            _commit_all(repo, f"change {rel}")
-            assert _run(repo, monkeypatch, "--source", source_rel, "--check") == 1
->           assert _error(capsys) == f"EPIC_CLOSE_PACK_ERROR:{expected}"
-E           AssertionError: assert 'EPIC_CLOSE_P...MODE_MISMATCH' == 'EPIC_CLOSE_P...NCE_MAP_STALE'
-E             
-E             - EPIC_CLOSE_PACK_ERROR:ACCEPTANCE_MAP_STALE
-E             + EPIC_CLOSE_PACK_ERROR:OUTPUT_MODE_MISMATCH
-
-/var/tmp/hde-epic044-ws/src/ct/tests/qa/test_generate_epic_close_pack.py:6716: AssertionError
-=========================== short test summary info ============================
-FAILED tests/config/test_config_artifacts.py::test_manifest_cut_callback_attributes_only_actual_owner_write[mode]
-FAILED tests/qa/test_generate_epic_close_pack.py::test_s08_a_bound_input_rederived_after_the_write_commit_keeps_the_pack_checkable[epic_with_map]
-2 failed, 8646 passed in 2452.54s (0:40:52)
-stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 39
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:39Z
-end: 2026-12-15T09:19:39Z
+--- command 42
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:58Z
+end: 2026-12-15T10:06:58Z
 exit: 0
-argv: grep -n -E \^name:\|\^scope:\|SAFE_MODE\|ALLOW_NETWORK\|live_vendor_calls ci/jobs/rails_closed_refusal.yml ci/jobs/rails_open_conformance.yml ci/jobs/logs_keys_only_redaction.yml ci/jobs/bench_math_transport.yml ci/jobs/slo_verify.yml ci/jobs/bench_vendor_open.yml
-stdout: 2102 bytes, sha256 44d6018eb0cd712fb6ad3575050551a323c6f7fc07edfcda9545797c263ef4fc
-ci/jobs/rails_closed_refusal.yml:1:name: rails_closed_refusal
-ci/jobs/rails_closed_refusal.yml:3:  SAFE_MODE: "1"
-ci/jobs/rails_closed_refusal.yml:4:  ALLOW_NETWORK: "0"
-ci/jobs/rails_closed_refusal.yml:8:scope: reusable-hde-rails-closed-refusal-local-deterministic
-ci/jobs/rails_closed_refusal.yml:9:live_vendor_calls: forbidden
-ci/jobs/rails_closed_refusal.yml:14:      - closed-default state is SAFE_MODE=1 and ALLOW_NETWORK=0
-ci/jobs/rails_open_conformance.yml:1:name: rails_open_conformance
-ci/jobs/rails_open_conformance.yml:3:  SAFE_MODE: "0"
-ci/jobs/rails_open_conformance.yml:4:  ALLOW_NETWORK: "1"
-ci/jobs/rails_open_conformance.yml:8:scope: reusable-hde-rails-open-conformance-fixture-backed-mocked-non-live
-ci/jobs/rails_open_conformance.yml:9:live_vendor_calls: forbidden
-ci/jobs/logs_keys_only_redaction.yml:1:name: logs_keys_only_redaction
-ci/jobs/logs_keys_only_redaction.yml:3:  SAFE_MODE: "1"
-ci/jobs/logs_keys_only_redaction.yml:4:  ALLOW_NETWORK: "0"
-ci/jobs/logs_keys_only_redaction.yml:8:scope: reusable-hde-rails-keys-only-redaction-local-deterministic
-ci/jobs/logs_keys_only_redaction.yml:9:live_vendor_calls: forbidden
-ci/jobs/bench_math_transport.yml:1:name: bench_math_transport
-ci/jobs/bench_math_transport.yml:3:  SAFE_MODE: "1"
-ci/jobs/bench_math_transport.yml:4:  ALLOW_NETWORK: "0"
-ci/jobs/bench_math_transport.yml:8:scope: reusable-hde-bench-math-transport-closed-rails-small-smoke
-ci/jobs/bench_math_transport.yml:9:live_vendor_calls: forbidden
-ci/jobs/slo_verify.yml:1:name: slo_verify
-ci/jobs/slo_verify.yml:3:  SAFE_MODE: "1"
-ci/jobs/slo_verify.yml:4:  ALLOW_NETWORK: "0"
-ci/jobs/slo_verify.yml:8:scope: reusable-hde-slo-verify-closed-rails-report-against-governance-targets
-ci/jobs/slo_verify.yml:9:live_vendor_calls: forbidden
-ci/jobs/bench_vendor_open.yml:1:name: bench_vendor_open
-ci/jobs/bench_vendor_open.yml:3:  SAFE_MODE: "0"
-ci/jobs/bench_vendor_open.yml:4:  ALLOW_NETWORK: "1"
-ci/jobs/bench_vendor_open.yml:8:scope: reusable-hde-bench-vendor-open-scripted-fixed-response-double-mocked-non-live
-ci/jobs/bench_vendor_open.yml:9:live_vendor_calls: forbidden
+argv: grep -n -E \^scope:\|SAFE_MODE\|ALLOW_NETWORK\|live_vendor_calls ci/jobs/rails_open_conformance.yml
+stdout: 149 bytes, sha256 fcbbaa65476b0d00dac01d2a78481700a1f8ce6d051a9ce0b1ad0ae06581e2fb
+3:  SAFE_MODE: "0"
+4:  ALLOW_NETWORK: "1"
+8:scope: reusable-hde-rails-open-conformance-fixture-backed-mocked-non-live
+9:live_vendor_calls: forbidden
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 40
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:39Z
-end: 2026-12-15T09:19:39Z
+--- command 43
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:58Z
+end: 2026-12-15T10:06:58Z
+exit: 0
+argv: grep -n -E \^scope:\|SAFE_MODE\|ALLOW_NETWORK\|live_vendor_calls ci/jobs/bench_vendor_open.yml
+stdout: 160 bytes, sha256 23835136459e0e9caa3797c15ec1d9294b6dad79db07fef7bca302ac01da703c
+3:  SAFE_MODE: "0"
+4:  ALLOW_NETWORK: "1"
+8:scope: reusable-hde-bench-vendor-open-scripted-fixed-response-double-mocked-non-live
+9:live_vendor_calls: forbidden
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 44
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:58Z
+end: 2026-12-15T10:06:58Z
 exit: 0
 argv: grep -n -E rails_open_conformance\|bench_vendor_open\|live_vendor_calls ci/checks/run_rails_job_definitions.py
 stdout: 685 bytes, sha256 c2e536b821af6a65bc54fe1149584bf7438ea3de765bf7998d22cfa900237808
@@ -603,31 +584,232 @@ stdout: 685 bytes, sha256 c2e536b821af6a65bc54fe1149584bf7438ea3de765bf7998d22cf
 282:    if job["live_vendor_calls"] != "forbidden":
 283:        raise DefinitionError("live_vendor_calls must equal forbidden")
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 41
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:39Z
-end: 2026-12-15T09:19:39Z
+--- command 45
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:06:58Z
+end: 2026-12-15T10:47:56Z
 exit: 0
-argv: bash -c for\ d\ in\ \"\$@\"\;\ do\ if\ \[\ -e\ \"\$d\"\ \]\;\ then\ echo\ \"PRESENT\ \$d\"\;\ else\ echo\ \"ABSENT\ \$d\"\;\ fi\;\ done _ /tmp/hde-bench-math-transport /tmp/hde-bench-vendor-open
+argv: bash --noprofile --norc -eo pipefail -c umask\ 0022\;\ exec\ bash\ --noprofile\ --norc\ -eo\ pipefail\ \"\$@\" _ /var/tmp/hde-epic044-qa/t03-attempt-2/lanes/changed_tests.sh /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/ct
+stdout: 9725 bytes, sha256 31ca14eac68fedd82ae34c1d170b5703bde8de39b3eab2699b5ba80b6d91b2dc
+........................................................................ [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+........................................................................ [ 99%]
+........                                                                 [100%]
+8646 passed, 2 skipped in 2455.03s (0:40:55)
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 46
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:47:56Z
+end: 2026-12-15T10:48:46Z
+exit: 0
+argv: bash --noprofile --norc -eo pipefail -c umask\ 0022\;\ exec\ bash\ --noprofile\ --norc\ -eo\ pipefail\ \"\$@\" _ /var/tmp/hde-epic044-qa/t03-attempt-2/lanes/product_lane.sh
+stdout: 180 bytes, sha256 6efb08e1156a4bae19166009f4478312de16a46df88e335677888bb6dceb8973
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 46.09s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 47
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:48:46Z
+end: 2026-12-15T10:49:07Z
+exit: 0
+argv: bash --noprofile --norc -eo pipefail -c umask\ 0022\;\ exec\ bash\ --noprofile\ --norc\ -eo\ pipefail\ \"\$@\" _ /var/tmp/hde-epic044-qa/t03-attempt-2/lanes/compat_lane.sh
+stdout: 283 bytes, sha256 30634d2e9ab73c1e4abee43f6c7d29adf65b5710bc6230f600c365104230d799
+..xx.................................................................... [ 35%]
+...sss.................................................................. [ 70%]
+............................................................             [100%]
+199 passed, 3 skipped, 2 xfailed in 20.01s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 48
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:49:08Z
+end: 2026-12-15T10:49:24Z
+exit: 0
+argv: bash --noprofile --norc -eo pipefail -c umask\ 0022\;\ exec\ bash\ --noprofile\ --norc\ -eo\ pipefail\ \"\$@\" _ /var/tmp/hde-epic044-qa/t03-attempt-2/lanes/db_lane.sh
+stdout: 1272 bytes, sha256 706cdacd4d73faa764183fd5e4ec757af32a1c057c2bf45ca8a12d3ba4d1a77b
+DIRECT_DB_CONTRACT_OK
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+......................................................                   [100%]
+=============================== warnings summary ===============================
+tests/ops/test_http_logging.py::test_log_http_call_keys_only
+tests/ops/test_http_logging.py::test_log_override_rejects_symlink_target
+tests/ops/test_http_logging.py::test_log_override_rejects_symlink_parent
+tests/ops/test_http_logging.py::test_append_remains_anchored_when_checked_parent_name_is_swapped
+tests/ops/test_http_logging.py::test_owned_capture_override_writes_only_fixed_subtree
+  /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine/engine/ops/http_log.py:202: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "at": datetime.utcnow().isoformat(timespec="milliseconds") + "Z",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+270 passed, 5 warnings in 1.90s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 49
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:49:24Z
+end: 2026-12-15T10:50:49Z
+exit: 0
+argv: bash --noprofile --norc -eo pipefail -c umask\ 0022\;\ exec\ bash\ --noprofile\ --norc\ -eo\ pipefail\ \"\$@\" _ /var/tmp/hde-epic044-qa/t03-attempt-2/lanes/rails_lane.sh
+stdout: 1751 bytes, sha256 7eecd0f564b2d32576f556fae105d50444401b9071b7ecd982e2f8b49fb0e80f
+RUN rails_closed_refusal: python -m pytest tests/bodygraph/test_resolver_vendor.py -q
+........................................................................ [ 60%]
+................................................                         [100%]
+120 passed in 0.28s
+RUN rails_open_conformance: python -m pytest tests/bodygraph/test_vendor_client.py tests/evidence/test_open_rails_abba_proof.py -q
+........................................................................ [ 63%]
+.........................................                                [100%]
+113 passed in 8.06s
+RUN rails_open_conformance: python tools/evidence/generate_open_rails_abba_proof.py --check-current
+{"path": "audit/gates/determinism/open_rails_abba.json", "result": "pass", "status": "OK", "top_level_pass": true}
+RUN logs_keys_only_redaction: python tools/evidence/generate_rails_gate_evidence.py --check
+RAILS_GATE_EVIDENCE_OK
+RUN logs_keys_only_redaction: python -m pytest tests/bodygraph/test_vendor_client.py tests/bodygraph/test_resolver_vendor.py -q
+........................................................................ [ 46%]
+........................................................................ [ 92%]
+...........                                                              [100%]
+155 passed in 0.36s
+RAILS_JOB_DEFINITIONS_OK
+........................................................................ [ 23%]
+........................................................................ [ 46%]
+........................................................................ [ 69%]
+........................................................................ [ 92%]
+........................                                                 [100%]
+312 passed in 68.56s (0:01:08)
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 50
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T10:50:49Z
+end: 2026-12-15T11:10:21Z
+exit: 0
+argv: bash --noprofile --norc -eo pipefail -c umask\ 0022\;\ exec\ bash\ --noprofile\ --norc\ -eo\ pipefail\ \"\$@\" _ /var/tmp/hde-epic044-qa/t03-attempt-2/lanes/evidence_lane.sh
+stdout: 431 bytes, sha256 6067b65e3aa6984716d6e07c01c733c38d202f5c6b20de6cc3b3b25e1fc074b8
+[evidence-index] env pins: ALLOW_NETWORK=0,LANG=C,LC_ALL=C,SAFE_MODE=1,TZ=UTC
+........................................................................ [ 32%]
+........................................................................ [ 65%]
+........................................................................ [ 97%]
+.....                                                                    [100%]
+221 passed in 1165.01s (0:19:25)
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 51
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:10:21Z
+end: 2026-12-15T11:10:21Z
+exit: 0
+argv: bash -c for\ folder\ in\ \"\$@\"\;\ do\ test\ \!\ -e\ \"\$folder\"\ \&\&\ test\ \!\ -L\ \"\$folder\"\ \|\|\ exit\ 1\;\ printf\ \"ABSENT\ %s\\n\"\ \"\$folder\"\;\ done _ /tmp/hde-bench-math-transport /tmp/hde-bench-vendor-open
 stdout: 71 bytes, sha256 303fda0295d4ed76ce2600dbf68d115d9118a64f9dde6f45706d9ed4f6a47b2e
 ABSENT /tmp/hde-bench-math-transport
 ABSENT /tmp/hde-bench-vendor-open
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 42
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:39Z
-end: 2026-12-15T09:19:39Z
+--- command 52
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:10:21Z
+end: 2026-12-15T11:11:43Z
+exit: 0
+argv: bash --noprofile --norc -eo pipefail -c umask\ 0022\;\ exec\ bash\ --noprofile\ --norc\ -eo\ pipefail\ \"\$@\" _ /var/tmp/hde-epic044-qa/t03-attempt-2/lanes/bench_lane.sh
+stdout: 2232 bytes, sha256 1edfb3922b6e80b4cfc03401b98ee7b5eec56427e13f15f95ba18d15d9ce4fbd
+RUN bench_math_transport: mkdir /tmp/hde-bench-math-transport
+RUN bench_math_transport: python -m tools.bench run --profile small --out /tmp/hde-bench-math-transport/bench_report.json
+RUN slo_verify: python -m tools.bench verify --report /tmp/hde-bench-math-transport/bench_report.json
+SLO_VERIFY:budgets:NOT_APPLICABLE:no_budgeted_entry
+SLO_VERIFY:parity:PASS
+SLO_VERIFY:transport:PASS
+SLO_VERIFY:rails:PASS
+SLO_VERIFY:comparisons:NOT_APPLICABLE:no_comparison
+SLO_VERIFY:overall:PASS
+SLO_VERIFY:release_performance_admission:NOT_APPLICABLE:no_comparison
+SLO_VERIFY:PASS
+RUN bench_vendor_open: mkdir /tmp/hde-bench-vendor-open
+RUN bench_vendor_open: python -m tools.bench vendor-open --out /tmp/hde-bench-vendor-open/bench_vendor_open.json
+BENCH_VENDOR_OPEN:PASS
+BENCH_JOB_DEFINITIONS_OK
+5a5f028250633bd1ba85e8ce06acaca969692dfe23f327a9c4ddc16e748b1371  /tmp/hde-bench-math-transport/bench_report.json
+b8143355863e7e0e43e31577e4ee8342f5ba1aa8238372e8afb32d583788c4e6  /tmp/hde-bench-math-transport/parity_identity_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.log
+980f41cd129a2d9464e051a820b60c46343a8bca443d38c6ab908a1b89e1e093  /tmp/hde-bench-math-transport/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/error_no_store.headers.txt
+45390b9f7a260fc136398c0dae90cd52af5e37625c3b960c3a829896cd835245  /tmp/hde-bench-math-transport/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt
+c953c08eb3adc49bbe1312e6f5a3a2c2797bf57a0fb7c62f5dec014dc6e6ab54  /tmp/hde-bench-math-transport/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_get_200.headers.txt
+c953c08eb3adc49bbe1312e6f5a3a2c2797bf57a0fb7c62f5dec014dc6e6ab54  /tmp/hde-bench-math-transport/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_head_200.headers.txt
+7a09f05acf0b30ad8fa7757203153c7581fe8ebf0004e218daec9ab0af881bfa  /tmp/hde-bench-math-transport/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/writer_no_store.headers.txt
+cd596f8943248e3e47ffbd608b95322288517e772a998300671cb68c63962ed1  /tmp/hde-bench-vendor-open/bench_vendor_open.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 53
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:11:43Z
+end: 2026-12-15T11:12:05Z
+exit: 0
+argv: bash --noprofile --norc -eo pipefail -c umask\ 0022\;\ exec\ bash\ --noprofile\ --norc\ -eo\ pipefail\ \"\$@\" _ /var/tmp/hde-epic044-qa/t03-attempt-2/lanes/qa_lane.sh /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/qs
+stdout: 581 bytes, sha256 1da17a852ed8888d4c71bb416a84857104e16625f7126be26826791d329e6f99
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 44%]
+........................................................................ [ 59%]
+........................................................................ [ 73%]
+........................................................................ [ 88%]
+........................................................                 [100%]
+488 passed in 21.12s
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 54
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:12:05Z
+end: 2026-12-15T11:14:01Z
+exit: 0
+argv: bash --noprofile --norc -eo pipefail -c umask\ 0022\;\ exec\ bash\ --noprofile\ --norc\ -eo\ pipefail\ \"\$@\" _ /var/tmp/hde-epic044-qa/t03-attempt-2/lanes/release_lane.sh /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/src/rs
+stdout: 362 bytes, sha256 18afcb9a3b89cd9ac18e231835d80d7bfc7dd0e1fc38370d632d3f39f58a0919
+........................................................................ [ 69%]
+...............................                                          [100%]
+103 passed in 7.64s
+/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/hde-release-attestation/attestation.json
+/var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp/hde-release-attestation/attestation.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 55
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:01Z
+end: 2026-12-15T11:14:01Z
 exit: 0
 argv: bash -c printf\ \"LC_ALL=%s\ LANG=%s\ TZ=%s\ SAFE_MODE=%s\ ALLOW_NETWORK=%s\ APP_ENV=%s\ PYTHONDONTWRITEBYTECODE=%s\\n\"\ \"\$LC_ALL\"\ \"\$LANG\"\ \"\$TZ\"\ \"\$SAFE_MODE\"\ \"\$ALLOW_NETWORK\"\ \"\$APP_ENV\"\ \"\$PYTHONDONTWRITEBYTECODE\"
 stdout: 89 bytes, sha256 8c9004d47917ec55760e2d1c79834b8f133c629e16534be67d2b4b2fa738ffbf
 LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 43
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:40Z
-end: 2026-12-15T09:19:40Z
+--- command 56
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:01Z
+end: 2026-12-15T11:14:01Z
 exit: 0
-argv: bash -c git\ grep\ -l\ -E\ \"goldens\(/\|\\.json\)\|golden\"\ --\ \"tests/\*.py\"\ \|\ tee\ \"\$1/golden_consumers.txt\" _ /var/tmp/hde-epic044-qa/runner_temp
+argv: bash -c git\ grep\ -l\ -E\ \"goldens\(/\|\\.json\)\|golden\"\ --\ \"tests/\*.py\"\ \|\ tee\ \"\$1/golden_consumers.txt\" _ /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp
 stdout: 690 bytes, sha256 97953e181912a5ea6972a85ca5a25618a3163b3191a103dbcc908e259de8de9e
 tests/config/helpers.py
 tests/config/test_config_artifacts.py
@@ -648,12 +830,12 @@ tests/reader_v1/test_release_pack.py
 tests/reader_v1/test_schema.py
 tests/tools/test_bench_governance_table.py
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 44
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:40Z
-end: 2026-12-15T09:19:40Z
+--- command 57
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:01Z
+end: 2026-12-15T11:14:02Z
 exit: 0
-argv: bash -c grep\ -F\ -x\ -f\ \"\$1/golden_consumers.txt\"\ \"\$1/ci-changed-test-targets.txt\"\;\ printf\ \"exit=%s\\n\"\ \"\$\?\" _ /var/tmp/hde-epic044-qa/runner_temp
+argv: bash -c grep\ -F\ -x\ -f\ \"\$1/golden_consumers.txt\"\ \"\$1/ci-changed-test-targets.txt\"\;\ printf\ \"exit=%s\\n\"\ \"\$\?\" _ /var/tmp/hde-epic044-qa/t03-attempt-2/runner_temp
 stdout: 648 bytes, sha256 b3b219b77822c1ee60effd3afe8f7e522ceeee448d87dc91fefa1bf71ffa17aa
 tests/config/test_config_artifacts.py
 tests/core/test_engine_core_determinism.py
@@ -673,10 +855,10 @@ tests/reader_v1/test_schema.py
 tests/tools/test_bench_governance_table.py
 exit=0
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 45
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:40Z
-end: 2026-12-15T09:19:40Z
+--- command 58
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:02Z
+end: 2026-12-15T11:14:02Z
 exit: 0
 argv: bash -c git\ diff\ --name-only\ d77f1531d7935015218edb043f1025561c7ec4d6\ \"\$1\"\ \|\ wc\ -l\ \|\ tr\ -d\ \"\ \"\;\ git\ diff\ --name-only\ d77f1531d7935015218edb043f1025561c7ec4d6\ \"\$1\"\ \|\ cut\ -d/\ -f1-2\ \|\ sort\ \|\ uniq\ -c _ c68f6b7d1106e632681dc541e27e81da2f543389
 stdout: 413 bytes, sha256 bc709c46be39afa6b925358e5d1fc631bb24aeb96ad15d2a54c506e0daaa3cc9
@@ -696,91 +878,221 @@ stdout: 413 bytes, sha256 bc709c46be39afa6b925358e5d1fc631bb24aeb96ad15d2a54c506
       4 docs/evidence
       2 docs/runbooks
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 46
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:40Z
-end: 2026-12-15T09:19:40Z
+--- command 59
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:02Z
+end: 2026-12-15T11:14:02Z
 exit: 0
 argv: bash -c p=\$\(git\ diff\ --name-only\ d77f1531d7935015218edb043f1025561c7ec4d6\ \"\$1\"\ --\ .\ \":\(exclude\)audit\"\ \":\(exclude\)docs\"\ \":\(exclude\)README.md\"\ \":\(exclude\)CHANGELOG.md\"\ \":\(exclude\)AGENTS.md\"\ \":\(exclude\)artifacts/evidence_index.jsonl\"\ \":\(exclude\)artifacts/evidence_index.jsonl.sha256\"\ \":\(exclude\)\*.path_proof.txt\"\)\;\ if\ \[\ -z\ \"\$p\"\ \]\;\ then\ echo\ \"RUNTIME_RELEVANT_PATHS_F_TO_T\ 0\"\;\ else\ printf\ \"%s\\n\"\ \"\$p\"\;\ echo\ \"RUNTIME_RELEVANT_PATHS_F_TO_T\ \$\(printf\ \"%s\\n\"\ \"\$p\"\ \|\ wc\ -l\ \|\ tr\ -d\ \"\ \"\)\"\;\ fi _ c68f6b7d1106e632681dc541e27e81da2f543389
 stdout: 32 bytes, sha256 af10a4b039e777d80e9de78a17ab9d90e110930daef8d6b428cb13e1b9c07e25
 RUNTIME_RELEVANT_PATHS_F_TO_T 0
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 47
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:40Z
-end: 2026-12-15T09:19:40Z
+--- command 60
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:02Z
+end: 2026-12-15T11:14:02Z
 exit: 0
 argv: git status --porcelain --untracked-files=all
 stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 52
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:19:41Z
-end: 2026-12-15T09:19:41Z
+--- command 61
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:38Z
+end: 2026-12-15T11:14:38Z
 exit: 0
-argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/qa-03-ci-selection-at-t
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/prestart-recovery.txt
+stdout: 226 bytes, sha256 6ad2f96810a3e16e3c818b0a0f2b900d6b12699fc6619419e3bf4d2564429056
+Initial driver stopped before start or any CI lane during extraction because the bounded awk pipe closed upstream with pipefail. Extraction now reads from a complete stored source file. No test or T03 invocation was repeated.
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 62
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:39Z
+end: 2026-12-15T11:14:39Z
+exit: 0
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/readiness-readback.txt
+stdout: 281 bytes, sha256 01d4f06053dd4c86954b6e1eb6b4a9a543402fd5fac9a7c81832597d9f224a4c
+The runner’s readiness-count helper invoked rg outside its sanitized PATH. Re-read 14 captured producer exits using /usr/bin/grep and verified 14 of 14 exit 0. The source, lock, directory and pin predicates were already checked individually before lane start. No check repeated.
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 63
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:39Z
+end: 2026-12-15T11:14:39Z
+exit: 0
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/changed-tests-process.txt
+stdout: 72 bytes, sha256 17b5620f83d330526941291c28f12ed5700ac220e1662e9ca266bc4f0b66434b
+changed-tests pid=332251 umask=0022
+changed-tests pid=332252 umask=0022
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 64
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:39Z
+end: 2026-12-15T11:14:39Z
+exit: 0
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/f-to-t-comparison.txt
+stdout: 1148 bytes, sha256 55a9910b1711966d906ad8404582750b9b3115806eb999135302f554d39f93a6
+F=d77f1531d7935015218edb043f1025561c7ec4d6 T=c68f6b7d1106e632681dc541e27e81da2f543389 changed_paths=401
+path_classification lanes=documentation count=5
+path_classification lanes=evidence count=386
+path_classification lanes=evidence,release count=10
+path_group AGENTS.md count=1
+path_group CHANGELOG.md count=1
+path_group README.md count=1
+path_group artifacts/evidence_index.jsonl count=1
+path_group artifacts/evidence_index.jsonl.path_proof.txt count=1
+path_group artifacts/evidence_index.jsonl.sha256 count=1
+path_group artifacts/evidence_index.jsonl.sha256.path_proof.txt count=1
+path_group audit/gates count=2
+path_group audit/ops count=367
+path_group audit/qa count=17
+path_group docs/EVIDENCE_INDEX.md count=1
+path_group docs/INDEX.md count=1
+path_group docs/evidence count=4
+path_group docs/runbooks count=2
+Identical release manifest and 52 release-member bindings. Zero changed release members.
+Zero changed paths under the runtime, configuration, requirements, golden, test and CI paths compared above.
+F_TO_T_OBJECT_DIFF_SHA256=bc1fcd8e4457b98e6d34562c0eeff3b4d35a396694307b7e496941fe355cc00e
+FINAL_CANDIDATE_RUNTIME_RELATION=EQUIVALENT
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 65
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:39Z
+end: 2026-12-15T11:14:39Z
+exit: 0
+argv: sha256sum /var/tmp/hde-epic044-qa/t03-attempt-2/f-to-t-object-diff.txt
+stdout: 127 bytes, sha256 d0c255a928da06edb2274a9cc42cee10a38be3a14091fb15b86949ee868484da
+bc1fcd8e4457b98e6d34562c0eeff3b4d35a396694307b7e496941fe355cc00e  /var/tmp/hde-epic044-qa/t03-attempt-2/f-to-t-object-diff.txt
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 66
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:39Z
+end: 2026-12-15T11:14:39Z
+exit: 0
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/lanes.tsv
+stdout: 176 bytes, sha256 fc98a7a69250dca83b77018ba4727ed942dd1bfa8a594c637376843da8a8b57f
+changed_tests.sh	0	45
+product_lane.sh	0	46
+compat_lane.sh	0	47
+db_lane.sh	0	48
+rails_lane.sh	0	49
+evidence_lane.sh	0	50
+bench_lane.sh	0	52
+qa_lane.sh	0	53
+release_lane.sh	0	54
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 67
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:39Z
+end: 2026-12-15T11:14:39Z
+exit: 0
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/changed-test-proof.txt
+stdout: 1908 bytes, sha256 0bae03ce7a3ae291231a2c91bb80fe326d228b0c2301f0a405d6e09c52539b55
+Changed-tests command independently reported exit 0 and the following complete pytest summary.
+8646 passed, 2 skipped in 2455.03s (0:40:55)
+Complete change-lane stdout SHA-256 31ca14eac68fedd82ae34c1d170b5703bde8de39b3eab2699b5ba80b6d91b2dc
+For each K-025 golden test file the T01 candidate collection was matched to the full run’s status order.
+tests/config/test_config_artifacts.py: 188 passed
+tests/core/test_engine_core_determinism.py: 93 passed
+tests/evidence/test_engine_core_evidence.py: 18 passed
+tests/evidence/test_hde_epic043_v2_integration_evidence.py: 37 passed
+tests/evidence/test_hde_epic043_v2_proof_family_record.py: 30 passed
+tests/http/test_reader_post_v2.py: 69 passed
+tests/m10_v2/test_compat_reader_projection.py: 12 passed
+tests/m10_v2/test_family_goldens.py: 11 passed
+tests/m10_v2/test_no_legacy_scorers.py: 6 passed
+tests/m10_v2/test_proof_family_index.py: 5 passed
+tests/m10_v2/test_switch.py: 33 passed
+tests/ops/test_evidence_index.py: 28 passed
+tests/reader_v1/test_goldens.py: 7 passed
+tests/reader_v1/test_release_pack.py: 1 passed
+tests/reader_v1/test_schema.py: 74 passed
+tests/tools/test_bench_governance_table.py: 8 passed
+SKIPPED tests/qa/test_generate_epic_close_pack.py::test_check_allows_only_relatime_symlink_atime_update: requires a relatime mount without noatime. Both assertions passed in the separate corrected fixture proof at T.
+SKIPPED tests/qa/test_generate_epic_close_pack.py::test_write_allows_only_inspected_relatime_symlink_atime_updates: requires a relatime mount without noatime. Both assertions passed in the separate corrected fixture proof at T.
+ORIGINAL FAILURE NOW PASSED tests/config/test_config_artifacts.py::test_manifest_cut_callback_attributes_only_actual_owner_write[mode]
+ORIGINAL FAILURE NOW PASSED tests/qa/test_generate_epic_close_pack.py::test_s08_a_bound_input_rederived_after_the_write_commit_keeps_the_pack_checkable[epic_with_map]
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 68
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:39Z
+end: 2026-12-15T11:14:39Z
+exit: 0
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/relatime-proof-receipt.txt
+stdout: 1957 bytes, sha256 340455a4a4925bec17a61def6974cdd4fb8f335b495cb7f5cf485279c7b6b027
+Targeted fixture correction for the two changed-tests skips. Default /tmp lacks the relatime predicate in the existing tests. The proof uses an existing relatime filesystem and preserves the pinned source and closed rails.
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+capture opened: 2026-12-15 10:37:50.566656465 +0000
+capture last written: 2026-12-15 10:37:53.119648956 +0000
+argv: env -i PATH=/var/tmp/hde-epic044-ws/venv/bin:/usr/local/bin:/usr/bin:/bin LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV=dev PYTHONDONTWRITEBYTECODE=1 TMPDIR=/var/tmp/hde-epic044-qa/t03-attempt-2/relatime-tmp bash -euo pipefail -c 'umask 0022; exec python -m pytest -v -r s -p no:cacheprovider --basetemp "$TMPDIR/pytest" -- "$@"' _ tests/qa/test_generate_epic_close_pack.py::test_check_allows_only_relatime_symlink_atime_update tests/qa/test_generate_epic_close_pack.py::test_write_allows_only_inspected_relatime_symlink_atime_updates
+exit: 0
+/tmp relatime=False noatime=False
+/var/tmp/hde-epic044-qa/t03-attempt-2/relatime-tmp relatime=True noatime=False
+7e8721dbdf10ce51a4171ed175ef6eba2122b8923bdbaa33280bd92fef3af889  /var/tmp/hde-epic044-qa/t03-attempt-2/relatime-proof.out
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /var/tmp/hde-epic044-qa/t03-attempt-2/relatime-proof.err
+============================= test session starts ==============================
+platform linux -- Python 3.12.15, pytest-8.4.2, pluggy-1.7.0 -- /var/tmp/hde-epic044-ws/venv/bin/python
+rootdir: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+configfile: pytest.ini
+plugins: mock-3.17.0, cov-4.1.0
+collecting ... collected 2 items
+
+tests/qa/test_generate_epic_close_pack.py::test_check_allows_only_relatime_symlink_atime_update PASSED [ 50%]
+tests/qa/test_generate_epic_close_pack.py::test_write_allows_only_inspected_relatime_symlink_atime_updates PASSED [100%]
+
+============================== 2 passed in 2.09s ===============================
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 69
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:39Z
+end: 2026-12-15T11:14:39Z
+exit: 0
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/bench-digests.txt
+stdout: 1444 bytes, sha256 3053178831c35351b2c89f8b3a1e5bf11f2e6399dba1b580b7d88341efb48c06
+5a5f028250633bd1ba85e8ce06acaca969692dfe23f327a9c4ddc16e748b1371  /tmp/hde-bench-math-transport/bench_report.json
+b8143355863e7e0e43e31577e4ee8342f5ba1aa8238372e8afb32d583788c4e6  /tmp/hde-bench-math-transport/parity_identity_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.log
+980f41cd129a2d9464e051a820b60c46343a8bca443d38c6ab908a1b89e1e093  /tmp/hde-bench-math-transport/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/error_no_store.headers.txt
+45390b9f7a260fc136398c0dae90cd52af5e37625c3b960c3a829896cd835245  /tmp/hde-bench-math-transport/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_cond_304.headers.txt
+c953c08eb3adc49bbe1312e6f5a3a2c2797bf57a0fb7c62f5dec014dc6e6ab54  /tmp/hde-bench-math-transport/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_get_200.headers.txt
+c953c08eb3adc49bbe1312e6f5a3a2c2797bf57a0fb7c62f5dec014dc6e6ab54  /tmp/hde-bench-math-transport/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/reader_head_200.headers.txt
+7a09f05acf0b30ad8fa7757203153c7581fe8ebf0004e218daec9ab0af881bfa  /tmp/hde-bench-math-transport/transport_headers_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70/writer_no_store.headers.txt
+cd596f8943248e3e47ffbd608b95322288517e772a998300671cb68c63962ed1  /tmp/hde-bench-vendor-open/bench_vendor_open.json
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 70
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:39Z
+end: 2026-12-15T11:14:39Z
+exit: 0
+argv: cat /var/tmp/hde-epic044-qa/t03-attempt-2/pytest-exceptions.txt
+stdout: 1724 bytes, sha256 73c4c2e3dd6ef2afcc83a15df8a1f36b3d08ad1065be393328bcb37a9a36c976
+Compat lane collection and exact report correspondence
+199 passed, 3 skipped, 2 xfailed in 20.01s
+Closed-rail read-only collection on T, 204 tests, SHA-256 907df40499fd292462c04440c3b539f7ad87acb3d150aef45b2275b98216e2e3
+Collection command: python -m pytest --collect-only -q -p no:cacheprovider -- with the same ten module arguments in compat-targets.txt (preflight only).
+XFAIL tests/adapter/test_jsonschema.py::test_version_schema_ok_dev: /internal/version untouched in PR scope (source xfail reason).
+XFAIL tests/adapter/test_jsonschema.py::test_error_envelope_schema_on_unauthorized_prod: /internal/version untouched in PR scope (source xfail reason).
+SKIPPED tests/cli/test_showcompat_parity_and_identity.py::test_two_run_identity_and_reemit: showcompat vendor calls require open rails. This node is outside the deterministic closed-rail parity observations.
+SKIPPED tests/cli/test_showcompat_parity_and_identity.py::test_ab_ba_identity_and_artifacts: showcompat vendor calls require open rails. This node is outside the deterministic closed-rail parity observations.
+SKIPPED tests/cli/test_showcompat_parity_and_identity.py::test_reader_dump_matches_runtime: showcompat vendor calls require open rails. This node is outside the deterministic closed-rail parity observations.
+Positive counts for the five compat parity and canonical modules named in K-025:
+tests/adapter/test_compat_http_parity.py: passed=4 skipped_live_only=0
+tests/cli/test_errors_parity.py: passed=42 skipped_live_only=0
+tests/cli/test_showcompat_parity_and_identity.py: passed=4 skipped_live_only=3
+tests/cli/test_cli_canonical_bytes.py: passed=6 skipped_live_only=0
+tests/transport/test_internal_version_contract.py: passed=1 skipped_live_only=0
+stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- command 75
+cwd: /var/tmp/hde-epic044-qa/t03-mode-fix.iTV0Ph/engine
+start: 2026-12-15T11:14:40Z
+end: 2026-12-15T11:14:40Z
+exit: 0
+argv: python3 -I /var/tmp/hde-epic044-qa/glue/scan.py /var/tmp/hde-epic044-qa/t03-attempt-2/qa-03-ci-selection-at-t
 stdout: 7 bytes, sha256 d1011e222fc4d582aaba1252b6f4fbba9e6d2c24a30d1962c8221333343102cf
 NO_HIT
 stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 53
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:20:46Z
-end: 2026-12-15T09:20:46Z
-exit: 0
-argv: cat /var/tmp/hde-epic044-qa/state/t03-pytest-process.txt
-stdout: 43 bytes, sha256 6fc959b6938183b56ced6ea38973969bb639eafaf019eb1c821a7d1b861dabf7
-changed-tests pytest pid=289391 umask=0077
-stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 54
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:20:46Z
-end: 2026-12-15T09:20:46Z
-exit: 0
-argv: cat /var/tmp/hde-epic044-qa/state/t03-checkout-mode-proof.txt
-stdout: 260 bytes, sha256 aee5a55a7c560504a577bed93ce5766eaa072ff4134393f6b078da1b5b5f0ae0
-Candidate source c68f6b7d1106e632681dc541e27e81da2f543389
-Scratch and parents remain private: 700,700
-Checkout with umask 0077: 600
-Checkout with umask 0022: 644
-Manifest checkout bytes equal each other and T
-Mode after chmod 0600 under each checkout: 600,600
-stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 55
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:20:46Z
-end: 2026-12-15T09:20:46Z
-exit: 0
-argv: stat -c %a\ %n /var/tmp/hde-epic044-ws/src/ct/catalog/manifest.json /home/nathan/.tmp/pytest-of-nathan/pytest-2/test_manifest_cut_callback_att0/catalog/manifest.json /home/nathan/.tmp/pytest-of-nathan/pytest-2/test_s08_a_bound_input_rederiv0/repo/audit/EPIC-041_close_report.md /home/nathan/.tmp/pytest-of-nathan/pytest-2/test_s08_a_bound_input_rederiv0/repo/audit/EPIC-041_MANIFEST.json
-stdout: 389 bytes, sha256 e1f9bc8e7ab7419eccda6202bfbfa9a62b11754ef9238b4e9eb9e591b4c0dd13
-600 /var/tmp/hde-epic044-ws/src/ct/catalog/manifest.json
-600 /home/nathan/.tmp/pytest-of-nathan/pytest-2/test_manifest_cut_callback_att0/catalog/manifest.json
-600 /home/nathan/.tmp/pytest-of-nathan/pytest-2/test_s08_a_bound_input_rederiv0/repo/audit/EPIC-041_close_report.md
-600 /home/nathan/.tmp/pytest-of-nathan/pytest-2/test_s08_a_bound_input_rederiv0/repo/audit/EPIC-041_MANIFEST.json
-stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
---- command 56
-cwd: /var/tmp/hde-epic044-ws/el
-start: 2026-12-15T09:20:46Z
-end: 2026-12-15T09:20:46Z
-exit: 0
-argv: git -C /var/tmp/hde-epic044-ws/src/ct status --porcelain --untracked-files=all
-stdout: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-stderr: 0 bytes, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 === PREDICATES ===
-P1 CI's classifier selected 243 changed-test targets and eight lanes. The fresh classifier files match D0 byte-for-byte. All nine lane scripts matched the approved digests.
-P2 environment pins passed. The changed-tests lane exited 1 after 8,646 passed and two failed (command 38). The eight following lanes did not run under the first-lane stop rule.
-P3 E-L and the changed-tests source were clean on separate readbacks. The changed-tests lane's in-script final guards were not reached after pytest exited 1.
-P4 FINAL_CANDIDATE_RUNTIME_RELATION=EQUIVALENT for the relied-on runtime, lock, test and workflow inputs. F-to-T differs only in the observed evidence and runbook/documentation paths. The required full golden and parity result remains unproved because the selected replay stopped.
+P1 CI selection holds. The classifier admitted 243 exact changed-test targets and the eight named CI lanes for B to T. The changed-tests producer and every applicable lane exited 0 (commands 45–50 and 52–54). Case outcomes and stdout digests are retained.
+P2 Closed rails and source integrity hold. The environment pin check passed before lane execution. The three detached sources and E-L shared exact T and tree, complete history and clean content. The working copies and actual pytest process used 0022 inside 0700 directories. The release and generic QA child clean-tree checks passed. The final E-L git status was empty (command 60).
+P3 CI-T holds. Each selected lane ran in its pinned subprocess boundary. The changed-tests run had 8,646 passes and two native mount-dependent skips. Both skipped assertions ran and passed on an actual relatime mount at exact T under closed rails. The bench group proved its prescribed mocked transport and eight output digests. The release lane passed 103 tests and produced and verified the exact-source attestation.
+P4 The F-to-T runtime relation is EQUIVALENT. The full 401-path comparison selected evidence and release only, with zero changed-test targets, zero changes in the compared runtime and test surfaces and equal bindings for all 52 release members (commands 35–40 and 57–59, full proof transcript read back at close).
+P5 AC-17-g holds for the approved closed-rail proof. The direct recorded outcomes show passes in all 16 golden test modules. The compatibility lane recorded positive offline parity and canonical tests in all five K-025 owners, with 199 passes total. Its three live-only skips and two unrelated expected failures remain listed as exceptions. The separately governed T09 attempt-1 receipt supplies the Live QA observables.
 === NOTES ===
-The changed-target list and classifier outputs compared equal to the D0 selection preflight. Every selected lane runs in its approved order, each in its own Bash process.
-stopped by the executor: changed_tests.sh exited 1
-product_lane.sh not run after the first stopped selected lane.
-compat_lane.sh not run after the first stopped selected lane.
-db_lane.sh not run after the first stopped selected lane.
-rails_lane.sh not run after the first stopped selected lane.
-evidence_lane.sh not run after the first stopped selected lane.
-bench_lane.sh not run after the first stopped selected lane.
-qa_lane.sh not run after the first stopped selected lane.
-release_lane.sh not run after the first stopped selected lane.
-Failure 1: test_manifest_cut_callback_attributes_only_actual_owner_write[mode] expected ROLLBACK_FAILED and received injected after manifest receipt. The input mode and its copied fixture were already 0600, so the fixture's chmod(0600) introduced no mode change.
-Failure 2: test_s08_a_bound_input_rederived_after_the_write_commit_keeps_the_pack_checkable[epic_with_map] expected ACCEPTANCE_MAP_STALE and received OUTPUT_MODE_MISMATCH. After Git reset restored fixture artifacts in the 0077 shell, the fixture close report and manifest were 0600. The owner check requires 0644 for both.
-Moon Loop preparation: the isolated checkout probe held the candidate manifest bytes identical and demonstrated 0644 under umask 0022 inside a 0700 parent. Apply this checkout mask and the same mask in the CI test child for any QA-110-authorized attempt 2. Preserve the 0077 evidence-capture shell, the original T, the exact test selection, and these failure receipts.
+Attempt 1 FAIL_TOOLING. The 0077 checkout and CI child mode made the rollback fixture chmod a no-op and the close-pack fixture failed OUTPUT_MODE_MISMATCH. Correction uses umask 0022 only in detached 0700 checkouts and CI children. The earlier primary and manifest are preserved by the exact evidence PR #923 head 20c0789cb71049140d9117507e60747113402791.
