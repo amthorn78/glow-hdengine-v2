@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/checks/qa-08-deployed-reader-syn/primary.log
+size_bytes: 58332
+sha256: 51ccc1e9bdac01ac5033375432489ceee9c1874e62cfa69d2f983e01ded06c83
+mtime_utc: 2026-12-15T09:24:54Z
+produced_at_utc: 2026-11-20T05:17:35Z

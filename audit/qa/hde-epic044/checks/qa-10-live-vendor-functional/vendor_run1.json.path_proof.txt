@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/checks/qa-10-live-vendor-functional/vendor_run1.json
+size_bytes: 3323
+sha256: 874f0f839fa90216279e78c143772fc17875ba8399d384d32ad363ff66e168b4
+mtime_utc: 2026-12-15T09:27:34Z
+produced_at_utc: 2026-11-20T05:17:35Z

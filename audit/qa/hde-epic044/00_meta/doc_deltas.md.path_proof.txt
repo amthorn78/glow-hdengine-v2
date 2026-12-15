@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/00_meta/doc_deltas.md
+size_bytes: 9044
+sha256: 991c2b4ff27b87f5e24b5cfa6e714ffffbe675fd5863cb8f22df7f455c7fbfbf
+mtime_utc: 2026-12-15T08:38:38Z
+produced_at_utc: 2026-11-20T05:17:35Z

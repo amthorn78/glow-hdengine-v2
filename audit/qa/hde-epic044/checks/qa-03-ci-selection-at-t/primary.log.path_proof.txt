@@ -1,0 +1,5 @@
+path: audit/qa/hde-epic044/checks/qa-03-ci-selection-at-t/primary.log
+size_bytes: 51476
+sha256: 217a5318bf96c59a41089933ff49f2f7900cecc03e65900464f460b7d5bf5a7b
+mtime_utc: 2026-12-15T09:20:46Z
+produced_at_utc: 2026-11-20T05:17:35Z
