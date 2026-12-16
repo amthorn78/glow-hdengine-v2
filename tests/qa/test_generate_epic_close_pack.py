@@ -12,7 +12,7 @@ import struct
 import subprocess
 import zlib
 from collections.abc import Callable
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -6702,6 +6702,9 @@ def test_s08_a_bound_input_rederived_after_the_write_commit_keeps_the_pack_check
         own_artifacts[EPIC_VIABILITY_REL] = (b"summary:PASS", b"summary:FAIL", "ACCEPTANCE_MAP_STALE")
     for rel, (old, new, expected) in own_artifacts.items():
         _git(repo, "reset", "--quiet", "--hard", drifted_head)
+        # git writes the files it restores under the process umask; the tool requires OUTPUT_MODE.
+        for own_rel in own_artifacts:
+            os.chmod(repo / own_rel, close_pack.OUTPUT_MODE)
         path = repo / rel
         if old is None:
             manifest = json.loads(path.read_text(encoding="utf-8"))
@@ -6770,3 +6773,275 @@ def test_s08_current_tree_applies_to_check_only(
     capsys.readouterr()
     assert _run(v1_repo, monkeypatch, "--source", SOURCE_REL, "--check", "--current-tree") == 0
     assert _run(v1_repo, monkeypatch, "--source", SOURCE_REL, "--check") == 0
+
+
+# HDE-CRD-0005 S10: an untracked path that the `.gitignore` files tracked at the checked commit
+# ignore is not a change, so the check and the writer run in a checkout where `pip install -e .`
+# ran. Every fixture commits the repository's own two ignore files.
+
+S10_IGNORE_FILES = (".gitignore", ".audit_src/.gitignore")
+# What `pip install -e .`, pytest and a virtual environment leave in a checkout.
+S10_INSTALLED_ARTIFACTS = (
+    "__pycache__/x.cpython-312.pyc",
+    "evidence/__pycache__/y.cpython-312.pyc",
+    "glow_hdengine.egg-info/PKG-INFO",
+    ".pytest_cache/v/cache/nodeids",
+    ".venv/bin/python",
+    "build/lib/x.py",
+)
+
+
+def _s10_commit_ignore_files(repo: Path, extra: bytes = b"") -> None:
+    for rel in S10_IGNORE_FILES:
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_bytes((ROOT / rel).read_bytes() + (extra if rel == ".gitignore" else b""))
+    _git(repo, "add", *S10_IGNORE_FILES)
+    _git(repo, "commit", "-m", "the repository's ignore files")
+
+
+def _s10_seed(repo: Path, paths: tuple[str, ...]) -> dict[str, bytes]:
+    seeded = {}
+    for rel in paths:
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_bytes(f"seeded {rel}\n".encode("ascii"))
+        seeded[rel] = (repo / rel).read_bytes()
+    return seeded
+
+
+def _s10_isolated_git(repo: Path, tmp_path: Path, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
+    """git with no system, global or local excludes: only the fixture's own ignore files apply."""
+    empty = tmp_path / "s10-empty"
+    empty.write_text("", encoding="utf-8")
+    (repo / ".git/info").mkdir(exist_ok=True)
+    (repo / ".git/info/exclude").write_text("", encoding="utf-8")
+    environment = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": str(empty)}
+    return subprocess.run(
+        ("git", "-c", f"core.excludesFile={empty}", "-c", "core.ignoreCase=false", *args),
+        cwd=repo, input=stdin, capture_output=True, text=True, check=False, env=environment,
+    )
+
+
+def _s10_git_ignored(repo: Path, tmp_path: Path, paths: list[str]) -> set[str]:
+    completed = _s10_isolated_git(
+        repo, tmp_path, "check-ignore", "--no-index", "--stdin", "-z", stdin="\0".join(paths) + "\0"
+    )
+    assert completed.returncode in {0, 1}, completed.stderr
+    return set(filter(None, completed.stdout.split("\0")))
+
+
+def _s10_candidates(base: str, line: str) -> list[tuple[str, str, bool]]:
+    """(path, kind, positive) candidates for one rule line: a path it ignores, and near-misses."""
+    directory_only = line.endswith("/")
+    body = line[:-1] if directory_only else line
+    anchored = body.startswith("/") or "/" in body.lstrip("/")
+    body = body.lstrip("/")
+    prefix = f"{base}/" if base else ""
+    literals = [body.replace("*", "x")]
+    if body.startswith("*"):
+        literals.append("." + body.replace("*", "x", 1).replace("*", "x"))  # `*` matches a leading dot
+    kind = "directory" if directory_only else "file"
+    candidates = []
+    for literal in literals:
+        candidates.append((prefix + literal, kind, True))
+        # Unanchored: matched at any depth. Anchored: a near-miss under another directory.
+        candidates.append((prefix + "nested/" + literal, kind, not anchored))
+        if directory_only:
+            candidates.append((prefix + "nested_file/" + literal, "file", False))
+    return candidates
+
+
+def test_s10_detector_matches_git_check_ignore_on_the_repository_ignore_files(tmp_path: Path) -> None:
+    repo = _init_repo(tmp_path)
+    _s10_commit_ignore_files(repo)
+    candidates: dict[str, str] = {}
+    positives: set[str] = set()
+    for rel in S10_IGNORE_FILES:
+        base = "" if "/" not in rel else rel.rsplit("/", 1)[0]
+        for line in (ROOT / rel).read_text(encoding="ascii").split("\n"):
+            if not line or line.startswith("#"):
+                continue
+            for path, kind, positive in _s10_candidates(base, line):
+                if any(path.startswith(other + "/") or other.startswith(path + "/") for other in candidates):
+                    continue
+                if candidates.setdefault(path, kind) == kind and positive:
+                    positives.add(path)
+    # Near-misses no single line produces: the nested file's base, and a symlink named like a
+    # directory-only rule, which git never treats as a directory.
+    candidates.update({"audit/keep.txt": "file", ".audit_src/sub/audit/r": "file", "plain.txt": "file"})
+    positives.add(".audit_src/sub/audit/r")
+    for path, kind in candidates.items():
+        target = repo / path
+        if kind == "directory":
+            (target / "f").parent.mkdir(parents=True, exist_ok=True)
+            (target / "f").write_text("artifact\n", encoding="utf-8")
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("artifact\n", encoding="utf-8")
+    (repo / "nested_link").mkdir()
+    (repo / "nested_link/build").symlink_to("../plain.txt")
+
+    tracked = set(_git(repo, "ls-files").splitlines())
+    tracked_directories = {str(PurePosixPath(rel).parents[i]) for rel in tracked for i in range(len(PurePosixPath(rel).parents) - 1)}
+    untracked = sorted(
+        rel
+        for rel in (Path(directory, name).relative_to(repo).as_posix() for directory, directories, files in os.walk(repo) for name in directories + files)
+        if rel != ".git" and not rel.startswith(".git/") and rel not in tracked and rel not in tracked_directories
+    )
+    ignored = _s10_git_ignored(repo, tmp_path, untracked)
+    assert positives <= ignored  # every line of both files is exercised by a path git ignores
+    assert "nested_link/build" not in ignored and "audit/keep.txt" not in ignored
+
+    changes = close_pack._worktree_changes(repo, close_pack._establish_git_context(repo))
+    assert changes == set(untracked) - ignored
+    assert changes  # the near-misses are reported
+
+
+@pytest.mark.parametrize("kind", ["v1", "epic_with_map"])
+def test_s10_installed_checkout_artifacts_dirty_neither_the_writer_nor_the_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], kind: str
+) -> None:
+    if kind == "v1":
+        repo, source_rel = _init_repo(tmp_path), SOURCE_REL
+        _s10_commit_ignore_files(repo)
+        seeded = _s10_seed(repo, S10_INSTALLED_ARTIFACTS)
+        assert _run(repo, monkeypatch, "--source", source_rel, "--write") == 0
+        assert set(_git(repo, "status", "--porcelain=v1", "--untracked-files=all").splitlines()) == {
+            f"?? {REPORT_REL}", f"?? {MANIFEST_REL}"
+        }
+        _commit_all(repo, "commit the close pack")
+    else:
+        repo, source_rel = _init_epic_map_repo(tmp_path)
+        _s10_commit_ignore_files(repo)
+        seeded = _s10_seed(repo, S10_INSTALLED_ARTIFACTS)
+        assert _run_map_write(repo, monkeypatch, source_rel) == 0
+        _commit_all(repo, "commit the acceptance-map pair")
+        assert _run_v2_write(repo, monkeypatch, source_rel) == 0
+        _commit_all(repo, "commit the close pack")
+    capsys.readouterr()
+    assert _run(repo, monkeypatch, "--source", source_rel, "--check") == 0
+    assert "EPIC_CLOSE_PACK_CHECK_OK:" in capsys.readouterr().out
+    assert {rel: (repo / rel).read_bytes() for rel in seeded} == seeded
+
+
+@pytest.mark.parametrize("change", ["tracked_edit", "untracked_file", "untracked_empty_directory"])
+def test_s10_real_changes_still_refuse_beside_ignored_artifacts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], change: str
+) -> None:
+    def seed_change(repo: Path) -> None:
+        if change == "tracked_edit":
+            (repo / "audit/README.md").write_text("changed\n", encoding="utf-8")
+        elif change == "untracked_file":
+            (repo / "seeded_untracked.txt").write_text("residue\n", encoding="utf-8")
+        else:
+            (repo / "seeded_directory").mkdir()
+
+    check_repo = _init_repo(tmp_path / "check")
+    _s10_commit_ignore_files(check_repo)
+    _generate_and_commit(check_repo, monkeypatch)
+    _s10_seed(check_repo, S10_INSTALLED_ARTIFACTS)
+    seed_change(check_repo)
+    capsys.readouterr()
+    assert _run(check_repo, monkeypatch, "--source", SOURCE_REL, "--check") == 1
+    assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:DIRTY_TREE"
+
+    write_repo = _init_repo(tmp_path / "write")
+    _s10_commit_ignore_files(write_repo)
+    _s10_seed(write_repo, S10_INSTALLED_ARTIFACTS)
+    seed_change(write_repo)
+    assert _run(write_repo, monkeypatch, "--source", SOURCE_REL, "--write") == 1
+    assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:DIRTY_TREE"
+    assert not (write_repo / REPORT_REL).exists()
+
+
+@pytest.mark.parametrize("hidden_by", ["info_exclude", "repository_config", "global_config"])
+def test_s10_local_and_global_excludes_are_never_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], hidden_by: str
+) -> None:
+    repo = _init_repo(tmp_path)
+    _s10_commit_ignore_files(repo)
+    _generate_and_commit(repo, monkeypatch)
+    (repo / "seeded.txt").write_text("hidden from git status only\n", encoding="utf-8")
+    excludes = tmp_path / "excludes"
+    excludes.write_text("seeded.txt\n", encoding="utf-8")
+    if hidden_by == "info_exclude":
+        with (repo / ".git/info/exclude").open("a", encoding="utf-8") as handle:
+            handle.write("seeded.txt\n")
+    elif hidden_by == "repository_config":
+        _git(repo, "config", "core.excludesFile", str(excludes))
+    else:
+        global_config = tmp_path / "global.gitconfig"
+        global_config.write_text(f"[core]\n\texcludesFile = {excludes}\n", encoding="utf-8")
+        monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(global_config))
+    assert _git(repo, "status", "--porcelain=v1", "--untracked-files=all") == ""
+    capsys.readouterr()
+    assert _run(repo, monkeypatch, "--source", SOURCE_REL, "--check") == 1
+    assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:DIRTY_TREE"
+
+
+@pytest.mark.parametrize("ignore_file", ["edited_tracked_root", "untracked_nested"])
+def test_s10_working_tree_ignore_files_cannot_widen_the_exclusion(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], ignore_file: str
+) -> None:
+    repo = _init_repo(tmp_path)
+    _s10_commit_ignore_files(repo)
+    _generate_and_commit(repo, monkeypatch)
+    if ignore_file == "edited_tracked_root":
+        with (repo / ".gitignore").open("a", encoding="utf-8") as handle:
+            handle.write("seeded.txt\n")
+        (repo / "seeded.txt").write_text("residue\n", encoding="utf-8")
+        assert _git(repo, "status", "--porcelain=v1", "--untracked-files=all") == "M .gitignore"
+    else:
+        (repo / "evidence/.gitignore").write_text("seeded.txt\n", encoding="utf-8")
+        (repo / "evidence/seeded.txt").write_text("residue\n", encoding="utf-8")
+        assert _git(repo, "status", "--porcelain=v1", "--untracked-files=all") == "?? evidence/.gitignore"
+    capsys.readouterr()
+    assert _run(repo, monkeypatch, "--source", SOURCE_REL, "--check") == 1
+    assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:DIRTY_TREE"
+
+
+@pytest.mark.parametrize(
+    "form",
+    [b"!keep.pyc\n", b"docs/**/tmp\n", b"h?.txt\n", b"h[0-9].txt\n", b"x\\#y\n", b"trailing \n", b"*.pyc\r\n", b"caf\xc3\xa9.txt\n", "symlinked_ignore_file"],
+)
+def test_s10_an_unsupported_pattern_form_turns_every_exclusion_off(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], form: bytes | str
+) -> None:
+    repo = _init_repo(tmp_path)
+    if isinstance(form, bytes):
+        _s10_commit_ignore_files(repo, extra=form)
+    else:
+        _s10_commit_ignore_files(repo)
+        # git does not follow a symlinked ignore file; the matcher refuses to read one.
+        (repo / "evidence/.gitignore").symlink_to("../.gitignore")
+        _git(repo, "add", "evidence/.gitignore")
+        _git(repo, "commit", "-m", "a symlinked ignore file")
+    _generate_and_commit(repo, monkeypatch)
+    artifact = "evidence/__pycache__/y.cpython-312.pyc"
+    _s10_seed(repo, (artifact,))
+    assert _s10_git_ignored(repo, tmp_path, [artifact]) == {artifact}
+    capsys.readouterr()
+    assert _run(repo, monkeypatch, "--source", SOURCE_REL, "--check") == 1
+    assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:DIRTY_TREE"
+
+
+@pytest.mark.parametrize(
+    ("rule", "alias"),
+    [(b"/evidence/Determinism.txt\n", "evidence/Determinism.txt"), (b"Plans/\n", "Plans/epic123.md")],
+)
+def test_s10_an_ignored_case_alias_of_a_tracked_path_still_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], rule: bytes, alias: str
+) -> None:
+    check_repo = _init_repo(tmp_path / "check")
+    _s10_commit_ignore_files(check_repo, extra=rule)
+    _generate_and_commit(check_repo, monkeypatch)
+    _s10_seed(check_repo, (alias,))
+    assert _git(check_repo, "status", "--porcelain=v1", "--untracked-files=all") == ""
+    capsys.readouterr()
+    assert _run(check_repo, monkeypatch, "--source", SOURCE_REL, "--check") == 1
+    assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:DIRTY_TREE"
+
+    write_repo = _init_repo(tmp_path / "write")
+    _s10_commit_ignore_files(write_repo, extra=rule)
+    _s10_seed(write_repo, (alias,))
+    assert _run(write_repo, monkeypatch, "--source", SOURCE_REL, "--write") == 1
+    assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:DIRTY_TREE"

@@ -452,7 +452,10 @@ def test_manifest_cut_callback_attributes_only_actual_owner_write(writer_root, m
                 os.utime(replacement, ns=(manifest.stat().st_atime_ns, manifest.stat().st_mtime_ns))
                 os.replace(replacement, manifest)
             else:
-                manifest.chmod(0o600)
+                # The interference must change the mode whatever the checkout's umask left it at.
+                current_mode = manifest.stat().st_mode & 0o777
+                manifest.chmod(0o640 if current_mode == 0o600 else 0o600)
+                assert manifest.stat().st_mode & 0o777 != current_mode
             observed.append(artifact_tools._destination_state(writer_root, [manifest])[manifest])
         return original_record(path, **kwargs)
 

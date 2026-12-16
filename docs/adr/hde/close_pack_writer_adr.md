@@ -71,6 +71,16 @@ Amended on 2026-12-01 by HDE-CRD-0004, requirement S08, under the adopted decisi
 
 The Product Owner's merge of the pull request that carries this amendment adopts it.
 
+Amended on 2026-12-16 by HDE-CRD-0005, requirement S10 (Implementation Plan v1.1 IF-9). Decision 2's clean-tree rule is narrowed so that a close operator checks and writes in the checkout where `pip install -e .` ran.
+
+- An untracked path is not a change when the `.gitignore` files tracked at the commit under check ignore it, read from the object store, each applying under its own directory. `.git/info/exclude`, global and system excludes and the working tree's `.gitignore` files are never read.
+- Tracked changes, untracked paths those files do not ignore, and an ignored path whose case-folded form equals a tracked path's still refuse, with the same codes as before.
+- The supported pattern forms are comments, blank lines, `*` globs, trailing-slash directory patterns, and leading-slash and inner-slash anchors. Any other form in a tracked `.gitignore` (negation, `**`, `?`, brackets, escapes, whitespace, a carriage return, non-ASCII bytes), or a tracked `.gitignore` that is not a regular file, turns every exclusion off, so every untracked path counts, as before this amendment.
+- An untracked directory that is not itself ignored still counts, even when everything in it is ignored.
+- Unchanged: the CLI and every refusal code, the non-writing check mode and its whole-tree metadata proof, the source schemas, the governance binding, every committed close pack's bytes and check, and the Index, Mirror and path proofs except the records this pull request re-derives. No pack is re-recorded or exempted.
+
+The Product Owner's merge of the pull request that carries this amendment adopts it.
+
 ## Problem
 
 An ordinary Close Gate needs a close report and manifest that canon can accept, written from tracked inputs, plus same-run evidence of the close workflow. HDE-EPIC040 showed that neither existed (closure evidence record CLOSE01, findings B-1 and B-2):
