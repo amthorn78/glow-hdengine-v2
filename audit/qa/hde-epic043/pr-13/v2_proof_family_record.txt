@@ -3,8 +3,8 @@ epic_id: HDE-EPIC043
 task_id: HDE-DIST008
 subtask_ids: HDE-DIST008.1
 work_unit_id: WU-PR-13
-run.time_utc: 2026-12-16T13:26:38Z
-run.actor: HDE-CRD-0005 WU-PR-01 PR-30 dedicated PR session
+run.time_utc: 2026-12-16T21:50:53Z
+run.actor: HDE-CRD-0005 WU-PR-03 PR-30 dedicated PR session
 run.python: 3.12.3
 input.catalog/manifest.json.sha256: c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
 input.catalog/manifest.json.size_bytes: 6945
@@ -58,8 +58,8 @@ input.tests/m10_v2/test_signals_calculation_refusals.py.sha256: b96a00fe01cf6d48
 input.tests/m10_v2/test_signals_calculation_refusals.py.size_bytes: 13664
 input.tests/m10_v2/test_signals_calculation_static_guards.py.sha256: 327db3c2da788b21c47e33429662a279c36627dbbd17510e2fd4c6bcf9bbab01
 input.tests/m10_v2/test_signals_calculation_static_guards.py.size_bytes: 4021
-input.tests/m10_v2/test_switch.py.sha256: ba8709c65a3add0e3886dcaefe2b1c77946573c6c94c3f69da120dac94e03c0c
-input.tests/m10_v2/test_switch.py.size_bytes: 28895
+input.tests/m10_v2/test_switch.py.sha256: db55ebbba6c18a40b4adac97a3a2704b038afb264c87b57fa130abb8a7280408
+input.tests/m10_v2/test_switch.py.size_bytes: 30674
 input.tests/m10_v2/test_v2_unreachable_from_production.py.sha256: dc65be54114a9ae53ac840b17b9a0154edfb7d6ede2495971a81957d5a2acf30
 input.tests/m10_v2/test_v2_unreachable_from_production.py.size_bytes: 3581
 input.tests/config/test_config_artifacts.py.sha256: 44899e8fbdf74ce53b9bb1d83333bf046fe07d1063fb7c4e21a2a1d5ccd88768
@@ -85,7 +85,7 @@ input.tools/evidence/update_evidence_index.py.size_bytes: 263096
 input.tools/evidence/generate_hde_epic043_v2_proof_family_record.py.sha256: 42289a9c8519a8c008817cc8964184a4d2771f57ea45d8a2d307a3f0682d79b7
 input.tools/evidence/generate_hde_epic043_v2_proof_family_record.py.size_bytes: 32195
 tested_inputs.count: 39
-tested_inputs.sha256: caf383fcfbdd731ca55fb8e6d2dd527e1c5b7d7c41f9e4ae908b913a72778e3f
+tested_inputs.sha256: d7e121031a5c62008b3a2493eb41ea51dfe4197463b21f858cade0a6c0ef187b
 tested_state: the inputs above; this record carries no git state, and the PR result maps tested_inputs.sha256 to the attested head
 release.release_id: c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70
 release.manifest_sha256_equals_release_id: true
@@ -107,8 +107,8 @@ family.environment: LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV P
 family.index: tests/m10_v2/test_proof_family_index.py
 family.items: 29
 family.indexed_nodes: 126
-family.cases.total: 435
-family.cases.passed: 435
+family.cases.total: 437
+family.cases.passed: 437
 family.cases.failed: 0
 family.cases.errors: 0
 family.cases.skipped: 0

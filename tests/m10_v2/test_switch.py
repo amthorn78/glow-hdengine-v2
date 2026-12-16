@@ -576,15 +576,19 @@ def test_invalid_compat_input_maps_to_admission_config(seams, monkeypatch) -> No
 
 # --- 9. the roster route is unreachable from production ---------------------------------------
 
-def test_the_test_only_roster_route_is_unreachable_from_production() -> None:
-    assert not any(name == "tests" or name.startswith("tests.") for name in static_closure(ROOT))
+ROSTER_SCAN_ROOTS = ("adapter", "engine", "presenter", "scripts", "tools")
+
+
+def roster_assigners(root: Path) -> list[str]:
+    """The ``.py`` files under ``root``'s five source roots that assign ``ADMITTED_RELEASE_ROSTER``.
+
+    Every file scanned must parse. One that does not raises ``SyntaxError``, so the roster
+    test fails on it instead of passing over it (HDE-CRD-0005 S07).
+    """
     assigners = []
-    for top in ("adapter", "engine", "presenter", "scripts", "tools"):
-        for path in sorted((ROOT / top).rglob("*.py")):
-            try:
-                tree = ast.parse(path.read_text(encoding="utf-8"))
-            except SyntaxError:  # e.g. scripts/scratch.py, a note that no import can load
-                continue
+    for top in ROSTER_SCAN_ROOTS:
+        for path in sorted((root / top).rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             for node in ast.walk(tree):
                 targets = node.targets if isinstance(node, ast.Assign) else (
                     [node.target] if isinstance(node, (ast.AnnAssign, ast.AugAssign)) else [])
@@ -592,6 +596,43 @@ def test_the_test_only_roster_route_is_unreachable_from_production() -> None:
                     name = target.id if isinstance(target, ast.Name) else (
                         target.attr if isinstance(target, ast.Attribute) else None)
                     if name == "ADMITTED_RELEASE_ROSTER":
-                        assigners.append(path.relative_to(ROOT).as_posix())
-    assert assigners == ["engine/config/registry_loader.py"]
+                        assigners.append(path.relative_to(root).as_posix())
+    return assigners
+
+
+def test_the_test_only_roster_route_is_unreachable_from_production() -> None:
+    assert not any(name == "tests" or name.startswith("tests.") for name in static_closure(ROOT))
+    assert roster_assigners(ROOT) == ["engine/config/registry_loader.py"]
     assert list(inspect.signature(load_active_mechanics_bundle).parameters) == []
+
+
+# The bytes of scripts/scratch.py as HDE-CRD-0005 WU-PR-03 deleted it: Markdown notes saved
+# under a .py name, the one tracked source file outside .audit_src/ that did not parse.
+DELETED_SCRATCH_NOTE = (
+    "- Flask smoke (no external network; fine inside Codespaces):\n"
+    "```bash\n"
+    "python - <<'PY'\n"
+    "from adapter.wsgi import create_app\n"
+    "app = create_app()\n"
+    "with app.test_client() as c:\n"
+    '  r1 = c.get("/reader"); print("GET 200:", r1.status_code, "ETag:", r1.headers.get("ETag"))\n'
+    '  r2 = c.get("/reader", headers={"If-None-Match": r1.headers["ETag"]}); print("GET 304:", r2.status_code)\n'
+    '  r3 = c.head("/reader"); print("HEAD 200:", r3.status_code, "CL:", r3.headers.get("Content-Length"))\n'
+)
+
+
+def test_the_roster_scan_fails_on_a_source_file_that_does_not_parse(tmp_path) -> None:
+    loader = tmp_path / "engine" / "config" / "registry_loader.py"
+    loader.parent.mkdir(parents=True)
+    shutil.copyfile(ROOT / "engine" / "config" / "registry_loader.py", loader)
+    assert roster_assigners(tmp_path) == ["engine/config/registry_loader.py"]
+    note = tmp_path / "scripts" / "scratch.py"
+    note.parent.mkdir()
+    note.write_text(DELETED_SCRATCH_NOTE, encoding="utf-8")
+    with pytest.raises(SyntaxError):
+        roster_assigners(tmp_path)
+
+
+def test_the_deleted_scratch_note_is_absent() -> None:
+    # HDE-CRD-0005 WU-PR-03 (S07): the classifier's owner test for the deleted path.
+    assert not (ROOT / "scripts" / "scratch.py").exists()
