@@ -1351,6 +1351,12 @@ _PF_TOOL_INPUT_TEST_OWNERS = {
         "tests/tools/test_pf_document_reader_guard.py",
     ),
 }
+# HDE-CRD-0005 WU-PR-02 (S14): every changed path under docs/runbooks/, whatever its
+# name or change status, selects the runbook test, which asserts the directory holds
+# exactly the two runbooks and checks their commands. The lane makes CI set up Python.
+_RUNBOOK_PREFIX = "docs/runbooks/"
+_RUNBOOK_LANES = frozenset({"evidence"})
+_RUNBOOK_TEST_OWNERS = ("tests/ops/test_runbook_commands.py",)
 # Governed chart fixtures consumed by the dev GET /reader route and its tests.
 _FIXTURE_LANE_PREFIXES = (
     ("fixtures/charts/", {"product", "compat", "release"}),
@@ -1649,6 +1655,7 @@ def _registered_owner_test_paths() -> set[str]:
         paths.update(targets)
     for targets in _PF_TOOL_INPUT_TEST_OWNERS.values():
         paths.update(targets)
+    paths.update(_RUNBOOK_TEST_OWNERS)
     for targets in _TEST_SUPPORT_OWNER_PATHS.values():
         paths.update(targets)
     for _prefix, targets in _FIXTURE_TEST_OWNER_PREFIXES:
@@ -1977,6 +1984,18 @@ def _ops_tool_owner_targets(repo_root: Path, path: str) -> tuple[str, ...]:
         path,
         targets,
         error_code="CI_OPS_TOOL_OWNER_TEST_INVALID",
+    )
+
+
+def _runbook_owner_targets(repo_root: Path, path: str) -> tuple[str, ...]:
+    """HDE-CRD-0005 WU-PR-02 (S14): the runbook test for every path under docs/runbooks/."""
+    if not path.startswith(_RUNBOOK_PREFIX):
+        return ()
+    return _validated_owner_targets(
+        repo_root,
+        path,
+        _RUNBOOK_TEST_OWNERS,
+        error_code="CI_RUNBOOK_OWNER_TEST_INVALID",
     )
 
 
@@ -2410,6 +2429,8 @@ def changed_test_targets(repo_root: Path, paths: Iterable[str]) -> tuple[str, ..
             raise ValueError(f"CI_TEST_TARGET_INVALID:{path}")
         if path in _FULL_VALIDATION_INACTIVE_TESTS:
             raise ValueError(f"CI_INACTIVE_TEST_REQUIRES_DISPOSITION:{path}")
+        # Before the skips below: path proofs and new or deleted documents count too.
+        targets.update(_runbook_owner_targets(repo_root, path))
         if (
             path.endswith(".path_proof.txt")
             or path.endswith(".REMOVED.md")
@@ -2620,6 +2641,9 @@ def _base_lanes_for_path(path: str) -> set[str] | None:
     retired_tool_lanes = _RETIRED_TOOL_PATH_LANES.get(path)
     if retired_tool_lanes is not None:
         return set(retired_tool_lanes)
+
+    if path.startswith(_RUNBOOK_PREFIX):
+        return set(_RUNBOOK_LANES)
 
     if path.endswith(".REMOVED.md"):
         return set()
