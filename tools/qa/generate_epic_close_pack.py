@@ -4037,6 +4037,91 @@ def _index_entries(context: GitContext, algorithm: str) -> dict[str, GitIndexEnt
     return entries
 
 
+# HDE-CRD-0005 S10: an untracked path that the `.gitignore` files tracked at the checked commit
+# ignore is not a change.  The rules are read from the object store, never from the working tree
+# or from any git configuration (`.git/info/exclude`, `core.excludesFile`, global or system
+# excludes), so no local setting can hide a change.  Only the pattern forms the repository uses
+# are implemented: comments, blank lines, `*` globs, trailing-slash directory patterns, and
+# leading-slash and inner-slash anchors.  Any other form, or an ignore file that is not a regular
+# ASCII blob, turns every exclusion off, so every untracked path counts (fail closed).
+_IGNORE_FILE_NAME = ".gitignore"
+_IGNORE_BODY_RE = re.compile(r"[A-Za-z0-9._*-]+(?:/[A-Za-z0-9._*-]+)*")
+
+
+@dataclass(frozen=True)
+class _IgnoreRule:
+    base: str
+    expression: re.Pattern[str]
+    anchored: bool
+    directory_only: bool
+
+
+def _ignore_rule(base: str, line: str) -> _IgnoreRule | None:
+    """One supported rule line, or None when the line uses a form this matcher does not implement."""
+    directory_only = line.endswith("/")
+    body = line[:-1] if directory_only else line
+    leading_slash = body.startswith("/")
+    if leading_slash:
+        body = body[1:]
+    if (
+        "**" in body
+        or _IGNORE_BODY_RE.fullmatch(body) is None
+        or any(part in {".", ".."} for part in body.split("/"))
+    ):
+        return None
+    expression = re.compile(
+        "".join("[^/]*" if character == "*" else re.escape(character) for character in body)
+    )
+    return _IgnoreRule(base, expression, leading_slash or "/" in body, directory_only)
+
+
+def _ignore_rules(
+    context: GitContext, store: _GitObjectStore, tree: Mapping[str, GitTreeEntry]
+) -> tuple[_IgnoreRule, ...] | None:
+    """The rules of every `.gitignore` tracked at the checked commit, or None if any is unsupported."""
+    rules: list[_IgnoreRule] = []
+    for rel, entry in sorted(tree.items()):
+        path = PurePosixPath(rel)
+        if path.name != _IGNORE_FILE_NAME:
+            continue
+        if entry.object_type != "blob" or entry.mode not in REGULAR_GIT_MODES:
+            return None
+        try:
+            text = _git_blob_payload(context, entry.object_id, store).decode("ascii")
+        except UnicodeDecodeError:
+            return None
+        base = "" if path.parent == PurePosixPath(".") else path.parent.as_posix()
+        for line in text.split("\n"):
+            if not line or line.startswith("#"):
+                continue
+            rule = _ignore_rule(base, line)
+            if rule is None:
+                return None
+            rules.append(rule)
+    return tuple(rules)
+
+
+def _ignored(rules: Sequence[_IgnoreRule], rel: str, is_directory: bool) -> bool:
+    """Whether the rules ignore `rel` or one of its ancestor directories, as git decides it."""
+    parts = rel.split("/")
+    for depth in range(1, len(parts) + 1):
+        prefix = "/".join(parts[:depth])
+        prefix_is_directory = depth < len(parts) or is_directory
+        for rule in rules:
+            if rule.directory_only and not prefix_is_directory:
+                continue
+            if rule.base:
+                if not prefix.startswith(rule.base + "/"):
+                    continue
+                relative = prefix[len(rule.base) + 1 :]
+            else:
+                relative = prefix
+            subject = relative if rule.anchored else relative.rsplit("/", 1)[-1]
+            if rule.expression.fullmatch(subject):
+                return True
+    return False
+
+
 def _worktree_changes(root: Path, context: GitContext) -> set[str]:
     store = _GitObjectStore(context)
     head = _head(context, store)
@@ -4072,8 +4157,18 @@ def _worktree_changes(root: Path, context: GitContext) -> set[str]:
         entry = tree[rel]
         if (index[rel].mode, index[rel].object_id) != (entry.mode, entry.object_id):
             changes.add(rel)
-    changes.update(file_paths - set(tree))
-    changes.update(directory_paths - tracked_directories)
+    untracked = (file_paths - set(tree)) | (directory_paths - tracked_directories)
+    rules = _ignore_rules(context, store, tree)
+    if rules:
+        # An ignored path that is a case alias of a tracked path stays a change, as before.
+        tracked_folded = {path.casefold() for path in tree_paths | tracked_directories}
+        untracked = {
+            rel
+            for rel in untracked
+            if rel.casefold() in tracked_folded
+            or not _ignored(rules, rel, stat.S_ISDIR(metadata[rel][0]))
+        }
+    changes.update(untracked)
     for rel, entry in tree.items():
         values = metadata.get(rel)
         if values is None:
