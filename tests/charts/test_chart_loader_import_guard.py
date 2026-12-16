@@ -23,8 +23,8 @@ LEGACY = "_call_legacy"
 # A string that names the module, or an attribute or entry point in it, is a
 # dynamic-import form: importlib.import_module, __import__, mock.patch targets.
 MODULE_STRING = re.compile(r"engine\.charts\.loader(?:[.:][A-Za-z_]\w*)*")
-# A tracked .py file that is not Python (scripts/scratch.py holds Markdown
-# notes) is searched as text instead.
+# A tracked .py file that is not Python, such as notes saved under a .py
+# name, is searched as text instead.
 TEXT = re.compile(r"engine\.charts\.loader|_call_legacy")
 EXCLUDED_PREFIXES = classifier._HISTORICAL_PREFIXES
 LIVE_CALLERS = (

@@ -912,6 +912,10 @@ _PRODUCT_TEST_OWNER_PATHS = {
     # definition test asserts them absent.
     "adapter/gunicorn.conf.py": ("tests/tools/test_start_command_capture.py",),
     "scripts/start_web.sh": ("tests/tools/test_start_command_capture.py",),
+    # HDE-CRD-0005 WU-PR-03 (S07, S08): Markdown notes saved under a .py name, and the presets loader
+    # that failed at import (Product Owner decision P-2: delete). Each owner test asserts its path absent.
+    "scripts/scratch.py": ("tests/m10_v2/test_switch.py",),
+    "engine/presets/loader.py": ("tests/presets/test_presets_loader_removed.py",),
 }
 _PRODUCT_TEST_OWNER_PREFIXES = (
     ("catalog/narratives/", _NARRATIVE_TEST_OWNERS),
