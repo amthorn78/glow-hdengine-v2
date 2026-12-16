@@ -3312,6 +3312,99 @@ def test_s04_deleted_retired_tools_select_the_pr12_owner(source: str, lanes: set
     assert classifier.changed_test_targets(ROOT, (source,)) == (PR12_OWNER,)
 
 
+# HDE-CRD-0005 WU-PR-02 (S14): every changed path under docs/runbooks/ selects the runbook test, with
+# a lane, so CI sets up Python and runs it. Real inputs: the four tracked files, and real git commits
+# of a runbook edit, a path-proof edit, a new file, a deletion and renames (HDE-EPIC044 O-4).
+RUNBOOK_TEST = "tests/ops/test_runbook_commands.py"
+RUNBOOK_FILES = (
+    "docs/runbooks/build_verify_release_rollback.md",
+    "docs/runbooks/build_verify_release_rollback.md.path_proof.txt",
+    "docs/runbooks/incidents.md",
+    "docs/runbooks/incidents.md.path_proof.txt",
+)
+
+
+def _append_line(repo: Path, rel: str) -> None:
+    target = repo / rel
+    target.write_bytes(target.read_bytes() + b"One more line.\n")
+
+
+S14_RUNBOOK_COMMITS = {
+    "runbook_release": lambda repo: _append_line(repo, RUNBOOK_FILES[0]),
+    "runbook_incidents": lambda repo: _append_line(repo, RUNBOOK_FILES[2]),
+    "path_proof_alone": lambda repo: _append_line(repo, RUNBOOK_FILES[3]),
+    "new_markdown": lambda repo: (repo / "docs/runbooks/new.md").write_text("# New\n", encoding="utf-8"),
+    "new_other_name": lambda repo: (repo / "docs/runbooks/notes.txt").write_text("notes\n", encoding="utf-8"),
+    "deleted": lambda repo: _git(repo, "rm", "-q", RUNBOOK_FILES[2]),
+    "renamed_within": lambda repo: _git(repo, "mv", RUNBOOK_FILES[2], "docs/runbooks/incident_response.md"),
+    "renamed_out": lambda repo: (
+        (repo / "docs/archive").mkdir(),
+        _git(repo, "mv", RUNBOOK_FILES[2], "docs/archive/incidents.md"),
+    ),
+    "renamed_in": lambda repo: _git(repo, "mv", "README.md", "docs/runbooks/README.md"),
+}
+
+
+@pytest.mark.parametrize("path", RUNBOOK_FILES)
+def test_s14_each_tracked_runbook_file_selects_the_runbook_test(path: str) -> None:
+    assert (ROOT / path).is_file()
+    result = classifier.classify_paths((path,))
+    assert {lane for lane in classifier.LANES if result.flags[lane]} == {"evidence"}
+    assert result.flags["needs_python"] is True
+    assert classifier.changed_test_targets(ROOT, (path,)) == (RUNBOOK_TEST,)
+
+
+@pytest.mark.parametrize("change", sorted(S14_RUNBOOK_COMMITS))
+def test_s14_a_runbook_directory_commit_selects_the_runbook_test(tmp_path: Path, change: str) -> None:
+    repo, base = _record_copy(tmp_path, (*RUNBOOK_FILES, RUNBOOK_TEST, "README.md"))
+    S14_RUNBOOK_COMMITS[change](repo)
+    head = _commit_head(repo)
+    result = classifier.classify_git_change(repo, base, head, event_name="push")
+    assert {lane for lane in classifier.LANES if result.flags[lane]} == {"evidence"}
+    assert result.flags["needs_python"] is True
+    assert result.test_targets == (RUNBOOK_TEST,)
+
+
+def test_s14_the_command_line_writes_the_runbook_test_for_a_one_line_runbook_change(tmp_path: Path) -> None:
+    # Plan v1.1 WU-PR-02 criterion 1, on a real git commit through the command line CI runs.
+    repo, base = _record_copy(tmp_path, (*RUNBOOK_FILES, RUNBOOK_TEST))
+    _append_line(repo, RUNBOOK_FILES[0])
+    head = _commit_head(repo)
+    github_output = tmp_path / "github_output"
+    changed_tests = tmp_path / "changed_tests.txt"
+    assert classifier.main([
+        "--base", base, "--head", head, "--event-name", "push", "--repo-root", str(repo),
+        "--github-output", str(github_output), "--changed-tests-output", str(changed_tests),
+    ]) == 0
+    assert changed_tests.read_text(encoding="utf-8") == f"{RUNBOOK_TEST}\n"
+    output = github_output.read_text(encoding="utf-8").splitlines()
+    assert {"evidence=true", "needs_python=true", "changed_tests=true"} <= set(output)
+
+
+def test_s14_the_guard_and_harness_mappings_are_unchanged() -> None:
+    # Plan v1.1 WU-PR-02 criterion 2.
+    assert classifier._PRODUCT_TEST_OWNER_PATHS["scripts/m10_cutover_guard.py"] == (
+        "tests/scripts/test_m10_cutover_guard.py",
+        RUNBOOK_TEST,
+    )
+    assert classifier._PRODUCT_TEST_OWNER_PATHS["scripts/ops/post_deploy_smoke.py"] == (
+        "tests/ops/test_post_deploy_smoke.py",
+        RUNBOOK_TEST,
+    )
+
+
+def test_s14_a_missing_or_symlinked_runbook_test_refuses(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    (repo / "tests/ops").mkdir(parents=True)
+    with pytest.raises(ValueError, match=f"^CI_RUNBOOK_OWNER_TEST_INVALID:{RUNBOOK_FILES[2]}:{RUNBOOK_TEST}$"):
+        classifier.changed_test_targets(repo, (RUNBOOK_FILES[2],))
+    external = tmp_path / "external_test.py"
+    external.write_text("def test_external(): pass\n", encoding="utf-8")
+    (repo / RUNBOOK_TEST).symlink_to(external)
+    with pytest.raises(ValueError, match=f"^CI_RUNBOOK_OWNER_TEST_INVALID:{RUNBOOK_FILES[2]}:{RUNBOOK_TEST}$"):
+        classifier.changed_test_targets(repo, (RUNBOOK_FILES[2],))
+
+
 def test_pr03_classifier_change_requires_all_seven_lanes():
     result = classifier.classify_paths(('ci/checks/classify_ci_changes.py', 'engine/core/core.py',
                                         'tools/evidence/generate_engine_core_evidence.py'))
