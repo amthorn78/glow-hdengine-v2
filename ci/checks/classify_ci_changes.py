@@ -1087,6 +1087,11 @@ _EVIDENCE_HELPER_TEST_OWNERS = {
         "tests/evidence/test_evidence_index_missing_state.py",
         _EVIDENCE_HELPER_OWNERSHIP_TEST,
     ),
+    # HDE-CRD-0005 WU-PR-08 (S01; Plan IF-7): the narrative standard's build-time check.
+    "tools/evidence/check_narrative_standard.py": (
+        "tests/evidence/test_check_narrative_standard.py",
+        _EVIDENCE_HELPER_OWNERSHIP_TEST,
+    ),
     "tools/evidence/check_po_006_token_registry_validity.py": (
         "tests/evidence/test_po_006_token_registry_validity.py",
         _EVIDENCE_HELPER_OWNERSHIP_TEST,
