@@ -11,7 +11,10 @@ and no ETag (HDE Governance §2.3; acceptance item 5).
 ``artifacts/proofs/production_log_redaction.txt``: a log scan of the same factory
 with planted secret values in the environment, in request headers, in an exception
 message and in a Reader request body (acceptance item 6). It records the planted
-classes, the stream scanned and the result, never a planted value. The started
+classes, the streams scanned and the result, never a planted value. The process
+handler writes request lines, below WARNING, to file descriptor 1 and Flask's
+exception record to file descriptor 2 (HDE-CRD-0005 S12); the scan reads both, and
+the header matrix's request lines are passed to the tool's standard error. The started
 service's streams (Gunicorn's master and worker) are scanned by
 ``tests/ops/test_production_start_posture.py``.
 
@@ -35,7 +38,7 @@ import secrets
 import sys
 import tempfile
 from pathlib import Path
-from typing import Iterator
+from typing import IO, Iterator
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -187,22 +190,43 @@ def _row(app, writers, path, method, response, note):
 
 
 @contextlib.contextmanager
-def _captured_fd2() -> Iterator[list[str]]:
-    """Capture file descriptor 2, the stream the process handler writes."""
+def _captured_process_streams() -> Iterator[dict[int, str]]:
+    """Capture file descriptors 1 and 2, the streams the process handler writes,
+    each separately; on exit the holder maps each descriptor to its text."""
 
-    holder: list[str] = []
+    holder: dict[int, str] = {}
+    saved: dict[int, int] = {}
+    sinks: dict[int, IO[bytes]] = {}
+    sys.__stdout__.flush()
     sys.__stderr__.flush()
-    saved = os.dup(2)
-    with tempfile.TemporaryFile() as sink:
-        os.dup2(sink.fileno(), 2)
-        try:
-            yield holder
-        finally:
-            sys.__stderr__.flush()
-            os.dup2(saved, 2)
-            os.close(saved)
+    try:
+        for fd in (1, 2):
+            sinks[fd] = tempfile.TemporaryFile()
+            saved[fd] = os.dup(fd)
+            os.dup2(sinks[fd].fileno(), fd)
+        yield holder
+    finally:
+        sys.__stdout__.flush()
+        sys.__stderr__.flush()
+        for fd, copy in saved.items():
+            os.dup2(copy, fd)
+            os.close(copy)
+        for fd, sink in sinks.items():
             sink.seek(0)
-            holder.append(sink.read().decode("utf-8", errors="replace"))
+            holder[fd] = sink.read().decode("utf-8", errors="replace")
+            sink.close()
+
+
+def _request_line_count(text: str) -> int:
+    count = 0
+    for line in text.splitlines():
+        try:
+            record = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(record, dict) and set(record) in (REQUEST_LINE_KEYS, LABELLED_LINE_KEYS):
+            count += 1
+    return count
 
 
 PLANTED_CLASSES = (
@@ -243,7 +267,7 @@ def render_redaction(app) -> tuple[bytes, int]:
         {"a": {"birthdate": planted["body"], "birthtime": "12:00", "location": planted["body"]}}
     ).encode("utf-8")
     client = app.test_client()
-    with _process_environment(environment), _captured_fd2() as captured:
+    with _process_environment(environment), _captured_process_streams() as captured:
         message = (
             "vendor failure "
             + environment["HD_API_KEY"]
@@ -260,36 +284,36 @@ def render_redaction(app) -> tuple[bytes, int]:
             client.post("/api/reader?v=1", data=body, headers={**headers, "Content-Type": "application/json"}),
             client.get(UNKNOWN_PATH, headers=headers),
         ]
-    text = captured[0]
+    stdout, stderr = captured[1], captured[2]
+    text = stdout + stderr
     values = list(planted.values()) + [database_url]
     found = sum(text.count(value) for value in values)
-    request_lines = 0
-    for line in text.splitlines():
-        try:
-            record = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(record, dict) and set(record) in (REQUEST_LINE_KEYS, LABELLED_LINE_KEYS):
-            request_lines += 1
-    exception_records = text.count("Exception on /internal/version [GET]")
+    request_lines_stdout = _request_line_count(stdout)
+    request_lines_stderr = _request_line_count(stderr)
+    exception_records = stderr.count("Exception on /internal/version [GET]")
     echoed = sum(1 for response in responses if "X-Correlation-Id" in response.headers)
     failures = (
         (found != 0)
-        + (request_lines != len(responses))
+        + (request_lines_stdout != len(responses))
+        + (request_lines_stderr != 0)
         + (exception_records != 1)
         + (forced.status_code != 500)
         + (echoed != 0)
         + ("REDACTED" not in text)
     )
     lines = [
-        "schema: hde.production_log_redaction.v1",
+        "schema: hde.production_log_redaction.v2",
         "factory: adapter.factory:create_app",
-        "handler: root logger to the process's standard error (file descriptor 2); "
+        "handler: root logger; records below WARNING to the process's standard output (file descriptor 1), "
+        "WARNING and above to its standard error (file descriptor 2); "
         "one redaction filter on every handler present at installation",
         *(f"planted_class: {name}" for name in PLANTED_CLASSES),
-        "stream: process standard error (file descriptor 2): request lines and Flask's exception record",
+        "stream: process standard output (file descriptor 1): request lines",
+        "stream: process standard error (file descriptor 2): Flask's exception record",
+        "scan: planted values over file descriptors 1 and 2",
         f"requests: {len(responses)}",
-        f"request_lines: {request_lines}",
+        f"request_lines_stdout: {request_lines_stdout}",
+        f"request_lines_stderr: {request_lines_stderr}",
         f"exception_records: {exception_records}",
         f"correlation_id_echoed: {echoed}",
         "started_service_streams: tests/ops/test_production_start_posture.py",
@@ -298,13 +322,26 @@ def render_redaction(app) -> tuple[bytes, int]:
     return ("\n".join(lines) + "\n").encode("utf-8"), int(failures)
 
 
+def _render_headers_logging_to_stderr(app) -> tuple[bytes, int]:
+    """The header matrix, with the lines its requests log passed to the tool's own
+    standard error, so the tool's standard output carries only its result lines."""
+
+    holder: dict[int, str] = {}
+    try:
+        with _captured_process_streams() as holder:
+            return render_headers(app)
+    finally:
+        sys.__stderr__.write(holder.get(1, "") + holder.get(2, ""))
+        sys.__stderr__.flush()
+
+
 def run(mode: str, root: Path = ROOT) -> tuple[int, list[str]]:
     out: list[str] = []
     try:
         _require_closed_rails()
         with _process_environment(_production_posture()):
             app = _production_app()
-            headers_bytes, violations = render_headers(app)
+            headers_bytes, violations = _render_headers_logging_to_stderr(app)
             redaction_bytes, redaction_failures = render_redaction(app)
     except ToolingFailure as exc:
         return 2, [f"{PREFIX}FAIL_TOOLING:{exc}"]

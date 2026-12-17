@@ -3,8 +3,9 @@ factory with planted secret values in the environment, in request headers, in an
 exception message and in a Reader request body finds none of them.
 
 HDE Mechanics Guide §32.4; HDE Governance §5.2.4; PF09.7 HDE-COAG001.2 and .6. The
-stream scanned is file descriptor 2, where the process handler writes the request
-lines and Flask's logged exception. The started service's streams are scanned by
+streams scanned are file descriptors 1 and 2: the process handler writes the request
+lines, below WARNING, to descriptor 1 and Flask's logged exception to descriptor 2
+(HDE-CRD-0005 S12). The started service's streams are scanned by
 tests/ops/test_production_start_posture.py.
 """
 
@@ -82,7 +83,7 @@ def test_planted_values_never_reach_the_process_stream(planted, monkeypatch, cap
     out, err = capfd.readouterr()
     assert forced.status_code == 500
     assert _scan(out + err, planted) == []
-    lines = [json.loads(line) for line in err.splitlines() if line.startswith("{")]
+    lines = [json.loads(line) for line in out.splitlines() if line.startswith("{")]
     assert sum(1 for line in lines if set(line) in LINE_KEY_SETS) == len(responses)
     assert err.count("Exception on /internal/version [GET]") == 1
     assert "REDACTED" in err
@@ -123,13 +124,19 @@ def test_filter_redacts_message_args_exception_and_stack(monkeypatch):
     assert record.args == ()
 
 
-def test_process_logging_is_idempotent_and_filters_every_handler():
+def test_process_logging_is_idempotent_and_filters_every_handler(capfd):
     root = logging.getLogger()
     first = logging_filter.configure_process_logging(("HD_API_KEY",))
     second = logging_filter.configure_process_logging(("HD_API_KEY",))
     assert first is second
-    assert sum(1 for h in root.handlers if getattr(h, "_hde_process_stderr_handler", False)) == 1
-    assert first.stream is __import__("sys").__stderr__
+    assert sum(1 for h in root.handlers if getattr(h, "_hde_process_stream_handler", False)) == 1
+    # HDE-CRD-0005 S12: below WARNING to descriptor 1, WARNING and above to descriptor 2.
+    capfd.readouterr()
+    logging.getLogger("engine.app").info("record-below-warning")
+    logging.getLogger("engine.app").warning("record-at-warning")
+    out, err = capfd.readouterr()
+    assert out.splitlines().count("record-below-warning") == 1 and "record-below-warning" not in err
+    assert err.splitlines().count("record-at-warning") == 1 and "record-at-warning" not in out
     from flask.logging import default_handler
 
     for handler in [*root.handlers, default_handler]:
