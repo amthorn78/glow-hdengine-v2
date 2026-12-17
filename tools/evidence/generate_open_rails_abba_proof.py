@@ -563,7 +563,9 @@ def build_fixture_proof(*, canon_gate_result: Mapping[str, Any] | None = None, t
     except ReleaseNotAdmitted as exc:
         return _not_admitted_fixture_proof(exc)
     calls = {"count": 0}
-    original_default = HdApiClient._default_request
+    # The class's own descriptor, a staticmethod: attribute access returns the bare function, which would be
+    # bound as a method once assigned back (HDE-CRD-0005 S13).
+    original_default = HdApiClient.__dict__["_default_request"]
 
     def blocked_default(self: HdApiClient, req: object, timeout: float):  # type: ignore[override]
         calls["count"] += 1

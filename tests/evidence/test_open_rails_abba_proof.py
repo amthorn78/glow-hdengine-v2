@@ -271,6 +271,32 @@ def test_attempted_fixture_transport_is_negative(admitted) -> None:
         proof.build_fixture_proof(canon_gate_result={"command": "fixture", "passed": True}, transport_probe=probe)
 
 
+# --- HDE-CRD-0005 S13: the fixture proof restores the vendor client's static request descriptor ------
+
+def _static_request_descriptor() -> object:
+    descriptor = proof.HdApiClient.__dict__["_default_request"]
+    assert isinstance(descriptor, staticmethod), descriptor
+    return descriptor
+
+
+def test_fixture_proof_restores_the_static_request_descriptor_after_a_normal_return(admitted) -> None:
+    descriptor = _static_request_descriptor()
+    payload = proof.build_fixture_proof(canon_gate_result={"command": "fixture", "passed": True})
+    assert payload["top_level_pass"] is True
+    assert _static_request_descriptor() is descriptor
+
+
+def test_fixture_proof_restores_the_static_request_descriptor_after_a_transport_attempt(admitted) -> None:
+    descriptor = _static_request_descriptor()
+
+    def probe() -> None:
+        proof.HdApiClient._default_request(None, object(), 1.0)  # type: ignore[arg-type]
+
+    with pytest.raises(AssertionError, match="attempted vendor transport"):
+        proof.build_fixture_proof(canon_gate_result={"command": "fixture", "passed": True}, transport_probe=probe)
+    assert _static_request_descriptor() is descriptor
+
+
 def test_fixture_producer_check_writes_only_primary(admitted, tmp_path: Path) -> None:
     payload = proof.build_fixture_proof(canon_gate_result={"command": "fixture", "passed": True})
     data = proof.canonical_json_bytes(payload)
