@@ -213,16 +213,30 @@ def test_updater_recovers_missing_governed_doc_delta_proof_in_one_write(
     ) == proof_before_checks
 
 
-def test_manifest_only_release_cut_stays_outside_the_evidence_graph(
+# HDE-CRD-0005 WU-PR-06 (S16; the Product Owner's Q-05 decision, "retire"): the historical
+# path proof beside the root manifest is retired from the live path. Its bytes stay in
+# history at blob 4ddc7f699a01163dba7ade30464623c3aa6c036e.
+RETIRED_MANIFEST_PATH_PROOF = "catalog/manifest.json.path_proof.txt"
+
+
+def _changed_paths(repo: Path) -> list[str]:
+    status = subprocess.run(
+        ["git", "status", "--porcelain=v1", "-z", "--untracked-files=all"],
+        cwd=repo, env=ENV, capture_output=True, text=True, check=True,
+    )
+    return [entry for entry in status.stdout.split("\0") if entry]
+
+
+def test_manifest_only_release_cut_writes_no_retired_path_proof_and_stays_outside_the_evidence_graph(
     tmp_path: Path,
 ) -> None:
     repo = tmp_path / "repo"
     shutil.copytree(ROOT, repo, copy_function=shutil.copy2, ignore=IGNORES)
 
     manifest = repo / "catalog/manifest.json"
-    historical_proof = repo / "catalog/manifest.json.path_proof.txt"
+    retired_proof = repo / RETIRED_MANIFEST_PATH_PROOF
+    assert not retired_proof.exists()
     manifest_before = manifest.read_bytes()
-    proof_before = historical_proof.read_bytes()
     skeleton_before = _snapshot(repo)
     _commit_copy(repo)
 
@@ -237,7 +251,9 @@ def test_manifest_only_release_cut_stays_outside_the_evidence_graph(
         )
     )
     assert manifest.read_bytes() != manifest_before
-    assert historical_proof.read_bytes() == proof_before
+    # The cut writes the manifest alone: no path proof beside it, no evidence.
+    assert _changed_paths(repo) == [" M catalog/manifest.json"]
+    assert not retired_proof.exists()
     assert _snapshot(repo) == skeleton_before
 
     human_entries = json.loads(
@@ -258,12 +274,13 @@ def test_manifest_only_release_cut_stays_outside_the_evidence_graph(
 
     _checks(repo)
     assert _snapshot(repo) == skeleton_before
-    assert historical_proof.read_bytes() == proof_before
+    assert not retired_proof.exists()
 
     # HDE-CRD-0002 S12: no capture owner has rerun, so the updater publishes no
     # new-release label; every capture keeps the release that produced it.
     _success(_run(repo, "tools/evidence/update_evidence_index.py"))
     assert _snapshot(repo) == skeleton_before
+    assert not retired_proof.exists()
     assert "release 1.0.1" not in (repo / "artifacts/evidence_index.jsonl").read_text(encoding="utf-8")
     _checks(repo)
 

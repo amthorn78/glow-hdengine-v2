@@ -2197,6 +2197,25 @@ def test_behavioral_owner_examples_cover_router_and_epic037_generator(
         classifier.classify_paths(("new-surface.bin",))
 
 
+def test_the_retired_manifest_path_proof_registers_the_owner_that_asserts_it_absent(
+    tmp_path: Path,
+) -> None:
+    # HDE-CRD-0005 WU-PR-06 (S16; Plan IF-10, INV-7): the deleted path proof registers with
+    # the owner test that asserts it absent. Its suffix selects the evidence lane, whose
+    # fixed roster runs that owner, so the owner is no separate target; a missing owner
+    # fails classification.
+    retired = "catalog/manifest.json.path_proof.txt"
+    owner = "tests/evidence/test_evidence_index_missing_state.py"
+    assert not (ROOT / retired).exists()
+    assert classifier._RETIRED_PATH_TEST_OWNERS == {retired: (owner,)}
+    assert owner in classifier._registered_owner_test_paths()
+    assert classifier._fixed_lane_covers_test_target(retired, owner)
+    assert owner in _ci_lane_test_tokens()
+    assert classifier.changed_test_targets(ROOT, (retired,)) == ()
+    with pytest.raises(ValueError, match="CI_RETIRED_PATH_OWNER_TEST_INVALID"):
+        classifier.changed_test_targets(tmp_path, (retired,))
+
+
 def test_non_generator_evidence_helpers_have_exact_fail_closed_owners(
     tmp_path: Path,
 ) -> None:
