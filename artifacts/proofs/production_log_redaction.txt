@@ -1,6 +1,6 @@
-schema: hde.production_log_redaction.v1
+schema: hde.production_log_redaction.v2
 factory: adapter.factory:create_app
-handler: root logger to the process's standard error (file descriptor 2); one redaction filter on every handler present at installation
+handler: root logger; records below WARNING to the process's standard output (file descriptor 1), WARNING and above to its standard error (file descriptor 2); one redaction filter on every handler present at installation
 planted_class: environment HD_API_KEY
 planted_class: environment GEO_API_KEY
 planted_class: environment DATABASE_URL (whole value and password)
@@ -11,9 +11,12 @@ planted_class: header X-Api-Key
 planted_class: header Cookie
 planted_class: exception message (environment secret, bearer token, database URL)
 planted_class: Reader request body values
-stream: process standard error (file descriptor 2): request lines and Flask's exception record
+stream: process standard output (file descriptor 1): request lines
+stream: process standard error (file descriptor 2): Flask's exception record
+scan: planted values over file descriptors 1 and 2
 requests: 4
-request_lines: 4
+request_lines_stdout: 4
+request_lines_stderr: 0
 exception_records: 1
 correlation_id_echoed: 0
 started_service_streams: tests/ops/test_production_start_posture.py

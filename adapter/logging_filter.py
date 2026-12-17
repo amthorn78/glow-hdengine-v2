@@ -155,8 +155,10 @@ def log_startup_line(app, status: int = 0):
 # Governance §5.2.4; PF09.7 HDE-COAG001.2 ("enforce redaction for any key-like header
 # or token") and HDE-COAG001.6 ("enforce redaction at the logger boundary"). The
 # production factory calls configure_process_logging() once per process: one handler
-# on the root logger writes to the process's standard error, logger engine.app emits
-# the keys-only request line at INFO, and one RedactionFilter sits on every handler
+# on the root logger writes records below WARNING to the process's standard output and
+# WARNING and above to its standard error (HDE-CRD-0005 S12: the platform classifies a
+# line by its stream), logger engine.app emits the keys-only request line at INFO, and
+# one RedactionFilter sits on every handler
 # present, so every record is redacted whatever logger wrote it, exception text
 # included. Limits: output not written through logging is not redacted; a handler
 # added after installation is not filtered; payload text inside an exception message
@@ -170,7 +172,7 @@ _KEY_LIKE_FIELD = re.compile(
     r"(\"?\s*[:=]\s*)(\"?)[^\s\",;&]+"
 )
 _URL_USERINFO = re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://[^\s/:@]+:)[^\s/@]+@")
-_PROCESS_HANDLER_MARK = "_hde_process_stderr_handler"
+_PROCESS_HANDLER_MARK = "_hde_process_stream_handler"
 
 
 def redact_text(text: str, redact_keys) -> str:
@@ -213,20 +215,25 @@ class RedactionFilter(logging.Filter):
         return True
 
 
-class _ProcessStderrHandler(logging.StreamHandler):
-    """Writes to the process's standard error (file descriptor 2), resolved at each
-    emission, never to a stream another component substituted for ``sys.stderr``."""
+class _ProcessStreamHandler(logging.Handler):
+    """Writes each record to one of the process's own streams, chosen from the
+    record's level at each emission: below ``WARNING`` to standard output (file
+    descriptor 1), ``WARNING`` and above to standard error (file descriptor 2).
+    Never to a stream another component substituted for ``sys.stdout`` or
+    ``sys.stderr``. The choice reads only the record, and ``Handler.handle``
+    holds the handler's lock around ``emit``, so concurrent records cannot
+    exchange streams."""
 
-    def __init__(self) -> None:
-        super().__init__(stream=sys.__stderr__)
-
-    @property
-    def stream(self):  # type: ignore[override]
-        return sys.__stderr__
-
-    @stream.setter
-    def stream(self, value) -> None:  # the stream is always the process's own
-        pass
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            message = self.format(record)
+            stream = sys.__stdout__ if record.levelno < logging.WARNING else sys.__stderr__
+            stream.write(message + "\n")
+            stream.flush()
+        except RecursionError:
+            raise
+        except Exception:
+            self.handleError(record)
 
 
 def configure_process_logging(redact_keys) -> logging.Handler:
@@ -234,7 +241,7 @@ def configure_process_logging(redact_keys) -> logging.Handler:
     root = logging.getLogger()
     handler = next((h for h in root.handlers if getattr(h, _PROCESS_HANDLER_MARK, False)), None)
     if handler is None:
-        handler = _ProcessStderrHandler()
+        handler = _ProcessStreamHandler()
         setattr(handler, _PROCESS_HANDLER_MARK, True)
         handler.setFormatter(logging.Formatter("%(message)s"))
         root.addHandler(handler)

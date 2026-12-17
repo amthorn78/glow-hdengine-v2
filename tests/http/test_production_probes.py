@@ -173,11 +173,12 @@ def test_a_not_ready_build_writes_one_keys_only_line_and_a_ready_build_none(monk
     monkeypatch.setenv("APP_ENV", "dev")
     capfd.readouterr()
     factory.create_app(environ={"APP_ENV": "dev", **PINS})
-    not_ready = capfd.readouterr().err.splitlines()
+    not_ready = capfd.readouterr().out.splitlines()
     line = emit_public({**READY, "rails": False, "status": "not_ready"}).decode("utf-8").rstrip("\n")
     assert not_ready.count(line) == 1
     _ready_app(monkeypatch)
-    assert '"status":"not_ready"' not in capfd.readouterr().err
+    out, err = capfd.readouterr()
+    assert '"status":"not_ready"' not in out + err
 
 
 def test_readiness_is_held_per_application(monkeypatch):
@@ -229,7 +230,7 @@ def test_record_stopping_writes_the_final_snapshot_once(monkeypatch, capfd):
     capfd.readouterr()
     assert probes.record_stopping(app) == line
     assert probes.record_stopping(app) is None
-    assert capfd.readouterr().err.splitlines().count(line) == 1
+    assert capfd.readouterr().out.splitlines().count(line) == 1
     assert app.test_client().get("/readyz").status_code == 503
 
 

@@ -659,6 +659,10 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/compliance/test_production_log_redaction.py",
         # HDE-EPIC044 WU-PR-12: the production request line's bounded labels.
         "tests/compliance/test_production_request_line_labels.py",
+        # HDE-CRD-0005 WU-PR-05: the process handler's streams, through the output
+        # destination, and the probe lines that share the request line's path.
+        "tests/compliance/test_production_request_line_stream.py",
+        "tests/http/test_production_probes.py",
     ),
     "adapter/wsgi.py": (
         "tests/http/test_reader_post_v1.py",
