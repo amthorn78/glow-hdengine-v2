@@ -626,7 +626,10 @@ def test_a_read_only_violation_names_the_changed_entries(tmp_path: Path) -> None
     for line in changes:
         moved = set(line.rsplit(" (", 1)[1].removesuffix(")").split(", "))
         assert "mtime" in moved and moved <= {"mtime", "ctime"}, line
-    assert all("fixture" not in line and not re.search(r"[0-9a-f]{40}", line) for line in changes)
+    # HDE-CRD-0005 S09: the git directory lies under the temporary path, which TMPDIR chooses and which can hold a
+    # commit-like name; it is masked so the check reads only what the tool wrote around it.
+    named = [line.replace(git_dir, "<git dir>") for line in changes]
+    assert all("fixture" not in line and not re.search(r"[0-9a-f]{40}", line) for line in named)
     assert tool.state_changes(before, after, limit=1) == [changes[0], "and 1 more"]
 
 
