@@ -5,7 +5,7 @@
 * **Change:** HDE-CRD-0005, requirement S01 (Candidate CRD item 21.1 to 21.6, 21.8).
 * **Phase:** Fermentation.
 * **Approval:** the Product Owner's approval of this document is recorded in the WU-PR-08 records pull request in `amthorn78/glow-docs`, not here.
-* **Amendment:** §1 and §8.1 were amended in work unit WU-PR-10 to state the evaluation method the Product Owner decided (P-4). The Product Owner's approval of the amended text is recorded in the WU-PR-10 records pull request in `amthorn78/glow-docs`, not here.
+* **Amendments:** §1, §3.2 and §8.1 were amended in work unit WU-PR-10. §8.1 states the evaluation method the Product Owner decided (P-4) and who analyses the examples; §3.2 states the grounding of Balance copy; §1 records these amendments. The Product Owner's approval of each amendment is recorded in the WU-PR-10 records pull request in `amthorn78/glow-docs`, not here.
 
 ## 2. Purpose and boundaries
 
@@ -171,15 +171,15 @@ These rules add to them:
 
 ### 8.1 The five criteria
 
-The method is the Product Owner's decision P-4, decided on 2026-12-18 (HDE-CRD-0005 Specification delta 01). The examples are evaluated in a Claude session: the dedicated session of work unit WU-PR-10, which wrote neither this standard nor the examples. The Product Owner is the only human judge, and there is no participant research. For each criterion, the session analyses the examples and records its evidence, and the Product Owner gives the judgement. For perspective distinction and mechanical fidelity, the check (§8.2) also judges the mechanical part.
+The method is the Product Owner's decision P-4, decided on 2026-12-18 (HDE-CRD-0005 Specification delta 01), as arranged by HDE-CRD-0005 Implementation Plan delta 02. The examples are evaluated in a Claude session: the dedicated session of work unit WU-PR-10. That session wrote the revised examples and this standard's §3.2, so the analysis of each criterion is produced within it by fresh workers that wrote neither this standard nor any example set. Each worker starts with no inherited context and receives only this standard, the examples released for evaluation, and the results of the check (§8.2) and of HDE Narratives Guide §3.3's lints on them. The Product Owner is the only human judge, and there is no participant research. For each criterion, the workers analyse the examples and record their evidence, and the Product Owner gives the judgement. For perspective distinction and mechanical fidelity, the check (§8.2) also judges the mechanical part.
 
 | Criterion | How it is judged | By whom |
 | :- | :- | :- |
-| Readability | Whether a member reads the paragraph easily and recognizes what it describes, under §6 rules 1 and 2. §3.3's lints are a floor, not this judgement | The session's analysis and the Product Owner's judgement |
-| Category discrimination | Whether a reader can tell which category a paragraph describes, especially among Harmony, Comfort, Communication and Balance (§3.11) | The session's analysis and the Product Owner's judgement |
-| Band discrimination | Whether the four bands of one category read as different degrees, Cool most clearly apart from Glow, with none reading as better (§4) | The session's analysis and the Product Owner's judgement |
-| Perspective distinction | Whether the shared view and the directional views say different things, and the directional views claim no mechanical difference (§5). The check's shared-sentence rule is a mechanical part of it, necessary and not sufficient | The session's analysis and the Product Owner's judgement; the check (§8.2) |
-| Mechanical fidelity | Whether each paragraph says only what its category's construct (§3) and band (§4) support, with no claim of safety, fairness, trust, repair or outcome. The check's claim patterns are a mechanical part of it | The session's analysis and the Product Owner's judgement, against §3 and §4; the check (§8.2) |
+| Readability | Whether a member reads the paragraph easily and recognizes what it describes, under §6 rules 1 and 2. §3.3's lints are a floor, not this judgement | The workers' analysis and the Product Owner's judgement |
+| Category discrimination | Whether a reader can tell which category a paragraph describes, especially among Harmony, Comfort, Communication and Balance (§3.11) | The workers' analysis and the Product Owner's judgement |
+| Band discrimination | Whether the four bands of one category read as different degrees, Cool most clearly apart from Glow, with none reading as better (§4) | The workers' analysis and the Product Owner's judgement |
+| Perspective distinction | Whether the shared view and the directional views say different things, and the directional views claim no mechanical difference (§5). The check's shared-sentence rule is a mechanical part of it, necessary and not sufficient | The workers' analysis and the Product Owner's judgement; the check (§8.2) |
+| Mechanical fidelity | Whether each paragraph says only what its category's construct (§3) and band (§4) support, with no claim of safety, fairness, trust, repair or outcome. The check's claim patterns are a mechanical part of it | The workers' analysis and the Product Owner's judgement, against §3 and §4; the check (§8.2) |
 
 ### 8.2 The mechanical check
 
