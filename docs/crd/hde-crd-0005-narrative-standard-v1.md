@@ -42,6 +42,16 @@ The member-facing description is how copy names the construct in plain words. It
   * The zero rule applies when the Channel and center components are both `0`.
 * **No band of Balance measures fairness, reciprocity, equality of effort, care or relationship quality.** A Cool Balance says the design is unevenly spread or little held in common. It says nothing about how either person treats the other.
 * **Member-facing.** How evenly your design is spread between you: how much each of you brings that the other does not, and how much you hold in common or complete together.
+* **Human Design grounding of Balance copy.** What one person defines and the other does not is, for the other, a place of conditioning: in each other's company, the other takes it on. The Human Design System reference: "What is defined in us is our foundation. What is not defined, what is receptive is how we connect to the world. It is what changes us." An electromagnetic Channel forms only while the two are together. No admitted source describes how a companionship Channel feels, so Balance copy uses no sameness language (common, matched, same, familiar, alike).
+* **What each band supports.** Measured over the governed synthetic reference and observation populations, 20,000 pairs each, scored through the admitted release:
+  * Cool: more of the definition comes from one person in about 97% of pairs. Which person is never known.
+  * Open: each person brings definition the other lacks in 99%. The split is no worse than one to two in about 60%. Something forms only together in 96%.
+  * Warm: the split is no worse than one to two in 96%. Something forms only together in 99%.
+  * Glow: the split is no worse than one to two in 100%. Electromagnetic Channels are at least a quarter of the formed Channels in 96%.
+* **Rules for Balance copy.**
+  * A claim not hedged with "may" or "can" holds for at least 95% of the band's pairs in both populations.
+  * Copy never says or implies which member takes on more. A directional paragraph may say that the taking-on runs mostly one way only when it says it could be either member; both directions then say the same, so §5 holds.
+  * Copy does not describe effort, giving or adapting as work, and gives no advice.
 
 ### 3.3 Comfort
 
