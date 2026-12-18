@@ -1091,6 +1091,9 @@ _EVIDENCE_HELPER_TEST_OWNERS = {
     "tools/evidence/check_narrative_standard.py": (
         "tests/evidence/test_check_narrative_standard.py",
         _EVIDENCE_HELPER_OWNERSHIP_TEST,
+        # HDE-CRD-0005 WU-PR-06 (F-1): WU-PR-09's examples test runs the check over the keyed
+        # examples, so it is one of the check's owners, and full validation reaches it.
+        "tests/evidence/test_hde_crd_0005_narrative_examples.py",
     ),
     "tools/evidence/check_po_006_token_registry_validity.py": (
         "tests/evidence/test_po_006_token_registry_validity.py",
@@ -1370,6 +1373,16 @@ _PF_TOOL_INPUT_TEST_OWNERS = {
 _RUNBOOK_PREFIX = "docs/runbooks/"
 _RUNBOOK_LANES = frozenset({"evidence"})
 _RUNBOOK_TEST_OWNERS = ("tests/ops/test_runbook_commands.py",)
+# HDE-CRD-0005 WU-PR-06 (S16; Plan IF-10, INV-7): a deleted path that the skips in
+# changed_test_targets pass over (a path proof) registers here with the owner test that
+# asserts it absent. Like the runbook owners it is resolved before those skips: the owner
+# runs in its fixed lane when the path's lanes select that lane, and as a changed-test
+# target otherwise; a missing owner fails classification.
+_RETIRED_PATH_TEST_OWNERS = {
+    "catalog/manifest.json.path_proof.txt": (
+        "tests/evidence/test_evidence_index_missing_state.py",
+    ),
+}
 # Governed chart fixtures consumed by the dev GET /reader route and its tests.
 _FIXTURE_LANE_PREFIXES = (
     ("fixtures/charts/", {"product", "compat", "release"}),
@@ -1669,6 +1682,8 @@ def _registered_owner_test_paths() -> set[str]:
     for targets in _PF_TOOL_INPUT_TEST_OWNERS.values():
         paths.update(targets)
     paths.update(_RUNBOOK_TEST_OWNERS)
+    for targets in _RETIRED_PATH_TEST_OWNERS.values():
+        paths.update(targets)
     for targets in _TEST_SUPPORT_OWNER_PATHS.values():
         paths.update(targets)
     for _prefix, targets in _FIXTURE_TEST_OWNER_PREFIXES:
@@ -2009,6 +2024,16 @@ def _runbook_owner_targets(repo_root: Path, path: str) -> tuple[str, ...]:
         path,
         _RUNBOOK_TEST_OWNERS,
         error_code="CI_RUNBOOK_OWNER_TEST_INVALID",
+    )
+
+
+def _retired_path_owner_targets(repo_root: Path, path: str) -> tuple[str, ...]:
+    """HDE-CRD-0005 WU-PR-06 (S16): the owner test of a registered deleted path."""
+    return _validated_owner_targets(
+        repo_root,
+        path,
+        _RETIRED_PATH_TEST_OWNERS.get(path, ()),
+        error_code="CI_RETIRED_PATH_OWNER_TEST_INVALID",
     )
 
 
@@ -2444,6 +2469,7 @@ def changed_test_targets(repo_root: Path, paths: Iterable[str]) -> tuple[str, ..
             raise ValueError(f"CI_INACTIVE_TEST_REQUIRES_DISPOSITION:{path}")
         # Before the skips below: path proofs and new or deleted documents count too.
         targets.update(_runbook_owner_targets(repo_root, path))
+        targets.update(_retired_path_owner_targets(repo_root, path))
         if (
             path.endswith(".path_proof.txt")
             or path.endswith(".REMOVED.md")
