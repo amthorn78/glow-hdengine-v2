@@ -5,6 +5,7 @@
 * **Change:** HDE-CRD-0005, requirement S01 (Candidate CRD item 21.1 to 21.6, 21.8).
 * **Phase:** Fermentation.
 * **Approval:** the Product Owner's approval of this document is recorded in the WU-PR-08 records pull request in `amthorn78/glow-docs`, not here.
+* **Amendments:** §1, §3.2 and §8.1 were amended in work unit WU-PR-10. §8.1 states the evaluation method the Product Owner decided (P-4) and who analyses the examples; §3.2 states the grounding of Balance copy; §1 records these amendments. The Product Owner's approval of each amendment is recorded in the WU-PR-10 records pull request in `amthorn78/glow-docs`, not here.
 
 ## 2. Purpose and boundaries
 
@@ -41,6 +42,16 @@ The member-facing description is how copy names the construct in plain words. It
   * The zero rule applies when the Channel and center components are both `0`.
 * **No band of Balance measures fairness, reciprocity, equality of effort, care or relationship quality.** A Cool Balance says the design is unevenly spread or little held in common. It says nothing about how either person treats the other.
 * **Member-facing.** How evenly your design is spread between you: how much each of you brings that the other does not, and how much you hold in common or complete together.
+* **Human Design grounding of Balance copy.** What one person defines and the other does not is, for the other, a place of conditioning: in each other's company, the other takes it on. The Human Design System reference: "What is defined in us is our foundation. What is not defined, what is receptive is how we connect to the world. It is what changes us." An electromagnetic Channel forms only while the two are together. No admitted source describes how a companionship Channel feels, so Balance copy uses no sameness language (common, matched, same, familiar, alike).
+* **What each band supports.** Measured over the governed synthetic reference and observation populations, 20,000 pairs each, scored through the admitted release:
+  * Cool: more of the definition comes from one person in about 97% of pairs. Which person is never known.
+  * Open: each person brings definition the other lacks in 99%. The split is no worse than one to two in about 60%. Something forms only together in 96%.
+  * Warm: the split is no worse than one to two in 96%. Something forms only together in 99%.
+  * Glow: the split is no worse than one to two in 100%. Electromagnetic Channels are at least a quarter of the formed Channels in 96%.
+* **Rules for Balance copy.**
+  * A claim not hedged with "may" or "can" holds for at least 95% of the band's pairs in both populations.
+  * Copy never says or implies which member takes on more. A directional paragraph may say that the taking-on runs mostly one way only when it says it could be either member; both directions then say the same, so §5 holds.
+  * Copy does not describe effort, giving or adapting as work, and gives no advice.
 
 ### 3.3 Comfort
 
@@ -160,15 +171,15 @@ These rules add to them:
 
 ### 8.1 The five criteria
 
-The method for the participants' judgements is the Product Owner's decision P-4: who takes part, by what instrument and how many responses. P-4 is pending. This standard chooses no method.
+The method is the Product Owner's decision P-4, decided on 2026-12-18 (HDE-CRD-0005 Specification delta 01), as arranged by HDE-CRD-0005 Implementation Plan delta 02. The examples are evaluated in a Claude session: the dedicated session of work unit WU-PR-10. That session wrote the revised examples and this standard's §3.2, so the analysis of each criterion is produced within it by fresh workers that wrote neither this standard nor any example set. Each worker starts with no inherited context and receives only this standard, the examples released for evaluation, and the results of the check (§8.2) and of HDE Narratives Guide §3.3's lints on them. The Product Owner is the only human judge, and there is no participant research. For each criterion, the workers analyse the examples and record their evidence, and the Product Owner gives the judgement. For perspective distinction and mechanical fidelity, the check (§8.2) also judges the mechanical part.
 
 | Criterion | How it is judged | By whom |
 | :- | :- | :- |
-| Readability | Whether a member reads the paragraph easily and recognizes what it describes, under §6 rules 1 and 2. §3.3's lints are a floor, not this judgement | Participants and the Product Owner, by the method P-4 sets |
-| Category discrimination | Whether a reader can tell which category a paragraph describes, especially among Harmony, Comfort, Communication and Balance (§3.11) | Participants and the Product Owner, by the method P-4 sets |
-| Band discrimination | Whether the four bands of one category read as different degrees, Cool most clearly apart from Glow, with none reading as better (§4) | Participants and the Product Owner, by the method P-4 sets |
-| Perspective distinction | Whether the shared view and the directional views say different things, and the directional views claim no mechanical difference (§5). The check's shared-sentence rule is a mechanical part of it, necessary and not sufficient | Participants and the Product Owner, by the method P-4 sets; the check (§8.2) |
-| Mechanical fidelity | Whether each paragraph says only what its category's construct (§3) and band (§4) support, with no claim of safety, fairness, trust, repair or outcome. The check's claim patterns are a mechanical part of it | The Product Owner, against §3 and §4, with participants where P-4's method includes this criterion; the check (§8.2) |
+| Readability | Whether a member reads the paragraph easily and recognizes what it describes, under §6 rules 1 and 2. §3.3's lints are a floor, not this judgement | The workers' analysis and the Product Owner's judgement |
+| Category discrimination | Whether a reader can tell which category a paragraph describes, especially among Harmony, Comfort, Communication and Balance (§3.11) | The workers' analysis and the Product Owner's judgement |
+| Band discrimination | Whether the four bands of one category read as different degrees, Cool most clearly apart from Glow, with none reading as better (§4) | The workers' analysis and the Product Owner's judgement |
+| Perspective distinction | Whether the shared view and the directional views say different things, and the directional views claim no mechanical difference (§5). The check's shared-sentence rule is a mechanical part of it, necessary and not sufficient | The workers' analysis and the Product Owner's judgement; the check (§8.2) |
+| Mechanical fidelity | Whether each paragraph says only what its category's construct (§3) and band (§4) support, with no claim of safety, fairness, trust, repair or outcome. The check's claim patterns are a mechanical part of it | The workers' analysis and the Product Owner's judgement, against §3 and §4; the check (§8.2) |
 
 ### 8.2 The mechanical check
 
