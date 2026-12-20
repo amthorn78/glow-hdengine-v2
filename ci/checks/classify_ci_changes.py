@@ -978,6 +978,9 @@ _EVIDENCE_GENERATOR_TEST_OWNERS = {
         # HDE-CRD-0003 S17: its PF18 pin is checked against the PF tool inputs.
         "tests/tools/test_pf_tool_inputs.py",
         "tests/tools/test_pf_document_reader_guard.py",
+        # HDE-CRD-0005 WU-PR-11 (S02): the bank copy's owner test runs this generator's parse and
+        # export over the copy, so it is one of the generator's owners and full validation reaches it.
+        "tests/evidence/test_hde_crd_0005_narrative_bank_copy.py",
     ),
     # HDE-EPIC040-PR04: generators exercised through pytest and the F01 overlay gates.
     "tools/evidence/generate_open_rails_abba_proof.py": (
