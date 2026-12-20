@@ -380,7 +380,7 @@ BAND: Open
 PERSPECTIVE: a_to_b
 SLOT: 2
 ID: nar.balance.open.a_to_b.2.fair-01
-TEXT: Around this person, you may take on a few of their habits while they take on some of yours. It may tilt toward either of you at times.
+TEXT: You may notice a little of this person's manner in yourself, and yours in them. You might pick up more from them, or they might pick up more from you.
 
 CATEGORY: balance
 BAND: Open
@@ -401,7 +401,7 @@ BAND: Open
 PERSPECTIVE: b_to_a
 SLOT: 2
 ID: nar.balance.open.b_to_a.2.fair-01
-TEXT: In this person's company, some of their manner may rub off on you, and some of yours on them. Which way it leans may shift between you.
+TEXT: In this person's company, you may recognize some of your own ways in them and a little of theirs in you. The influence can lean either way.
 
 CATEGORY: balance
 BAND: Open
@@ -450,7 +450,7 @@ BAND: Warm
 PERSPECTIVE: a_to_b
 SLOT: 3
 ID: nar.balance.warm.a_to_b.3.fair-01
-TEXT: With this person, a quality may come alive that you do not feel elsewhere. It can seem to belong to the two of you together.
+TEXT: You may catch yourself reacting in a way you recognize in this person. You might also notice a clear trace of your own manner in them.
 
 CATEGORY: balance
 BAND: Warm
@@ -471,7 +471,7 @@ BAND: Warm
 PERSPECTIVE: b_to_a
 SLOT: 3
 ID: nar.balance.warm.b_to_a.3.fair-01
-TEXT: You may sense, around this person, a feeling that arises only between the two of you. It may not appear when you are with anyone else.
+TEXT: You may recognize your own manner in this person quite clearly. In your own reactions, you might also pick up a distinct trace of theirs.
 
 CATEGORY: balance
 BAND: Glow
@@ -492,7 +492,7 @@ BAND: Glow
 PERSPECTIVE: shared
 SLOT: 3
 ID: nar.balance.glow.shared.3.fair-01
-TEXT: Much of what stands out in your connection may come from the meeting itself, not from either of you. It can feel like a mood that arises when you are side by side and recedes when you part.
+TEXT: Alongside what you pick up from each other, you may be struck by how different it feels to be together. What stands out most can seem to come from neither of you alone.
 
 CATEGORY: balance
 BAND: Glow
@@ -745,7 +745,7 @@ BAND: Glow
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.comfort.glow.shared.2.safe-01
-TEXT: Between you, ease may be pronounced and hard to miss. Bodies can relax completely, and feelings may have all the room they want.
+TEXT: A deep ease may settle between you, like a breath you can finally let out in full. Even a strong feeling may seem to have plenty of room.
 
 CATEGORY: comfort
 BAND: Glow
@@ -816,14 +816,14 @@ BAND: Cool
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.communication.cool.shared.2.voice-01
-TEXT: Conversation between you may stay brief and spare. A thought can pass without being put into words at all.
+TEXT: A thought may be quite clear to either of you without stirring much urge to say it aloud. Finding a phrase for it might hold little interest.
 
 CATEGORY: communication
 BAND: Cool
 PERSPECTIVE: shared
 SLOT: 3
 ID: nar.communication.cool.shared.3.voice-01
-TEXT: There may be little back and forth of stories or feelings between you. What each of you senses can stay mostly unvoiced.
+TEXT: There may be little pull between you to tell the story behind a feeling. The feeling itself can be much easier to sense than the words for it.
 
 CATEGORY: communication
 BAND: Cool
@@ -886,7 +886,7 @@ BAND: Open
 PERSPECTIVE: shared
 SLOT: 3
 ID: nar.communication.open.shared.3.voice-01
-TEXT: Talk between you may flow in short stretches. A feeling can be named now and then, without the conversation running on.
+TEXT: A few words may start to capture what you are sensing together. The outline of a feeling can be easier to name than its finer details.
 
 CATEGORY: communication
 BAND: Open
@@ -900,14 +900,14 @@ BAND: Open
 PERSPECTIVE: a_to_b
 SLOT: 2
 ID: nar.communication.open.a_to_b.2.voice-01
-TEXT: Around this person, a passing thought may find its way into a sentence. You might share a piece of a story you would usually keep to yourself.
+TEXT: Part of a story may come to mind around this person. You might feel a gentle urge to find words for the moment that stands out.
 
 CATEGORY: communication
 BAND: Open
 PERSPECTIVE: a_to_b
 SLOT: 3
 ID: nar.communication.open.a_to_b.3.voice-01
-TEXT: With this person, you may sometimes voice a feeling as it comes to you. The words can arrive in pieces, enough to get it across.
+TEXT: The words for a feeling may come to you in pieces around this person. You might sense the beginning of a sentence before you know how to finish it.
 
 CATEGORY: communication
 BAND: Open
@@ -928,7 +928,7 @@ BAND: Open
 PERSPECTIVE: b_to_a
 SLOT: 3
 ID: nar.communication.open.b_to_a.3.voice-01
-TEXT: You may notice a mild ease in telling this person what you have been mulling over. Some of it comes out, and some of it stays for later.
+TEXT: You may sense the first few words of what you want to tell this person. The rest of the thought can feel a little harder to name.
 
 CATEGORY: communication
 BAND: Warm
@@ -949,7 +949,7 @@ BAND: Warm
 PERSPECTIVE: shared
 SLOT: 3
 ID: nar.communication.warm.shared.3.voice-01
-TEXT: Conversation may come readily whenever you are together. Things you each notice can get said, picked up and turned over between you.
+TEXT: The words for an idea may come readily as you turn it over together. Even a short phrase can often bring the next part of a thought into focus.
 
 CATEGORY: communication
 BAND: Warm
@@ -963,7 +963,7 @@ BAND: Warm
 PERSPECTIVE: a_to_b
 SLOT: 2
 ID: nar.communication.warm.a_to_b.2.voice-01
-TEXT: Around this person, you may often find yourself telling a story you had not planned to share. The words can come out smoothly as you go.
+TEXT: A story may often come to mind around this person with the words already taking shape. You might feel drawn to tell it while the details are still coming into focus.
 
 CATEGORY: communication
 BAND: Warm
@@ -984,7 +984,7 @@ BAND: Warm
 PERSPECTIVE: b_to_a
 SLOT: 2
 ID: nar.communication.warm.b_to_a.2.voice-01
-TEXT: In this person's company, a thought may turn into speech quickly. You might find yourself explaining an idea before you have fully worked it out.
+TEXT: You may often want to put an idea into words while it is still taking shape. In this person's company, even the opening phrase can come to mind quite readily.
 
 CATEGORY: communication
 BAND: Warm
@@ -1005,14 +1005,14 @@ BAND: Glow
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.communication.glow.shared.2.voice-01
-TEXT: Talk between you may be rapid and full, with ideas trading places quickly. Stories can spill into further stories, and it can be hard to stop.
+TEXT: The urge to put a thought into words may feel unusually strong between you. Even as one idea takes shape, another can press to be expressed.
 
 CATEGORY: communication
 BAND: Glow
 PERSPECTIVE: shared
 SLOT: 3
 ID: nar.communication.glow.shared.3.voice-01
-TEXT: Between you, the exchange of words and feelings may be vivid and hard to pause. Even a passing hunch can turn into a long, lively conversation.
+TEXT: Even a passing hunch may feel almost impossible to leave unnamed between you. The pull to put it into words and pass it back and forth can be intense.
 
 CATEGORY: communication
 BAND: Glow
@@ -1026,7 +1026,7 @@ BAND: Glow
 PERSPECTIVE: a_to_b
 SLOT: 2
 ID: nar.communication.glow.a_to_b.2.voice-01
-TEXT: Around this person, you may feel an intense urge to say what you are thinking. Words can tumble out before careful thought catches up.
+TEXT: You may feel an intense urge to tell this person what you are thinking. The words can seem to crowd in even as you sort out what you mean.
 
 CATEGORY: communication
 BAND: Glow
@@ -1069,14 +1069,14 @@ BAND: Cool
 PERSPECTIVE: shared
 SLOT: 1
 ID: nar.consistency.cool.shared.1.rhythm-01
-TEXT: Time together may follow a loose, changeable pattern. Habits can shift from week to week without either of you holding them in place.
+TEXT: Time together may have a loose rhythm. Even when something feels right in the moment, there may be little pull to repeat it the same way next time.
 
 CATEGORY: consistency
 BAND: Cool
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.consistency.cool.shared.2.rhythm-01
-TEXT: There may be little settled routine between you. Plans can stay open-ended, picked up and set down as the moment suits.
+TEXT: A regular pattern may barely register between you. Each new stretch of time together can feel quite independent of the last.
 
 CATEGORY: consistency
 BAND: Cool
@@ -1104,7 +1104,7 @@ BAND: Cool
 PERSPECTIVE: a_to_b
 SLOT: 3
 ID: nar.consistency.cool.a_to_b.3.rhythm-01
-TEXT: With this person, repetition and steady practice may hold little draw. You can let a project rest without returning to it on schedule.
+TEXT: The idea of repeating a task at a set time may hold little appeal around this person. Even an unfinished detail can feel easy to leave for another moment.
 
 CATEGORY: consistency
 BAND: Cool
@@ -1118,7 +1118,7 @@ BAND: Cool
 PERSPECTIVE: b_to_a
 SLOT: 2
 ID: nar.consistency.cool.b_to_a.2.rhythm-01
-TEXT: You may notice that routines stay light around this person. A task can be put down and picked up again whenever it suits.
+TEXT: You may feel little attachment to doing things in a set order around this person. A break in the sequence might barely register.
 
 CATEGORY: consistency
 BAND: Cool
@@ -1132,28 +1132,28 @@ BAND: Open
 PERSPECTIVE: shared
 SLOT: 1
 ID: nar.consistency.open.shared.1.rhythm-01
-TEXT: Some routines may take hold between you while others fade. A shared project can reach its end, though not always on a steady beat.
+TEXT: A bit of a rhythm may take shape between you. There can be some pull to pick up where you left off, even if the timing still feels loose.
 
 CATEGORY: consistency
 BAND: Open
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.consistency.open.shared.2.rhythm-01
-TEXT: A moderate sense of rhythm may run through your time together. You might keep a few regular habits and let others slide.
+TEXT: You may sense the beginnings of a routine in some parts of your time together. A change in the pattern can still feel easy to imagine.
 
 CATEGORY: consistency
 BAND: Open
 PERSPECTIVE: shared
 SLOT: 3
 ID: nar.consistency.open.shared.3.rhythm-01
-TEXT: Between you, follow-through may be present without being strict. Some cycles get completed, and others are left open.
+TEXT: A pause in something you begin together may leave a gentle sense of unfinished business. The pull to come back to it can be there without setting the pace.
 
 CATEGORY: consistency
 BAND: Open
 PERSPECTIVE: a_to_b
 SLOT: 1
 ID: nar.consistency.open.a_to_b.1.rhythm-01
-TEXT: With this person, a habit may feel easier to keep up for a while. Your follow-through can be steady in some areas and loose in others.
+TEXT: With this person, a habit you had let slip may come back to mind. Picking it up again can feel natural, without any pressure on the timing.
 
 CATEGORY: consistency
 BAND: Open
@@ -1174,7 +1174,7 @@ BAND: Open
 PERSPECTIVE: b_to_a
 SLOT: 1
 ID: nar.consistency.open.b_to_a.1.rhythm-01
-TEXT: In this person's company, you may notice a moderate pull to keep a rhythm going. Some things get finished and some wait.
+TEXT: Around this person, an unfinished detail may come back to mind. You might feel a gentle tug to take another look, then a little of the old rhythm returning.
 
 CATEGORY: consistency
 BAND: Open
@@ -1195,14 +1195,14 @@ BAND: Warm
 PERSPECTIVE: shared
 SLOT: 1
 ID: nar.consistency.warm.shared.1.rhythm-01
-TEXT: Between you, regular rhythms may form readily and hold. What you begin together can often be carried through to its end.
+TEXT: A familiar rhythm may come readily to the two of you. Even after a break, the next step can often feel like a natural continuation of the last.
 
 CATEGORY: consistency
 BAND: Warm
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.consistency.warm.shared.2.rhythm-01
-TEXT: Shared routines may settle in often and feel easy to keep. Projects can move through their stages to completion with little prompting.
+TEXT: Coming back to a shared routine may often feel easy. Even a small unfinished detail can leave a clear pull to follow it through.
 
 CATEGORY: consistency
 BAND: Warm
@@ -1223,7 +1223,7 @@ BAND: Warm
 PERSPECTIVE: a_to_b
 SLOT: 2
 ID: nar.consistency.warm.a_to_b.2.rhythm-01
-TEXT: Around this person, a habit may take root and stay. You might notice yourself returning to it day after day without thinking.
+TEXT: You may often feel the pull of a familiar routine around this person. The rhythm of doing something again can feel as inviting as starting it.
 
 CATEGORY: consistency
 BAND: Warm
@@ -1258,7 +1258,7 @@ BAND: Glow
 PERSPECTIVE: shared
 SLOT: 1
 ID: nar.consistency.glow.shared.1.rhythm-01
-TEXT: Between you, a strong, repeatable rhythm may take hold. What you start together can be carried firmly through to its close, cycle after cycle.
+TEXT: A strong rhythm may take hold between you. Even a short pause can leave a powerful sense that something is unfinished and still calling you back.
 
 CATEGORY: consistency
 BAND: Glow
@@ -1286,7 +1286,7 @@ BAND: Glow
 PERSPECTIVE: a_to_b
 SLOT: 2
 ID: nar.consistency.glow.a_to_b.2.rhythm-01
-TEXT: Around this person, routine may feel firm and compelling. You might find yourself sticking to a pattern long after you would usually drop it.
+TEXT: A routine can feel unusually compelling around this person. You may feel its pull most sharply when you picture breaking the pattern.
 
 CATEGORY: consistency
 BAND: Glow
@@ -1420,7 +1420,7 @@ BAND: Open
 PERSPECTIVE: a_to_b
 SLOT: 2
 ID: nar.creativity.open.a_to_b.2.make-01
-TEXT: Around this person, your imagination may perk up a little. You might sketch an idea or try a new twist on something you do.
+TEXT: You may begin to picture a different way of making something around this person. Giving it your own twist can have a little appeal.
 
 CATEGORY: creativity
 BAND: Open
@@ -1546,7 +1546,7 @@ BAND: Glow
 PERSPECTIVE: a_to_b
 SLOT: 2
 ID: nar.creativity.glow.a_to_b.2.make-01
-TEXT: Around this person, your inventive side may come alive strongly. You might find yourself starting several projects at once.
+TEXT: Several versions of an idea may come to mind at once around this person. You might feel a powerful urge to give each of them a form of its own.
 
 CATEGORY: creativity
 BAND: Glow
@@ -1596,7 +1596,7 @@ BAND: Cool
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.drive.cool.shared.2.move-01
-TEXT: There may be little shared pressure to accomplish things. Plans can wait without either of you pressing them forward.
+TEXT: A goal may be clear to both of you without creating much pressure to pursue it. The thought of making progress can stay in the background.
 
 CATEGORY: drive
 BAND: Cool
@@ -1652,7 +1652,7 @@ BAND: Open
 PERSPECTIVE: shared
 SLOT: 1
 ID: nar.drive.open.shared.1.move-01
-TEXT: Between you, a moderate push toward goals may come and go. Some plans get moving while others wait.
+TEXT: A goal may draw some of your attention when you are together. You can feel a little push to make headway without the task taking over.
 
 CATEGORY: drive
 BAND: Open
@@ -1680,7 +1680,7 @@ BAND: Open
 PERSPECTIVE: a_to_b
 SLOT: 2
 ID: nar.drive.open.a_to_b.2.move-01
-TEXT: Around this person, ambition may stir now and then. You might set a small goal and feel drawn to meet it.
+TEXT: A goal you have in mind may begin to pull at your attention around this person. You might feel a modest urge to work out how to get closer to it.
 
 CATEGORY: drive
 BAND: Open
@@ -1694,7 +1694,7 @@ BAND: Open
 PERSPECTIVE: b_to_a
 SLOT: 1
 ID: nar.drive.open.b_to_a.1.move-01
-TEXT: In this person's company, you may notice a moderate drive to achieve. Plans can move forward at a steady clip.
+TEXT: You might notice your focus sharpening a little around this person. A goal that was in the back of your mind may begin to feel worth some effort.
 
 CATEGORY: drive
 BAND: Open
@@ -1708,21 +1708,21 @@ BAND: Open
 PERSPECTIVE: b_to_a
 SLOT: 3
 ID: nar.drive.open.b_to_a.3.move-01
-TEXT: Around this person, focused effort may come in bursts. Some aims get pursued and some stay parked.
+TEXT: A particular aim may hold your attention for a while around this person. You might feel a little push to put your effort there.
 
 CATEGORY: drive
 BAND: Warm
 PERSPECTIVE: shared
 SLOT: 1
 ID: nar.drive.warm.shared.1.move-01
-TEXT: Between you, the push toward goals may be noticeable and frequent. Plans can turn into effort quickly.
+TEXT: A goal can bring a noticeable push to make progress when you are together. You may often feel your attention turning to where your effort would count most.
 
 CATEGORY: drive
 BAND: Warm
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.drive.warm.shared.2.move-01
-TEXT: A recurring drive to accomplish things may run through your time together. Goals can take shape and get pursued with vigor.
+TEXT: The urge to make progress may come up often between you. Even a small opportunity to improve something can draw a noticeable amount of focus.
 
 CATEGORY: drive
 BAND: Warm
@@ -1743,7 +1743,7 @@ BAND: Warm
 PERSPECTIVE: a_to_b
 SLOT: 2
 ID: nar.drive.warm.a_to_b.2.move-01
-TEXT: Around this person, the urge to accomplish something may come up again and again. You might find a plan moving from idea to action quickly.
+TEXT: You may often feel a push to act on a goal around this person. One way to move it forward can stand out sharply in your mind.
 
 CATEGORY: drive
 BAND: Warm
@@ -1785,7 +1785,7 @@ BAND: Glow
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.drive.glow.shared.2.move-01
-TEXT: Drive between you may feel intense and close to the surface. Plans can turn into firm goals almost as soon as they are named.
+TEXT: Even the thought of a goal can bring a powerful push to get started when you are together. The pressure to make headway may feel hard to ignore.
 
 CATEGORY: drive
 BAND: Glow
@@ -1940,7 +1940,7 @@ BAND: Open
 PERSPECTIVE: a_to_b
 SLOT: 2
 ID: nar.expansion.open.a_to_b.2.wide-01
-TEXT: Around this person, you may feel a mild itch to try something different. It can lead to a small change without upending your plans.
+TEXT: A small change of scene might appeal to you around this person. You may find yourself wondering what it would be like to take a different route.
 
 CATEGORY: expansion
 BAND: Open
@@ -1982,7 +1982,7 @@ BAND: Warm
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.expansion.warm.shared.2.wide-01
-TEXT: Between you, new experiences may come up often and feel inviting. Plans can shift as fresh ideas arrive, which can feel lively or unsettling.
+TEXT: Unfamiliar possibilities may often catch your interest together. The thought of trying something different can feel inviting and a little unsettling at once.
 
 CATEGORY: expansion
 BAND: Warm
@@ -2024,7 +2024,7 @@ BAND: Warm
 PERSPECTIVE: b_to_a
 SLOT: 2
 ID: nar.expansion.warm.b_to_a.2.wide-01
-TEXT: In this person's company, an appetite for the new may show up again and again. You might find yourself saying yes to things you would usually skip.
+TEXT: You may often feel drawn to find out what an unfamiliar experience would be like. Even a possibility you once gave little thought to can begin to intrigue you.
 
 CATEGORY: expansion
 BAND: Warm
@@ -2045,7 +2045,7 @@ BAND: Glow
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.expansion.glow.shared.2.wide-01
-TEXT: Between you, the push toward change and discovery may be strong and constant. New plans can appear faster than you can act on them.
+TEXT: The pull to explore the unfamiliar may feel almost impossible to ignore between you. Even a question that once seemed settled can open up a startling range of possibilities.
 
 CATEGORY: expansion
 BAND: Glow
@@ -2242,7 +2242,7 @@ BAND: Warm
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.harmony.warm.shared.2.sage-01
-TEXT: Your rhythms may line up often, so that moving through a day together takes little coordination. Moods can rise and settle between you at much the same moments.
+TEXT: Your moods may often rise and settle at much the same time. Even the moment to slow down can feel right to both of you at once.
 
 CATEGORY: harmony
 BAND: Warm
@@ -2397,7 +2397,7 @@ BAND: Cool
 PERSPECTIVE: a_to_b
 SLOT: 2
 ID: nar.heat.cool.a_to_b.2.spark-01
-TEXT: Around this person, your pulse may stay even when something new comes up. You might notice little hurry building in you.
+TEXT: You might feel a spark of excitement around this person without much of a rush. Your own pace can still feel unhurried.
 
 CATEGORY: heat
 BAND: Cool
@@ -2446,7 +2446,7 @@ BAND: Open
 PERSPECTIVE: shared
 SLOT: 3
 ID: nar.heat.open.shared.3.spark-01
-TEXT: There can be a light current of charge when you are together. Plans may get moving a little sooner once you are in each other's company.
+TEXT: A little excitement may run between you in a quiet moment. You might feel the pace begin to lift, like the instant before you start moving.
 
 CATEGORY: heat
 BAND: Open
@@ -2502,7 +2502,7 @@ BAND: Warm
 PERSPECTIVE: shared
 SLOT: 2
 ID: nar.heat.warm.shared.2.spark-01
-TEXT: Momentum may build quickly between you, and plans can turn into action soon after they come up. The pace can feel lively and a little restless.
+TEXT: A noticeable rush of excitement may often build between you. Even a short wait can feel charged, as if the pace inside you has already picked up.
 
 CATEGORY: heat
 BAND: Warm
@@ -2551,7 +2551,7 @@ BAND: Warm
 PERSPECTIVE: b_to_a
 SLOT: 3
 ID: nar.heat.warm.b_to_a.3.spark-01
-TEXT: You may notice a frequent push toward motion around this person. Excitement can turn into action quickly, and it can be hard to slow it.
+TEXT: Excitement may often gather speed in this person's company. You might feel a restless urge to move even when you would like to stay still.
 
 CATEGORY: heat
 BAND: Glow
@@ -2572,7 +2572,7 @@ BAND: Glow
 PERSPECTIVE: shared
 SLOT: 3
 ID: nar.heat.glow.shared.3.spark-01
-TEXT: A strong current of charge may run whenever you are together. It can be vivid and consuming, whether it shows as excitement or as restlessness.
+TEXT: A powerful charge can run between you. Whether it feels like excitement or restlessness, the intensity may be hard to set aside.
 
 CATEGORY: heat
 BAND: Glow
