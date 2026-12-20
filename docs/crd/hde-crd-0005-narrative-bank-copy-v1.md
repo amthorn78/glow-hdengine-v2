@@ -1153,7 +1153,7 @@ BAND: Open
 PERSPECTIVE: a_to_b
 SLOT: 1
 ID: nar.consistency.open.a_to_b.1.rhythm-01
-TEXT: With this person, a habit you had let slip may come back to mind. Picking it up again can feel natural, without any pressure on the timing.
+TEXT: An unfinished task may draw your attention again when you are with this person. Just picturing the next step can bring a little of the rhythm back.
 
 CATEGORY: consistency
 BAND: Open
