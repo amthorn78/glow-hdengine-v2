@@ -460,8 +460,9 @@ def _evaluate_reader_pair(
     """Eligibility before core, cache and router; returns ``(eligible, bands, release_id)``.
 
     ``bands`` is the ordered tuple of ``(category_id, band)`` rows of the
-    validated complete result (``validate_compat_result`` checked the row order
-    against the registry), or ``None`` when the pair is ineligible.  The first
+    validated complete result (``validate_compat_result_v2`` in
+    ``engine/magic10_v2/compat.py`` checked the row order against the registry,
+    once per calculation), or ``None`` when the pair is ineligible.  The first
     row is ``harmony`` by that order; anything else is a result-schema refusal.
     """
 
@@ -1313,7 +1314,8 @@ def create_app():
 app = create_app()
 
 if __name__ == "__main__":
-    # dev runner (Railway uses gunicorn via Procfile): loopback only, debugger and
+    # dev runner (the service itself starts only from the CMD of
+    # ci/image/Containerfile): loopback only, debugger and
     # reloader off (PF05 §5.4 "Gate"; PF14 §34 "Required local capture profile")
     import os
     create_app().run(

@@ -1,5 +1,5 @@
 path: artifacts/proofs/success_head.txt
 size_bytes: 268
-sha256: f28a90a7e0c9af655827b46938c6b277e1356d56728e7df1cb1bf5d5dcc51fe9
-mtime_utc: 2026-12-03T09:08:39Z
-produced_at_utc: 2026-12-03T09:08:39Z
+sha256: 494a586155fa4253647aaef63067dbfde4b1c35989bb7f56fa9d15da74bfbf04
+mtime_utc: 2026-12-21T16:42:44Z
+produced_at_utc: 2026-12-21T16:42:44Z

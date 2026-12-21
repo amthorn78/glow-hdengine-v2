@@ -1,4 +1,4 @@
-"""Magic10 v2 dormant integration layer (HDE-CONJ010.4; HDE-EPIC043 WU-PR-03).
+"""Magic10 v2 integration layer (HDE-CONJ010.4; HDE-EPIC043 WU-PR-03).
 
 From two gate masks, an admitted v2 bundle and an explicit ``release_id``, this
 module produces, by calling existing code only:
@@ -13,12 +13,13 @@ module produces, by calling existing code only:
 * the Reader v1 and Reader v2 projections of a v2 result
   (``emit_reader_public_envelope``), bands only.
 
-It restates the rules of v1's ``_route``, ``_key``, ``_augment`` and
-``validate_compat_result`` (``engine/compat/compute.py``) without importing
-them. Eligibility, party resolution, orientation, the self-pair carrier, the
-cache lookup and store, provider seams and the PF05 error-token mapping stay
-with the switch (HDE-EPIC043 WU-PR-09). The result depends only on the two
-masks, so (A, B) and (B, A) give the same value and bytes.
+It holds its own routing, key and validation rules (``_route``, ``_key`` and
+``validate_compat_result_v2``) and imports nothing from
+``engine/compat/compute.py``. Eligibility, party resolution, orientation, the
+self-pair carrier, the cache lookup and store, provider seams and the PF05
+error-token mapping stay with the switch (HDE-EPIC043 WU-PR-09). The result
+depends only on the two masks, so (A, B) and (B, A) give the same value and
+bytes.
 
 Stated limits:
 

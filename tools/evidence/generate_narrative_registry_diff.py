@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build the PF17 pack and verify frozen EPIC032 registry evidence."""
+"""Build the PF17 pack, verify frozen EPIC032 registry evidence, and write and
+check the current keys-only registry diff and pack identity (HDE-CRD-0005)."""
 
 from __future__ import annotations
 
@@ -36,21 +37,16 @@ REQUIRED_MANIFEST_FILES = (
 REQUIRED_KEY_FIELDS = ("band", "category", "category_slug", "key", "perspective", "slot")
 IDENTITY_PERSPECTIVES = ("a_to_b", "b_to_a", "shared")
 IDENTITY_SLOTS = (1, 2, 3)
-PF18_SOURCE_SHA256 = "ec501b3b42c9f5321d295bd1b56659435f17c21bf73c847c6af4e207a2a3150b"
-PF18_SOURCE_OCCURRENCES = 384
+PF18_SOURCE_SHA256 = "08a5a8c498bca9f9dfb9f6c475ac73685534cfe3b67f3593e830f90b102f5ee4"
+PF18_SOURCE_OCCURRENCES = 360
 PF18_UNIQUE_CANDIDATES = 360
-PF18_DUPLICATE_OCCURRENCES = 24
+PF18_DUPLICATE_OCCURRENCES = 0
 PACK_CREATED_UTC = "2025-11-11T02:28:46Z"
-SUPPRESSED_SOURCE_CANDIDATES: Mapping[str, Mapping[str, str]] = {
-    "nar.balance.glow.a_to_b.2.fair-01": {
-        "notes": "PF15 forbidden token: blame",
-        "policy_reason": "conflict",
-    },
-    "nar.balance.glow.shared.2.fair-01": {
-        "notes": "PF15 forbidden token: blame",
-        "policy_reason": "conflict",
-    },
-}
+# HDE-CRD-0005 WU-PR-12 (S02): HDE Narrative Deliverables v0.8 has no candidate
+# that fails the PF15 lints, so no candidate is suppressed. A suppression is
+# governed here only for a source paragraph that fails them
+# (validate_registry_snapshot).
+SUPPRESSED_SOURCE_CANDIDATES: Mapping[str, Mapping[str, str]] = {}
 FROZEN_EPIC032_EVIDENCE: Mapping[str, tuple[str, int]] = {
     "audit/gates/narratives/pack_identity.txt": (
         "e4facb2a0e2d6ace217c2bcdb639b7a508bbc8f19333dca904371b81f4de3b2c",
@@ -61,6 +57,14 @@ FROZEN_EPIC032_EVIDENCE: Mapping[str, tuple[str, int]] = {
         1372,
     ),
 }
+# HDE-CRD-0005 current narrative evidence (Q-02 (A); the item 21 ADR, decision 4):
+# written only by --write-current-evidence, checked by --check-current-evidence,
+# and indexed only through tools/evidence/update_evidence_index.py.
+CURRENT_EVIDENCE_CRD_ID = "HDE-CRD-0005"
+CURRENT_REGISTRY_DIFF_REL = "audit/gates/narratives/hde-crd-0005/registry.diff.json"
+CURRENT_PACK_IDENTITY_REL = "audit/gates/narratives/hde-crd-0005/pack_identity.txt"
+RELEASE_MANIFEST_REL = "catalog/manifest.json"
+NARRATIVE_MANIFEST_REL = "catalog/narratives/manifest.json"
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _UTC_TIMESTAMP = re.compile(
     r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
@@ -93,8 +97,9 @@ def _pf18_source_records(
 ) -> list[dict[str, Any]]:
     """Parse and close the PF18 direction-aware authoring corpus.
 
-    PF18 is a transcript and repeats the 24 Drive/Balance shared rows once.
-    Exact repeats are coalesced; conflicting repeats fail closed.
+    PF18 is a transcript. HDE Narrative Deliverables v0.8 holds each of the
+    360 rows once; an exact repeat is coalesced and counted against
+    PF18_DUPLICATE_OCCURRENCES, and a conflicting repeat fails closed.
     """
 
     active_source = source_path or _pf18_source_path()
@@ -589,6 +594,158 @@ def write_pf17_directional_pack(
         raise SystemExit("STALE:" + ",".join(stale))
 
 
+def _release_coupling(
+    manifest_bytes: bytes,
+    member_entries: list[dict[str, Any]],
+    *,
+    repo_root: Path,
+) -> list[str]:
+    """Pack-identity lines for root-manifest coupling (HDE Narratives Guide §4.2, §4.5).
+
+    Coupling is claimed only when catalog/manifest.json lists the narrative
+    manifest and the four members exactly once each with these exact bytes;
+    then release_id is recomputed as the SHA-256 of its canonical bytes. A root
+    manifest that is not canonical, or that lists a narrative path other than
+    once, is refused. One that lists them with other bytes (a release cut
+    before this pack) records release_coupling=not_proven and no release_id.
+    """
+
+    release_path = repo_root / RELEASE_MANIFEST_REL
+    try:
+        raw = release_path.read_bytes()
+    except FileNotFoundError as exc:
+        raise RegistryDiffError(f"missing file: {RELEASE_MANIFEST_REL}") from exc
+    release = _read_json(release_path, repo_root=repo_root)
+    if not isinstance(release, dict) or raw != _canonical_json_bytes(release):
+        raise RegistryDiffError("release manifest is not canonical LF JSON")
+    files = release.get("files")
+    version = release.get("version")
+    if not isinstance(files, list) or not isinstance(version, str) or not version:
+        raise RegistryDiffError("release manifest fields invalid")
+    expected = {NARRATIVE_MANIFEST_REL: (_sha256(manifest_bytes), len(manifest_bytes))}
+    for entry in member_entries:
+        expected[entry["path"]] = (entry["sha256"], entry["size_bytes"])
+    bound: dict[str, tuple[object, object]] = {}
+    for entry in files:
+        path = entry.get("path") if isinstance(entry, dict) else None
+        if path in expected:
+            if path in bound:
+                raise RegistryDiffError(f"release manifest lists a narrative path twice: {path}")
+            bound[path] = (entry.get("sha256"), entry.get("size"))
+    missing = sorted(set(expected) - set(bound))
+    if missing:
+        raise RegistryDiffError(f"release manifest omits narrative paths: {','.join(missing)}")
+    mismatched = sorted(path for path in expected if bound[path] != expected[path])
+    lines = [f"release_manifest_path={RELEASE_MANIFEST_REL}"]
+    if mismatched:
+        lines.append("release_coupling=not_proven")
+        lines.append(f"release_coupling_unbound={','.join(mismatched)}")
+        return lines
+    lines.append("release_coupling=proven")
+    lines.append(f"release_version={version}")
+    lines.append(f"release_id={_sha256(raw)}")
+    return lines
+
+
+def build_current_evidence(
+    catalog_root: Path | None = None, *, repo_root: Path | None = None
+) -> dict[str, bytes]:
+    """The current keys-only registry diff and pack identity, as exact bytes.
+
+    The snapshot is validated first (validate_registry_snapshot), so every HDE
+    Narratives Guide §4.5 invalid state refuses before anything is produced.
+    Neither output holds narrative text.
+    """
+
+    active_repo_root = repo_root or ROOT
+    active_catalog_root = catalog_root or (active_repo_root / "catalog" / "narratives")
+    manifest = validate_registry_snapshot(active_catalog_root, repo_root=active_repo_root)
+    records, _summary = _identity_table(
+        _read_json(active_catalog_root / "keys.json", repo_root=active_repo_root)
+    )
+    manifest_path = active_catalog_root / "manifest.json"
+    first = _manifest_canonical_bytes(manifest_path, repo_root=active_repo_root)
+    second = _manifest_canonical_bytes(manifest_path, repo_root=active_repo_root)
+    if first != second or manifest_path.read_bytes() != first:
+        raise RegistryDiffError("two-run pack identity mismatch")
+    pack_sha = _sha256(first)
+    pack_sha_second = _sha256(second)
+    members = sorted(
+        (
+            {"path": entry["path"], "sha256": entry["sha256"], "size_bytes": entry["size_bytes"]}
+            for entry in manifest["files"]
+        ),
+        key=lambda row: row["path"],
+    )
+
+    def _counts(field: str) -> dict[str, int]:
+        return dict(sorted(Counter(str(record[field]) for record in records).items()))
+
+    diff_payload = {
+        "crd_id": CURRENT_EVIDENCE_CRD_ID,
+        "diff": {
+            "added": [],
+            "baseline": None,
+            "changed": [],
+            "removed": [],
+            "status": "no_prior_baseline_current_manifest_verified",
+        },
+        "identity": {
+            "manifest_canonical_sha256": pack_sha,
+            "manifest_canonical_size": len(first),
+            "manifest_path": NARRATIVE_MANIFEST_REL,
+            "pack_sha": pack_sha,
+        },
+        "manifest_files": members,
+        "registry_summary": {
+            "by_band": _counts("band"),
+            "by_category": _counts("category_slug"),
+            "by_perspective": _counts("perspective"),
+            "by_slot": _counts("slot"),
+            "group_count": len({(r["category_slug"], r["band"], r["perspective"]) for r in records}),
+            "key_count": len(records),
+            "keys_sha256": _sha256(_canonical_json_bytes(records, trailing_lf=False)),
+        },
+        "schema_version": "1.0",
+    }
+    identity_lines = [
+        f"pack_sha={pack_sha}",
+        f"manifest_canonical_sha256={pack_sha}",
+        f"manifest_path={NARRATIVE_MANIFEST_REL}",
+        f"manifest_canonical_size={len(first)}",
+        f"two_run_first={pack_sha}",
+        f"two_run_second={pack_sha_second}",
+        "two_run_match=true",
+        *(f"{entry['path']} sha256={entry['sha256']} size={entry['size_bytes']}" for entry in members),
+        *_release_coupling(first, members, repo_root=active_repo_root),
+    ]
+    return {
+        CURRENT_REGISTRY_DIFF_REL: _canonical_json_bytes(diff_payload, trailing_lf=True),
+        CURRENT_PACK_IDENTITY_REL: ("\n".join(identity_lines) + "\n").encode("ascii"),
+    }
+
+
+def write_current_evidence(*, check: bool = False, repo_root: Path | None = None) -> None:
+    """Write, or with check verify, the two current-evidence files; never partial."""
+
+    active_repo_root = repo_root or ROOT
+    outputs = build_current_evidence(repo_root=active_repo_root)
+    stale = [
+        rel
+        for rel, expected in outputs.items()
+        if not (active_repo_root / rel).is_file()
+        or (active_repo_root / rel).read_bytes() != expected
+    ]
+    if check:
+        if stale:
+            raise SystemExit("STALE:" + ",".join(stale))
+        return
+    for rel in stale:
+        target = active_repo_root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(outputs[rel])
+
+
 def _verify_frozen_epic032_evidence(root: Path = ROOT) -> None:
     drift: list[str] = []
     for name, (expected_sha256, expected_size) in FROZEN_EPIC032_EVIDENCE.items():
@@ -635,9 +792,25 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="Fail if the PF17 direction-native pack differs from its governed source",
     )
+    parser.add_argument(
+        "--write-current-evidence",
+        action="store_true",
+        help="Write the HDE-CRD-0005 current keys-only registry diff and pack identity",
+    )
+    parser.add_argument(
+        "--check-current-evidence",
+        action="store_true",
+        help="Fail if the HDE-CRD-0005 current registry diff or pack identity is stale",
+    )
     args = parser.parse_args(argv)
     mode_count = sum(
-        (args.check, args.export_pf17_pack, args.check_pf17_pack)
+        (
+            args.check,
+            args.export_pf17_pack,
+            args.check_pf17_pack,
+            args.write_current_evidence,
+            args.check_current_evidence,
+        )
     )
     if mode_count == 0:
         raise SystemExit("HISTORICAL_EPIC032_REGISTRY_WRITE_REFUSED")
@@ -649,6 +822,12 @@ def main(argv: list[str] | None = None) -> None:
         return
     if args.check_pf17_pack:
         write_pf17_directional_pack(check=True)
+        return
+    if args.write_current_evidence or args.check_current_evidence:
+        try:
+            write_current_evidence(check=args.check_current_evidence)
+        except RegistryDiffError as exc:
+            raise SystemExit(f"CURRENT_NARRATIVE_EVIDENCE_REFUSED:{exc}") from None
         return
     write_artifacts(check=args.check)
 

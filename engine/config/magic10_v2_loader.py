@@ -12,13 +12,13 @@ v2.0.0 content (the analogue of the v1 ``_validate_initial_mechanics``).
 
 Since the switch (HDE-EPIC043 WU-PR-09), release admission
 (``load_active_mechanics_bundle``) admits the release's one mechanics
-configuration through this loader, and no repository root admits until the v2
-cutover release cuts the manifest (C-03). Before the cut the governed
-configuration ``catalog/magic10_mechanics_v2.json`` and the v2
-thresholds do not exist; tests admit labelled non-canon fixtures from temporary
-roots, and an identity computed over them proves the procedure only. The new
-``release_id``, the manifest cut and activation belong to HDE-DIST008.2 and
-HDE-COAG003.6. This module reads no file at import.
+configuration through this loader. The v2 cutover release has been cut
+(HDE-EPIC043 WU-PR-10; HDE-DIST008.2): the current release's manifest lists
+the governed configuration ``catalog/magic10_mechanics_v2.json`` and the v2
+thresholds ``math/thresholds.json``, and admission admits them from the
+repository root. Tests also admit labelled non-canon fixtures from temporary
+roots; an identity computed over them proves the procedure only. This module
+reads no file at import.
 """
 from __future__ import annotations
 

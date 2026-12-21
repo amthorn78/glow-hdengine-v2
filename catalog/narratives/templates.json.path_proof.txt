@@ -1,5 +1,5 @@
 path: catalog/narratives/templates.json
-size_bytes: 34656
-sha256: 614ce6da2e644892e24d26cb6c85dafdeb81381f64d171d0793eae6056ce6a6d
+size_bytes: 62617
+sha256: f2f82dfdff5dafc78d025990980f47ed42b9f0717218562258d8458b0c6f3892
 mtime_utc: 2025-12-06T04:06:36Z
 produced_at_utc: 2025-11-22T02:27:04Z

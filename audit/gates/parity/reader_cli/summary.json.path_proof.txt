@@ -1,5 +1,5 @@
 path: audit/gates/parity/reader_cli/summary.json
 size_bytes: 1622
-sha256: 207879f1ed316912f7a9bad71cbf91d78af46e20b83acb0cc958dc44a60c648d
+sha256: 5e08ba3b8119d35275ddb361f519a3bcd28680b0df68f962e2a6d96fda129dd6
 mtime_utc: 2026-07-13T01:49:32Z
 produced_at_utc: 2026-07-12T00:52:16Z
