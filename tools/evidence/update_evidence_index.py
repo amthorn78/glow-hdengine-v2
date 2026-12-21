@@ -1023,6 +1023,29 @@ EPIC032_PR02_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
     },
 ]
 
+# HDE-CRD-0005 WU-PR-12 (S02; Q-02 (A), the item 21 ADR, decision 4): the current
+# keys-only narrative registry diff and pack identity, written only by
+# tools/evidence/generate_narrative_registry_diff.py --write-current-evidence. The
+# frozen HDE-EPIC032 rows above are unchanged. No acceptance token is claimed.
+HDE_CRD_0005_NARRATIVE_EVIDENCE: list[dict[str, object]] = [
+    {
+        "artifact_key": "hde_crd_0005.narratives.registry_diff",
+        "discovered_physical_path": "audit/gates/narratives/hde-crd-0005/registry.diff.json",
+        "crd_id": "HDE-CRD-0005",
+        "record_type": "hde_crd_0005_narrative_evidence",
+        "schema_version": "1.0",
+        "notes": "HDE-CRD-0005 S02 current keys-only narrative registry diff",
+    },
+    {
+        "artifact_key": "hde_crd_0005.narratives.pack_identity",
+        "discovered_physical_path": "audit/gates/narratives/hde-crd-0005/pack_identity.txt",
+        "crd_id": "HDE-CRD-0005",
+        "record_type": "hde_crd_0005_narrative_evidence",
+        "schema_version": "1.0",
+        "notes": "HDE-CRD-0005 S02 current narrative pack identity from canonical manifest bytes",
+    },
+]
+
 EPIC032_PR03_SUPERSEDED_INDEX_KEYS = {
     ("epic032.pr03.adapter_selection", "artifacts/db_bridge/adapter_selection.snapshot.json"),
 }
@@ -4288,6 +4311,7 @@ def _load_human_index() -> list[dict[str, object]]:
             *EPIC031_PR01_PRIMARY_ARTIFACTS,
             *EPIC032_PR01_PRIMARY_ARTIFACTS,
             *EPIC032_PR02_PRIMARY_ARTIFACTS,
+            *HDE_CRD_0005_NARRATIVE_EVIDENCE,
             *EPIC032_PR03_PRIMARY_ARTIFACTS,
             *EPIC032_PR04_PRIMARY_ARTIFACTS,
             *RUNTIME_PRIMARY_ARTIFACTS,

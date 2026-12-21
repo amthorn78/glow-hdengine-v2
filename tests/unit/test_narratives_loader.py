@@ -137,16 +137,15 @@ def test_candidate_selection_advances_in_slot_order(tmp_path):
         and record.band == "Glow"
         and record.perspective == "a_to_b"
     }
-    suppression = {
-        **pack.suppression_map,
-        candidates[1].key: {
-            "notes": "test-only slot block",
-            "policy_reason": "conflict",
-        },
-    }
+    block = {"notes": "test-only slot block", "policy_reason": "conflict"}
 
-    selected = _select_primary(candidates, suppression, pack.templates)
+    first_blocked = {**pack.suppression_map, candidates[1].key: block}
+    selected = _select_primary(candidates, first_blocked, pack.templates)
+    assert selected is not None
+    assert selected.slot == 2
 
+    first_two_blocked = {**first_blocked, candidates[2].key: block}
+    selected = _select_primary(candidates, first_two_blocked, pack.templates)
     assert selected is not None
     assert selected.slot == 3
 

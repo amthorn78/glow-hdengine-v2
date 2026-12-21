@@ -19,7 +19,7 @@ from engine.config.registry_loader import (
     SchemaValidationError,
     _normalize_channel_id,
 )
-from tools.evidence import run_canonical_json_gate
+from tools.evidence import generate_narrative_registry_diff, run_canonical_json_gate
 
 
 def _refresh_reader_idempotence_hash(payload):
@@ -819,7 +819,13 @@ def test_manifest_binding_rejects_false_integrity_and_unsafe_paths(monkeypatch):
         ("catalog/narratives/keys.json", []),
         ("catalog/narratives/manifest.json", {}),
         ("catalog/narratives/palettes.json", {}),
-        ("catalog/narratives/suppression_map.json", {}),
+        # HDE-CRD-0005 WU-PR-12: release 2.0.1's suppression of a source paragraph
+        # that HDE Narrative Deliverables v0.8 rewrote; the paragraph now passes the
+        # lints, so suppressing it is semantically invalid.
+        (
+            "catalog/narratives/suppression_map.json",
+            {"nar.balance.glow.a_to_b.2.fair-01": {"notes": "PF15 forbidden token: blame", "policy_reason": "conflict"}},
+        ),
         ("catalog/narratives/templates.json", {}),
     ),
 )
@@ -981,10 +987,9 @@ def test_narrative_suppression_is_limited_to_pf15_invalid_source_candidates():
     payload = json.loads(
         (run_canonical_json_gate.ROOT / target.rel_path).read_bytes()
     )
-    assert set(payload) == {
-        "nar.balance.glow.a_to_b.2.fair-01",
-        "nar.balance.glow.shared.2.fair-01",
-    }
+    # HDE-CRD-0005 WU-PR-12: no source paragraph of HDE Narrative Deliverables v0.8
+    # fails the PF15 lints, so the governed map is the generator's empty constant.
+    assert payload == dict(generate_narrative_registry_diff.SUPPRESSED_SOURCE_CANDIDATES) == {}
     forged = copy.deepcopy(payload)
     forged["nar.alignment.cool.a_to_b.1.face-01"] = {
         "notes": "PF15 forbidden token: forged",
