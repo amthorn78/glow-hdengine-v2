@@ -411,7 +411,6 @@ def test_result_schema_bytes_must_be_bound_to_the_admitted_release(monkeypatch, 
     (other_root / "schemas").mkdir(parents=True)
     (other_root / "schemas/magic10_compat_result_v2.schema.json").write_bytes(b'{"type":"object"}\n')
     monkeypatch.setattr(compute, "_ROOT", other_root)
-    monkeypatch.setattr(compute, "_SCHEMA_VALIDATORS", {})
     # HDE-CRD-0004 S03: the one result validation per calculation reads the bytes here.
     monkeypatch.setattr(magic10_v2_compat, "_ROOT", other_root)
     monkeypatch.setattr(magic10_v2_compat, "_VALIDATORS", {})

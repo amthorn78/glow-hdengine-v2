@@ -6,9 +6,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Literal, Mapping, Tuple
 
-import jsonschema
-from jsonschema import validators
-
 from engine.bodygraph.gates import GateNormalizationError, NormalizedGates, normalize_gates
 from engine.bodygraph.projection import strict_canonical_uuid
 from engine.bodygraph.resolver import (
@@ -42,7 +39,8 @@ from engine.serializer.canon import sercanon
 # pure core; consumers obtain the immutable typed bundle solely through the
 # provider seam below and never re-admit, reload or bypass it.  Since
 # HDE-EPIC043 WU-PR-09 the core is the Magic10 v2 calculation and the value is
-# the dormant layer's ``magic10_compat_result.v2``.
+# the ``magic10_compat_result.v2`` of ``engine/magic10_v2/compat.py``, the live
+# calculation path.
 # ---------------------------------------------------------------------------
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -110,9 +108,6 @@ def _provided_bundle(provider: Callable[[], AdmittedMechanicsBundle]) -> Admitte
     if provider is load_active_mechanics_bundle:
         return _admitted_release_bundle()
     return provider()
-
-_SCHEMA_VALIDATORS: dict[str, Any] = {}
-
 
 def admitted_bundle() -> AdmittedMechanicsBundle:
     """Return the admitted mechanics bundle from the active provider seam.
@@ -286,7 +281,8 @@ def _result_from_payload(payload: Mapping[str, Any]) -> Magic10V2Result:
 
 
 def _compat_value(pure: Magic10V2Result, bundle: AdmittedMechanicsBundle, router: Callable[..., Mapping[str, str]] | None) -> Dict[str, Any]:
-    """The dormant layer's ``magic10_compat_result.v2`` value, with its refusals mapped (F-28)."""
+    """The ``magic10_compat_result.v2`` value of ``engine/magic10_v2/compat.py``
+    (``compat_result_v2``), with its refusals mapped (F-28)."""
 
     identity = next((row for row in bundle.source_identities if row.path == _COMPAT_RESULT_SCHEMA_PATH), None)
     if identity is None:
@@ -301,52 +297,6 @@ def _compat_value(pure: Magic10V2Result, bundle: AdmittedMechanicsBundle, router
         raise CompatBoundaryError("admission_config", detail=exc.code) from None
 
 
-def _compat_result_validator(bundle: AdmittedMechanicsBundle):
-    """Return the strict validator for the schema bytes bound to the admitted release."""
-
-    identity = next((row for row in bundle.source_identities if row.path == _COMPAT_RESULT_SCHEMA_PATH), None)
-    if identity is None:
-        raise CompatBoundaryError("result_schema", detail="unbound_schema")
-    raw = (_ROOT / _COMPAT_RESULT_SCHEMA_PATH).read_bytes()
-    if hashlib.sha256(raw).hexdigest() != identity.sha256 or len(raw) != identity.size:
-        raise CompatBoundaryError("result_schema", detail="schema_bytes")
-    cached = _SCHEMA_VALIDATORS.get(identity.sha256)
-    if cached is None:
-        import json as _json
-        schema = _json.loads(raw.decode("utf-8"))
-        strict = validators.extend(
-            jsonschema.Draft202012Validator,
-            type_checker=jsonschema.Draft202012Validator.TYPE_CHECKER.redefine(
-                "integer", lambda checker, value: type(value) is int
-            ),
-        )
-        strict.check_schema(schema)
-        cached = strict(schema)
-        _SCHEMA_VALIDATORS[identity.sha256] = cached
-    return cached
-
-
-def validate_compat_result(result: Mapping[str, Any], bundle: AdmittedMechanicsBundle, *, pair_key: str | None = None) -> None:
-    """Structural validation of an augmented result against the governed schema
-    and the active release identity; refuses with ``ERR_M10_RESULT_SCHEMA_MISMATCH``."""
-
-    validator = _compat_result_validator(bundle)
-    try:
-        validator.validate(result)
-    except jsonschema.ValidationError as exc:
-        raise CompatBoundaryError("result_schema", detail="schema") from None
-    registry = bundle.registry
-    if result["release_id"] != bundle.release_id or result["config_id"] != bundle.mechanics["config_id"]:
-        raise CompatBoundaryError("result_schema", detail="identity")
-    if pair_key is not None and result["pair_key"] != pair_key:
-        raise CompatBoundaryError("result_schema", detail="pair_key")
-    if [row["category_id"] for row in result["categories"]] != list(registry.magic10_order):
-        raise CompatBoundaryError("result_schema", detail="category_order")
-    signal_order = [signal for category in registry.magic10_order for signal in registry.magic10_caps[category].inputs]
-    if [row["signal_id"] for row in result["signals"]] != signal_order:
-        raise CompatBoundaryError("result_schema", detail="signal_order")
-
-
 def evaluate_pair(
     a: EvaluationParty,
     b: EvaluationParty,
@@ -359,9 +309,10 @@ def evaluate_pair(
 
     1. eligibility; 2. orientation; 3. admitted bundle from the provider seam
     (refusal propagates unchanged); 4. intrinsic cache lookup only through an
-    injected seam; 5. pure core (``magic10_result.v2``); 6. the dormant layer's
-    ``magic10_compat_result.v2`` value, with router keys in both normalized
-    directions, validated once against the release-bound schema and the
+    injected seam; 5. pure core (``magic10_result.v2``); 6. the
+    ``magic10_compat_result.v2`` value of ``engine/magic10_v2/compat.py``, with
+    router keys in both normalized directions, validated once there
+    (``validate_compat_result_v2``) against the release-bound schema and the
     release's identity (HDE-CRD-0004 S03); 7. the canonical result mapping.
     A valid self-pair returns the PF01 §4.7 carrier and touches no core, cache,
     router or ``pair_key``.

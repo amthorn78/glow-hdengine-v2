@@ -165,20 +165,17 @@ def test_validation_runs_once_per_calculation(monkeypatch, roots, admissions) ->
         "calculation._check_bundle": _Counted(calculation._check_bundle),
         "compat.validate_compat_result_v2": _Counted(magic10_v2_compat.validate_compat_result_v2),
         "compat._validator": _Counted(magic10_v2_compat._validator),
-        "compute.validate_compat_result": _Counted(compute.validate_compat_result),
     }
     monkeypatch.setattr(core, "_validate_bundle", counts["core._validate_bundle"])
     monkeypatch.setattr(calculation, "_check_bundle", counts["calculation._check_bundle"])
     monkeypatch.setattr(magic10_v2_compat, "validate_compat_result_v2", counts["compat.validate_compat_result_v2"])
     monkeypatch.setattr(magic10_v2_compat, "_validator", counts["compat._validator"])
-    monkeypatch.setattr(compute, "validate_compat_result", counts["compute.validate_compat_result"])
     compute.evaluate_pair(*_parties(*MASKS[0]))
     assert {name: counted.calls for name, counted in counts.items()} == {
         "core._validate_bundle": 1,
         "calculation._check_bundle": 1,
         "compat.validate_compat_result_v2": 1,
         "compat._validator": 1,
-        "compute.validate_compat_result": 0,
     }
 
 
