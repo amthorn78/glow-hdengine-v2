@@ -417,8 +417,8 @@ _LOCAL_SCHEMAS = frozenset({
 # The Magic-10 v2 release, cut by HDE-EPIC043 WU-PR-10 (HDE-DIST008.2) with the
 # Product Owner's version and timestamp.  The active loader accepts this exact
 # sorted union only; catalog/manifest.json itself is never a member.
-ADMITTED_RELEASE_VERSION = "2.0.1"
-ADMITTED_RELEASE_BUILT_AT_UTC = "2026-12-03T09:06:29Z"
+ADMITTED_RELEASE_VERSION = "2.0.2"
+ADMITTED_RELEASE_BUILT_AT_UTC = "2026-12-21T16:41:42Z"
 ADMITTED_RELEASE_ROSTER = tuple(sorted({
     "adapter/http_reader.py",
     "adapter/schemas/error_v1.schema.json",
