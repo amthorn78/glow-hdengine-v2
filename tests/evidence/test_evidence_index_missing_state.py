@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import hashlib
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -2440,6 +2441,38 @@ def _bench_members(release_id: str) -> list[tuple[str, str]]:
     ]
 
 
+_BENCH_FAMILY_PATH = re.compile(
+    r"artifacts/bench/(?:bench_report_(?P<report>[0-9a-f]{64})\.json"
+    r"|parity_identity_(?P<log>[0-9a-f]{64})\.log"
+    r"|transport_headers_(?P<snapshots>[0-9a-f]{64})/[a-z0-9_]+\.headers\.txt)"
+)
+
+
+def _assert_bench_rows(rows: dict[str, dict[str, object]], release_id: str, current_present: bool) -> None:
+    """The Index rows under artifacts/bench/, grouped by the release_id each path names.
+
+    The current release's family is complete or absent. A prior release's family stays
+    indexed as history after a cut (HDE-CRD-0005 WU-PR-14, D-1 (b); HDE Governance
+    Appendix C.5 names the paths by release_id): it is complete, each row exactly as
+    declared for its release, each member present with its path proof. A row under
+    artifacts/bench/ that names no release family is refused.
+    """
+    grouped: dict[str, dict[str, dict[str, object]]] = {}
+    for path, row in rows.items():
+        if path.startswith("artifacts/bench/"):
+            match = _BENCH_FAMILY_PATH.fullmatch(path)
+            assert match is not None, f"bench row outside a release family: {path}"
+            grouped.setdefault(next(v for v in match.groupdict().values() if v), {})[path] = row
+    current = {path for _key, path in _bench_members(release_id)}
+    assert set(grouped.pop(release_id, {})) == (current if current_present else set())
+    for prior, prior_rows in grouped.items():
+        members = _bench_members(prior)
+        assert set(prior_rows) == {path for _key, path in members}, f"partial bench family for release {prior}"
+        for key, path in members:
+            assert prior_rows[path] == {"artifact_key": key, "discovered_physical_path": path}
+            assert (ROOT / path).is_file() and (ROOT / f"{path}.path_proof.txt").is_file()
+
+
 def test_the_bench_family_is_the_r01_and_r02_outputs_at_release_derived_paths():
     from engine.config.registry_loader import load_active_mechanics_bundle
     from tools.bench import parity, report as bench_report
@@ -2461,9 +2494,28 @@ def test_the_bench_family_is_the_r01_and_r02_outputs_at_release_derived_paths():
     # Complete or absent on the real tree: WU-PR-13 commits the family, so both states are lawful.
     present = [(ROOT / path).is_file() for path in paths]
     assert all(present) or not any(present)
-    rows = {row["discovered_physical_path"] for row in writer._load_human_index()}
-    assert {path for path in rows if path.startswith("artifacts/bench/")} == (set(paths) if all(present) else set())
+    rows = {row["discovered_physical_path"]: row for row in writer._load_human_index()}
+    _assert_bench_rows(rows, release_id, all(present))
     assert [(ROOT / f"{path}.path_proof.txt").is_file() for path in paths] == present
+
+
+def test_a_prior_release_bench_family_is_kept_complete_and_a_partial_one_is_refused() -> None:
+    """HDE-CRD-0005 WU-PR-14, D-1 (b): the real tree after the 2.0.2 cut keeps release 2.0.1's
+    family (HDE-EPIC044 WU-PR-13's report) beside the current release's absent family. The rule
+    accepts it; "exactly the current family" would refuse it; with one member's row gone it refuses."""
+    from tools.evidence import update_evidence_index as writer
+
+    release_id = writer._bench_release_id()
+    rows = {row["discovered_physical_path"]: row for row in writer._load_human_index()}
+    current = [path for _key, path in _bench_members(release_id)]
+    present = all((ROOT / path).is_file() for path in current)
+    bench = {path for path in rows if path.startswith("artifacts/bench/")}
+    assert bench != (set(current) if present else set())  # a prior family is present
+    _assert_bench_rows(rows, release_id, present)
+    prior = sorted(bench - set(current))
+    partial = {path: row for path, row in rows.items() if path != prior[0]}
+    with pytest.raises(AssertionError, match="partial bench family"):
+        _assert_bench_rows(partial, release_id, present)
 
 
 def test_the_bench_family_is_complete_or_absent_and_refuses_partial_alias_and_collision(tmp_path: Path) -> None:
