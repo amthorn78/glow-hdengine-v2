@@ -53,7 +53,7 @@ Only these six `EXPECTED_SET_RULES` entries are normalized as sets; other arrays
 | `catalog/channels_v1.json` | `$.channels[*].gates` | `value` |
 | `catalog/manifest.json` | `$.files` | `path` |
 
-The direction-native narrative pack has 360 keys in `catalog/narratives/keys.json` and 360 templates in `catalog/narratives/templates.json`: 120 each for `shared`, `a_to_b`, and `b_to_a`. `catalog/narratives/suppression_map.json` governs two suppressions. These data changes did not alter Human Design math, scoring, public routes, payloads, or transports.
+The direction-native narrative pack has 360 keys in `catalog/narratives/keys.json` and 360 templates in `catalog/narratives/templates.json`: 120 each for `shared`, `a_to_b`, and `b_to_a`. `catalog/narratives/suppression_map.json` is empty (`{}`): no source paragraph is suppressed. These data changes did not alter Human Design math, scoring, public routes, payloads, or transports.
 
 ### Evidence, QA, CI, and closeout capability
 

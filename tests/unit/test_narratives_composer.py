@@ -27,7 +27,9 @@ def test_compose_shared_success():
         pack_sha=pack.pack_sha,
     )
     assert result.ok
-    assert result.text is not None and "Together" in result.text
+    # HDE-CRD-0005 WU-PR-12: the shared paragraph is the selected candidate's complete
+    # template, whatever the approved copy says.
+    assert result.text is not None and result.text == pack.templates[result.key]
     assert result.key.startswith("nar.harmony.cool.shared")
 
 
