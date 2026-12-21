@@ -1,5 +1,5 @@
 path: artifacts/proofs/reader_success_get_head_304.json
 size_bytes: 1805
-sha256: 47319948937a826a62830d77f6615422ef73a0868a732b79f5999b2e9060c5b1
-mtime_utc: 2026-12-03T09:08:39Z
-produced_at_utc: 2026-12-03T09:08:39Z
+sha256: 208932f156f191a1e473af239248984e1f3ad2262b4c206ec836a52e6819f33a
+mtime_utc: 2026-12-21T16:42:44Z
+produced_at_utc: 2026-12-21T16:42:44Z

@@ -10,5 +10,6 @@ catalog/narratives/palettes.json sha256=71e464a053fea60b48f7735662247a2256a6daf8
 catalog/narratives/suppression_map.json sha256=ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356 size=3
 catalog/narratives/templates.json sha256=f2f82dfdff5dafc78d025990980f47ed42b9f0717218562258d8458b0c6f3892 size=62617
 release_manifest_path=catalog/manifest.json
-release_coupling=not_proven
-release_coupling_unbound=catalog/narratives/manifest.json,catalog/narratives/suppression_map.json,catalog/narratives/templates.json
+release_coupling=proven
+release_version=2.0.2
+release_id=d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400
