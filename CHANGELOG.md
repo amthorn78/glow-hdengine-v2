@@ -14,14 +14,14 @@ Unreleased — HDE-CRD-0005: Magic-10 narrative redesign, app-owned discovery ra
 - The close-pack check works in an installed checkout: ignored build artifacts no longer refuse it. Two tests no longer depend on the umask (S10, S11; WU-PR-01; #926).
 - A change under `docs/runbooks/` selects `tests/ops/test_runbook_commands.py` and the `evidence` lane (S14; WU-PR-02; #927).
 - A pre-push check test no longer depends on `TMPDIR`, and `tools/evidence/generate_open_rails_abba_proof.py` restores the vendor client it patches, so test order no longer matters (S09, S13; WU-PR-04; #929).
-- Release-member comments and docstrings that described removed v1 code are corrected (S06; WU-PR-07; #936).
+- Stale comments and docstrings in four release members are corrected: they named removed code or the removed `Procfile`, called the live v2 path dormant, or described the v2 cut as still to come (S06; WU-PR-07; #936).
 - The release bench checks each image against its own expectations, so images of different releases can be compared (WU-PR-15; #939).
-- This documentation pass changes `AGENTS.md`, `README.md`, `docs/INDEX.md`, `docs/EVIDENCE_INDEX.md`, `CHANGELOG.md` and the release runbook to the delivered state (WU-DOC-01).
+- This documentation pass changes `AGENTS.md`, `README.md`, `docs/INDEX.md`, `docs/EVIDENCE_INDEX.md`, `CHANGELOG.md` and the release runbook to the delivered state, and corrects older errors there, in `docs/CLI_commands.md` and in `docs/config_and_bundles.md` (WU-DOC-01).
 
 ### Removed
 - `scripts/scratch.py`, notes that never parsed as Python, and `engine/presets/loader.py`, which failed at import (S07, S08; WU-PR-03; #928).
 - The unused path proof of `catalog/manifest.json` (S16; WU-PR-06; #933).
-- The compat v1 result validator that nothing called (S06; WU-PR-07; #936).
+- `validate_compat_result` in `engine/compat/compute.py`, a compat result validator that nothing called (S06; WU-PR-07; #936).
 
 ### Operations
 - WU-OPS-01 (#940): release performance admission of the 2.0.2 image, measured against release 2.0.1's. The recorded result is `FAIL` on one check, the Narrative Selection Router's default warm p99 repeatability; the Product Owner's scoped exception admits that one image for that one check. Evidence: `audit/ops/hde-crd-0005/wu-ops-01/` and `artifacts/bench/`.
