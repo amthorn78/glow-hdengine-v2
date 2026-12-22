@@ -1,0 +1,37 @@
+{
+  "bench_inputs": {
+    ".github/workflows/release-bench.yml": "355fbebd2dc40e163bbfd17cd9645fab06849b47",
+    "ci/jobs/bench_math_transport.yml": "747a1988a7773b738b699ed540541a1a7f94f15b",
+    "ci/jobs/slo_verify.yml": "68a78a0e8820b7c934928e1ad5c9d5008535be05",
+    "fixtures/charts": "c50388f3363b8846087f6280a027912208329d83",
+    "tools/bench": "7b44f818cf1c36267f6c06bbf3e61598f94d1e85",
+    "tools/ci/release_bench.py": "745f94b4dbf48e46ebdc53121260fcab911889d4"
+  },
+  "checked_at_utc": "2026-12-22T02:53:44Z",
+  "dispatch_head": "bf474f82a56bb8b83178cb526fbc944587234df1",
+  "images": {
+    "baseline": {
+      "digest": "sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+      "expectations_sha256": "1fb0025fde5fe76a99a809236d68bcbaddfd2364dae834a411019d2b620cf560",
+      "reference": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+      "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+      "source_commit": "d77f1531d7935015218edb043f1025561c7ec4d6"
+    },
+    "candidate": {
+      "digest": "sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+      "expectations_sha256": "23bae3dcfbf29e215ebbec5e0af2bc5be8be403b0c3fbc5b078f6e7f621078f4",
+      "reference": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+      "release_id": "d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400",
+      "source_commit": "a5e85b5e1b716940549fb783fb31298d6b0a28d9"
+    }
+  },
+  "known_dispatch_runs": [
+    48751899887,
+    49161285168
+  ],
+  "reference_commit": "bf474f82a56bb8b83178cb526fbc944587234df1",
+  "release_bench_runs_not_completed": 0,
+  "result": "PASS",
+  "task": "HDE-CRD-0005-WU-OPS-01-OPS-TASK v1.1",
+  "workflow_state": "active"
+}

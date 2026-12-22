@@ -1,0 +1,5 @@
+2026-12-22T02:53:44Z S-1 preflight PASS dispatch_head=bf474f82a56bb8b83178cb526fbc944587234df1
+2026-12-22T02:53:53Z S-2 dispatch sent once; HTTP 204
+2026-12-22T02:53:53Z S-3 run 50958145692 attempt 1 status queued head bf474f82a56bb8b83178cb526fbc944587234df1
+2026-12-22T03:59:37Z S-4 collect class=FAIL_BEHAVIOR case=ROUTER_P99_REPEATABILITY_ONLY admission={"reasons": ["bound:p99:repeatability:narrative_selection_router.default.warm"], "result": "FAIL"}
+2026-12-22T03:59:45Z S-5 stage class=FAIL_BEHAVIOR family_files=7
