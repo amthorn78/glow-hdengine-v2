@@ -1,0 +1,5 @@
+path: artifacts/bench/parity_identity_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400.log
+size_bytes: 3518
+sha256: 6afec82d3909de868e2bf875cc336c18c2682e8652a1ef6ddd3f10f90143ae92
+mtime_utc: 2026-12-22T03:59:45Z
+produced_at_utc: 2026-11-20T05:17:35Z

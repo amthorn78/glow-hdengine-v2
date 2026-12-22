@@ -1,0 +1,151 @@
+{
+  "a7": {
+    "baseline_a7_capture": "PASS",
+    "candidate_a7_capture": "PASS",
+    "code_under_test_image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7"
+  },
+  "admission": {
+    "reasons": [
+      "bound:p99:repeatability:narrative_selection_router.default.warm"
+    ],
+    "result": "FAIL"
+  },
+  "captured_at_utc": "2026-12-22T03:59:37Z",
+  "case": "ROUTER_P99_REPEATABILITY_ONLY",
+  "change_id": "HDE-CRD-0005",
+  "class": "FAIL_BEHAVIOR",
+  "default": {
+    "comparisons": {
+      "regression": "FAIL",
+      "repeatability": "FAIL"
+    },
+    "failing_checks": [
+      {
+        "delta_ns": 5297806,
+        "entry": "narrative_selection_router.default.warm",
+        "first_ns": 5464668,
+        "limit_ns": "2000000",
+        "measure": "p99",
+        "mode": "repeatability",
+        "result": "FAIL",
+        "second_ns": 10762474
+      },
+      {
+        "delta_ns": 5758558,
+        "entry": "microbench_compat_core_computation.default.warm",
+        "first_ns": 46248777,
+        "limit_ns": "4049021.9",
+        "measure": "p95",
+        "mode": "repeatability",
+        "result": "FAIL",
+        "second_ns": 40490219
+      },
+      {
+        "entry": "microbench_compat_core_computation.default.warm",
+        "first_band_ns": "250000",
+        "first_p50_ns": 3321561,
+        "limit": "1/20",
+        "measure": "histogram_distance",
+        "mode": "repeatability",
+        "result": "FAIL",
+        "second_band_ns": "250000",
+        "second_p50_ns": 3258387,
+        "value": "57/1000"
+      },
+      {
+        "baseline_ns": 37267506,
+        "candidate_ns": 46248777,
+        "delta_ns": 8981271,
+        "entry": "microbench_compat_core_computation.default.warm",
+        "limit_ns": "3726750.6",
+        "measure": "p95",
+        "mode": "regression",
+        "result": "FAIL"
+      }
+    ],
+    "overall_result": "FAIL",
+    "slo_verify": [
+      "SLO_VERIFY:budgets:PASS",
+      "SLO_VERIFY:parity:PASS",
+      "SLO_VERIFY:transport:PASS",
+      "SLO_VERIFY:rails:PASS",
+      "SLO_VERIFY:comparisons:FAIL:comparison_failed",
+      "SLO_VERIFY:overall:FAIL:overall_result_failed",
+      "SLO_VERIFY:release_performance_admission:FAIL:bound:p99:repeatability:narrative_selection_router.default.warm",
+      "SLO_VERIFY:FAIL"
+    ]
+  },
+  "failure": null,
+  "long_recorded_not_an_admission_condition": {
+    "comparisons": {
+      "regression": "PASS",
+      "repeatability": "FAIL"
+    },
+    "failing_checks": [
+      {
+        "delta_ns": 287410,
+        "entry": "microbench_compat_core_computation.long.warm",
+        "first_ns": 3345337,
+        "limit_ns": "250000",
+        "measure": "p50",
+        "mode": "repeatability",
+        "result": "FAIL",
+        "second_ns": 3632747
+      },
+      {
+        "delta_ns": 8944968,
+        "entry": "microbench_compat_core_computation.long.warm",
+        "first_ns": 76600949,
+        "limit_ns": "7660094.9",
+        "measure": "p95",
+        "mode": "repeatability",
+        "result": "FAIL",
+        "second_ns": 85545917
+      },
+      {
+        "entry": "microbench_compat_core_computation.long.warm",
+        "first_band_ns": "250000",
+        "first_p50_ns": 3345337,
+        "limit": "1/20",
+        "measure": "histogram_distance",
+        "mode": "repeatability",
+        "result": "FAIL",
+        "second_band_ns": "250000",
+        "second_p50_ns": 3632747,
+        "value": "513/5000"
+      }
+    ],
+    "slo_verify": [
+      "SLO_VERIFY:budgets:NOT_APPLICABLE:no_budgeted_entry",
+      "SLO_VERIFY:parity:PASS",
+      "SLO_VERIFY:transport:PASS",
+      "SLO_VERIFY:rails:PASS",
+      "SLO_VERIFY:comparisons:FAIL:comparison_failed",
+      "SLO_VERIFY:overall:FAIL:overall_result_failed",
+      "SLO_VERIFY:release_performance_admission:NOT_APPLICABLE:profile_not_default",
+      "SLO_VERIFY:FAIL"
+    ]
+  },
+  "next_owner": "the Product Owner, under P-6: a new exception for this candidate and bound, or remediation",
+  "rehearsal": false,
+  "run_manifest_sha256": "d4a5875eaaedbb285d9750e016c0e0cb315e5b5f8168de2c1a1e7ee6f0f8a94f",
+  "runner": {
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "logical_cpu_allocation": {
+      "affinity": 4,
+      "cgroup_cpu_max": "max 100000"
+    },
+    "memory_allocation": {
+      "cgroup_memory_max": "max",
+      "mem_total_kib": 16366600
+    },
+    "os": {
+      "family": "Linux",
+      "kernel": "7.0.0-1024-azure",
+      "version": "debian 13"
+    }
+  },
+  "task": "HDE-CRD-0005-WU-OPS-01-OPS-TASK v1.1",
+  "unit": "WU-OPS-01"
+}

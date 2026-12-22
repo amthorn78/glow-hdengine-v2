@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0005/wu-ops-01/run_manifest.json
+size_bytes: 23652
+sha256: d4a5875eaaedbb285d9750e016c0e0cb315e5b5f8168de2c1a1e7ee6f0f8a94f
+mtime_utc: 2026-12-22T03:59:45Z
+produced_at_utc: 2026-12-22T03:59:37Z

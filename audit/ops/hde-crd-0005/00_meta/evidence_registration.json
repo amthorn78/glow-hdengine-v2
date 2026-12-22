@@ -1,0 +1,56 @@
+{
+  "change_id": "HDE-CRD-0005",
+  "entries": [
+    {
+      "artifact_key": "audit.ops.hde_crd_0005.wu_ops_01.actions_log",
+      "path": "audit/ops/hde-crd-0005/wu-ops-01/actions.log",
+      "produced_at_utc": "2026-12-22T03:59:37Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0005.wu_ops_01.checksums_sha256",
+      "path": "audit/ops/hde-crd-0005/wu-ops-01/checksums.sha256",
+      "produced_at_utc": "2026-12-22T03:59:37Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0005.wu_ops_01.default_slo_verify_txt",
+      "path": "audit/ops/hde-crd-0005/wu-ops-01/default_slo_verify.txt",
+      "produced_at_utc": "2026-12-22T03:59:37Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0005.wu_ops_01.dispatch_json",
+      "path": "audit/ops/hde-crd-0005/wu-ops-01/dispatch.json",
+      "produced_at_utc": "2026-12-22T03:59:37Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0005.wu_ops_01.long_slo_verify_txt",
+      "path": "audit/ops/hde-crd-0005/wu-ops-01/long_slo_verify.txt",
+      "produced_at_utc": "2026-12-22T03:59:37Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0005.wu_ops_01.output_map_json",
+      "path": "audit/ops/hde-crd-0005/wu-ops-01/output_map.json",
+      "produced_at_utc": "2026-12-22T03:59:37Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0005.wu_ops_01.preflight_json",
+      "path": "audit/ops/hde-crd-0005/wu-ops-01/preflight.json",
+      "produced_at_utc": "2026-12-22T03:59:37Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0005.wu_ops_01.result_json",
+      "path": "audit/ops/hde-crd-0005/wu-ops-01/result.json",
+      "produced_at_utc": "2026-12-22T03:59:37Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0005.wu_ops_01.run_json",
+      "path": "audit/ops/hde-crd-0005/wu-ops-01/run.json",
+      "produced_at_utc": "2026-12-22T03:59:37Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0005.wu_ops_01.run_manifest_json",
+      "path": "audit/ops/hde-crd-0005/wu-ops-01/run_manifest.json",
+      "produced_at_utc": "2026-12-22T03:59:37Z"
+    }
+  ],
+  "schema_version": "evidence_registration.v1"
+}

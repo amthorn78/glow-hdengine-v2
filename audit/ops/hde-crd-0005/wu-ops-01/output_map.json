@@ -1,0 +1,82 @@
+{
+  "artifact": {
+    "digest": "sha256:402c0ff2d77efb799b7ea6425a6e80ed16339495ffd16f6f86f2c67df70a4b7d",
+    "expires_at": "2027-03-22T02:53:54Z",
+    "id": 17508959514,
+    "name": "release-bench-bf474f82a56bb8b83178cb526fbc944587234df1-1",
+    "size_in_bytes": 81231
+  },
+  "entries": [
+    {
+      "committed_path": "artifacts/bench/bench_report_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400.json",
+      "mapping": "byte copy",
+      "sha256": "094051d2351ffaefe3af5426d352cba43bc491a3563e6b1908a1405800f874aa",
+      "size_bytes": 46595,
+      "source_path": "default/regression.json"
+    },
+    {
+      "committed_path": "artifacts/bench/parity_identity_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400.log",
+      "mapping": "byte copy",
+      "sha256": "6afec82d3909de868e2bf875cc336c18c2682e8652a1ef6ddd3f10f90143ae92",
+      "size_bytes": 3518,
+      "source_path": "default/candidate-1/parity_identity_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400.log"
+    },
+    {
+      "committed_path": "artifacts/bench/transport_headers_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400/reader_get_200.headers.txt",
+      "mapping": "byte copy",
+      "sha256": "9b690f9862cc3d51d9ffc10581acfabd4bb60f4389e7e8278f0323b121c6cf98",
+      "size_bytes": 227,
+      "source_path": "default/candidate-1/transport_headers_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400/reader_get_200.headers.txt"
+    },
+    {
+      "committed_path": "artifacts/bench/transport_headers_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400/reader_head_200.headers.txt",
+      "mapping": "byte copy",
+      "sha256": "9b690f9862cc3d51d9ffc10581acfabd4bb60f4389e7e8278f0323b121c6cf98",
+      "size_bytes": 227,
+      "source_path": "default/candidate-1/transport_headers_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400/reader_head_200.headers.txt"
+    },
+    {
+      "committed_path": "artifacts/bench/transport_headers_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400/reader_cond_304.headers.txt",
+      "mapping": "byte copy",
+      "sha256": "0637e07ad83dcdc1a10682fd0a11b8d1de254afe80a7569924879952af5a8e64",
+      "size_bytes": 161,
+      "source_path": "default/candidate-1/transport_headers_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400/reader_cond_304.headers.txt"
+    },
+    {
+      "committed_path": "artifacts/bench/transport_headers_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400/writer_no_store.headers.txt",
+      "mapping": "byte copy",
+      "sha256": "7a09f05acf0b30ad8fa7757203153c7581fe8ebf0004e218daec9ab0af881bfa",
+      "size_bytes": 89,
+      "source_path": "default/candidate-1/transport_headers_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400/writer_no_store.headers.txt"
+    },
+    {
+      "committed_path": "artifacts/bench/transport_headers_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400/error_no_store.headers.txt",
+      "mapping": "byte copy",
+      "sha256": "980f41cd129a2d9464e051a820b60c46343a8bca443d38c6ab908a1b89e1e093",
+      "size_bytes": 90,
+      "source_path": "default/candidate-1/transport_headers_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400/error_no_store.headers.txt"
+    },
+    {
+      "committed_path": "audit/ops/hde-crd-0005/wu-ops-01/default_slo_verify.txt",
+      "mapping": "byte copy",
+      "sha256": "57e45e522cf7727ceae8a45b37fe50e077c2cf13951f5b9bd854959cd9797825",
+      "size_bytes": 313,
+      "source_path": "default/slo_verify.txt"
+    },
+    {
+      "committed_path": "audit/ops/hde-crd-0005/wu-ops-01/long_slo_verify.txt",
+      "mapping": "byte copy",
+      "sha256": "bd1a25cb60db532e185a44c2bbd971aa35e936a1777b0af340bf1181cab140d7",
+      "size_bytes": 307,
+      "source_path": "long/slo_verify.txt"
+    },
+    {
+      "committed_path": "audit/ops/hde-crd-0005/wu-ops-01/run_manifest.json",
+      "mapping": "byte copy",
+      "sha256": "d4a5875eaaedbb285d9750e016c0e0cb315e5b5f8168de2c1a1e7ee6f0f8a94f",
+      "size_bytes": 23652,
+      "source_path": "run_manifest.json"
+    }
+  ],
+  "note": "Every other output stays in the run's artifact until it expires; run_manifest.json lists each with its SHA-256."
+}

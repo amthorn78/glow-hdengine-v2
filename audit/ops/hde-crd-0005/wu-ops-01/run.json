@@ -1,0 +1,41 @@
+{
+  "artifact": {
+    "digest": "sha256:402c0ff2d77efb799b7ea6425a6e80ed16339495ffd16f6f86f2c67df70a4b7d",
+    "expires_at": "2027-03-22T02:53:54Z",
+    "id": 17508959514,
+    "name": "release-bench-bf474f82a56bb8b83178cb526fbc944587234df1-1",
+    "size_in_bytes": 81231
+  },
+  "job": {
+    "completed_at": "2026-12-22T03:59:27Z",
+    "conclusion": "success",
+    "id": 157313800277,
+    "name": "bench",
+    "started_at": "2026-12-22T02:54:01Z"
+  },
+  "job_log_lines": [
+    "BENCH_COMPARE:repeatability:FAIL",
+    "BENCH_COMPARE:regression:FAIL",
+    "BENCH_COMPARE:repeatability:FAIL",
+    "BENCH_COMPARE:regression:PASS",
+    "RELEASE_BENCH_RESULT:default:repeatability:FAIL",
+    "RELEASE_BENCH_RESULT:default:regression:FAIL",
+    "RELEASE_BENCH_RESULT:default:verify:FAIL",
+    "RELEASE_BENCH_RESULT:long:repeatability:FAIL",
+    "RELEASE_BENCH_RESULT:long:regression:PASS",
+    "RELEASE_BENCH_RESULT:long:verify:FAIL",
+    "RELEASE_BENCH_COMPLETE"
+  ],
+  "run": {
+    "conclusion": "success",
+    "created_at": "2026-12-22T02:53:52Z",
+    "event": "workflow_dispatch",
+    "head_branch": "main",
+    "head_sha": "bf474f82a56bb8b83178cb526fbc944587234df1",
+    "html_url": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/50958145692",
+    "id": 50958145692,
+    "path": ".github/workflows/release-bench.yml",
+    "run_attempt": 1,
+    "updated_at": "2026-12-22T03:59:27Z"
+  }
+}

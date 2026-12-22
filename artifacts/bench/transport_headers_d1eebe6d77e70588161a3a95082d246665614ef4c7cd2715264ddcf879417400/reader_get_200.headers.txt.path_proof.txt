@@ -1,0 +1,5 @@
+path: artifacts/bench/transport_headers_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400/reader_get_200.headers.txt
+size_bytes: 227
+sha256: 9b690f9862cc3d51d9ffc10581acfabd4bb60f4389e7e8278f0323b121c6cf98
+mtime_utc: 2026-12-22T03:59:45Z
+produced_at_utc: 2026-11-20T05:17:35Z
