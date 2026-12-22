@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0005/wu-ops-02/p0/attempt-1/reader-v2.json
+size_bytes: 999
+sha256: 62c8e11422df00767805f0959d3cd9292643ac5257040304e509fa1c02915e45
+mtime_utc: 2026-12-22T08:52:52Z
+produced_at_utc: 2026-12-22T08:52:41Z

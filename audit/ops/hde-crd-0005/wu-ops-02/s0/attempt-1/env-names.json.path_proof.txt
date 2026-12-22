@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0005/wu-ops-02/s0/attempt-1/env-names.json
+size_bytes: 4877
+sha256: 3cc3d85fbe42c1c6b1116d1c7a6257a7bb94eab9d2b3d8a665a84f33ffe89321
+mtime_utc: 2026-12-22T08:52:52Z
+produced_at_utc: 2026-12-22T08:52:41Z

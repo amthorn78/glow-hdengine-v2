@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0005/wu-ops-02/s1/attempt-1/smoke/provenance_note.md
+size_bytes: 2131
+sha256: 4d096fed2fd703be2e504e1bcf744c67ee057c31b18d5e698afa15e403d53aed
+mtime_utc: 2026-12-22T08:52:52Z
+produced_at_utc: 2026-12-22T08:52:41Z

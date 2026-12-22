@@ -1,0 +1,48 @@
+{
+  "committed_at_utc": "2026-12-22T08:50:49Z",
+  "deployment": {
+    "created_at": "2026-12-22T08:50:50.785Z",
+    "id": "f7e45456-d656-42cb-b4c0-c3afba24f0bf",
+    "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+    "snapshot_id": "9fe3af04-aa7c-4dc0-a566-4390308c5938",
+    "status": "SUCCESS"
+  },
+  "health_lines": [
+    {
+      "text": "[1/1] Healthcheck succeeded!",
+      "timestamp": "2026-12-22 08:50:57.037"
+    },
+    {
+      "text": "====================\nStarting Healthcheck\n====================",
+      "timestamp": "2026-12-22 08:50:56.435"
+    }
+  ],
+  "image_digest": "sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+  "observed_at_utc": "2026-12-22T08:51:23Z",
+  "reason": null,
+  "role": "candidate",
+  "service": {
+    "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+    "repo": null,
+    "settings": {
+      "drainingSeconds": 30,
+      "healthcheckPath": "/readyz",
+      "healthcheckTimeout": 300
+    },
+    "staged": null,
+    "start_command": null,
+    "variable_names": [
+      "ALLOW_NETWORK",
+      "APP_ENV",
+      "DATABASE_URL",
+      "GEO_API_KEY",
+      "HD_API_BASE_URL",
+      "HD_API_KEY",
+      "LANG",
+      "LC_ALL",
+      "SAFE_MODE",
+      "TZ"
+    ]
+  },
+  "state": "HEALTHY"
+}

@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0005/wu-ops-02/staging-before.json
+size_bytes: 3012
+sha256: 76b7804739ae9a60a68ba2f5d3523def07877724cb60d073370f8c3bd3554e68
+mtime_utc: 2026-12-22T08:52:52Z
+produced_at_utc: 2026-12-22T08:52:41Z

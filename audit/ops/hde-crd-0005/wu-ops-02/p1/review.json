@@ -1,0 +1,23 @@
+{
+  "change": {
+    "from": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+    "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.image",
+    "to": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7"
+  },
+  "existing_deployments": [
+    "18e86a48-f721-442c-9235-359f503a78f8",
+    "26c9acad-e2e9-44c5-82dd-a94e51bea5aa",
+    "4f5c1e64-0eae-4bef-b44e-a22678b665e2",
+    "582942a3-dc23-46a2-9dad-e197ad426a97",
+    "5a2c3315-18f7-4f2c-b044-b958d83f0852",
+    "72300631-b0fd-4c15-8689-ff6640f93958",
+    "b399c037-b0cc-471b-97e7-d2fe92bd5627",
+    "c3554f8e-40e2-450c-bfad-384c5d2986ff",
+    "c79eb9f9-4700-462b-93aa-3823e35e6174",
+    "e198af1e-298c-4863-8f94-9db88442e491"
+  ],
+  "owner_decision": null,
+  "patch_id": "71ad6568-cf4b-4966-8074-805b7c137dcc",
+  "result": "PASS",
+  "reviewed_at_utc": "2026-12-22T08:50:47Z"
+}

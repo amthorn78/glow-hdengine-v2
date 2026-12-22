@@ -1,0 +1,35 @@
+{
+  "after_snapshots": {
+    "production": true,
+    "staging": true
+  },
+  "captured_at_utc": "2026-12-22T08:52:41Z",
+  "checks_before_the_change": {
+    "p0": true,
+    "s0": true
+  },
+  "class": "PASS",
+  "points": {
+    "p1": {
+      "activation": "HEALTHY",
+      "attempts": 1,
+      "deployment": "f7e45456-d656-42cb-b4c0-c3afba24f0bf",
+      "digest": "sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+      "request_lines": "INFORMATIONAL",
+      "verify": "PASS"
+    },
+    "s1": {
+      "activation": "HEALTHY",
+      "attempts": 1,
+      "deployment": "ee382367-09e1-40d1-8a66-c881a37f14e5",
+      "digest": "sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+      "request_lines": "INFORMATIONAL",
+      "verify": "PASS"
+    }
+  },
+  "promotion": "PROMOTED",
+  "rehearsal": false,
+  "s12_platform_classification": "INFORMATIONAL",
+  "task": "HDE-CRD-0005-WU-OPS-02-OPS-TASK v1.0",
+  "unit": "WU-OPS-02"
+}

@@ -1,0 +1,105 @@
+{
+  "artifact_identity": {
+    "deployment_id": "c79eb9f9-4700-462b-93aa-3823e35e6174",
+    "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+    "platform_image_digest": "sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e"
+  },
+  "attempt": 1,
+  "checks": {
+    "a3a4": "PASS",
+    "a7": "PASS",
+    "environment_names": "PASS",
+    "image_tools": "PASS",
+    "placement": "PASS",
+    "public_reads": "PASS",
+    "reader-v2": "PASS",
+    "smoke": "PASS"
+  },
+  "class": "PASS",
+  "environment": "production",
+  "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+  "role": "last_known_good",
+  "summary": {
+    "a3a4": {
+      "predicates": {
+        "abba_byte_identity": true,
+        "canonical_reserialization": true,
+        "http_200_all": true,
+        "preimage_hash_match": true,
+        "reader_cli_byte_identity": true,
+        "two_run_byte_identity": true
+      },
+      "result": "PASS"
+    },
+    "a7": {
+      "artifact_proof": {
+        "a7_capture": "PASS",
+        "a7_report": "audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json",
+        "a7_report_sha256": "7c694b46c35c5558f2b94eb1eb11544c88ec9837e8acfe8f5cdf857750b3a10a"
+      },
+      "deployed_refusal": {
+        "H-07": "PASS",
+        "H-13": "PASS",
+        "file": "p0/attempt-1/smoke/reader_refusal_get.txt",
+        "sha256": "a6528b03b05878c9208269edbf6ba9c6f2b70171b667005dda1972fe481ce1b6"
+      },
+      "rule": "HDE Build Notes 2.20 R-1"
+    },
+    "environment_names": {
+      "not_admitted": [],
+      "posture": {
+        "ALLOW_NETWORK": "1",
+        "APP_ENV": "prod",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "SAFE_MODE": "0",
+        "TZ": "UTC"
+      }
+    },
+    "public_reads": {
+      "/internal/version": {
+        "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+        "sha256": "7dbedb143797d2a08856783418c08182919a7a82e42d446ababbae4c0477b735",
+        "status": 200
+      },
+      "/readyz": {
+        "release_id": null,
+        "sha256": "b1536c03f7b9878162822ba0cd411e78dc985f881866a4a7889e7ebe85af311c",
+        "status": 200
+      }
+    },
+    "reader-v2": {
+      "predicates": {
+        "abba_byte_identity": true,
+        "bands_only": true,
+        "canonical_bytes": true,
+        "http_200_all": true,
+        "numeric_free": true,
+        "preimage_hash_match": true,
+        "release_id_expected": true,
+        "schema_valid": true,
+        "six_keys_exact": true
+      },
+      "result": "PASS"
+    },
+    "smoke": {
+      "checks": {
+        "H-01": "PASS",
+        "H-02": "PASS",
+        "H-03": "PASS",
+        "H-04": "PASS",
+        "H-05": "PASS",
+        "H-06": "PASS",
+        "H-07": "PASS",
+        "H-08": "PASS",
+        "H-09": "PASS",
+        "H-10": "PASS",
+        "H-11": "PASS",
+        "H-12": "PASS",
+        "H-13": "PASS"
+      },
+      "exit": 0
+    }
+  },
+  "verified_at_utc": "2026-12-22T08:48:39Z"
+}
