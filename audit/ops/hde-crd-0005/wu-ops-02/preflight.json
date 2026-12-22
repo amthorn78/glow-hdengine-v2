@@ -1,0 +1,48 @@
+{
+  "checked_at_utc": "2026-12-22T08:47:21Z",
+  "delegation_ref": "codex://threads/01a29cb4-6e66-7681-9554-acc5e3ef0a19",
+  "docs_main": "5ad04b791d919ce22980f58e300ef5b39ce7cb5a",
+  "engine_main": "bccd23592ef4f86144a73729f1fc762cb6488c08",
+  "gates": {
+    "build_notes": {
+      "p6_addendum": "2.25",
+      "path": "docs/hde/pfcanon/PF10-HDE-Build-Notes-v15.6.6.md",
+      "q06_addendum": "2.20"
+    },
+    "helpers": {
+      "HDE-CRD-0005-WU-OPS-02-reader-v2-check-v1.0.py": "a89fd494afb1c325e969d64010f7beb840113d2fd117d33c6d8a36fb0ed34d65",
+      "HDE-EPIC044-WU-OPS-02-a3a4-check-v1.0.py": "6c90fcd7ba4291e28a77407191302560c279ddebbf0cb8e44cca94909dcb5aa7",
+      "HDE-EPIC044-WU-OPS-02-capture-verify-v1.0.py": "927d43efba64466ea74009d6121dcb267e15f274180ec42e514784e01a222286",
+      "HDE-EPIC044-WU-OPS-02-env-names-v1.0.py": "df6bc0b4fc0d2a72685c3e6808cdb44c591a47c0b62b2b9302560db2446e4235"
+    },
+    "images": {
+      "candidate": {
+        "a7_capture": "PASS",
+        "a7_report": "artifacts/bench/bench_report_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400.json",
+        "a7_report_sha256": "094051d2351ffaefe3af5426d352cba43bc491a3563e6b1908a1405800f874aa",
+        "digest": "sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+        "record_sha256": "d9c6fa717e7a59924a97588aba5053d87d6e838962ff26cfee728e5b303e696e",
+        "reference": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+        "registry": "RESOLVED_BY_DIGEST",
+        "release_id": "d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400",
+        "source_commit": "a5e85b5e1b716940549fb783fb31298d6b0a28d9"
+      },
+      "last_known_good": {
+        "a7_capture": "PASS",
+        "a7_report": "audit/qa/hde-epic044/rem-03/bench_report_c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70.json",
+        "a7_report_sha256": "7c694b46c35c5558f2b94eb1eb11544c88ec9837e8acfe8f5cdf857750b3a10a",
+        "digest": "sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+        "record_sha256": "422928474f83c307912ffdedf90014afe11154ac0281389873cd7742045986d8",
+        "reference": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+        "registry": "RESOLVED_BY_DIGEST",
+        "release_id": "c66d7e84231d6c6ec479870e53441cd4ae9390cd5f72ab7e6b6b82e039858c70",
+        "source_commit": "d77f1531d7935015218edb043f1025561c7ec4d6"
+      }
+    }
+  },
+  "operator": "Codex",
+  "railway_cli": "railway 5.71.0",
+  "rehearsal": null,
+  "result": "PASS",
+  "task": "HDE-CRD-0005-WU-OPS-02-OPS-TASK v1.0"
+}

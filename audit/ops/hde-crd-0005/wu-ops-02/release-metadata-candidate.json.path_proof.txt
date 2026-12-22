@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0005/wu-ops-02/release-metadata-candidate.json
+size_bytes: 433
+sha256: d9c6fa717e7a59924a97588aba5053d87d6e838962ff26cfee728e5b303e696e
+mtime_utc: 2026-12-22T08:52:52Z
+produced_at_utc: 2026-12-22T08:52:41Z

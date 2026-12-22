@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0005/wu-ops-02/production-before.json
+size_bytes: 3688
+sha256: ca05268a5898601ef66e21f066e0cf290215e9d1bea315c7396dfb5fa45006cd
+mtime_utc: 2026-12-22T08:52:52Z
+produced_at_utc: 2026-12-22T08:52:41Z

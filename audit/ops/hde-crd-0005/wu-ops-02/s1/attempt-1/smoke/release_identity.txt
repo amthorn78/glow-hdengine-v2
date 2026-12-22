@@ -1,0 +1,9 @@
+Check: H-12 served release_id against the release metadata record
+Record: supplied
+Record-SHA256: d9c6fa717e7a59924a97588aba5053d87d6e838962ff26cfee728e5b303e696e
+Record-Image: ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7
+Record-Release-ID: d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400
+Record-Source-Commit: a5e85b5e1b716940549fb783fb31298d6b0a28d9
+Served-Release-ID: d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400
+Reasons: none
+Result: PASS

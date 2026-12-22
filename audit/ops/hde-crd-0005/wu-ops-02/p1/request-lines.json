@@ -1,0 +1,52 @@
+{
+  "classification": "INFORMATIONAL",
+  "deployment_id": "f7e45456-d656-42cb-b4c0-c3afba24f0bf",
+  "levels": {
+    "info": 19
+  },
+  "recorded_at_utc": "2026-12-22T08:52:33Z",
+  "rows": [
+    {
+      "count": 1,
+      "level": "info",
+      "route": "/_other",
+      "status": 403
+    },
+    {
+      "count": 5,
+      "level": "info",
+      "route": "/api/reader",
+      "status": 200
+    },
+    {
+      "count": 1,
+      "level": "info",
+      "route": "/api/reader",
+      "status": 400
+    },
+    {
+      "count": 1,
+      "level": "info",
+      "route": "/api/reader",
+      "status": 422
+    },
+    {
+      "count": 2,
+      "level": "info",
+      "route": "/healthz",
+      "status": 200
+    },
+    {
+      "count": 5,
+      "level": "info",
+      "route": "/internal/version",
+      "status": 200
+    },
+    {
+      "count": 4,
+      "level": "info",
+      "route": "/readyz",
+      "status": 200
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0005/wu-ops-02/s0/attempt-1/smoke/digest_binding.txt
+size_bytes: 356
+sha256: 398de116187e474684d775358a63c4a6c71ea56c9002c8b19f43a36dfdc49a8e
+mtime_utc: 2026-12-22T08:52:52Z
+produced_at_utc: 2026-12-22T08:52:41Z

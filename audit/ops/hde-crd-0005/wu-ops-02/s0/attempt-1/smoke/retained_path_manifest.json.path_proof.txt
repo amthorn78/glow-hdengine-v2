@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0005/wu-ops-02/s0/attempt-1/smoke/retained_path_manifest.json
+size_bytes: 6455
+sha256: 62c03876479bf25357018d698e33efcb113f6b9fd9364cf0fe546d8bfd66b8f9
+mtime_utc: 2026-12-22T08:52:52Z
+produced_at_utc: 2026-12-22T08:52:41Z
