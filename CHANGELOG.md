@@ -1,5 +1,34 @@
 # CHANGELOG
 
+Unreleased — HDE-CRD-0005: Magic-10 narrative redesign, app-owned discovery ranking and carried engineering defects, in release 2.0.2 (final repository documentation, WU-DOC-01)
+
+### Added
+- Release `2.0.2` (S02, S06; WU-PR-14; #938): 52 members, `release_id` `d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400`, `build_commit` `21d1bdd5951b6200063fe48c1ec8cdb71f626daf`, cut with the same configuration (`config_id` `m10-relevance-centers-type-v2.0.0`). It landed on `main` on 2026-12-21 with the release-candidate branch's two units. Release `2.0.1` is no longer admitted.
+- The narrative editorial standard `docs/crd/hde-crd-0005-narrative-standard-v1.md` and its build-time check `tools/evidence/check_narrative_standard.py` (S01; WU-PR-08; #931); representative examples written to it (S01; WU-PR-09; #932); the examples' second version, their evaluation and the decision record `docs/adr/hde/narrative_editorial_standard_adr.md` (S01, S03, S04; WU-PR-10; #934).
+- The rewritten narrative bank copy as approved, `docs/crd/hde-crd-0005-narrative-bank-copy-v1.md` (S02; WU-PR-11; #935).
+- The current keys-only narrative evidence under `audit/gates/narratives/hde-crd-0005/`, with the generator modes `--write-current-evidence` and `--check-current-evidence` (S02; WU-PR-12; #937).
+
+### Changed / Fixed
+- The narrative bank under `catalog/narratives/` is the published copy, exported from HDE Narrative Deliverables; the suppression map is empty (S02; WU-PR-12; #937).
+- The production request line is written to the process's standard output; `WARNING` and above stay on standard error (S12; WU-PR-05; #930).
+- The close-pack check works in an installed checkout: ignored build artifacts no longer refuse it. Two tests no longer depend on the umask (S10, S11; WU-PR-01; #926).
+- A change under `docs/runbooks/` selects `tests/ops/test_runbook_commands.py` and the `evidence` lane (S14; WU-PR-02; #927).
+- A pre-push check test no longer depends on `TMPDIR`, and `tools/evidence/generate_open_rails_abba_proof.py` restores the vendor client it patches, so test order no longer matters (S09, S13; WU-PR-04; #929).
+- Release-member comments and docstrings that described removed v1 code are corrected (S06; WU-PR-07; #936).
+- The release bench checks each image against its own expectations, so images of different releases can be compared (WU-PR-15; #939).
+- This documentation pass changes `AGENTS.md`, `README.md`, `docs/INDEX.md`, `docs/EVIDENCE_INDEX.md`, `CHANGELOG.md` and the release runbook to the delivered state (WU-DOC-01).
+
+### Removed
+- `scripts/scratch.py`, notes that never parsed as Python, and `engine/presets/loader.py`, which failed at import (S07, S08; WU-PR-03; #928).
+- The unused path proof of `catalog/manifest.json` (S16; WU-PR-06; #933).
+- The compat v1 result validator that nothing called (S06; WU-PR-07; #936).
+
+### Operations
+- WU-OPS-01 (#940): release performance admission of the 2.0.2 image, measured against release 2.0.1's. The recorded result is `FAIL` on one check, the Narrative Selection Router's default warm p99 repeatability; the Product Owner's scoped exception admits that one image for that one check. Evidence: `audit/ops/hde-crd-0005/wu-ops-01/` and `artifacts/bench/`.
+- WU-OPS-02 (#941): release 2.0.2 promoted by digest to staging and production on 2026-12-22, health-gated and verified, with no rollback. Production request lines are now recorded as `info`. Evidence: `audit/ops/hde-crd-0005/wu-ops-02/`.
+- Member discovery ranking belongs to the Glow app, so this change adds no engine code, route or schema for it (S05).
+- Nonclaims: no Reader shape, route, score, band or configuration changed. No QA verdict, acceptance, SLO attainment, performance pass, canon drainage or closure is claimed.
+
 Unreleased — HDE-EPIC044: Distillation Pass 4 and Coagulation Pass 1 (final repository documentation, WU-DOC-01)
 
 ### Added
