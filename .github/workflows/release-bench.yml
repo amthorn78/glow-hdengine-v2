@@ -2,8 +2,9 @@ name: release-bench
 
 # HDE-EPIC044 WU-PR-05 (HDE-DIST004.3; HDE Governance §6.1.3). The release
 # comparator: one job that runs nothing else. The harness and the corpus come from
-# this checkout; the code under test, its interpreter and its installed set come
-# from each published image, run by digest with networking disabled. A pull request
+# this checkout; the code under test, its interpreter, its installed set and the
+# bench expectations it is checked against come from each published image, run by
+# digest with networking disabled (HDE-CRD-0005 WU-PR-15). A pull request
 # that changes this workflow or its driver runs repeatability against the published
 # image of its base commit; WU-PR-13 dispatches it with a candidate and a baseline.
 # A completed run is green whatever the comparisons found: their PASS or FAIL is a

@@ -8,6 +8,11 @@ concurrent workload.
 
 * The harness and the corpus come from this checkout: ``tools/bench/`` and
   ``fixtures/charts/`` are mounted read-only over the image's own copies.
+* The bench expectations come from each image: its own
+  ``tools/bench/expected_results.json`` is copied out once and mounted read-only
+  over the checkout's in every container of that image, so images of different
+  releases can be compared (HDE-CRD-0005 WU-PR-15).  The harness still refuses
+  expectations that do not belong to the image's admitted release.
 * The code under test comes from each published image, run by digest: its tree
   at ``/app`` (the harness's root, because the harness file is mounted there),
   its interpreter and its installed set.  ``--code-image``/``--code-commit``
@@ -28,7 +33,8 @@ Inputs come from the environment the workflow sets:
 For each of ``default`` and ``long``: candidate run 1, candidate run 2, the
 baseline run when given, ``compare repeatability``, ``compare regression`` when a
 baseline is given, then ``verify`` on the last output.  Everything is written
-under ``--output`` with ``run_manifest.json``.
+under ``--output`` with ``run_manifest.json``, which holds the SHA-256 of each
+image's expectations by role.
 
 Exit 0 when every run, comparison and verification completed, whatever the
 comparisons found: a comparator FAIL is a recorded measurement, not a failure of
@@ -60,6 +66,7 @@ PROFILES = ("default", "long")
 RAILS_DEFINITION = "ci/jobs/bench_math_transport.yml"
 VERIFY_DEFINITION = "ci/jobs/slo_verify.yml"
 HARNESS_MOUNTS = (("tools/bench", "/app/tools/bench"), ("fixtures/charts", "/app/fixtures/charts"))
+CONTAINER_EXPECTATIONS = "/app/tools/bench/expected_results.json"
 CONTAINER_PYTHON = "/opt/venv/bin/python"
 CONTAINER_OUT = "/out"
 LABEL_REVISION = "org.opencontainers.image.revision"
@@ -108,6 +115,7 @@ class Image:
 class Record:
     steps: list[dict[str, Any]] = field(default_factory=list)
     images: list[Image] = field(default_factory=list)
+    expectations: dict[str, str] = field(default_factory=dict)
     results: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
@@ -168,16 +176,19 @@ def image_identity(inspected: Mapping[str, Any], role: str, expected_commit: str
 
 
 def container_argv(
-    image: Image, *, rails: Mapping[str, str], checkout: Path, out_dir: Path, uid: int, gid: int, command: Sequence[str]
+    image: Image, *, rails: Mapping[str, str], checkout: Path, expectations: Path, out_dir: Path, uid: int, gid: int,
+    command: Sequence[str]
 ) -> list[str]:
-    """One bench command inside ``image``: no network, the checkout's harness and corpus read-only."""
+    """One bench command inside ``image``: no network; the checkout's harness and corpus and the image's own
+    expectations read-only."""
 
     argv = ["docker", "run", "--rm", "--init", "--network", "none", "--user", f"{uid}:{gid}", "--tmpfs", "/tmp"]
     for key, value in rails.items():
         argv += ["-e", f"{key}={value}"]
     for source, target in HARNESS_MOUNTS:
         argv += ["-v", f"{checkout / source}:{target}:ro"]
-    argv += ["-v", f"{out_dir}:{CONTAINER_OUT}", image.reference, CONTAINER_PYTHON, "-m", "tools.bench", *command]
+    argv += ["-v", f"{out_dir}:{CONTAINER_OUT}", "-v", f"{expectations}:{CONTAINER_EXPECTATIONS}:ro"]
+    argv += [image.reference, CONTAINER_PYTHON, "-m", "tools.bench", *command]
     return argv
 
 
@@ -252,10 +263,27 @@ class Driver:
             raise ReleaseBenchError(f"RELEASE_BENCH_IMAGE_LABEL_MISMATCH:{role}")
         return image
 
+    def expectations_path(self, image: Image) -> Path:
+        return self.output / "expectations" / f"{image.role}.json"
+
+    def read_expectations(self, image: Image) -> None:
+        """Copy the image's own bench expectations out of a container that is created and never started."""
+
+        target = self.expectations_path(image)
+        target.parent.mkdir(exist_ok=True)
+        code, out = self.run(["docker", "create", "--network", "none", image.reference], True)
+        container = out.strip()
+        if code == 0 and container:
+            code, _ = self.run(["docker", "cp", f"{container}:{CONTAINER_EXPECTATIONS}", str(target)], True)
+            self.run(["docker", "rm", container], True)
+        if code != 0 or not target.is_file():
+            raise ReleaseBenchError(f"RELEASE_BENCH_EXPECTATIONS_UNAVAILABLE:{image.role}")
+        self.record.expectations[image.role] = _sha256(target)
+
     def bench(self, kind: str, image: Image, profile: str, command: Sequence[str], expect: Path) -> dict[str, Any]:
         out_dir = self.output / profile
-        argv = container_argv(image, rails=self.rails, checkout=self.root, out_dir=out_dir, uid=self.uid, gid=self.gid,
-                              command=command)
+        argv = container_argv(image, rails=self.rails, checkout=self.root, expectations=self.expectations_path(image),
+                              out_dir=out_dir, uid=self.uid, gid=self.gid, command=command)
         code, _ = self._step(kind, argv)
         value = _load(expect)
         if code not in (0, 1) or value is None:
@@ -290,7 +318,8 @@ class Driver:
             ], self.output / profile / "regression.json")
             results["regression"] = str((reg.get("comparisons") or [{}])[-1].get("result"))
             last = "regression.json"
-        argv = container_argv(candidate, rails=self.rails, checkout=self.root, out_dir=self.output / profile,
+        argv = container_argv(candidate, rails=self.rails, checkout=self.root,
+                              expectations=self.expectations_path(candidate), out_dir=self.output / profile,
                               uid=self.uid, gid=self.gid, command=["verify", "--report", f"{CONTAINER_OUT}/{last}"])
         code, out = self._step("verify", argv, capture=True)
         if code not in (0, 1) or not out.strip():
@@ -306,10 +335,12 @@ class Driver:
         self.check_engine()
         candidate = self.pull("candidate", self.inputs.candidate, self.inputs.expected_candidate_commit)
         self.record.images.append(candidate)
+        self.read_expectations(candidate)
         baseline = None
         if self.inputs.baseline:
             baseline = self.pull("baseline", self.inputs.baseline, None)
             self.record.images.append(baseline)
+            self.read_expectations(baseline)
         for profile in PROFILES:
             self.measure(profile, "candidate-1", candidate)
             self.measure(profile, "candidate-2", candidate)
@@ -325,6 +356,7 @@ class Driver:
                                 "size_bytes": path.stat().st_size})
         return {
             "event": self.inputs.event,
+            "expectations_sha256": self.record.expectations,
             "failure": failure,
             "head_commit": self.inputs.head_sha,
             "images": [image.__dict__ for image in self.record.images],
