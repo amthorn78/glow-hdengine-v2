@@ -1,6 +1,6 @@
 path: artifacts/evidence_index.jsonl
-size_bytes: 594733
-sha256: 8b00e081421bdaa876404020846bb559675147edc25ff231f82afc0a860dd89b
-mirror_body_sha256: e9790652d8d23e7460015d9de1bd7a5a0953968560875fe56144b07d66d63da4
-mtime_utc: 2026-12-23T17:14:32Z
-produced_at_utc: 2026-12-23T17:14:32Z
+size_bytes: 595115
+sha256: e0aad61d1bbdc20115cb9d8692d9fe34c9a63c16bc3ef52ee8f2e860d735cb37
+mirror_body_sha256: aa843abb7618ac7b9a0af7974f863d63ea9843c3df7c93f8dcc80fc185eda5a4
+mtime_utc: 2026-12-23T17:15:06Z
+produced_at_utc: 2026-12-23T17:15:06Z
