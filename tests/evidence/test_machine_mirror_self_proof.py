@@ -1,4 +1,3 @@
-import datetime as dt
 import json
 import os
 import stat
@@ -87,14 +86,8 @@ def test_machine_mirror_self_proof_matches_canonical_digest():
     proof = uei._load_existing_proof(proof_path)
     assert proof, "mirror path proof must exist for invariance checks"
 
-    produced_default = proof.get("produced_at_utc")
-    if produced_default is None:
-        produced_default = uei._isoformat(dt.datetime.now(tz=dt.timezone.utc))
-
     entries = uei._load_human_index()
-    mirror_bytes, rendered_rec = uei._render_mirror(
-        entries, produced_default=produced_default, check=True
-    )
+    mirror_bytes, rendered_rec = uei._render_mirror(entries, check=True)
 
     mirror_text = uei.MIRROR_PATH.read_text(encoding="utf-8")
     live_records = [
@@ -413,3 +406,82 @@ def test_sanity_rebind_refuses_non_fail_content_that_is_not_the_exact_pass_model
     assert _fixture_files(tmp_path) == before
     assert uei._STAGED_VIEW is None
     assert uei._ACTIVE_WRITE_TRANSACTION is None
+
+
+# --- HDE-CRD-0005 WU-PR-16: the Mirror's own time and the restricted sanity rebind -----------
+
+
+def _clock(monkeypatch, instant):
+    monkeypatch.setattr(uei, "_utc_now", lambda: instant)
+
+
+def _mirror_state(paths):
+    mirror = paths["mirror"]
+    rows = {row["artifact_key"]: row for row in map(json.loads, mirror.read_bytes().splitlines())}
+    proof = uei._load_existing_proof(mirror.with_name(mirror.name + ".path_proof.txt"))
+    return rows, proof
+
+
+def test_a_changed_mirror_takes_the_capture_time_and_an_unchanged_one_keeps_it(tmp_path, monkeypatch):
+    paths = _configure_sanity_rebind_fixture(tmp_path, monkeypatch)
+    _clock(monkeypatch, "2026-12-23T06:00:00Z")
+    uei._rebind_sanity_log_only()
+    rows, proof = _mirror_state(paths)
+    content = paths["mirror"].read_bytes()
+    body = b"".join(line + b"\n" for line in content.splitlines() if b'"index.machine_mirror"' not in line)
+    self_row = rows["index.machine_mirror"]
+    # The row binds the other lines; the proof and checksum bind the whole file.
+    assert self_row["sha256"] == proof["mirror_body_sha256"] == uei._sha256_bytes(body)
+    assert proof["sha256"] == uei._sha256_bytes(content) != self_row["sha256"]
+    assert self_row["size_bytes"] == int(proof["size_bytes"]) == len(content)
+    assert self_row["produced_at_utc"] == proof["produced_at_utc"] == "2026-12-23T06:00:00Z"
+    assert rows["sanity.pipeline.log"]["produced_at_utc"] == "2026-12-23T06:00:00Z"
+
+    # A retained log at a later clock changes nothing; a changed log moves both times.
+    before = _fixture_files(tmp_path)
+    _clock(monkeypatch, "2026-12-23T07:00:00Z")
+    uei._rebind_sanity_log_only()
+    assert _fixture_files(tmp_path) == before
+    paths["sanity"].write_bytes(b"stage: other\nsummary:FAIL\n")
+    uei._rebind_sanity_log_only()
+    rows, proof = _mirror_state(paths)
+    assert {row["produced_at_utc"] for row in rows.values()} == {"2026-12-23T07:00:00Z"} == {proof["produced_at_utc"]}
+
+
+def _add_unrelated_row(tmp_path, paths, *, drifted):
+    rel = "artifacts/unrelated.log"
+    data = b"unrelated bytes\n"
+    (tmp_path / rel).write_bytes(data)
+    digest = uei._sha256_bytes(b"other bytes\n" if drifted else data)
+    produced = "2026-08-17T00:00:00Z"
+    (tmp_path / f"{rel}.path_proof.txt").write_text(
+        f"path: {rel}\nsize_bytes: {len(data)}\nsha256: {digest}\nmtime_utc: {produced}\nproduced_at_utc: {produced}\n"
+    )
+    row = {
+        "artifact_key": "artifacts.unrelated", "discovered_physical_path": rel, "produced_at_utc": produced,
+        "proof_anchor": f"{rel}.path_proof.txt", "role": "log", "sha256": digest, "size_bytes": len(data),
+    }
+    lines = [json.dumps(row, separators=(",", ":"), sort_keys=True), *paths["mirror"].read_text().splitlines()]
+    paths["mirror"].write_text("".join(f"{line}\n" for line in lines))
+    human = [{"artifact_key": row["artifact_key"], "discovered_physical_path": rel}, *json.loads(paths["human"].read_bytes())]
+    paths["human"].write_text(json.dumps(human) + "\n")
+    paths["sentinel"].write_text(f"{uei._sha256_path(paths['human'])}  docs/evidence/INDEX.json\n")
+    return rel, lines[0]
+
+
+def test_a_pass_is_never_bound_over_a_drifted_row_and_no_rebind_repairs_one(tmp_path, monkeypatch):
+    paths = _configure_sanity_rebind_fixture(tmp_path, monkeypatch)
+    rel, row = _add_unrelated_row(tmp_path, paths, drifted=True)
+    fail_log = paths["sanity"].read_bytes()
+    paths["sanity"].write_bytes(run_sanity_pipeline_gate._expected_log())
+    before = _fixture_files(tmp_path)
+    with pytest.raises(SystemExit, match=f"^SANITY_REBIND_UNRELATED_RECORD_DRIFT:artifacts.unrelated:{rel}$"):
+        uei._rebind_sanity_log_only()
+    assert _fixture_files(tmp_path) == before
+
+    # The drift may be the failure being recorded: a FAIL log is bound, the row is left as it is.
+    paths["sanity"].write_bytes(fail_log)
+    uei._rebind_sanity_log_only()
+    after = _fixture_files(tmp_path)
+    assert row.encode() in after["artifacts/evidence_index.jsonl"].splitlines()
+    assert after[f"{rel}.path_proof.txt"] == before[f"{rel}.path_proof.txt"]

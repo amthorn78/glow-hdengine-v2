@@ -1713,3 +1713,68 @@ def test_passing_check_only_run_prints_nothing_and_keeps_the_recorded_hashes():
     assert result.returncode == 0
     assert hashlib.sha256(result.stdout).hexdigest() == recorded["stdout_sha256"]
     assert hashlib.sha256(result.stderr).hexdigest() == recorded["stderr_sha256"]
+
+
+# --- HDE-CRD-0005 WU-PR-16: the logs' content time is not their proofs' production time ------
+
+
+def test_a_write_run_binds_changed_logs_at_the_real_time_and_keeps_every_valid_proof(tmp_path, monkeypatch):
+    gate, updater = run_canonical_json_gate, run_canonical_json_gate.update_evidence_index
+    outputs = [
+        *(gate.CANON_DIR / name for name in ("json_canonical_check.log", "json_canon_compare.log", "canonical_json.gate.json")),
+        *(gate.JSON_GATE_DIR / name for name in (
+            "json_gate_check_log.ndjson", "json_gate_compare_log.ndjson", "json_gate_structured_record.json",
+        )),
+    ]
+    relatives = [path.relative_to(gate.ROOT).as_posix() for path in outputs]
+    real_root = gate.ROOT
+    root = tmp_path / "repo"
+    shutil.copytree(
+        real_root, root, symlinks=True,
+        ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__", ".pytest_cache"),
+    )
+    records = [relative for relative in relatives if relative.endswith(".json")]
+    logs = [relative for relative in relatives if relative not in records]
+    for relative in logs:  # another run's log, bound at the old content time
+        data = b"{}\n" + (root / relative).read_bytes()
+        (root / relative).write_bytes(data)
+        (root / f"{relative}.path_proof.txt").write_text(
+            f"path: {relative}\nsize_bytes: {len(data)}\nsha256: {hashlib.sha256(data).hexdigest()}\n"
+            f"mtime_utc: {gate.GATE_CAPTURED_AT_UTC}\nproduced_at_utc: {gate.GATE_CAPTURED_AT_UTC}\n"
+        )
+
+    def run(clock: str, *args: str) -> subprocess.CompletedProcess[str]:
+        program = (
+            "import sys\nfrom tools.evidence import run_canonical_json_gate as gate\n"
+            f"gate.update_evidence_index._utc_now = lambda: {clock!r}\nsys.exit(gate.main({list(args)!r}))\n"
+        )
+        return subprocess.run([sys.executable, "-c", program], cwd=root, capture_output=True, text=True, check=False)
+
+    def state() -> dict[str, bytes]:
+        return {name: (root / name).read_bytes() for relative in relatives for name in (relative, f"{relative}.path_proof.txt")}
+
+    stale = state()
+    assert run("2026-12-23T06:00:00Z", "--check-only").returncode == 1
+    assert state() == stale
+    # The clock cannot support a record generated later: refused before any replacement.
+    (root / records[0]).write_bytes(b"{}\n")
+    early = state()
+    refused = run("2025-12-25T23:59:59Z")
+    assert refused.returncode != 0 and "PRODUCTION_TIME_EARLIER_THAN_RECORDED" in refused.stderr
+    assert state() == early
+    (root / records[0]).write_bytes(stale[records[0]])
+
+    first = run("2026-12-23T06:00:00Z")
+    assert first.returncode == 0, first.stderr
+    for relative in relatives:
+        assert (root / relative).read_bytes() == (real_root / relative).read_bytes()
+        proof = (root / f"{relative}.path_proof.txt").read_text()
+        assert f"sha256: {hashlib.sha256((root / relative).read_bytes()).hexdigest()}\n" in proof
+        assert ("produced_at_utc: 2026-12-23T06:00:00Z\n" in proof) == (relative in logs)
+        if relative in records:
+            assert proof.encode() == stale[f"{relative}.path_proof.txt"]
+    written = state()
+    assert run("2026-12-24T06:00:00Z").returncode == 0
+    assert run("2026-12-24T06:00:00Z", "--check-only").returncode == 0
+    assert state() == written
+    assert gate._generated_at() == gate.GATE_CAPTURED_AT_UTC and updater.ROOT == real_root

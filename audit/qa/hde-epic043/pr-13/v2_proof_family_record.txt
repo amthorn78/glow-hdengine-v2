@@ -3,8 +3,8 @@ epic_id: HDE-EPIC043
 task_id: HDE-DIST008
 subtask_ids: HDE-DIST008.1
 work_unit_id: WU-PR-13
-run.time_utc: 2026-12-21T16:54:39Z
-run.actor: HDE-CRD-0005 WU-PR-14 PR-30 session (Claude Code)
+run.time_utc: 2026-12-23T06:29:34Z
+run.actor: HDE-CRD-0005 WU-PR-16 PR-30 session (Claude Code)
 run.python: 3.12.3
 input.catalog/manifest.json.sha256: d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400
 input.catalog/manifest.json.size_bytes: 6943
@@ -80,12 +80,12 @@ input.tools/config/artifacts.py.sha256: ec4448df69930123960b144604bfec2adea481a1
 input.tools/config/artifacts.py.size_bytes: 56062
 input.tools/config/generate_config_artifacts.py.sha256: 3faf51979a66ba8e23a2a069e70810ae0d2d3fe18834901c86f3e4731d7f7186
 input.tools/config/generate_config_artifacts.py.size_bytes: 22564
-input.tools/evidence/update_evidence_index.py.sha256: 8c88e2a43ffaf33bea09c998f1f650cd9de1a904dcd38d7d7ccf19aac6617ee2
-input.tools/evidence/update_evidence_index.py.size_bytes: 264292
+input.tools/evidence/update_evidence_index.py.sha256: a83dee31f5f8d12c9a318c25530b919a224a2f1778893e916bebb59e03e30209
+input.tools/evidence/update_evidence_index.py.size_bytes: 288108
 input.tools/evidence/generate_hde_epic043_v2_proof_family_record.py.sha256: 42289a9c8519a8c008817cc8964184a4d2771f57ea45d8a2d307a3f0682d79b7
 input.tools/evidence/generate_hde_epic043_v2_proof_family_record.py.size_bytes: 32195
 tested_inputs.count: 39
-tested_inputs.sha256: 8cffe0f19835ba845652c0463e9594198b1c5146f9842766d530df12dbe77c3b
+tested_inputs.sha256: 2208b99626172ed2f3fb99909355a0a1e49836cd5dc77c9eb61af0e7cb6a4158
 tested_state: the inputs above; this record carries no git state, and the PR result maps tested_inputs.sha256 to the attested head
 release.release_id: d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400
 release.manifest_sha256_equals_release_id: true

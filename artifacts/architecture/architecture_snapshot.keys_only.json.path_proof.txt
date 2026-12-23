@@ -1,5 +1,5 @@
 path: artifacts/architecture/architecture_snapshot.keys_only.json
 size_bytes: 48037
 sha256: ae714e399bc5a40ab8557d14453bd6b4215c239405daf381bf50c42a3b4fec97
-mtime_utc: 2026-07-14T22:19:27Z
-produced_at_utc: 2026-07-14T16:55:30Z
+mtime_utc: 2026-12-23T06:29:32Z
+produced_at_utc: 2026-12-23T06:30:15Z

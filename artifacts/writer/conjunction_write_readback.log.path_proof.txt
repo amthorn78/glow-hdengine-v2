@@ -1,5 +1,5 @@
 path: artifacts/writer/conjunction_write_readback.log
 size_bytes: 1073
 sha256: 8fd139e52b42317252709bc64976792c9643cdcee6d4c04d99faea3f4ab8bdae
-mtime_utc: 2026-06-26T08:32:24Z
-produced_at_utc: 2026-07-05T15:38:47Z
+mtime_utc: 2026-12-21T21:54:57Z
+produced_at_utc: 2026-12-23T06:30:15Z

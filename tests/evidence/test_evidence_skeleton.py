@@ -11,21 +11,28 @@ import pytest
 from tools.evidence import update_evidence_index
 
 
+def _set_clock(monkeypatch, *instants: str) -> list[str]:
+    """Control the capture clock; the returned list holds each reading taken."""
+    readings: list[str] = []
+
+    def now() -> str:
+        readings.append(instants[min(len(readings), len(instants) - 1)])
+        return readings[-1]
+
+    monkeypatch.setattr(update_evidence_index, "_utc_now", now)
+    return readings
+
+
 def test_refresh_path_proof_supports_staged_missing_artifact(tmp_path, monkeypatch):
     monkeypatch.setattr(update_evidence_index, "ROOT", tmp_path)
-    view = update_evidence_index._StagedView(
-        tmp_path, "2026-08-17T00:00:00Z"
-    )
+    _set_clock(monkeypatch, "2026-08-17T00:00:00Z")
+    view = update_evidence_index._StagedView(tmp_path)
     monkeypatch.setattr(update_evidence_index, "_STAGED_VIEW", view)
     artifact = tmp_path / "generated" / "sentinel.sha256"
     artifact_bytes = b"abc  generated/source.json\n"
     view.stage_bytes(artifact, artifact_bytes)
 
-    update_evidence_index._refresh_path_proof(
-        artifact,
-        default_produced_at="2026-08-17T00:00:00Z",
-        check=False,
-    )
+    update_evidence_index._refresh_path_proof(artifact, check=False)
 
     proof_path = tmp_path / "generated/sentinel.sha256.path_proof.txt"
     assert not artifact.exists()
@@ -40,9 +47,7 @@ def test_refresh_path_proof_supports_staged_missing_artifact(tmp_path, monkeypat
 def test_staged_deletion_is_absent_and_unreadable(tmp_path):
     artifact = tmp_path / "removed.txt"
     artifact.write_bytes(b"stale disk bytes\n")
-    view = update_evidence_index._StagedView(
-        tmp_path, "2026-08-17T00:00:00Z"
-    )
+    view = update_evidence_index._StagedView(tmp_path)
     view.stage_deletion(artifact)
 
     assert not view.exists(artifact)
@@ -184,11 +189,13 @@ def test_epic021_byte_changes_refresh_proof_chronology(
         "size_bytes": len(new_bytes),
         "mtime_utc": None,
         "produced_at": None,
-        "default_produced_at": "2026-08-18T00:00:00Z",
+        "default_produced_at": "2026-08-17T00:00:00Z",
         "stat_mtime": _dt.datetime(
             2026, 8, 18, tzinfo=_dt.timezone.utc
         ).timestamp(),
     }
+    # The capture clock is the source of a new binding's time, never the default.
+    _set_clock(monkeypatch, "2026-08-18T00:00:00Z")
 
     _, produced_at = update_evidence_index._write_path_proof(
         check=False,
@@ -261,11 +268,13 @@ def test_epic039_doc_delta_byte_changes_refresh_chronology(
         "size_bytes": len(new_bytes),
         "mtime_utc": None,
         "produced_at": None,
-        "default_produced_at": "2026-08-18T00:00:00Z",
+        "default_produced_at": "2026-08-17T00:00:00Z",
         "stat_mtime": _dt.datetime(
             2026, 8, 18, tzinfo=_dt.timezone.utc
         ).timestamp(),
     }
+    # The capture clock is the source of a new binding's time, never the default.
+    _set_clock(monkeypatch, "2026-08-18T00:00:00Z")
 
     with pytest.raises(SystemExit, match="PROOF_(SHA|SIZE)"):
         update_evidence_index._write_path_proof(check=True, **kwargs)
@@ -313,11 +322,8 @@ def test_render_mirror_refreshes_changed_epic039_chronology_without_explicit_tim
     capture_timestamp = _dt.datetime(
         2026, 8, 18, tzinfo=_dt.timezone.utc
     ).timestamp()
-    monkeypatch.setattr(
-        update_evidence_index,
-        "_proof_mtime",
-        lambda path, *, default_produced_at: capture_timestamp,
-    )
+    _set_clock(monkeypatch, capture)
+    monkeypatch.setattr(update_evidence_index, "_proof_mtime", lambda path: capture_timestamp)
     artifact = tmp_path / rel
     artifact.parent.mkdir(parents=True)
     old_bytes = b"old bytes\n"
@@ -345,9 +351,7 @@ def test_render_mirror_refreshes_changed_epic039_chronology_without_explicit_tim
         },
     ]
 
-    rendered, _ = update_evidence_index._render_mirror(
-        entries, produced_default=capture, check=False
-    )
+    rendered, _ = update_evidence_index._render_mirror(entries, check=False)
     record = next(
         json.loads(line)
         for line in rendered.decode("utf-8").splitlines()
@@ -364,9 +368,7 @@ def test_render_mirror_refreshes_changed_epic039_chronology_without_explicit_tim
     assert record["size_bytes"] == int(proof["size_bytes"]) == len(new_bytes)
     corrected = proof_path.read_bytes()
 
-    checked, _ = update_evidence_index._render_mirror(
-        entries, produced_default=capture, check=True
-    )
+    checked, _ = update_evidence_index._render_mirror(entries, check=True)
     assert checked == rendered
     assert proof_path.read_bytes() == corrected
 
@@ -659,3 +661,358 @@ def test_runtime_env_connectivity_is_historical_only_in_current_indexes():
     assert matching_mirror[0]["record_type"] == "historical_bridge_evidence"
     assert "tokens" not in matching_mirror[0]
     assert "does not prove current service availability" in matching_mirror[0]["notes"]
+
+
+# --- HDE-CRD-0005 WU-PR-16: production times follow the bytes they describe ------------------
+
+OLD_TIME = "2025-11-30T03:58:47Z"
+GENERATED = "2026-12-21T16:43:22Z"
+CAPTURE = "2026-12-23T06:00:00Z"
+CORE_KEY = "engine_core_purity_report"
+CORE_REL = "artifacts/core/purity/purity_report.json"
+
+
+def _core_payload(generated: str = GENERATED) -> bytes:
+    payload = {"generated_at_utc": generated, "result": "pass", "schema": f"{CORE_KEY}.v1"}
+    return (json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
+def _write_file(root: Path, rel: str, data: bytes) -> Path:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return path
+
+
+def _write_stored_proof(root: Path, rel: str, data: bytes, produced: str) -> Path:
+    return _write_file(root, f"{rel}.path_proof.txt", (
+        f"path: {rel}\nsize_bytes: {len(data)}\nsha256: {hashlib.sha256(data).hexdigest()}\n"
+        f"mtime_utc: {produced}\nproduced_at_utc: {produced}\n"
+    ).encode())
+
+
+def _bind(rel: str, data: bytes, **overrides: object) -> dict[str, str]:
+    """Bind the bytes through the real writer and return the resulting proof."""
+    kwargs = {
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "size_bytes": len(data),
+        "mtime_utc": None,
+        "produced_at": None,
+        "check": False,
+        "stat_mtime": 0.0,
+        **overrides,
+    }
+    update_evidence_index._write_path_proof(rel, **kwargs)
+    return update_evidence_index._load_existing_proof(update_evidence_index.ROOT / f"{rel}.path_proof.txt")
+
+
+@pytest.fixture
+def evidence_root(tmp_path, monkeypatch):
+    monkeypatch.setattr(update_evidence_index, "ROOT", tmp_path)
+    monkeypatch.setattr(update_evidence_index, "MIRROR_PATH", tmp_path / update_evidence_index.MIRROR_REL)
+    _set_clock(monkeypatch, CAPTURE)
+    return tmp_path
+
+
+@pytest.mark.parametrize("prior", ["replaced", "added", "early"])
+def test_a_new_or_invalid_binding_takes_the_capture_time_and_nothing_from_the_old_proof(evidence_root, prior):
+    data = _core_payload()
+    _write_file(evidence_root, CORE_REL, data)
+    if prior == "replaced":
+        _write_stored_proof(evidence_root, CORE_REL, _core_payload("2025-11-30T03:58:47Z"), OLD_TIME)
+    elif prior == "early":
+        _write_stored_proof(evidence_root, CORE_REL, data, OLD_TIME)
+
+    proof = _bind(CORE_REL, data, artifact_keys=(CORE_KEY,), default_produced_at=OLD_TIME)
+
+    assert proof["produced_at_utc"] == CAPTURE
+    assert proof["mtime_utc"] == "1970-01-01T00:00:00Z"  # the observed file time, not the old proof's
+    assert proof["sha256"] == hashlib.sha256(data).hexdigest()
+
+
+def test_changed_bytes_with_no_generation_time_still_lose_the_old_time(evidence_root):
+    rel = "audit/gates/parity/reader_cli/ab.json"
+    _write_file(evidence_root, rel, b'{"pair":"new"}\n')
+    _write_stored_proof(evidence_root, rel, b'{"pair":"old"}\n', OLD_TIME)
+    assert _bind(rel, b'{"pair":"new"}\n')["produced_at_utc"] == CAPTURE
+
+
+@pytest.mark.parametrize("produced", [GENERATED, "2026-12-22T00:00:00Z"], ids=["equal", "later"])
+def test_a_valid_binding_is_kept_byte_for_byte_without_reading_the_clock(evidence_root, monkeypatch, produced):
+    data = _core_payload()
+    artifact = _write_file(evidence_root, CORE_REL, data)
+    proof = _write_stored_proof(evidence_root, CORE_REL, data, produced)
+    original = proof.read_bytes()
+    readings = _set_clock(monkeypatch, CAPTURE)
+
+    os.utime(artifact, (4_070_908_800, 4_070_908_800))  # a later checkout
+    for check in (False, True):
+        _bind(CORE_REL, data, artifact_keys=(CORE_KEY,), check=check, stat_mtime=artifact.stat().st_mtime)
+
+    assert proof.read_bytes() == original
+    assert readings == []
+
+
+def test_a_new_binding_is_refused_when_the_clock_is_early_or_unavailable(evidence_root, monkeypatch):
+    data = _core_payload()
+    _write_file(evidence_root, CORE_REL, data)
+    proof = _write_stored_proof(evidence_root, CORE_REL, b"old\n", OLD_TIME)
+    original = proof.read_bytes()
+
+    _set_clock(monkeypatch, "2026-12-21T16:43:21Z")
+    with pytest.raises(SystemExit) as refusal:
+        _bind(CORE_REL, data, artifact_keys=(CORE_KEY,))
+    assert str(refusal.value) == (
+        f"PRODUCTION_TIME_EARLIER_THAN_RECORDED:{CORE_KEY}:{CORE_REL}:$.generated_at_utc"
+    )
+
+    def unavailable() -> str:
+        raise OSError("no clock")
+
+    monkeypatch.setattr(update_evidence_index, "_utc_now", unavailable)
+    with pytest.raises(OSError, match="no clock"):
+        _bind(CORE_REL, data, artifact_keys=(CORE_KEY,))
+    assert proof.read_bytes() == original
+
+
+def test_a_supplied_time_is_a_constraint_and_never_describes_other_bytes(evidence_root):
+    data = _core_payload()
+    _write_file(evidence_root, CORE_REL, data)
+    proof = _write_stored_proof(evidence_root, CORE_REL, b"old\n", "2026-12-22T00:00:00Z")
+    original = proof.read_bytes()
+
+    # Earlier than the payload's own generation: refused, although a fresh time would pass.
+    with pytest.raises(SystemExit, match="PRODUCTION_TIME_EARLIER_THAN_RECORDED"):
+        _bind(CORE_REL, data, produced_at=OLD_TIME)
+    with pytest.raises(SystemExit, match="PRODUCTION_TIME_INVALID_TIME"):
+        _bind(CORE_REL, data, produced_at="2026-12-22")
+    assert proof.read_bytes() == original
+    # An owner's constant that the replaced bytes already carried is not theirs.
+    assert _bind(CORE_REL, data, produced_at="2026-12-22T00:00:00Z")["produced_at_utc"] == CAPTURE
+
+
+def test_the_writer_reads_the_bytes_it_binds(evidence_root):
+    rel = "artifacts/record.log"
+    with pytest.raises(SystemExit, match=f"^PROOF_PAYLOAD_MISSING:{rel}$"):
+        _bind(rel, b"absent\n")
+    _write_file(evidence_root, rel, b"actual\n")
+    with pytest.raises(SystemExit, match=f"^PROOF_PAYLOAD_MISMATCH:{rel}$"):
+        _bind(rel, b"claimed\n")
+    assert not (evidence_root / f"{rel}.path_proof.txt").exists()
+
+
+def test_a_staged_replacement_never_uses_the_replaced_inode_time(evidence_root, monkeypatch):
+    rel = "audit/gates/topology/orientation_demo.txt"
+    artifact = _write_file(evidence_root, rel, b"old\n")
+    os.utime(artifact, (1, 1))
+    view = update_evidence_index._StagedView(evidence_root)
+    monkeypatch.setattr(update_evidence_index, "_STAGED_VIEW", view)
+    assert update_evidence_index._isoformat_from_timestamp(view.proof_mtime(artifact)) == "1970-01-01T00:00:01Z"
+    view.stage_bytes(artifact, b"new\n")
+    update_evidence_index._refresh_path_proof(artifact, check=False)
+    proof = update_evidence_index._load_existing_proof(evidence_root / f"{rel}.path_proof.txt")
+    assert (proof["mtime_utc"], proof["produced_at_utc"]) == (CAPTURE, CAPTURE)
+
+
+def test_one_capture_serves_every_alias_path_and_pass(evidence_root, monkeypatch):
+    readings = _set_clock(monkeypatch, CAPTURE, "2026-12-23T06:00:09Z")
+    first, second = "artifacts/first.log", "artifacts/second.log"
+    for rel in (first, second):
+        _write_file(evidence_root, rel, rel.encode())
+    entries = [
+        {"artifact_key": "alias.a", "discovered_physical_path": first},
+        {"artifact_key": "alias.b", "discovered_physical_path": first},
+        {"artifact_key": "index.machine_mirror", "discovered_physical_path": update_evidence_index.MIRROR_REL},
+        {"artifact_key": "other", "discovered_physical_path": second},
+    ]
+    with update_evidence_index._CaptureScope():
+        rendered = [update_evidence_index._render_mirror(entries, check=False)[0] for _ in range(2)]
+    assert rendered[0] == rendered[1]
+    assert {json.loads(line)["produced_at_utc"] for line in rendered[0].splitlines()} == {CAPTURE}
+    assert readings == [CAPTURE]
+
+
+def test_a_fixed_row_time_stays_with_its_bytes_only(evidence_root):
+    row = next(
+        entry for entry in update_evidence_index.EPIC038_PR03_PRIMARY_ARTIFACTS
+        if entry["artifact_key"] == "rails_gate.keys_only_logs"
+    )
+    rel, fixed = str(row["discovered_physical_path"]), str(row["produced_at_utc"])
+    _write_file(evidence_root, rel, b"captured bytes\n")
+    proof = _write_stored_proof(evidence_root, rel, b"captured bytes\n", fixed)
+    original = proof.read_bytes()
+    entries = [
+        dict(row),
+        {"artifact_key": "index.machine_mirror", "discovered_physical_path": update_evidence_index.MIRROR_REL},
+    ]
+
+    def run() -> tuple[dict[str, object], dict[str, object]]:
+        human = update_evidence_index._drop_superseded_row_times(entries)
+        mirror = update_evidence_index._render_mirror(human, check=False)[0].splitlines()
+        return human[0], next(r for r in map(json.loads, mirror) if r["artifact_key"] == row["artifact_key"])
+
+    human, mirror = run()
+    assert human["produced_at_utc"] == mirror["produced_at_utc"] == fixed
+    assert proof.read_bytes() == original
+
+    _write_file(evidence_root, rel, b"recaptured bytes\n")
+    for _ in range(2):  # and the fixed time does not return on a later pass
+        human, mirror = run()
+        assert "produced_at_utc" not in human
+        assert mirror["produced_at_utc"] == CAPTURE
+
+
+STEP_LOG = "audit/qa/hde-crd-9998/checks/qa-01/primary.log"
+ACTIONS = "audit/ops/hde-crd-9998/wu-ops-01/actions.log"
+RUN_RECORD = "audit/qa/hde-epic998/pr-01/record.txt"
+EVENT = "2026-12-22T03:59:45Z"
+HEADER = '{"schema_version":"pf27.step_log_header.v2","timestamp_utc":"%s"}\nstart: 2099-01-01T00:00:00Z\n'
+RECORDED = {
+    "step-log-header": (STEP_LOG, HEADER % EVENT, "header.timestamp_utc"),
+    "ops-action-line": (
+        ACTIONS, f"2026-12-22T02:53:44Z S-1 preflight PASS\n{EVENT} S-5 stage, read 2099-01-01T00:00:00Z\n", "line 2",
+    ),
+    "ops-action-offset": (
+        ACTIONS, "2026-12-22T04:59:45+01:00 | S-5 stage\n2026-12-22T02:53:44Z | late entry\n", "line 1",
+    ),
+    "epic-run-record": (
+        RUN_RECORD, f"schema: hde_epic998_record.v1\nrun.time_utc: {EVENT}\nrun.actor: a\n", "run.time_utc",
+    ),
+    "doc-delta": ("audit/docdeltas/hde-epic998_doc_deltas.md", f"# D\ncaptured_at_utc: {EVENT}\n", "captured_at_utc"),
+    "json-own-field": (
+        "audit/ops/hde-crd-9998/wu-ops-01/preflight.json",
+        json.dumps({"checked_at_utc": EVENT, "history": {"checked_at_utc": "2099-01-01T00:00:00Z"}}),
+        "$.checked_at_utc",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", RECORDED)
+def test_a_registered_event_earlier_than_the_records_own_time_is_refused(evidence_root, case):
+    rel, text, field = RECORDED[case]
+    data = text.encode()
+    _write_file(evidence_root, rel, data)
+    for supplied in ({"event_at": "2026-12-22T03:59:37Z"}, {"produced_at": "2026-12-22T03:59:37Z"}):
+        with pytest.raises(SystemExit) as refusal:
+            _bind(rel, data, artifact_keys=("fixture.record",), **supplied)
+        assert str(refusal.value) == f"PRODUCTION_TIME_EARLIER_THAN_RECORDED:fixture.record:{rel}:{field}"
+        assert not (evidence_root / f"{rel}.path_proof.txt").exists()
+    assert _bind(rel, data, event_at=EVENT)["produced_at_utc"] == EVENT
+
+    # An intact older binding with the same fault passes through a write run unchanged.
+    proof = _write_stored_proof(evidence_root, rel, data, OLD_TIME)
+    original = proof.read_bytes()
+    _bind(rel, data)
+    _bind(rel, data, event_at=OLD_TIME)
+    assert proof.read_bytes() == original
+
+
+def test_an_action_line_keeps_its_fractional_precision(evidence_root):
+    data = b"2026-12-22T03:59:45.373460+00:00 | capture\n"
+    _write_file(evidence_root, ACTIONS, data)
+    with pytest.raises(SystemExit, match="EARLIER_THAN_RECORDED"):
+        _bind(ACTIONS, data, event_at=EVENT)
+    assert _bind(ACTIONS, data, event_at="2026-12-22T03:59:46Z")["produced_at_utc"] == "2026-12-22T03:59:46Z"
+
+
+@pytest.mark.parametrize(("rel", "text", "reason"), [
+    (STEP_LOG, '{"schema_version":"pf27.step_log_header.v2","timestamp_utc":', "INVALID_RECORD"),
+    (STEP_LOG, '{"schema_version":"pf27.step_log_header.v2"}\n', "INVALID_TIME"),
+    (ACTIONS, "S-1 preflight PASS\n", "INVALID_TIME"),
+    (RUN_RECORD, "schema: hde_epic998_record.v1\nrun.actor: a\n", "MISSING_FIELD"),
+    (RUN_RECORD, f"schema: r.v1\nrun.time_utc: {EVENT}\nrun.time_utc: {EVENT}\n", "DUPLICATE_FIELD"),
+])
+def test_a_required_event_source_that_cannot_be_read_is_refused(evidence_root, rel, text, reason):
+    _write_file(evidence_root, rel, text.encode())
+    with pytest.raises(SystemExit, match=f"^PRODUCTION_TIME_{reason}:"):
+        _bind(rel, text.encode())
+    assert not (evidence_root / f"{rel}.path_proof.txt").exists()
+
+
+def _checksums(root: Path, base: str, *names: str) -> bytes:
+    return "".join(
+        f"{hashlib.sha256((root / base / name).read_bytes()).hexdigest()}  {name}\n" for name in names
+    ).encode()
+
+
+def test_a_checksum_list_is_never_timed_before_a_file_it_lists(evidence_root):
+    base = "audit/ops/hde-crd-9998/wu-ops-01"
+    _write_file(evidence_root, ACTIONS, f"{EVENT} S-5 stage\n".encode())
+    _write_file(evidence_root, f"{base}/s1/verify.json", b'{"verified_at_utc":"2026-12-22T03:00:00Z"}\n')
+    _write_file(evidence_root, f"{base}/s1/stdout.txt", b"plain\n")
+    rel = f"{base}/checksums.sha256"
+    data = _checksums(evidence_root, base, "actions.log", "s1/stdout.txt", "s1/verify.json")
+    _write_file(evidence_root, rel, data)
+    with pytest.raises(SystemExit) as refusal:
+        _bind(rel, data, event_at="2026-12-22T03:59:37Z")
+    assert str(refusal.value) == f"PRODUCTION_TIME_EARLIER_THAN_RECORDED:-:{rel}:line 1:{ACTIONS}:line 1"
+    assert _bind(rel, data, event_at=EVENT)["produced_at_utc"] == EVENT
+
+    # Other lists and sentinels name repository-relative paths.
+    sentinel = "docs/ENDPOINTS_CATALOG.json.sha256"
+    _write_file(evidence_root, "docs/ENDPOINTS_CATALOG.json", _core_payload())
+    listed = _checksums(evidence_root, "", "docs/ENDPOINTS_CATALOG.json")
+    _write_file(evidence_root, sentinel, listed)
+    with pytest.raises(SystemExit, match="EARLIER_THAN_RECORDED"):
+        _bind(sentinel, listed, produced_at=OLD_TIME)
+
+    # A bare digest is not a list.
+    _write_file(evidence_root, f"{base}/body_get.sha256", b"0" * 64 + b"\n")
+    assert _bind(f"{base}/body_get.sha256", b"0" * 64 + b"\n", event_at=OLD_TIME)["produced_at_utc"] == OLD_TIME
+
+
+@pytest.mark.parametrize("fault", ["missing", "digest", "traversal", "duplicate", "self", "format"])
+def test_a_checksum_list_that_does_not_resolve_is_refused(evidence_root, fault):
+    base = "audit/ops/hde-crd-9998/wu-ops-01"
+    rel = f"{base}/checksums.sha256"
+    _write_file(evidence_root, ACTIONS, f"{EVENT} S-5 stage\n".encode())
+    _write_file(evidence_root, "audit/ops/hde-crd-9998/outside.txt", b"outside\n")
+    good = _checksums(evidence_root, base, "actions.log")
+    data = {
+        "missing": good + b"0" * 64 + b"  absent.txt\n",
+        "digest": b"0" * 64 + b"  actions.log\n",
+        "traversal": _checksums(evidence_root, base, "../outside.txt"),
+        "duplicate": good + good,
+        "self": good + b"0" * 64 + b"  checksums.sha256\n",
+        "format": good + b"not a checksum line\n",
+    }[fault]
+    _write_file(evidence_root, rel, data)
+    with pytest.raises(SystemExit, match="^PRODUCTION_TIME_INVALID_LIST_ENTRY:"):
+        _bind(rel, data)
+    assert not (evidence_root / f"{rel}.path_proof.txt").exists()
+
+
+def _isolate(root: Path, monkeypatch, built_at: str) -> None:
+    monkeypatch.setenv("HDE_ISOLATED_RELEASE_BUILD", "1")
+    _write_file(root, "catalog/manifest.json", json.dumps({"built_at_utc": built_at}).encode())
+
+
+def test_an_isolated_build_keeps_a_later_valid_report_proof_and_never_backdates_a_new_one(evidence_root, monkeypatch):
+    rel = f"artifacts/bench/bench_report_{'d1' * 32}.json"
+    data = json.dumps({
+        "provenance": {"generated_at_utc": "2026-12-22T03:00:15Z"}, "schema_version": "hde_bench_report.v2",
+    }).encode()
+    _write_file(evidence_root, rel, data)
+    proof = _write_stored_proof(evidence_root, rel, data, CAPTURE)
+    original = proof.read_bytes()
+    _isolate(evidence_root, monkeypatch, "2026-12-21T16:41:42Z")
+
+    assert _bind(rel, data)["produced_at_utc"] == CAPTURE
+    assert proof.read_bytes() == original
+
+    # Without a valid proof the cut time cannot support this report.
+    for state in ("missing", "early"):
+        proof.unlink()
+        if state == "early":
+            _write_stored_proof(evidence_root, rel, data, OLD_TIME)
+        before = proof.read_bytes() if proof.exists() else None
+        with pytest.raises(SystemExit, match=r"EARLIER_THAN_RECORDED:-:.*:\$\.provenance\.generated_at_utc$"):
+            _bind(rel, data)
+        assert (proof.read_bytes() if proof.exists() else None) == before
+        _write_stored_proof(evidence_root, rel, data, OLD_TIME)
+
+    # A lawful new isolated output takes the cut time; a later event is refused.
+    _write_file(evidence_root, "artifacts/new.log", b"isolated output\n")
+    with pytest.raises(SystemExit, match="EVENT_AFTER_ISOLATED_CUT"):
+        _bind("artifacts/new.log", b"isolated output\n", event_at=EVENT)
+    assert _bind("artifacts/new.log", b"isolated output\n")["produced_at_utc"] == "2026-12-21T16:41:42Z"

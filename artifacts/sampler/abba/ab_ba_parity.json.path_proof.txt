@@ -1,5 +1,5 @@
 path: artifacts/sampler/abba/ab_ba_parity.json
 size_bytes: 795
 sha256: cff4bcf3106366f7fb82d691e784944287e84a9f8ac1d884b75577e282bff157
-mtime_utc: 2025-12-06T04:06:36Z
-produced_at_utc: 2025-11-30T03:58:47Z
+mtime_utc: 2026-12-21T21:54:57Z
+produced_at_utc: 2026-12-23T06:30:15Z

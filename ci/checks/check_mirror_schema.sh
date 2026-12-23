@@ -2,6 +2,7 @@
 import datetime as _dt
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -51,6 +52,106 @@ def load_proof(path: Path):
     return data
 
 
+# Production-time rule (HDE Schemas and Artifacts §8.3). This program judges it
+# on its own: it imports nothing from the updater and accepts no verdict of it.
+# A diagnostic names the artifact key, path and field, never a payload value.
+PRODUCED_FORM = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", re.ASCII)
+GENERATED_FORM = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|\+00:00)", re.ASCII)
+MUST_STATE_GENERATION_KEYS = {
+    "engine_core_abba_logs",
+    "engine_core_json_compare_logs",
+    "engine_core_purity_report",
+    "engine_core_two_run_logs",
+    "sampler_abba_logs",
+    "sampler_diversity_artifacts",
+    "sampler_pool_snapshots",
+    "sampler_seed_replay_logs",
+    "sampler_two_run_logs",
+}
+MUST_STATE_GENERATION_SCHEMAS = {key + ".v1" for key in MUST_STATE_GENERATION_KEYS} | {
+    "canonical_json.gate.v1",
+    "registry_report.v1",
+}
+MUST_STATE_GENERATION_PATHS = {
+    "artifacts/audit/ENDPOINTS_CATALOG.json",
+    "artifacts/reader/endpoints_snapshot.json",
+    "artifacts/registry/registry_report.json",
+    "audit/gates/canonical_json/canonical_json.gate.json",
+    "audit/gates/determinism/open_rails_abba.json",
+    "audit/gates/determinism/open_rails_vendor_abba.json",
+    "audit/gates/evidence_index_snapshot/evidence_index_snapshot.json",
+    "audit/gates/json_gate/canonical/json_gate_structured_record.json",
+    "audit/gates/parity/reader_cli/summary.json",
+    "docs/ENDPOINTS_CATALOG.json",
+    "docs/acceptance_map_epic033.json",
+    "docs/acceptance_map_epic034.json",
+    "docs/acceptance_map_epic035.json",
+    "docs/acceptance_map_epic036.json",
+    "docs/acceptance_map_epic037.json",
+}
+VENDOR_JSON_DIRECTORY = "artifacts/vendor/hdapi_v2"
+BENCH_REPORT_SCHEMA = "hde_bench_report.v2"
+BENCH_REPORT_NAME = re.compile(r"bench_report(_[0-9a-f]{64})?\.json", re.ASCII)
+
+
+class Members(list):
+    """The (name, value) members of one JSON object, repeats included."""
+
+    def all(self, name):
+        return [value for key, value in self if key == name]
+
+
+def instant(raw, form):
+    if not isinstance(raw, str) or not form.fullmatch(raw):
+        return None
+    try:
+        return _dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def generation_problems(path: Path, keys, produced: _dt.datetime):
+    """Name every way a JSON payload's own generation time breaks the rule."""
+    if path.suffix != ".json":
+        return []
+    try:
+        document = json.loads(path.read_bytes().decode("utf-8"), object_pairs_hook=Members)
+    except (UnicodeError, ValueError, RecursionError):
+        document = None
+    root = document if isinstance(document, Members) else Members()
+    schemas = [value for name in ("schema", "schema_version") for value in root.all(name)]
+    is_bench = BENCH_REPORT_SCHEMA in schemas or BENCH_REPORT_NAME.fullmatch(path.name)
+    must_state = (
+        any(key in MUST_STATE_GENERATION_KEYS for key in keys)
+        or any(isinstance(value, str) and value in MUST_STATE_GENERATION_SCHEMAS for value in schemas)
+        or path.as_posix() in MUST_STATE_GENERATION_PATHS
+        or path.parent.as_posix() == VENDOR_JSON_DIRECTORY
+    )
+    stated = []
+    if is_bench:
+        blocks = root.all("provenance")
+        if len(blocks) == 1 and isinstance(blocks[0], Members):
+            stated.append(("$.provenance.generated_at_utc", blocks[0].all("generated_at_utc"), True))
+        else:
+            return [("DUPLICATE" if len(blocks) > 1 else "MISSING", "$.provenance")]
+    stated.append(("$.generated_at_utc", root.all("generated_at_utc"), must_state))
+    problems = []
+    for field, values, required in stated:
+        if not values:
+            if required:
+                problems.append(("MISSING", field))
+            continue
+        if len(values) > 1:
+            problems.append(("DUPLICATE", field))
+            continue
+        generated = instant(values[0], GENERATED_FORM)
+        if generated is None:
+            problems.append(("INVALID", field))
+        elif generated > produced:
+            problems.append(("AFTER_PRODUCTION", field))
+    return problems
+
+
 def load_epic020_tokens():
     if not EPIC020_ACCEPTANCE.exists():
         return set()
@@ -81,6 +182,14 @@ def main():
 
     lines = index_path.read_text().splitlines(True)
     epic020_tokens = load_epic020_tokens()
+    keys_by_path = {}
+    for raw in lines:
+        try:
+            row = json.loads(raw)
+            keys_by_path.setdefault(row["discovered_physical_path"], []).append(row["artifact_key"])
+        except (ValueError, KeyError, TypeError):
+            continue  # reported below, by row
+    judged_paths = set()
     for i, raw in enumerate(lines, 1):
         if not raw:
             print(f"EMPTY:{i}", file=sys.stderr)
@@ -139,6 +248,9 @@ def main():
         if not proof_path.as_posix().endswith(".path_proof.txt"):
             print(f"PROOF_SUFFIX:{i}:{proof_path}", file=sys.stderr)
             ok = False
+        elif obj["proof_anchor"] != f"{obj['discovered_physical_path']}.path_proof.txt":
+            print(f"PROOF_ANCHOR:{i}:{obj['artifact_key']}:{artifact_path}:proof_anchor", file=sys.stderr)
+            ok = False
         if not proof_path.exists():
             print(f"PROOF_MISSING:{i}:{proof_path}", file=sys.stderr)
             ok = False
@@ -184,6 +296,24 @@ def main():
         except Exception:
             print(f"PROOF_MTIME:{i}:{mtime}", file=sys.stderr)
             ok = False
+
+        # Every alias, the self-record included, before that record's own branch.
+        produced_at = instant(produced_at_raw, PRODUCED_FORM)
+        if produced_at is None:
+            print(f"PRODUCED_INVALID:{i}:{obj['artifact_key']}:{artifact_path}:produced_at_utc", file=sys.stderr)
+            ok = False
+        if obj.get("produced_at_utc") != produced_at_raw:
+            print(f"PRODUCED_MISMATCH:{i}:{obj['artifact_key']}:{artifact_path}:produced_at_utc", file=sys.stderr)
+            ok = False
+        if produced_at is not None and artifact_path not in judged_paths and artifact_path.is_file():
+            judged_paths.add(artifact_path)
+            keys = keys_by_path[obj["discovered_physical_path"]]
+            for problem, field in generation_problems(artifact_path, keys, produced_at):
+                print(
+                    f"GENERATION_{problem}:{i}:{','.join(sorted(keys))}:{artifact_path}:{field}",
+                    file=sys.stderr,
+                )
+                ok = False
 
         if artifact_path == index_path:
             body_lines = [line for j, line in enumerate(lines, 1) if j != i]

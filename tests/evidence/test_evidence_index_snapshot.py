@@ -118,7 +118,15 @@ def test_snapshot_invalid_generated_at(
         generated_at="2026-99-99",
         parity=True,
     )
-    snapshot._write_path_proof(snapshot_path, produced_at="2026-01-16T00:00:00Z")
+    # The proof writer does not certify a snapshot whose generation time is not one.
+    with pytest.raises(SystemExit, match="PRODUCTION_TIME_INVALID_TIME"):
+        snapshot._write_path_proof(snapshot_path, produced_at="2026-01-16T00:00:00Z")
+    data = snapshot_path.read_bytes()
+    Path(f"{snapshot_path}.path_proof.txt").write_text(
+        f"path: snapshot.json\nsize_bytes: {len(data)}\nsha256: {hashlib.sha256(data).hexdigest()}\n"
+        "mtime_utc: 2026-01-16T00:00:00Z\nproduced_at_utc: 2026-01-16T00:00:00Z\n",
+        encoding="utf-8",
+    )
 
     inputs = snapshot.Inputs(human_path=human_path, mirror_path=mirror_path, snapshot_path=snapshot_path)
     status, exit_code = snapshot.run_snapshot(inputs, check_only=True)
