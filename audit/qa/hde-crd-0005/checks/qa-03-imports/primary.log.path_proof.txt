@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0005/checks/qa-03-imports/primary.log
+size_bytes: 99877
+sha256: 13366950ab0f94c7002080865122bafb4431f1be5fe68c012ffc0856101dd576
+mtime_utc: 2026-12-23T16:51:12Z
+produced_at_utc: 2026-12-23T16:51:13Z
