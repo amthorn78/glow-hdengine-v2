@@ -50,6 +50,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from engine.narratives.lints import run_all  # noqa: E402
+from tools.evidence.check_narrative_standard import read_pack, read_source  # noqa: E402
 from tools.evidence import generate_narrative_registry_diff as generator  # noqa: E402
 
 COPY = ROOT / "docs" / "crd" / "hde-crd-0005-narrative-bank-copy-v1.md"
@@ -167,3 +168,18 @@ def test_every_exported_paragraph_passes_the_lints(exported: Path) -> None:
     assert set(SUPPRESSED_TODAY) <= set(templates)
     failures = {key: tuple(run_all(text)) for key, text in templates.items()}
     assert {key: tokens for key, tokens in failures.items() if tokens} == {}
+
+
+def test_t04_exactly_three_fallbacks_changed_in_the_approved_copy_and_pack() -> None:
+    previous = read_source(COPY)
+    approved = read_source(COPY.with_name("hde-crd-0005-narrative-bank-copy-v2.md"))
+    current = read_pack(CATALOG_KEYS.parent)
+    assert list(previous) == list(approved)
+    assert current.keys() == approved.keys()
+    assert [key for key in approved if approved[key] != current[key]] == []
+    assert {key for key in previous if previous[key] != current[key]} == {
+        "nar.alignment.open.shared.3.face-01",
+        "nar.creativity.cool.shared.2.make-01",
+        "nar.creativity.warm.b_to_a.2.make-01",
+    }
+    assert [key for key in current if tuple(run_all(current[key]))] == []

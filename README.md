@@ -241,7 +241,7 @@ SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/pf_tool_inputs/r
 
 ## Narrative copy: standard, source and evidence (HDE-CRD-0005)
 
-Release 2.0.2's narrative bank, 360 paragraphs under `catalog/narratives/`, is written to one editorial standard and exported from one governed source.
+Release 2.0.3's narrative bank contains 360 paragraphs under `catalog/narratives/`. It preserves all 120 defaults and corrects three fallback paragraphs from 2.0.2. The approved transcript is `docs/crd/hde-crd-0005-narrative-bank-copy-v2.md`. HDE Narrative Deliverables supplies the governed source.
 
 ```bash
 # the bank in this tree against the standard (read-only)

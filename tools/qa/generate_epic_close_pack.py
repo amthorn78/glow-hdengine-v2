@@ -2946,7 +2946,9 @@ def _pf_titles(file_names: Iterable[str]) -> frozenset[str]:
     return frozenset(
         _pf_title_key(match["name"])
         for name in file_names
-        if (match := PF_DOCUMENT_RE.fullmatch(name))
+        if (match := PF_DOCUMENT_RE.fullmatch(
+            re.sub(r"^(PF10-HDE-Build-Notes-v[0-9]+(?:\.[0-9]+)*)[a-z]\.md$", r"\1.md", name)
+        ))
     )
 
 
