@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0005/checks/qa-01-discovery/primary.log
+size_bytes: 34543
+sha256: f0799589610d244e08efb2906e37f00b2c718f068fa8c334754c34c52f31ee08
+mtime_utc: 2026-12-23T16:47:28Z
+produced_at_utc: 2026-12-23T16:47:28Z
