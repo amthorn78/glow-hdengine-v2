@@ -1,5 +1,5 @@
 path: audit/qa/hde-epic042/pr-04/v2_contract_evidence.txt
-size_bytes: 128082
-sha256: 9f444986cdbb1e9ca5c19f40cd57a4e894c34c2c0abf1893e70ac48892e29c4b
-mtime_utc: 2026-12-21T21:54:57Z
-produced_at_utc: 2026-12-23T06:30:15Z
+size_bytes: 128072
+sha256: 11c31480b2946e8122f30af7add31272916ed197a953bd98406905edbee4a907
+mtime_utc: 2026-12-23T22:40:54Z
+produced_at_utc: 2026-12-23T22:55:30Z

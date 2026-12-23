@@ -6,23 +6,23 @@ work_unit_id: WU-PR-01
 hash_basis: sha256 over the LF-terminated canonical magic10_compat_result.v2 body that hdctl showcompat prints (engine.compat.compute.evaluate_pair, which calls engine.core.core.compute_core and engine.magic10_v2.compat.compat_result_v2, then engine.presenter.emitter.emit_public)
 canonical_form: UTF-8, no BOM, no CRLF, exactly one trailing LF, canonical re-serialization equal
 excluded_sources: artifacts/compat/AB.json, artifacts/compat/BA.json
-release_id: d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400
+release_id: 8e188de7f95f667814a55c91e821bfcdbde2441b901d605e9f72735e8c2a3041
 config_id: m10-relevance-centers-type-v2.0.0
 compat_schema: magic10_compat_result.v2
 corpus: hde-epic042-pr01-complete-fixture-charts
 pair_count: 1
 pair.1.a: fixtures/charts/alice.json
 pair.1.b: fixtures/charts/bob.json
-pair.1.pair_key: eb4c10646defea5f940df9761dff71ddc37c478aeb92acbcedec88d755c94aa3
+pair.1.pair_key: d5ba94de2462e3cd01ccd8cafd93274c7f030910f3b0467925937299f747b229
 pair.1.body_size_bytes: 3324
 pair.1.run.ab.source: in-process evaluate_pair(a, b)
-pair.1.run.ab.sha256: 4ecbaaf0d2fcbd616abd0ed80c06d49d35038dc36667e487df3a1d76add308b1
+pair.1.run.ab.sha256: a3a45befb590ac39b6b57b3046b21504169ae1357703870a10ff9321ba929070
 pair.1.run.ba.source: in-process evaluate_pair(b, a)
-pair.1.run.ba.sha256: 4ecbaaf0d2fcbd616abd0ed80c06d49d35038dc36667e487df3a1d76add308b1
+pair.1.run.ba.sha256: a3a45befb590ac39b6b57b3046b21504169ae1357703870a10ff9321ba929070
 pair.1.run.ab_repeat.source: in-process evaluate_pair(a, b), second run
-pair.1.run.ab_repeat.sha256: 4ecbaaf0d2fcbd616abd0ed80c06d49d35038dc36667e487df3a1d76add308b1
+pair.1.run.ab_repeat.sha256: a3a45befb590ac39b6b57b3046b21504169ae1357703870a10ff9321ba929070
 pair.1.run.cli.source: python -m engine.cli showcompat --a-file a --b-file b, stdout
-pair.1.run.cli.sha256: 4ecbaaf0d2fcbd616abd0ed80c06d49d35038dc36667e487df3a1d76add308b1
+pair.1.run.cli.sha256: a3a45befb590ac39b6b57b3046b21504169ae1357703870a10ff9321ba929070
 pair.1.canonical_form_ok: true
 pair.1.ab_ba_equal: true
 pair.1.two_run_equal: true

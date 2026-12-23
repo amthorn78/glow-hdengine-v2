@@ -1,8 +1,8 @@
 # 0\) Front Matter
 
 **Name:** PF10-HDE-Build-Notes  
-**Version:** v15.6.1  
-**Effective Date:** 2026.12.21 
+**Version:** v15.7.2a 
+**Effective Date:** 2026.12.23 
 
 **Status:** Living  
 **Invocation tag:** INV-f2ac55d77ce9aacc
@@ -201,7 +201,17 @@ Details: \<specific information to drain to canon, its origin, and any evidence 
 * 2.15 HDE-CRD-0005 WU-PR-11 PR work-unit lineage review (PR-40): ACCEPT; glow-hdengine-v2\#935 squash-merged at 84a3b53d; copy approved at blob b95f842e; publication of the copy not yet done; no runnable next stage, terminal return to the Product Owner  
 * 2.16 HDE-CRD-0005 Q-03 decision: WU-PR-07 and WU-PR-12 reach merge readiness on the release-candidate branch under a scoped CI direction, proved by a local trial cut, that expires at WU-PR-14's head  
 * 2.17 HDE-CRD-0005 Implementation Plan delta 03: at WU-PR-07's and WU-PR-12's heads, records whose writer cannot run before the 2.0.2 cut are listed and re-derived by WU-PR-14, and each covered CI failure is proved by a local trial cut  
-* 2.18 HDE-CRD-0005 WU-PR-07 PR work-unit lineage review (PR-40): ACCEPT; glow-hdengine-v2\#936 squash-merged at 4e7c5229 into release/hde-crd-0005-2.0.2 with the Q-03 waiver; Reality Audit part of the measure not yet observable; next stage PR-10 for WU-PR-12
+* 2.18 HDE-CRD-0005 WU-PR-07 PR work-unit lineage review (PR-40): ACCEPT; glow-hdengine-v2\#936 squash-merged at 4e7c5229 into release/hde-crd-0005-2.0.2 with the Q-03 waiver; Reality Audit part of the measure not yet observable; next stage PR-10 for WU-PR-12  
+* 2.19 HDE-CRD-0005 WU-PR-12 PR work-unit lineage review (PR-40): ACCEPT; glow-hdengine-v2\#937 squash-merged at b124c81a into release/hde-crd-0005-2.0.2 with the Q-03 waiver; Stage B complete; measure met; no runnable next stage, terminal return to the Product Owner for Q-06 and the docs/brand/ instruction  
+* 2.20 HDE-CRD-0005 Q-06 decision: A7 for release 2.0.2's promotion is proven on the exact candidate image in CI, with each deployed environment recording the catalog route's refusal  
+* 2.21 HDE-CRD-0005 WU-PR-14 PR work-unit lineage review (PR-40): ACCEPT; glow-hdengine-v2\#938 merged to main by merge commit a5e85b5e; release 2.0.2 cut and admitted; candidate image sha256:0b69072c published; next stage OPS-10 for WU-OPS-01  
+* 2.22 HDE-CRD-0005 Implementation Plan delta 04: new unit WU-PR-15 corrects the release bench so one run compares images of different releases; WU-OPS-01 is gated on it; CC-09 decided, the 2.0.2 bench report at HDE Governance Appendix C.5's paths  
+* 2.23 HDE-CRD-0005 WU-PR-15 PR work-unit lineage review (PR-40): ACCEPT; glow-hdengine-v2\#939 merged to main by merge commit bf474f82; the release bench checks each image against its own expectations; next stage OPS-10 for WU-OPS-01  
+* 2.24 HDE-CRD-0005 WU-OPS-01 Ops task receipt (OPS-30): ACCEPT; release 2.0.2 performance admission FAIL on the Router warm p99 repeatability bound alone; promotion HELD; P-6 open with the Product Owner  
+* 2.25 HDE-CRD-0005 P-6 decision: the release 2.0.2 candidate image is admitted for release performance by a scoped Product Owner exception for the Narrative Selection Router's default warm p99 repeatability check; WU-OPS-01's recorded result stays FAIL  
+* 2.26 HDE-CRD-0005 WU-OPS-02 Ops task receipt (OPS-30): ACCEPT; release 2.0.2 promoted to staging and production on one image; INV-8 merge hold ends; next stage DOC-10 for WU-DOC-01  
+* 2.27 HDE-CRD-0005 WU-PR-13 PR work-unit lineage review (PR-40): ACCEPT; glow-docs\#698 squash-merged at b389c8b2; brand records reconciled with the narrative standard; wording still a draft; WU-DOC-01 remains before QA-10  
+* 2.28 HDE-CRD-0005 Specification delta 02: requirement S15, GitHub's dependency graph, leaves the change undelivered, and its purpose is carried to a later change
 
 # **2\) Numbered Addenda**
 
@@ -1747,5 +1757,1054 @@ Timestamp: 122126 08:44 (UTC). Details:
 ### Relationship to existing PF10 guidance
 
 Addendum 2.16 (Q-03 direction and the scoped waiver) and addendum 2.17 (Plan delta 03: WU-PR-07's scope line 3 and acceptance item 3, INV-3, INV-5 and the common acceptance exception) are applied by this review and coexist with this addendum unchanged; this addendum records that WU-PR-07 is accepted under that waiver and supersedes neither. Addenda 2.6 (WU-PR-05 ACCEPTED), 2.13 (the ADR and Q-02 (A)), 2.15 (WU-PR-11 lineage review) and 2.10 and 2.11 and 2.12 (S06 unchanged; Plan deltas 01 and 02\) supply carried facts and coexist unchanged. Otherwise PF10 v15.6 is silent on the WU-PR-07 lineage review.
+
+## 2.19 HDE-CRD-0005 WU-PR-12 PR work-unit lineage review (PR-40): ACCEPT; glow-hdengine-v2\#937 squash-merged at b124c81a into release/hde-crd-0005-2.0.2 with the Q-03 waiver; Stage B complete; measure met; no runnable next stage, terminal return to the Product Owner for Q-06 and the docs/brand/ instruction
+
+Timestamp: 122126 13:59 (UTC). Details:
+
+### Approval and source record
+
+* Approval type: PR-40 (Review PR Work-Unit Lineage, 111326.1; prompts/gcfpe/library/PR-40.md; release GCFPE-20261113.1 / 111326.1, status SELECTED, manifest blob 7134048f9902ed2633124af881bd7a2c2804954e, read at glow-docs main 9890b01; git blob 4468549da755357fd06a87ecfd28de98c950382c, equal to the release manifest pin). Decision: ACCEPT. REMEDIATION\_REVIEW\_ID NONE; RESCOPE\_REVIEW\_ID NONE (no rescope filed). Execution posture MANUAL\_PROMPT\_EXECUTION. Entry MERGE\_OBSERVED, delivered to the subscribed PR-35 session and recorded in result v1.2, handoff pasted by the Product Owner; the conditional block returned with result v1.1 is void; no fallback assertion; first and only PR-40 entry for this merge.  
+* Source: docs/ephemeral/HDE-CRD-0005-WU-PR-12-pr-work-unit-lineage-review-v1.0.md (amthorn78/glow-docs; created 2026-12-21). Change HDE-CRD-0005 (class CRD, "Magic-10 Narrative Redesign, App-Owned Discovery Ranking and Carried Engineering Defects, in Release 2.0.2"), work unit WU-PR-12 (S02, bank integration and current narrative evidence; PR; Fermentation; Stage B).  
+* Reviewer: the whole-change Implementation Agent (IA) for HDE-CRD-0005, the designated PR reviewer, read-only toward the reviewed work; session [https\://claude.ai/code/session\\\_01Q789tzLtdMTvAuXsTUGqLy](https://claude.ai/code/session%5C_01Q789tzLtdMTvAuXsTUGqLy) (labelled HDE-CRD-0005-IA-9 by Nathan; provenance only), which wrote WU-PR-12's PR Instruction. It wrote none of the PR-20 plan, the PR-30 or PR-35 work, the code or the result records; it is neither the PR-20/PR-30 nor the PR-35 session.  
+* Lineage: code PR [amthorn78/glow-hdengine-v2\#937](https://github.com/amthorn78/glow-hdengine-v2/pull/937) (merged 2026-12-21T13:09:40Z by amthorn78 into release/hde-crd-0005-2.0.2; single-parent squash commit b124c81a946eb1b205c67e47207aace4cf61a692 on 4e7c5229f395b87c816729d1331e124456f5f8ab; PR head 77ff5589d5b587aecfd069cb880d4b6eb1a3be95, branch claude/trusting-heisenberg-ugwb30; 1 commit; 53 paths without rename detection, 48 files as GitHub counts them, \+5,851 −4,468). Records: [amthorn78/glow-docs\#664](https://github.com/amthorn78/glow-docs/pull/664) (PR-30 result v1.0 and PR-35 results v1.1, v1.2; merged 2026-12-21T13:15:23Z by amthorn78 at 9890b016e71d7d1eb852a160c143bee1050f73f3); earlier records \#662 (instruction, merged 09:10:21Z at 5db1198) and \#663 (PR plan, merged 10:11:56Z at b8f98c7).  
+* Basis: Specification v1.1 (blob bad2e4b8809ecc1d3621804d9bfd89b8734f0401; ASK OK; CF-C-30 INITIAL\_APPROVE, review blob 4c8ebcf48755410481b6d300fc91f2a90ef4d8eb) plus Specification delta 01 (blob 11da61ad3be1b00869f212cc1764536e72f15f3b; 2.10), which leaves S02 unchanged; Implementation Audit (AUDIT\_COMPLETE, blob b2c01aef8aa1f1235505dda5da1aa5870e9926fe); Implementation Plan v1.1 (blob 4a018745cbe0fc718d81e5bc2ee2832a3049e41f) overlaid by Plan deltas 01 (blob e8c1400b2c6de5de6c2ee575a2bb9d7553d23700; 2.11), 02 (blob 16d20941be1cfae493ad99ead8f8f4c275df5864; 2.12) and 03 (blob 471e4017495b9a7bdd0a9996e469b3228fa1fea5; 2.17); effective Plan SHA-256 3dbc6878dfbc496b3272d2279b24892253f70194801e0c424fb6c0f8778357ee (reproduced by script); WU-PR-12's block at lines 476 to 500\. Plan review v1.1 (IA-30 INITIAL\_APPROVE, ASK OK; blob 718a56ef96ebe7a3f093f2cd3d26abd59ef2b7e5); delta reviews 01, 02, 03 (blobs 1b305d36ec102432eff9c66b467bf15bac9d5db4, b99372f00048fc607695e14c5590ce0fd9325394, 2112680aa08c6d7794a80c4dfce6f2c6e348fd7d; all DELTA\_APPROVE). PR Instruction v1.0 (blob d418b634d5f4f02f660d96f993c577e0e482d836); PR implementation plan v1.0 (blob 107224146d48f82bef865d92211e2210df296279; the plan the Product Owner's Proceed covers); PR-30 result v1.0 PR\_CANDIDATE\_PUBLISHED (blob cb1a0c6e5e4e80a465732a11710a7ecabd5a6fd0); PR-35 result v1.1 MERGE\_PENDING (blob 2f827ab5f8495b0d2fbda7299f41315d6b04ae64; historical pre-merge evidence) and v1.2 MERGE\_OBSERVED (blob 5a0a12f108aa449dea52b2c0336f29c5a3f798fa).  
+* Gate: the Plan's gate before the instruction ("Stage B entry (§3); Q-02 and Q-03 answered; WU-PR-07 merged into the release-candidate branch") held when the instruction was written (instruction §1). The Plan sets no merge gate beyond PR-35's readiness gate, with 2.16 as the scoped waiver. Dependencies: WU-PR-07 lineage review ACCEPT (blob 719abc5c9cf86091dd97c988991dabf5d90c7f1a; 2.18); WU-PR-11 lineage review ACCEPT (blob 03aa31bcb9edaab29a7248415810c2f571d9c0ed; 2.15).  
+* Applicable PF10 addenda: 2.16 (Q-03 direction, the waiver for this head; decision record docs/ephemeral/HDE-CRD-0005-PO-decision-Q-03-stage-b-ci-v1.0.md, blob 11d354eba33202384215c0fb311b6d4615278152, Q-03 (A) with seven terms); 2.17 (Plan delta 03: WU-PR-12's scope steps 5 and 6 and acceptance item 7 as overlaid; INV-3, INV-5, common acceptance exception); 2.18 (WU-PR-07 ACCEPT: WU-PR-12's gate; observations carried to this unit); 2.13 (item 21 ADR, amthorn78/glow-hdengine-v2 docs/adr/hde/narrative\_editorial\_standard\_adr.md, blob 7cdfd168…: Q-01 (A), Q-02 (A), the evidence home); 2.15 (WU-PR-11 ACCEPT: the approved copy). PF10 v15.6.1 (blob 0c3dbc2d5014ced09b49c3d0bb6434a23e402bf4; glow-docs main 9890b01; 1,750 lines; the only PF10 file; addenda 2.1 to 2.18) was read for provenance, never as a gate.  
+* Material qualification: this ACCEPT is not Proceed, merge, Ops, QA, release or closure authority. It accepts the unit's lineage into the release-candidate branch only. S02 reaches main and a release only through WU-PR-14.
+
+### Retained decisions and requirements
+
+* WU-PR-12 is delivered in full, with attributable evidence, on the release-candidate branch. [\#937](https://github.com/amthorn78/glow-hdengine-v2/pull/937) was merged by the Product Owner as squash commit b124c81a on 4e7c5229; the landed tree equals the reviewed head 77ff5589 (tree 4fef5961027f0f2d5643c222b76832c9c0d60bc4; merge base 4e7c5229, so the base did not move); attribution EXACT; main untouched (INV-8).  
+* The bank is the published copy: catalog/narratives/templates.json at the merge equals the 360 rows of HDE Narrative Deliverables v0.8, key for key and text for text (parsed by the review's own script at b8f98c7; keys.json's key set equals templates.json's), and v0.8 from its "\#\# 2." to its end is byte-identical (88,009 bytes each) to docs/crd/hde-crd-0005-narrative-bank-copy-v1.md (blob b95f842e…, approved by the Product Owner in WU-PR-11, 2.15).  
+* Vendored source: tools/pf\_tool\_inputs/manifest.json records source\_commit b8f98c71… (glow-docs main after [\#663](https://github.com/amthorn78/glow-docs/issues/663); its docs/hde/pfcanon/ equals 4e39d7a's); each of the 34 entries' source\_blob equals that commit's blob; each of the 14 vendored copies' git blob and SHA-256 equal their entries; the vendored PF18 is blob 74e7629a…, SHA-256 08a5a8c4…5ee4, the instruction's pin (§3.2), so plan §9 step 4's stop did not arise.  
+* Acceptance at the merge commit b124c81a (effective Plan §7 WU-PR-12 as overlaid by delta 03), re-run by the review:  
+  * Criterion 1 Met: \--check-pf17-pack exits 0 against the new pin; refresh.py \--check exits 0 (PF\_TOOL\_INPUTS\_CHECK\_OK). Pins: PF18\_SOURCE\_SHA256 08a5a8c4…5ee4, PF18\_SOURCE\_OCCURRENCES 360, PF18\_DUPLICATE\_OCCURRENCES 0 (instruction F-1).  
+  * Criterion 2 Met: check\_narrative\_standard.py \--catalog-root catalog/narratives exits 0, result=PASS; validate\_registry\_snapshot applies the lints to all 360 paragraphs and refuses none; keys.json and its sidecar byte-unchanged from 4e7c5229.  
+  * Criterion 3 Met: \--check-current-evidence exit 0; registry.diff.json (SHA-256 7c4d8c3d…) is canonical, keys-only, carries counts by perspective with the three names (shared, a\_to\_b, b\_to\_a), and no four-word window of any of the 360 paragraphs occurs in either file (scripted); the new module's 26 tests pass; its 17 invalid-state cases cover every §4.5 state and the three root-manifest coupling refusals, each through both build\_current\_evidence and write\_current\_evidence, with nothing written.  
+  * Criterion 4 Met: pack\_identity.txt (SHA-256 74992d35…) records pack\_sha fde21b0e…f40c \= SHA-256 of the 630-byte canonical manifest \= its sidecar, and two\_run\_match=true; two in-process builds byte-identical to each other and to the committed files.  
+  * Criterion 5 Met: \--check on the frozen HDE-EPIC032 captures exits 0; the two captures, the Index, the Mirror and their checksums byte-unchanged from 4e7c5229; at the trial cut after the updater ran, the three epic032.pr02.\* rows of the Index and Mirror still equal 4e7c5229's.  
+  * Criterion 6 Met (RK-3): test\_pf\_tool\_inputs.py and test\_pf\_document\_reader\_guard.py pass; the readers' tests are in the changed-test selection, none failing outside the covered list.  
+  * Criterion 7 Met under the waiver: classifier at 4e7c5229…b124c81a: paths=53, all eight lanes, 245 changed-test targets, equal to hosted; changed-test targets 168 failed, 7,106 passed, 367 errors in 747.72 s; the 535 identifiers equal the hosted run's and Appendix A's by script. Appendix A's 661 rows parsed by script: 535 changed tests, 3 compat, 117 evidence, 1 rails job, 3 rails trailing, 2 release; 319 pass at the trial cut, 657 after the residue, 4 red (the cases of PD-35-1 and PD-35-2). WU-PR-07's 186 identifiers all present, origin 07, each in the lane it ran in at WU-PR-07's head (stacked heads re-proven). Deferred-record list: result v1.0 §6.4.  
+  * Owner tests (test\_check\_narrative\_standard.py, test\_hde\_crd\_0005\_current\_narrative\_evidence.py, test\_pf\_tool\_inputs.py, test\_pf\_document\_reader\_guard.py, test\_narratives\_loader.py, test\_narratives\_composer.py, test\_hde\_crd\_0005\_narrative\_bank\_copy.py): 105 passed, equal to PR-35's count; test\_rails\_ci\_workflow\_integration.py::test\_every\_tracked\_test\_module\_is\_reached\_by\_a\_lane\_or\_full\_validation\_target passed.  
+  * Common acceptance: generate\_architecture\_snapshot.py \--check exit 0 (no snapshot change, plan P-F2); generate\_narrative\_registry\_diff.py \--check exit 0 (INV-14); update\_evidence\_index.py \--check and orientation\_demo.py \--check exit 1, CURRENT\_RELEASE\_LABEL\_MANIFEST\_INVALID (covered); ci/checks/check\_mirror\_schema.sh run directly exit 1, only rows 595, 597, 598 (the three changed narrative members) and 914 (WU-PR-07's snapshot row), each SHA\_MISMATCH, SIZE\_MISMATCH, PROOF\_SHA, PROOF\_SIZE (covered); the generator with no mode still refuses HISTORICAL\_EPIC032\_REGISTRY\_WRITE\_REFUSED.  
+* Review trial cut (scratch, never pushed, discarded): constants commit 4f312a7b0e35689db3571954e6ff1f1467f18ac3 (ADMITTED\_RELEASE\_VERSION \= "2.0.2", ADMITTED\_RELEASE\_BUILT\_AT\_UTC \= "2026-12-21T15:00:00Z", lines 420 and 421); manifest-only cut bb3a2de1c23b289fd0490a695598cf0c6a8bbd2b (cut\_release\_manifest.py \--version 2.0.2 \--built-at-utc 2026-12-21T15:00:00Z, exit 0); scratch release\_id 6c134148abaf536623c59c7f362bb37162534a0f33d43b2ae2c9fd55052d4e26, which load\_active\_mechanics\_bundle() admits. At the bare cut: \--check-pf17-pack, frozen \--check and refresh.py \--check exit 0; \--check-current-evidence exits 1 (STALE:…/pack\_identity.txt) by design (plan P-F4); the gate's \--check-only and the updater's \--check exit 1 as result v1.0 §4.1 records. After the residue's first three steps (gate writer, 8 files; \--write-current-evidence; updater, 16 files): gate \--check-only, \--check-current-evidence, updater \--check, mirror check and orientation\_demo.py \--check all exit 0; pack identity reads release\_coupling=proven, release\_version=2.0.2, release\_id=6c134148…, equal to admission's; Index carries hde\_crd\_0005.narratives.registry\_diff and .pack\_identity with crd\_id HDE-CRD-0005 and no token; narrative set of eleven modules 226 passed. Environment: full-history clones (1,638 commits) at b124c81a and a separate clone for the cut; CPython 3.12.3, INSTALLED\_SET\_OK:subset:17, pytest 8.4.2; rails SAFE\_MODE=1 ALLOW\_NETWORK=0 APP\_ENV=dev LC\_ALL=C LANG=C TZ=UTC PYTHONDONTWRITEBYTECODE=1; git status \--porcelain \--untracked-files=all empty after every run at the merge commit; nothing pushed.  
+* Landed code read at b124c81a: generator three pins; SUPPRESSED\_SOURCE\_CANDIDATES \= {} with its reason; \_pf18\_source\_records and module docstrings (instruction §3.3, §3.4 F-1, F-2; plan D-6); \_release\_coupling refuses a non-canonical root manifest, a narrative path listed twice or omitted, records not\_proven with unbound paths when bytes differ, and records proven, release\_version and the recomputed release\_id only when all five entries bind the current bytes (instruction §3.6, D-2; HDE Narratives Guide §4.2, §4.5, "no placeholder release identity"); build\_current\_evidence, write\_current\_evidence, \--write-current-evidence, \--check-current-evidence validate the snapshot first, build both files before writing, check mode writes nothing and exits STALE:, refusal exits CURRENT\_NARRATIVE\_EVIDENCE\_REFUSED:\<reason\>, five mutually exclusive modes, the no-mode refusal kept; updater HDE\_CRD\_0005\_NARRATIVE\_EVIDENCE (two rows, crd\_id, no tokens) after the HDE-EPIC032 rows, which are unchanged (D-7; ADR decision 4); classifier one owner registration for the new module (D-8; PF10 2.9 F-3); four test edits (three suppression cases and the composer case) each keep testing their property, none skipped or weakened (instruction §3.4, D-3; plan P-F11); documents AGENTS.md, README.md (two lines), docs/EVIDENCE\_INDEX.md, docs/INDEX.md state the empty suppression map (plan §8.1, P-F6); mount: git ls-files narratives lists exactly the ten files of narratives/fde21b0e…/, each byte-equal to its catalog/narratives/ file, the 2.0.1 mount removed (D-4; precedent f7484d08; test\_the\_tracked\_mount\_is\_exactly\_the\_active\_pack).  
+* Interfaces and invariants: IF-3 to IF-7 as instruction §4; IF-1 and IF-2 untouched (INV-3: catalog/manifest.json and engine/config/registry\_loader.py unchanged). INV-11 to INV-13: git diff \--quiet 4e7c5229 b124c81a exits 0 over both Reader schemas, the router, both emitters, the lints, the loader, the composer, engine/sampler, engine/validation/viewer\_prefs.py, catalog/magic10\_mechanics\_v2.json, math/thresholds.json. INV-5 as overlaid: re-derived in the unit by their writers: the vendored inputs, the pack and sidecars, the mount, the two current-evidence files; deferred and listed: the Index and Mirror rows and path proofs, the canonical-JSON gate logs (instruction F-3), WU-PR-07's still-deferred records (result v1.0 §6.4); no hand edit. INV-7 every changed path classified, new module registered. INV-14 frozen captures unchanged. INV-16 no path under docs/hde/pfcanon/ or docs/brand/ changed in either repository. No test skipped, disabled or quarantined. WU-DOC-01 keeps the final documentation pass. Public repository; both evidence files keys-only. Recovery: reverting the merge or abandoning the branch before WU-PR-14 has no effect on main (Plan §13). EC-18: branched from 4e7c5229, still the candidate head at the merge.  
+* Code review on the exact merged head 77ff5589: round 1 (automatic on opening) Codex summary comment 7911320808 code\_review failed, comment 7911321648 (12:01:31Z) the usage-limit message, no review content. Round 2: the Product Owner commented @codex (comment 7912616615, 12:53:09Z); Codex receipt comment 7912661512 (12:54:56Z, "Didn't find any major issues", reviewed commit 77ff5589d5); summary updated 12:54:58Z code\_review completed on 77ff5589d5b587aecfd069cb880d4b6eb1a3be95, has\_any\_findings false, has\_unresolved\_findings false, trigger "Manual request"; reaction \+1 12:55:01Z; security\_review null (none requested, none exists for any work unit). Formal reviews 0, inline comments 0, review threads \[\]. No P1, declined or open; the cut-remedy P1 of instruction §3.8 item 9 (2.16 R-2) was not raised, so no decline happened. Hand-written Python code (generator, updater, classifier, four test modules) is in review scope; JSON, Markdown and vendored copies are out of scope as code (AGENTS.md "Code review guidelines").  
+* Hosted CI on 77ff5589 (attempt 1, none retried, cancelled or suppressed): run 50796033526 ci / test (job 156758014224; 12:01:33Z to 12:14:08Z) failure; classification paths=53; lanes=product,compat,db,rails,evidence,qa,release,bench; changed-test step 168 failed, 7106 passed, 367 errors in 730.47s; later lanes skipped; step 18 lists APPLICABLE\_CI\_LANE\_NOT\_SUCCESSFUL for changed-tests:failure and the eight lanes skipped; the 535 FAILED/ERROR identifiers equal result v1.0 Appendix A (535 \= 535, same kind and identifier, nothing extra). Run 50796033492 verify / image (job 156758014131\) failure at release pre-flight stage 02 (RELEASE\_PREFLIGHT:FAIL:stage 02; stages 03 to 15 NOT\_EXECUTED; LOCK\_CHECK\_OK:17; SBOM\_CHECK\_OK:15964961…); artifact 17435980525's release\_dryrun.log SHA-256 266f3b9f5465ccb00ab915188284c89ab40ed04b8d1f2a2ecff43bfb72be3801, equal to result v1.0 §7's local head log; named from the start (instruction §3.8 item 5), so no separate ruling was needed. publish (job 156758016372\) skipped (pull-request event). No check run or workflow run exists for b124c81a (ci.yml runs on pull requests and pushes to main only; image.yml publishes only for main); the candidate branch stays red, and its release unadmitted, until WU-PR-14 (2.16 R-3).  
+* Product Owner answers in the PR-35 session (verified read-only in its transcript), user event ba952f81-4c1a-40b2-b51c-a3bc65c822f3 at 2026-12-21T12:58:41.884Z, before the merge (13:09:40Z): code review "I requested it and it passed" (his own act, verified on [\#937](https://github.com/amthorn78/glow-hdengine-v2/pull/937); not a ruling); PD-35-1 the bench-family case at this head "Covered (Recommended)"; PD-35-2 the three bench tests that pin 2.0.1 constants "Covered (Recommended)"; PD-35-3 the pushes to both vehicles' branch "Approve both (Recommended)". The questions carried the facts of result v1.1 §4 and result v1.0 §6.6 and §6.7. PD-35-1 and PD-35-2 are the direction owner's rulings within 2.16's scope (R-1 ties the covered set to what the unit records at its head); neither changes 2.16, the Plan or the instruction.  
+* The waiver as it stands at the merge: checks ci / test (covered list: result v1.0 §6.1 and Appendix A) and verify / image (result v1.0 §7); scope [\#937](https://github.com/amthorn78/glow-hdengine-v2/pull/937) at 77ff5589 into release/hde-crd-0005-2.0.2 only; owner the Product Owner; effect merge into the candidate branch with the covered checks red until WU-PR-14's head, fully green with no waiver (2.16 R-3); valid: 2.16 names the cause; the covered set was recorded at the head and proved at a trial cut and a residue (result v1.0 §4 to §6); WU-PR-07's 186 cases re-proven at this head; the head did not change after recording; rulings preceded the merge.  
+* Business-case measure (instruction §2; Plan §7 WU-PR-12): "the bytes match the approved copy and its canonical pack identity; the check and the lints pass over the bank; current registry-diff and pack-identity evidence with two-run identity." Status: met at b124c81a (bytes match the approved copy; pack\_sha fde21b0e… equals SHA-256 of the canonical narrative manifest, recorded in the pack identity and sidecar; result=PASS with no lint refusal on any of the 360 paragraphs; both files at the Q-02 home, two\_run\_match=true, two builds byte-identical). The benefit, members reading the approved copy, lies downstream: WU-PR-14's cut and WU-OPS-02's promotion. HDE Governance v2.8.16 §9.7.7 stop rule applies: further work on WU-PR-12 needs a new business case.  
+* In-flight decisions accepted, none changing the code or candidate: PR-30 IFD-1 (both vehicles on the session branch, records branch restarted from main); IFD-2 (separate virtual environments for the trial and residue trees); IFD-3 (trailing commands of the two lane steps that end at an explicit exit, run separately in the same tree); IFD-4 (local image build's proxy and CA deviation; does not touch the code); IFD-5 (bench-family routes and the bench-constants check, under plan §10.3 step 15); PR-35 IFD-35-1 (head unchanged, so v1.0's lane record stands, criteria 1 to 6 re-run); IFD-35-2 (no PR comment by the session; the failed review put to the Product Owner).  
+* Findings: none; no defect remains in the landed work. Fourteen observations recorded with owners (below); none blocks acceptance.  
+* Observations (none affects ACCEPT):  
+  * O-1 bench family at a cut: the updater cannot move or drop the release-named bench family (reads the old report's path from the Human Index rows); routes (a) and (b) re-run at this head (result v1.0 §6.6); PD-35-1 covered it here, as WU-PR-07's PD-35-2 did there; WU-PR-14's real cut meets it and its head must be green with no waiver (2.16 R-3). Owner: WU-PR-14's PR-10.  
+  * O-2 bench test constants: tests/tools/test\_bench\_expected.py line 22 (EPIC\_RELEASE\_ID) and tests/tools/test\_bench\_parity.py line 26 (PINNED\_READER) pin 2.0.1 values; with the trial values all three cases pass (result v1.0 §6.7); PD-35-2 covered them here; tests/tools/test\_release\_bench.py line 26 (RELEASE\_ID) also pins 2.0.1 but failed at no tree; whether it should follow the release is unchecked. Owner: WU-PR-14's PR-10.  
+  * O-3 the pack identity is a residue record: at WU-PR-14's cut, \--write-current-evidence must re-run before the first updater run; until it does, \--check-current-evidence and test\_committed\_current\_evidence\_is\_what\_the\_generator\_writes fail (plan P-F4; shown at the review's trial cut); WU-PR-14's acceptance item 3 compares the recorded release\_id with admission's. Owner: WU-PR-14's PR-10.  
+  * O-4 no pipeline runs the generator's modes (plan P-F8): the HDE Mechanics Guide requires the sanity pipeline to run the registry-diff generator and its check before the Index update when the family changes; run\_sanity\_pipeline.py stopped doing so at HDE-EPIC038 PR-06; whether \--check-current-evidence joins the release sanity pipeline, the identity closure or a CI lane is WU-PR-14's to weigh. Owner: WU-PR-14's PR-10.  
+  * O-5 WU-PR-14's residue list: result v1.0 §6.5 (WU-PR-07's list plus this unit's pack identity, the two new Index rows and the bench test constants) with §5's 38-step order, the current-evidence mode before the first updater run. Owner: WU-PR-14's PR-10.  
+  * O-6 a canon sentence goes stale at 2.0.2 (plan P-F7): HDE Narratives Guide §4.4, "Repository pack posture", says the suppression map "contains two governed conflict suppressions"; canon is read-only to sessions. Owner: the Product Owner (drainage after closure).  
+  * O-7 drain targets Q2-1 and Q2-2 (the ADR): the current family's catalog entries in HDE Schemas and Artifacts and HDE Narratives Guide. Owner: the Product Owner (drainage after closure).  
+  * O-8 second copy of the bank text: docs/crd/hde-crd-0005-narrative-bank-copy-v1.md now duplicates HDE Narrative Deliverables v0.8 (instruction O-4; Plan review N-1). Owner: WU-DOC-01's DOC-10.  
+  * O-9 historical captures hold 2.0.1 copy (plan P-F12): artifacts/cli/narrative/stdout.txt and tests/transport/headers/aux\_text\_200.snap (HDE-EPIC010), bound to their own bytes and compared with the current pack by nothing. Owner: WU-DOC-01's DOC-10, if they are to be marked historical.  
+  * O-10 the instruction's probe missed one test and one target: it named three suppression tests; PR-20 found a fourth case pinned to the 2.0.1 copy (test\_compose\_shared\_success, plan P-F11), not in the instruction's 14-file probe; it counted 244 changed-test targets at its probe head, the real head has 245; not a defect of the unit; the issued instruction is not edited. Owner: the whole-change IA (recorded).  
+  * O-11 a failed automated review reads like findings: the summary of a review that failed on a usage limit carries has\_any\_findings: true while failed (result v1.1 O-35-1); PR-35 read the content, and the Product Owner's request produced the completed review; coverage rests on the completed review of the merged head. Recorded.  
+  * O-12 661 cases are 660 node identifiers: tests/evidence/test\_open\_rails\_abba\_proof.py::test\_check\_current\_passes\_on\_the\_admitted\_root is counted once in the changed-test step and once in the rails job. Recorded.  
+  * O-13 times: result v1.1 gives the Product Owner's answers as "\~12:57", the transcript gives 12:58:41.884Z; result v1.2 records [\#664](https://github.com/amthorn78/glow-docs/pull/664) as open, it merged at 13:15:23Z after v1.2 was written; the plan's rehearsal measured 536 changed-test failures against the real head's 535 (result v1.0 O-4), the difference not traced. Recorded.  
+  * O-14 GitHub's file count: [\#937](https://github.com/amthorn78/glow-hdengine-v2/pull/937) shows 48 changed files; \--no-renames gives 53 (13 A, 10 D, 30 M; with rename detection 8 A, 5 D, 30 M, 5 R); five unchanged files of the 2.0.1 mount are detected as renames into the new mount. Recorded.
+
+### Epic, task, and status effects
+
+* WU-PR-12: ACCEPTED (lineage into release/hde-crd-0005-2.0.2); measure met. With WU-PR-07 ACCEPTED (2.18), Stage B (effective Plan §7: WU-PR-07, then WU-PR-12) is complete. No PF09 closure data is in the source; no PF09 row is assessed, recommended or changed.  
+* Release-candidate branch release/hde-crd-0005-2.0.2 at b124c81a, no later commit, not protected (protected false); no open pull request in amthorn78/glow-hdengine-v2; main 84a3b53d unchanged (INV-8). The branch stays red and its release unadmitted until WU-PR-14 (2.16 R-3).  
+* Next stage: none runnable. TERMINAL return to the Product Owner. PR-40, "Resolve the next approved Plan stage": preserve the actual pending owner and missing prerequisite, or return terminally when no runnable receiver exists; if the next ordered unit's dependencies are unmet, preserve the existing ACCEPT and return the exact pending decision to its owner. The review selects no convenient unit and invents no order; no continuation handoff is emitted. Return owner: the Product Owner.  
+* WU-PR-14 (Stage C): Gate "Q-06 resolved before this unit's PR Instruction (§12)"; Plan §12 Q-06, the A7 route for 2.0.2, owner the Product Owner, deadline "Before WU-PR-14's PR Instruction". Not resolved: no Q-06 decision record exists in docs/ephemeral/ (the Product Owner's HDE-CRD-0005 decision records are O-1, P-2, P-4, Q-03, Q-05); PF10 v15.6.1 records none; Notion (searched read-only, "HDE-CRD-0005 Q-06 A7 route 2.0.2") holds none. Not dependency-ready: under Audit Q-06 (B) the route change touches a release member and the Endpoint Catalog, so it would enter Stage B through an approved Specification delta and a Plan delta before the cut (Plan §12); that is the Product Owner's to decide.  
+* WU-PR-13 (Stage A): Gate "WU-PR-10 merged. The Product Owner's explicit instruction for the docs/brand/ pull request." No such instruction is recorded in docs/ephemeral/ or in docs/brand/ or docs/ephemeral/brand/ history since 2026-12-18; Notion (read-only) holds none. Not dependency-ready.  
+* WU-OPS-01, WU-OPS-02, WU-DOC-01 follow WU-PR-14; QA follows them (Plan §9); none due. S15: no unit until Q-04 is answered and a Plan delta allocates one (Plan §12).  
+* Serialization (EC-18): this unit touched the classifier; WU-PR-14 branches from the candidate head b124c81a or later.  
+* Pending acts, each the Product Owner's: (1) Q-06 (with any Specification and Plan delta it needs approved first); unblocks WU-PR-14's PR Instruction; resume PR-10 for WU-PR-14 by the whole-change IA. (2) The docs/brand/ instruction for WU-PR-13; unblocks WU-PR-13's PR Instruction; resume PR-10 for WU-PR-13 by the whole-change IA. (3) Merge of this review's records pull request; unblocks nothing and enters no stage.  
+* Carried: to WU-PR-14's PR-10: O-1 to O-5 and the EC-18 base b124c81a. To WU-DOC-01's DOC-10: O-8, O-9. To the Product Owner's drainage: O-6, O-7.  
+* TypeSafe: not read (terminal result; the next act is the Product Owner's, so no receiving session exists to score; WU-PR-11 lineage review §11 and PF10 2.9 precedent); the next PR-10 takes its own reading. This session's reading is PR-35 result v1.1 §10 (Opus 5.5 at extra high; no flags); no pick stated and none recorded. Surface advice for the next PR-10: the whole-change IA's continuing top-level Claude Code cloud session started after this review's records pull request merges; amthorn78/glow-docs (this review, the effective Plan, PF10, the WU-PR-07 and WU-PR-12 records, and for WU-PR-14 the Q-06 decision with any delta, for WU-PR-13 the brand files and the instruction); amthorn78/glow-hdengine-v2 read-only, full history, at release/hde-crd-0005-2.0.2 (b124c81a) and main, attached with API access for PR and check reads; Python 3.12 by AGENTS.md's readiness rule; a trial cut and the 245-target changed-test step take about 12 minutes each; not needed: Notion writes, production, staging, vendor, Railway or database access.  
+* Prior records: PR-35 result v1.1 MERGE\_PENDING stays historical pre-merge evidence; no earlier result rewritten.  
+* Prompt-use record: usage\_id HDE-CRD-0005-WU-PR-12-PR-40-01 (change HDE-CRD-0005 (CRD); work\_unit WU-PR-12 (S02, bank integration and current narrative evidence; Stage B); role\_stage whole-change IA / PR work-unit lineage review; captured\_at 2026-12-21; runtime session HDE-CRD-0005-IA-9 above); result ACCEPT, terminal return to the Product Owner; inherited HDE-CRD-0005-WU-PR-12-PR-10-01 (instruction §14), \-PR-20-01 (plan §21), \-PR-30-01 (result v1.0 §11), \-PR-35-01 (result v1.1 §11). repository\_persistence: pending (no GCFPE\_PROMPT\_PROVENANCE.md under docs/changes in amthorn78/glow-hdengine-v2 at b124c81a; owner GCFPE-MGMT-10).  
+* Recovery envelope: paused\_prompt none (PR-40 111326.1 complete for WU-PR-12); phase ACCEPT; checkpoint\_identity docs/ephemeral/HDE-CRD-0005-WU-PR-12-pr-work-unit-lineage-review-v1.0.md; code\_heads release/hde-crd-0005-2.0.2 b124c81a946eb1b205c67e47207aace4cf61a692 and main 84a3b53d294679573fce318624bbb5fad8ef062d; docs\_head 9890b01; pending\_decisions Q-06 (before WU-PR-14's PR Instruction) and the docs/brand/ instruction for WU-PR-13; resume\_point PR-10 for WU-PR-14 once Q-06 is resolved, or PR-10 for WU-PR-13 on the docs/brand/ instruction.
+
+### Required canon drainage
+
+* All items are unperformed. Canon is read-only to sessions; drainage is the Product Owner's after closure.  
+* O-6: HDE Narratives Guide §4.4 "Repository pack posture" sentence "contains two governed conflict suppressions" goes stale at 2.0.2 (the suppression map is now empty); update needed after closure; affects the suppression map posture and plan P-F7.  
+* O-7 / ADR drain targets Q2-1 and Q2-2: the current family's catalog entries in HDE Schemas and Artifacts and HDE Narratives Guide; unperformed; the ADR's other drain targets (PF10 2.13, 2.14) remain as recorded there.  
+* CCR-05 and CC-07 (Plan treatment "EC-15 in WU-PR-11 and WU-PR-12"): WU-PR-11 delivered the copy; this unit delivered the integration (re-vendor, pins, export, mount) and the current evidence under Q-01 (A), Q-02 (A) and the posture "not integrated" (ADR decision 5); release coupling is WU-PR-14's (EC-16); drainage (Q2-1, Q2-2) remains the Product Owner's. CCR-01 to CCR-06 and CC-07, CC-08 are otherwise carried unchanged from the Audit §4.3 and Plan §14; the review is read-only and changes no entry's status; no new entry.  
+* O-4: a repository fact against the HDE Mechanics Guide's pipeline sentence, which PF10 2.16 (Conflicts) reads as an ordering for these heads; carried to WU-PR-14, not decided; no canon destination established. O-1 and O-2 are repository facts the Product Owner ruled within.  
+* O-8 / O-9: whether to mark the second copy of the bank and the historical captures as historical is WU-DOC-01's DOC-10; no canon destination established.  
+* GCFPE prompt-use repository persistence pending, owner GCFPE-MGMT-10.  
+* Canon is silent on CI posture before a release cut, on a suppression rule whose basis the source removes, on a test constant that pins a release identity with no writer (O-2), and on an automated review that fails on a usage limit (O-11); the approved Plan, the ADR and the Product Owner's direction and rulings govern; the scoped override is PF10 2.16 for the covered failures at this head only.
+
+### Deferred obligations and unresolved work
+
+* Product Owner: Q-06 before WU-PR-14's PR Instruction (and, under Audit Q-06 (B), an approved Specification delta and Plan delta before the cut); the docs/brand/ instruction for WU-PR-13; merge of this review's records pull request; drainage of O-6 and O-7 after closure; Q-04 for any S15 unit.  
+* WU-PR-14's PR-10: O-1 to O-5; the real cut meets the bench family, the pack-identity residue ordering, the bench test constants and the residue list; its head must be fully green with no waiver (2.16 R-3).  
+* WU-DOC-01's DOC-10: O-8, O-9; WU-OPS-02 promotion and WU-PR-14's cut deliver the member-facing benefit.  
+* Accepted limitation: the full lane record (product, compat, db, rails, evidence, qa, bench, release), the 38-step residue, the image steps and WU-PR-07's by-lane reconciliation at the trial cut were not re-run by the review; their records (result v1.0 §3 to §7) were read in full and every run the review did repeat reproduced its recorded result exactly; no decision rests on unread text.  
+* Not produced: a validated attribution bundle (only the collector ran); any PF10 addendum by PR-40 itself; a continuation handoff; any code, branch or commit in amthorn78/glow-hdengine-v2. Not executed: Ops, QA, release or closure acts; any merge.
+
+### Scope boundaries and nonclaims
+
+* Accepts the landed lineage of WU-PR-12 only. Does not merge, implement, repair, approve scope, publish, run Ops or QA, cut or activate a release, or close the change. Not Proceed, merge, Ops, QA, release or closure authority; no PF09 movement; no PF-Canon movement.  
+* Decides neither Q-06 nor the docs/brand/ instruction; changes no conflict-register status; waives no review finding.  
+* Rewrites no earlier result; edits no approved base, canon, PF10, ADR, decision record, instruction, plan or prompt; writes nothing to amthorn78/glow-hdengine-v2; its runs and trial cut were in discarded scratch clones and are review evidence only. No attribution bundle is claimed as validated.
+
+### Evidence and traceability
+
+* Merge facts ([\#937](https://github.com/amthorn78/glow-docs/issues/937)): state closed, merged true, merged\_at 2026-12-21T13:09:40Z, merged\_by amthorn78, not draft, base release/hde-crd-0005-2.0.2 (base SHA 4e7c5229), head claude/trusting-heisenberg-ugwb30 at 77ff5589, merge\_commit\_sha b124c81a, 1 commit, \+5,851 −4,468. Squash: git rev-list \--parents \-n1 b124c81a gives one parent 4e7c5229; author amthorn78, committer GitHub, 2026-12-21T13:09:39Z; message carries the PR commit's message, the plan's path and the attribution lines. Tree: git diff \--quiet 77ff5589 b124c81a exits 0; both trees 4fef5961027f0f2d5643c222b76832c9c0d60bc4. Landed paths: git diff \--no-renames \--name-status 4e7c5229 b124c81a, 53 paths, 13 A, 10 D, 30 M (result v1.0 §2.2's set).  
+* Attribution: native git diff \--binary 4e7c5229 77ff5589 and … 4e7c5229 b124c81a share SHA-256 890f58180e66e7037d19fc80af6b4e295f31b52f09d3ff515a7cc1cf913f9057, reconciliation EXACT. Shadow comparison by glow-merged-change-attribution-lock 1.2.0 (SHADOW\_VALIDATION): collector COLLECTED, profile SINGLE\_PR, access mode LOCAL\_GIT, full-history clone (1,638 commits) detached at b124c81a, read-only invariant PASS, run key auto-fdd40b23fd36f77e54c79d8a, stage SQUASH reconciliation EXACT (collector diff-form SHA-256 b80bb03f12da3a1f7b41410cb6376435ade52c4c94c19b1a11637a4fd675f1e3 for direct and landed delta; differs from the native digest by design), stage-delta bundle a26d718e…4ae8, interstage divergence none, later committed divergence the empty delta, worktree divergence none, CURRENT\_EFFECT\_STATUS NOT\_ASSESSED; agrees with the native result. Attributable: exactly the 53 paths; not attributable: nothing.  
+* Repository heads read 2026-12-21 about 13:20Z to 14:30Z: glow-hdengine-v2 main 84a3b53d (unchanged); release/hde-crd-0005-2.0.2 b124c81a (no later commit); glow-docs main 9890b016e71d7d1eb852a160c143bee1050f73f3. Sessions (provenance only): PR-20 and PR-30 session\_01Q789tyB5jdo9GAGaVZ4SUd; PR-35 session\_01Q789u19zouWhKRz2hJZwDt; this review session\_01Q789tzLtdMTvAuXsTUGqLy.  
+* Repository sources at b124c81a: the 53 landed paths; AGENTS.md ("Code review guidelines", the readiness rule); .github/workflows/ci.yml; ci/checks/classify\_ci\_changes.py; ci/checks/check\_mirror\_schema.sh; catalog/manifest.json; engine/config/registry\_loader.py; scripts/cut\_release\_manifest.py; tools/evidence/run\_canonical\_json\_gate.py; tools/evidence/update\_evidence\_index.py; docs/crd/hde-crd-0005-narrative-bank-copy-v1.md. Hosted: job logs 156758014224 and 156758014131; artifact 17435980525; check runs on 77ff5589 and b124c81a; issue comments 7911320808, 7911321648, 7912616615, 7912661512 and the reaction; review\_threads. PR-35 session transcript read-only for the Product Owner's answers.  
+* Canon relied on (docs/hde/pfcanon/, glow-docs main 9890b01, unchanged since 4e39d7a): Plan Templates v2.0.8 "Canon precedence for template use" (applicable, active, non-superseded PF10 addenda supersede conflicting PF-Canon only for the exact scope they address; a formally approved bounded Product Owner rescope may supersede conflicting PF-Canon only for the exact decision it adjudicates; no rescope approval relied on); PR-40 111326.1 (4468549d); effective Plan v1.1 \+ deltas 01 to 03 (§3, §4 INV-3, INV-5, INV-7, INV-8, INV-11 to INV-14, INV-16, §5 IF-3 to IF-7, §7 WU-PR-12, WU-PR-13, WU-PR-14 and common acceptance, §12, §13) and instruction v1.0; HDE Build Notes v15.6.1 (0c3dbc2d) 2.16 R-1 to R-4, 2.17 R-1, R-2, 2.18, 2.13, 2.15; the ADR at 7cdfd168 (Decisions 3 to 5; Q2-1, Q2-2); HDE Narrative Deliverables v0.8; HDE Narratives Guide v1.5.4 §3.3, §3.14, §4.2, §4.5, §7.1; HDE Mechanics Guide v3.5.15 "Registry diff and identity evidence mechanics" (line 2927); Change Process Guide v2.5.9 "PR review finding disposition" (line 1700 onward); HDE Governance v2.8.16 §9.7.7 (line 3262); glow-merged-change-attribution-lock 1.2.0; Specification v1.1 S02 row and Compatibility dependencies; Audit F-06, F-07, §6 S02, EC-15, EC-16, §11 Q-06.
+
+### Relationship to existing PF10 guidance
+
+Addenda 2.16 (Q-03 direction and the scoped waiver) and 2.17 (Plan delta 03\) are applied by this review and coexist with this addendum unchanged; this addendum records that WU-PR-12 is accepted under that waiver and supersedes neither. Addendum 2.18 (WU-PR-07 ACCEPT) supplies WU-PR-12's gate and the observations carried here, and coexists unchanged; addendum 2.13 (the ADR: Q-01 (A), Q-02 (A), the evidence home and drain targets Q2-1, Q2-2) and 2.15 (WU-PR-11 ACCEPT: the approved copy) supply carried facts and coexist unchanged. Otherwise PF10 v15.6.1 is silent on the WU-PR-12 lineage review.
+
+## 2.20 HDE-CRD-0005 Q-06 decision: A7 for release 2.0.2's promotion is proven on the exact candidate image in CI, with each deployed environment recording the catalog route's refusal
+
+Timestamp: 122126 14:20 (UTC). Details:
+
+* What this records. The Product Owner's answer to Q-06 for the change HDE-CRD-0005, a CRD. Release 2.0.2 is promoted to staging and then production by digest (WU-OPS-02). HDE Governance requires A7 on an Endpoint Catalog success route in both environments, but the only A7-eligible route, GET and HEAD /reader, is served only with APP\_ENV=dev, and staging and production run APP\_ENV=prod. This addendum changes no code, test, evidence or catalog entry.  
+* What this decides.  
+  * R-1: what A7 is for 2.0.2's promotion.  
+  * R-2: what it replaces.  
+  * R-3: bounds.  
+  * R-4: nonclaims.
+
+### Decision and approval status
+
+* Decision. Alternative (A), by Nathan, the Product Owner, on 2026-12-21. His answer, verbatim: "Go with the artifact proof in CI for Q-06". The question and its alternatives are Q-06 of the Implementation Audit (§11); the decision record is docs/ephemeral/HDE-CRD-0005-PO-decision-Q-06-a7-route-v1.0.md in amthorn78/glow-docs. Alternative (B), a canon change opening a production-eligible A7 route, is not taken: it is outside the approved scope and would change a release member and the Endpoint Catalog before the cut. Alternative (C), a development posture on staging, is not taken: staging would no longer test what production runs.  
+* Authority. The Specification's open promotion constraint O-7 holds promotion until "the Product Owner formally resolves the exact conflict for 2.0.2", recording the resolution's predicates, nonclaims, deferred work and drainage consequences before relying on it. The Implementation Plan (§12) names the Product Owner as Q-06's owner, with the deadline "Before WU-PR-14's PR Instruction".  
+* Prior addenda applicable to this topic. None in this PF10 addresses A7 for 2.0.2. HDE-EPIC044's Q-03 decision (option (A) for its promotion drills, 2026-12-11) is precedent only and does not carry to 2.0.2.
+
+### The facts that prompted it
+
+* HDE Governance §5.2.2 step 3 requires A7 "on a PF-05 Endpoint Catalog (success JSON) route: ETag on 200, HEAD parity including Content-Type, and 304 omitting Content-Type". §5.2.5 accepts a promotion only if "A3, A4, and A7 pass on staging and production".  
+* HDE CLI/API/Vendor Ref §5.6 lists /reader as "internal dev-harness; explicit APP\_ENV=dev; production public enablement is a separate change". The Endpoint Catalog's only A7-eligible records are GET and HEAD /reader.  
+* The release bench (.github/workflows/release-bench.yml, tools/bench/parity.py) runs the candidate image by digest in a closed container and records transport.checks.a7\_capture. The post-deploy smoke (scripts/ops/post\_deploy\_smoke.py) records H-07, the catalog route refused with ERR\_READER\_FORBIDDEN, in each deployed environment. The release runbook leaves it to the promoting change's Ops Task Record whether that refusal stands as A7 evidence.  
+* A7 tests the image's bytes, and the promoted image is the same digest in every environment. APP\_ENV, which decides whether the route is served, is not part of the image.
+
+### R-1 What A7 is for 2.0.2's promotion
+
+* For each deployed environment, staging and production, A7 passes only when both hold for the same candidate digest, the one image.yml publishes for WU-PR-14's landed merge commit:  
+  * the artifact proof: WU-OPS-01's release bench report for that digest records transport.checks.a7\_capture PASS, with provenance.code\_under\_test.image equal to it;  
+  * the deployed refusal: that environment's post-deploy smoke records H-07, GET /reader refused with ERR\_READER\_FORBIDDEN, and H-13 records the deployment's meta.imageDigest as that digest.  
+* If either is missing, fails or names another digest, A7 is not established for that environment, and the promotion is held as §5.2.5 requires. No other evidence substitutes.
+
+### R-2 What it replaces
+
+* For A7 only, for WU-OPS-02's staging and production promotion of the 2.0.2 candidate, R-1 replaces §5.2.5's "A7 pass on staging and production". Step 6's post-promotion A7 is R-1's production instance.  
+* A3 and A4 are unchanged: they pass on staging and production as §5.2.5 states.
+
+### R-3 Bounds
+
+* It covers only WU-OPS-02's promotion of the 2.0.2 candidate digest. A rollback within WU-OPS-02 restores the last-known-good digest; its Ops Task Record states which artifact proof applies to that digest, or records the rollback's A7 as not established. Nothing is waived for it.  
+* It covers no other release, change, environment or check. It opens no route, adds nothing to the Endpoint Catalog and changes no code.  
+* It grants no promotion, Ops or merge authority. WU-OPS-02 still needs its own Ops Task Record, authorized by the Product Owner, and WU-OPS-01's outcome under HDE Governance §6.1.4 and P-6.
+
+### R-4 Nonclaims
+
+* No deployed environment serves an A7-eligible route. This resolution claims A7 on the artifact's bytes and the route's refusal where it is deployed. It does not claim that a deployed service answers A7's success predicates.  
+* QA reads A7 under this resolution and keeps any unproved predicate as such.
+
+### Effects
+
+* Q-06 is answered. WU-PR-14's gate ("Q-06 resolved before this unit's PR Instruction") and WU-OPS-02's gate ("Q-06 resolved") hold. WU-OPS-02 still waits on WU-PR-14, WU-OPS-01 (or P-6) and its Ops Task Record.  
+* The Implementation Plan needs no delta: WU-OPS-01 records the A7 capture, WU-OPS-02 applies "A3, A4 and A7 as Q-06's resolution sets", QA reads A7 "under Q-06's resolution", and CCR-03's treatment is "Q-06, resolved before WU-PR-14 … no unavailable proof counted".  
+* The Specification needs no delta: O-7 provides for this formal resolution.  
+* Canon-conflict register: CCR-03 is resolved for 2.0.2's promotion by R-1 to R-4.
+
+### Conflicts
+
+CCR-03 (HDE Governance §§4.1.3, 5.2.2 and 5.2.5 against HDE CLI/API/Vendor Ref §§5.3 and 5.6 and HDE Schemas and Artifacts §8.8): resolved for this promotion only, as above. No new conflict.
+
+### Required canon drainage
+
+* HDE Governance §5.2.5 (with §5.2.2 steps 3 and 6), for a deployed posture that serves no A7-eligible route. Owner: the Product Owner, after closure. This is the second change to need the same reading (HDE-EPIC044, then HDE-CRD-0005). Unperformed.
+
+### Dependencies and unresolved obligations
+
+* WU-PR-14's PR Instruction (PR-10, the whole-change IA) carries this addendum.  
+* WU-OPS-02's Ops Task Record (OPS-10) carries R-1 to R-4 verbatim and names, per environment, the bench report and the smoke capture it relies on.  
+* The Product Owner's docs/brand/ instruction for WU-PR-13 is unaffected and still pending.
+
+## 2.21 HDE-CRD-0005 WU-PR-14 PR work-unit lineage review (PR-40): ACCEPT; glow-hdengine-v2\#938 merged to main by merge commit a5e85b5e; release 2.0.2 cut and admitted; candidate image sha256:0b69072c published; next stage OPS-10 for WU-OPS-01
+
+Timestamp: 122126 19:26 (UTC). Details:
+
+### Approval and source record
+
+* Approval type: PR-40 (Review PR Work-Unit Lineage, 111326.1; prompts/gcfpe/library/PR-40.md; release GCFPE-20261113.1 / 111326.1, status SELECTED, manifest blob 7134048f9902ed2633124af881bd7a2c2804954e, read at glow-docs main ef2f391; git blob 4468549da755357fd06a87ecfd28de98c950382c, equal to the release manifest pin). Decision: ACCEPT. REMEDIATION\_REVIEW\_ID NONE; RESCOPE\_REVIEW\_ID NONE (no rescope filed). Execution posture MANUAL\_PROMPT\_EXECUTION. Entry MERGE\_OBSERVED, delivered to the subscribed PR-35 session and recorded in result v1.2, handoff pasted by the Product Owner; the conditional block returned with result v1.1 is void; no fallback assertion; first and only PR-40 entry for this merge.  
+* Source: docs/ephemeral/HDE-CRD-0005-WU-PR-14-pr-work-unit-lineage-review-v1.0.md (amthorn78/glow-docs; created 2026-12-21). Change HDE-CRD-0005 (class CRD, "Magic-10 Narrative Redesign, App-Owned Discovery Ranking and Carried Engineering Defects, in Release 2.0.2"), work unit WU-PR-14 (S02, S05, S06; the 2.0.2 cut; Stage C).  
+* Reviewer: the whole-change Implementation Agent (IA) for HDE-CRD-0005, the designated PR reviewer, read-only toward the reviewed work; session [https\://claude.ai/code/session\\\_01Q789tzLtdMTvAuXsTUGqLy](https://claude.ai/code/session%5C_01Q789tzLtdMTvAuXsTUGqLy) (labelled HDE-CRD-0005-IA-9 by the Product Owner; provenance only). This IA wrote the unit's PR Instruction (PR-10); it did not write the plan, the implementation or either result, which three other dedicated sessions wrote.  
+* Lineage: code PR [amthorn78/glow-hdengine-v2\#938](https://github.com/amthorn78/glow-hdengine-v2/pull/938) (merged 2026-12-21T18:35:24Z by amthorn78 into main; merge commit a5e85b5e1b716940549fb783fb31298d6b0a28d9, parents 84a3b53d294679573fce318624bbb5fad8ef062d and d33fb6e5ded50b05d08b47310f2ddea1b499fc1e; PR head d33fb6e5, the attested head, branch claude/compassionate-bardeen-a8w7c4; 7 commits, 147 files with renames counted once, \+6,198 −4,800). Records: [amthorn78/glow-docs\#670](https://github.com/amthorn78/glow-docs/pull/670) (results v1.0, v1.1, v1.2; merged 2026-12-21T18:44:20Z by amthorn78, squash ef2f391cf88ccd96c05ca6141d809c7a4582f4b5). Lineage only: glow-docs\#668 (the instruction) and \#669 (the plan).  
+* Basis: Specification v1.1 (blob bad2e4b8809ecc1d3621804d9bfd89b8734f0401; ASK OK; CF-C-30 INITIAL\_APPROVE, review blob 4c8ebcf48755410481b6d300fc91f2a90ef4d8eb) plus Specification delta 01 (blob 11da61ad3be1b00869f212cc1764536e72f15f3b; 2.10), which leaves S02, S05, S06 and the Coagulation block unchanged; Implementation Audit (AUDIT\_COMPLETE, blob b2c01aef8aa1f1235505dda5da1aa5870e9926fe); Implementation Plan v1.1 (blob 4a018745cbe0fc718d81e5bc2ee2832a3049e41f) overlaid by Plan deltas 01 (blob e8c1400b2c6de5de6c2ee575a2bb9d7553d23700; 2.11), 02 (blob 16d20941be1cfae493ad99ead8f8f4c275df5864; 2.12) and 03 (blob 471e4017495b9a7bdd0a9996e469b3228fa1fea5; 2.17); effective Plan SHA-256 3dbc6878dfbc496b3272d2279b24892253f70194801e0c424fb6c0f8778357ee (rebuilt by script); WU-PR-14 at effective lines 514 to 537\. Plan review v1.1 (IA-30 INITIAL\_APPROVE, ASK OK; blob 718a56ef96ebe7a3f093f2cd3d26abd59ef2b7e5); delta reviews 01, 02, 03 (blobs 1b305d36ec102432eff9c66b467bf15bac9d5db4, b99372f00048fc607695e14c5590ce0fd9325394, 2112680aa08c6d7794a80c4dfce6f2c6e348fd7d; DELTA\_APPROVE). PR Instruction v1.0 (blob 8583d2c688d1b13cf80b18edddab1cbd9b23797a); PR implementation plan v1.0 (blob 2d7288ff8877cdfd3620aba48866ed3e61ed69fb; the plan the Product Owner's Proceed covers); PR-30 result v1.0 PR\_CANDIDATE\_PUBLISHED (blob 480a481d154359ea53d913769e67c0a1da29ac6c); PR-35 result v1.1 MERGE\_PENDING (blob dd3104cc3dfecf361a7a19218687715e5649aae7; historical pre-merge evidence) and v1.2 MERGE\_OBSERVED (blob 867a4a39e8f742108b0ae1ed14f3cefa41b0ee88).  
+* Gate: the Plan's gate before the instruction ("Q-06 resolved before this unit's PR Instruction") held when the instruction was written (instruction §1; 2.20). The merge gate was PR-35's readiness gate with no direction or waiver (2.16 R-3), met at d33fb6e5 (result v1.1 §6; verified in the review). Dependencies: WU-PR-07 ACCEPT (blob 719abc5c9cf86091dd97c988991dabf5d90c7f1a; 2.18); WU-PR-12 ACCEPT (blob 10da365865738c70731ffc53f97bd7129766770d; 2.19); WU-PR-05 ACCEPTED (2.6).  
+* Product Owner decisions relied on: Q-06 (A) (docs/ephemeral/HDE-CRD-0005-PO-decision-Q-06-a7-route-v1.0.md, blob 20edc01625bf32ff299e4a37e9cac0699a491afe; 2.20), the instruction's gate; Q-03 (A) (blob 11d354eba33202384215c0fb311b6d4615278152; 2.16), which expired at this head (R-3); WU-PR-07's and WU-PR-12's PD-35-1 and PD-35-2 (2.18, 2.19), which named this unit the owner of the residue they covered; in this unit, PD-35-1 and PD-35-2 of WU-PR-14's PR-35, approvals to push records to [\#670](https://github.com/amthorn78/glow-docs/pull/670)'s branch only (results v1.1 §4, v1.2 §4).  
+* Applicable PF10 addenda (all in docs/hde/pfcanon/PF10-HDE-Build-Notes-v15.6.2.md, blob d2ca548d6b6c24e4ad297240deb45c82ba4b3463, glow-docs main ef2f391, addenda 2.1 to 2.20, read for provenance, never a gate): 2.20 (Q-06 (A): no route, member or catalog-content change in this unit; A7 for the promotion is WU-OPS-01's and WU-OPS-02's); 2.16 (R-3: expires at this head, which is fully green with no direction or waiver); 2.17 (Plan delta 03: INV-3, INV-5's Stage B exception, scope item 4 as overlaid); 2.18, 2.19 (their observations for this unit); 2.13 (Q-02 (A): the current pack identity's home); 2.2 O-2 (the mirror check's direct form); 2.10 to 2.12 are part of the effective bases.  
+* Material qualification: this ACCEPT is not a merge, waiver, QA verdict, Ops task or its execution, release performance admission, promotion or closure.
+
+### Retained decisions and requirements
+
+* WU-PR-14 is delivered in full, with attributable evidence, on main. Release 2.0.2 is cut once and admitted, and the candidate image is published for the landed merge commit. The Product Owner merged [\#938](https://github.com/amthorn78/glow-hdengine-v2/pull/938) into main by a merge commit, a5e85b5e, as INV-9 requires; its parents are 84a3b53d (the base) and d33fb6e5 (the attested head); its tree equals the attested head's (1068ab418abbc1ac79b4219abd5f27a5957b0887). main at a5e85b5e (gh api and git ls-remote, 18:46Z to 18:48Z); no later commit (none at 19:22Z).  
+* INV-9 and INV-10 (acceptance criterion 8), recorded on the landed merge commit: git merge-base \--is-ancestor 21d1bdd5 a5e85b5e exit 0; git diff \--quiet 21d1bdd5 a5e85b5e over the 52 member paths of the 2.0.2 manifest exit 0; git diff \--quiet d33fb6e5 a5e85b5e exit 0 (main had not moved); image.yml run 50870839058 published ghcr.io/amthorn78/glow-hdengine-v2:a5e85b5e1b716940549fb783fb31298d6b0a28d9 at sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7, digest equality checked by the workflow. That digest is the frozen candidate.  
+* No waiver at this head. Q-03's direction expired here (2.16 R-3: "That head is fully green, with no direction or waiver, including the release lane's attestation build and verify, the bench lane and every common acceptance check"). Pre-merge hosted test and verify / image on d33fb6e5 both succeeded and nothing was covered; after the merge ci and image on a5e85b5e also succeeded with the same counts.  
+* Acceptance 1 to 7 hold at the landed commit, re-run by the review in a scratch clone (39 commands each exit 0; Reader captures equal PR-30's byte for byte):  
+  * 1 Met: cutter \--version 2.0.2 \--built-at-utc 2026-12-21T16:41:42Z \--check exit 0, and with \--roster-from-admission exit 0; release\_id\_recompute.py \--check-manifest-only exit 0\.  
+  * 2 Met: load\_active\_mechanics\_bundle() returns 2.0.2, 52 members, release\_id d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400 (≠ c66d7e84…), m10-relevance-centers-type-v2.0.0, build\_commit 21d1bdd5951b6200063fe48c1ec8cdb71f626daf, emitter\_sha256 d6393900961afce43a48617884f153d1d4c7a46e7bb92dbdba35c23d881ca8bb, built\_at 2026-12-21T16:41:42Z; the manifest's SHA-256 is that release\_id.  
+  * 3 Met: catalog/narratives/{keys,manifest,palettes,suppression\_map,templates}.json each once in catalog/manifest.json; pack\_identity.txt lines 12 to 15: release\_manifest\_path=catalog/manifest.json, release\_coupling=proven, release\_version=2.0.2, release\_id=d1eebe6d…; \--check-current-evidence exit 0; test\_hde\_crd\_0005\_current\_narrative\_evidence.py within the 53 passed.  
+  * 4 Met: Reader v1 and v2 bodies (six keys, the 2.0.2 release\_id, idempotence\_hash over the five-key preimage; v2's ten bands in order when eligible, \[\] when not): the plan's Appendix A scripts (SHA-256 549b481f…, 22871392…) run through adapter.factory.create\_app() at both trees: 16 bodies each, every reader\_compare.py assertion holds; capture SHA-256 at 84a3b53d 28bd0b142ac61236ad5659d3a4ef7d07604d4747f8199128bd9c7b8fcee3af79 and at a5e85b5e 2454f79ea84330732a0fd06cad3b402b7844e8236c6b35f475a3b0b77c1358c5, equal to PR-30's (result v1.0 §8).  
+  * 5 Met: byte parity with the 2.0.1 goldens except release\_id and idempotence\_hash (16 bodies; differing fields {('idempotence\_hash', 'release\_id'): 16}); generate\_config\_artifacts.py \--compare-goldens . \--report \<outside\> exit 0, ok true, mismatches \[\], candidate\_release\_id d1eebe6d…; golden tests passed in the hosted changed-test step.  
+  * 6 Met: git diff \--quiet fbc46e5 over the nine paths exit 0 at a5e85b5e.  
+  * 7 Met: every selected lane green at the attested head including the attestation build; hosted test success with all eight lanes and attestation built and verified; verify / image success; no waiver; Q-03 expired.  
+  * 8 Met (this record): INV-9's and INV-10's checks above.  
+  * Common acceptance, with no exception (2.17 limits its exception to WU-PR-07's and WU-PR-12's heads): update\_evidence\_index.py \--check, generate\_architecture\_snapshot.py \--check, ci/checks/check\_mirror\_schema.sh (direct form, 2.2 O-2) and generate\_narrative\_registry\_diff.py \--check each exit 0 at a5e85b5e.  
+* The 39 commands at a5e85b5e (each exit 0): check\_agents\_md\_citations.py; requirements\_lock.py installed \--mode subset; check\_env\_pins.sh; the cutter's two \--check forms; release\_id\_recompute.py \--check-manifest-only; admission; run\_canonical\_json\_gate.py \--check-only; registry-diff \--check and \--check-current-evidence; updater \--check; orientation\_demo.py \--check; mirror check (direct); snapshot \--check; validate\_evidence\_paths.py; check\_evidence\_index\_hash.sh; check\_final\_lf.sh; refresh\_step\_logs\_manifest.py \--check; generate\_config\_artifacts.py \--check; the A7, determinism, F07 and tuning-identity \--checks; open-rails \--check-current and \--check; python \-m tools.bench expected \--check; INV-9's pair; item 6; git diff \--quiet 84a3b53d HEAD \-- artifacts/identity (INV-14); \--compare-goldens; the three bench-family owner tests (3 passed); test\_bench\_expected.py, test\_bench\_parity.py, test\_release\_bench.py and test\_hde\_crd\_0005\_current\_narrative\_evidence.py (53 passed); the five tested-input records' \--check (pr-04 "v2 contract evidence check ok (tested commit present)", pr-11, pr-13, pr-14 "ferm009 observation report check ok" 103 s, pr-12 "v2 integration evidence check ok" 262 s); git status \--porcelain=v1 \--untracked-files=all printed nothing. Environment: full-history clone (1,644 commits) at a5e85b5e, CPython 3.12.3, INSTALLED\_SET\_OK:subset:17, pytest 8.4.2; rails SAFE\_MODE=1 ALLOW\_NETWORK=0 LC\_ALL=C LANG=C TZ=UTC APP\_ENV=dev PYTHONDONTWRITEBYTECODE=1 with HD\_API\_KEY, HDAPI\_BASE\_URL, HD\_API\_BASE\_URL, GEO\_API\_KEY, DATABASE\_URL and ENGINE\_ENV unset; a second clone at 84a3b53d served the 2.0.1 Reader capture.  
+* The delivered change read at a5e85b5e: seven hand-edited files, each the change the plan names and nothing else: engine/config/registry\_loader.py (ADMITTED\_RELEASE\_VERSION "2.0.1" → "2.0.2", ADMITTED\_RELEASE\_BUILT\_AT\_UTC → "2026-12-21T16:41:42Z"; roster unchanged, IF-2); tools/evidence/generate\_open\_rails\_abba\_proof.py (FROZEN\_OPEN\_ABBA\_SHA256 0da9d2a8… → 99a07a61…, the SHA-256 of audit/gates/determinism/open\_rails\_abba.json at a5e85b5e, plan F-2); tests/tools/test\_score\_distribution.py (pinned "version" "2.0.1" → "2.0.2", the recipe of WU-PR-07 lineage review O-7); tests/tools/test\_bench\_expected.py line 22 (EPIC\_RELEASE\_ID → d1eebe6d…, equal to the manifest's SHA-256 and tools/bench/expected\_results.json's release\_id); tests/tools/test\_bench\_parity.py line 26 (PINNED\_READER → 224526e0…, equal to hashes.ab\_sha256 of audit/gates/parity/reader\_cli/summary.json); tests/evidence/test\_evidence\_index\_missing\_state.py (+54 −2; blob 74ab2f57…; the diff equals the plan's Appendix B byte for byte); README.md line 345 (the D-1 clause). D-1 (b) taken as the instruction recommended: tools/evidence/update\_evidence\_index.py unchanged since b124c81a; artifacts/bench/ (14 files: release 2.0.1's seven members and seven path proofs) unchanged against 84a3b53d; no 2.0.2 bench family committed (instruction §6); owner tests hold the current family complete or absent and a prior family complete. D-6: tests/tools/test\_release\_bench.py, tools/ci/release\_bench.py and the classifier unchanged since b124c81a. Unchanged by design: audit/gates/narratives/hde-crd-0005/registry.diff.json (depends only on catalog/narratives/); the identity captures (INV-14).  
+* Interfaces and invariants: IF-1 the 2.0.2 manifest (version 2.0.2, built\_at\_utc T, build\_commit C1, emitter\_sha256 d6393900… unchanged, root catalog/, 52 members on the same paths; its SHA-256 is the release\_id; it names no commit of its own); IF-2 the two constants, roster unchanged; IF-5, IF-6 the coupling lines and the two current-evidence files' rows, Mirror rows and path proofs pass the updater's and mirror checks; INV-2 main admits 2.0.2 d1eebe6d… and 2.0.1 stays reproducible at 84a3b53d (git show 84a3b53d:catalog/manifest.json, INV-14); INV-3 git log 84a3b53d..a5e85b5e \-- catalog/manifest.json lists C2 alone; INV-4 Coagulation only (no member byte after C1, no narrative or S06 change in this unit's 94 paths); INV-5 records by their writers, governed \--checks pass, byte-stability run (result v1.0 §9.2) left the tree clean; INV-6 closed rails; INV-11 to INV-14 item 6, items 4 and 5, INV-14's diff, score distribution counts and corpus unchanged (result v1.0 §3); INV-16 nothing under docs/hde/pfcanon/ or docs/brand/. No test skipped, disabled or deleted; one owner-test rule changed and one test added (D-1 (b)), both in the plan; two constants and one version pin follow the records they pin. README.md line 345 is the documentation duty (Plan §8.1); documents that state the active release are WU-DOC-01's. No secret, header value or payload recorded; no security review exists or is required. Recovery: revert the merge commit to restore 2.0.1 admission; production rollback is INV-15's, by digest (instruction §9).  
+* Ordered lineage verified: commits 84a3b53d..d33fb6e5: 4e7c5229 (WU-PR-07, ACCEPTED), b124c81a (WU-PR-12, ACCEPTED; tree 4fef5961…, the tree that review accepted), then this unit's five: C1 21d1bdd5 (engine/config/registry\_loader.py only; build\_commit), C2 7a14c278 (catalog/manifest.json only), E1 675ce89b, E2 b300e4a4, E3 d33fb6e5, each with the attribution trailer. git log 21d1bdd5..d33fb6e5 over the 52 member paths lists no commit. 21d1bdd5 (build\_commit) and 675ce89b (pr-04's tested commit) are both ancestors of a5e85b5e; the deleted code branch strands nothing.  
+* Code review on the exact merged head d33fb6e5: Codex summary comment 7921230046 (chatgpt-codex-connector\[bot\]; created 17:45:11Z, updated 17:46:38Z): code\_review {commit\_sha d33fb6e5…, has\_any\_findings false, has\_unresolved\_findings false, status completed}, trigger "PR opened"; security\_review all null (none requested, none exists for any work unit); reaction \+1 17:46:41Z; formal reviews 0, inline comments 0, review threads \[\], no other issue comment. No P1 or lesser finding raised, declined or open (Change Process Guide, "PR review finding disposition"). In-scope code is Python under engine/, tools/ and tests/ (AGENTS.md "Code review guidelines"); Markdown out of scope. PR-35 made no corrective push, so the reviewed head is the merged head.  
+* Hosted CI on d33fb6e5 (attempt 1; none retried, cancelled or suppressed): ci 50861286308, job test 156983537546 (17:45:09Z to 18:18:03Z) success: classification event=pull\_request;reason=selected\_lanes;paths=152;lanes=product,compat,db,rails,evidence,qa,release,bench; changed tests 7641 passed; product 85; compat 199 passed, 3 skipped, 2 xfailed; DB DIRECT\_DB\_CONTRACT\_OK, 270; rails 120, 115, 155, RAILS\_GATE\_EVIDENCE\_OK, RAILS\_JOB\_DEFINITIONS\_OK, trailing 329; evidence 223; bench SLO\_VERIFY:PASS, BENCH\_VENDOR\_OPEN:PASS; QA 488; release 103, attestation built and verified; CI\_APPLICABILITY\_AND\_EXACT\_HEAD\_OK; no failed count; equal to result v1.1 §3.1. image 50861286291, job verify / image 156983537688 (17:45:11Z to 17:47:42Z) success; publish skipped (pull-request event); pre-flight summary:PASS (result v1.1 §3.2).  
+* After the merge, on a5e85b5e (push to main): image 50870839058, job publish / image 157016948955 (18:35:34Z to 18:38:00Z) success: LOCK\_CHECK\_OK:17; SBOM\_CHECK\_OK:15964961…; pre-flight summary:PASS, its log (artifact 17468985140\) SHA-256 9d3537886cf71d8af1e09af51e86d57c3d9d92833e04f3367a23e57f63313faa, equal to the committed audit/gates/ops/release\_dryrun.log and the pre-merge log; build once sha256:0b69072c…; INSTALLED\_SET\_OK:exact:17; start record (artifact 17466449527): /internal/version 200, EROFS, read-only root, uid and gid 10001, narrative pack loaded, release\_id d1eebe6d…; SIGTERM IMAGE\_SHUTDOWN\_PROOF:PASS result=PASS tracked\_equal=true, log (artifact 17467951918\) SHA-256 b8c846f3…, equal to the committed artifacts/ops/probes/shutdown\_sigterm.log; COPY\_DIGEST\_PRESERVED:sha256:0b69072c…; crane copy then PUBLISHED:ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7 with no PUBLISHED\_DIGEST\_MISMATCH; release metadata (artifact 17466399662): image that digest, release\_id and packaged\_manifest\_sha256 d1eebe6d…, source\_commit a5e85b5e…, lock\_sha256 ae7ade49…; the verify job is skipped on a push as the workflow defines. ci 50870838945, job test 157016949894 (18:35:34Z to 19:20:11Z; attempt 1\) success: event=push; paths=152; same lanes; every count equal to the pre-merge run's; the three RELEASE\_NOT\_ADMITTED strings in the log are the workflow's echoed script text, not a branch taken.  
+* Product Owner answers in PR-35: PD-35-1 and PD-35-2 approved pushing results v1.1 and v1.2 to [\#670](https://github.com/amthorn78/glow-docs/pull/670)'s branch; they rule on no check, finding or waiver; taken from the record and not re-read in the PR-35 transcript; they bear on no criterion.  
+* Business-case measure (instruction §2; Plan §7 WU-PR-14): "INV-2, INV-3, INV-9 and INV-10 hold; S02's release coupling holds; both Reader versions meet their projection and identity rules on 2.0.2." Status: met at a5e85b5e (INV-2 main admits 2.0.2 d1eebe6d…; INV-3 one manifest commit C2; INV-9 both checks exit 0; INV-10 the candidate digest sha256:0b69072c… published for the landed merge commit with digest equality; S02 release\_coupling=proven with release\_id equal to admission's; Reader v1 and v2 rules: 16 bodies). The benefit to members and the operator lies downstream through WU-OPS-01 and WU-OPS-02. HDE Governance v2.8.16 §9.7.7 stop rule applies: further work on WU-PR-14 needs a new business case.  
+* In-flight decisions accepted, none changing code, record or published candidate beyond the plan: PR-30 IFD-1 (session branch name); IFD-2 (C1 amended to carry the attribution trailer before the cut; same tree and T; the first object is unreachable); IFD-3 (local image harness's proxy CA and registry mirror; pinned digests pulled; no committed file changed); IFD-4 (local lane driver); PR-35 IFD-35-1 (no re-run of plan §10 steps 3 to 7 at an unchanged head; the review accepts it: the head did not change and hosted runs match PR-30's local record step for step); IFD-35-2 (records pushed to [\#670](https://github.com/amthorn78/glow-docs/pull/670)'s branch).  
+* Findings: none against the delivered work.  
+* Observations (non-blocking):  
+  * O-1: the effective Plan's common acceptance writes bash ci/checks/check\_mirror\_schema.sh, which exits 2 at every tree because the file is Python (plan F-1); every phase ran the direct form (2.2 O-2); the Doc-Delta carried since 2.2 stays open. Owner: this change's QA-10 or WU-DOC-01, as 2.2 records.  
+  * O-2: docs/EVIDENCE\_INDEX.md line 77 calls WU-PR-13's family "the updater's declared bench family"; after the cut the updater declares 2.0.2's paths; the line sits in the HDE-EPIC044 section and the plan left it unchanged (plan O-2). Owner: WU-DOC-01's final pass, if the wording is to change.  
+  * O-3: this IA's instruction §3.4 step 6 said the anchored ABBA value is "the value the run prints"; the writer prints a status line and the value is the proof file's SHA-256 (plan F-2, O-3); instruction §5.1 also named six gate files where four changed (plan O-4); both inexact statements in the instruction, corrected by the plan; the delivery is right. Recorded for this IA's later instructions.  
+  * O-4: no pipeline runs the registry-diff generator's current-evidence modes (WU-PR-12 plan P-F8; instruction §6, §13.3 O-3); this unit kept the order by procedure. Owner: the Product Owner, as a candidate item.  
+  * O-5: the cloud environment exports vendor keys and a database URL by default; every command in PR-30, PR-35 and the review ran with them unset (result v1.0 O-3). Owner: every later session that runs writers or lanes.  
+  * O-6: result v1.2's front matter records [\#670](https://github.com/amthorn78/glow-docs/pull/670) as open; it merged at 18:44:20Z after v1.2 was written; true when written, not edited. Recorded.  
+  * O-7: the code branch was deleted at 18:35:28Z, three seconds after the merge; C1 and E1 stay reachable through the merge commit, so INV-9 and the pr-04 record's lookup hold. Recorded.  
+  * O-8: CC-09 (PROPOSED) bears on WU-OPS-01: HDE Governance Appendix C.4 and C.5 place "the bench report for current cut" at artifacts/bench/bench\_report\_{release\_id}.json, where the updater now declares 2.0.2's family, while the Plan (EC-17) and OPS-10 place Ops evidence under audit/ops/hde-crd-0005/wu-ops-01/. Owner: OPS-10, which sets the task's evidence paths and carries CC-09 to Isis.  
+  * O-9: PD-35-1 and PD-35-2 of this unit were taken from the record, not re-read in the PR-35 transcript. Coverage limit; recorded.
+
+### Epic, task, and status effects
+
+* WU-PR-14: ACCEPTED (on main, by merge commit); measure met. Stage C order (effective Plan §3): WU-PR-14, WU-OPS-01, WU-OPS-02, WU-DOC-01. Stage B accepted (2.18, 2.19); Q-06 resolved (2.20); WU-PR-05 on main (2.6). No PF09 closure data is in the source; no PF09 row is assessed, recommended or changed.  
+* main at a5e85b5e; release/hde-crd-0005-2.0.2 at b124c81a unchanged; the code branch deleted by amthorn78 at 18:35:28Z, its commits reachable from main; no open pull request in amthorn78/glow-hdengine-v2; allow\_merge\_commit true.  
+* INV-8: Stage B reached main only through this merge. From the attested head until WU-OPS-02's decision, the Product Owner holds every merge to main that changes a release member or catalog/manifest.json; the candidate stays the digest above whatever later merges land (INV-8, INV-10). The hold stays in force until WU-OPS-02's decision.  
+* Next stage selected: WU-OPS-01, release performance admission of the candidate (effective Plan §7, lines 539 to 553; Ops; Stage C), "on the candidate digest against the last-known-good (HDE Governance §6.1.4)"; its one dependency, the candidate digest (INV-10), exists. It goes to OPS-10 — Create Bounded Ops Task — 110226.1 (prompts/gcfpe/library/OPS-10.md; blob 892842111761309b0c4fd685316ff994920c2e07) for task authoring, not straight to execution (PR-40, "Resolve the next approved Plan stage"). Receiving role: the whole-change IA for HDE-CRD-0005 (OPS-10's role is "the same Implementation Agent (IA) and future task-acceptance owner").  
+* What OPS-10 has from the record: the candidate digest ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7, release\_id d1eebe6d…, source commit a5e85b5e; 2.20 R-1: WU-OPS-01's release bench report for that digest must record transport.checks.a7\_capture PASS with provenance.code\_under\_test.image equal to it, for the promotion's A7; CC-09. Not decided: the last-known-good digest (INV-15), the task's commands, its evidence paths, CC-09; those are OPS-10's and Isis's.  
+* Not on this path: WU-PR-13 is a Stage A Fermentation unit in amthorn78/glow-docs (effective Plan §3, "Order"); it still waits on the Product Owner's docs/brand/ instruction and gates nothing in Stage C. WU-OPS-02, WU-DOC-01 and QA follow.  
+* TypeSafe reading for the receiving session (OPS-10): request v8.2, session kind authoring, label "HDE-CRD-0005 WU-OPS-01 OPS-10 task authoring"; no Notion row written (as PR-40 directs). Printed: TypeSafe v8.2: Opus 5.5 at high; effort score 1.99 (confidence 0.51); rung probabilities low 0.03, medium 0.31, high 0.35, extra high 0.26, max 0.05, ultracode 0.00; model probabilities Fable 5.1 0.06, Opus 5.5 0.71, Sonnet 5.5 0.22, Haiku 5.5 0.01 (confidence 0.61); flags: boundary between medium and high; rung by rule high, model by rule Opus 5.5; sent 2026-12-21T18:50:04Z; jev-1.13.0. Nathan picks the cell; no pick stated for OPS-10 or this PR-40 session and none recorded. Surface advice (OPS-10): a top-level Claude Code cloud session in this IA's lineage for HDE-CRD-0005, started from the handoff Nathan pastes after the review's records pull request merges; attach amthorn78/glow-hdengine-v2 read-only, full history, with API access for workflow, run and artifact reads (the task names .github/workflows/release-bench.yml, its inputs and the last-known-good digest read from the repository's Ops evidence and runbook); attach amthorn78/glow-docs with push access to the IA's own records branch for docs/hde/pfcanon/ (HDE Governance §6.1.4 and Appendix C, Plan Templates §3, Glow Infrastructure) and PF10 v15.6.2; a rehearsal of the task's supported commands needs Python 3.12 under AGENTS.md's readiness rule, closed rails, and vendor keys and database URL unset (O-5); the release bench runs inside published images and OPS-10 authors it, does not run it; not needed: Notion writes, production, staging, vendor, Railway or database access, any workflow dispatch (execution is OPS-20's, under the Product Owner's authorization).  
+* Prior records: result v1.1 MERGE\_PENDING stays historical pre-merge evidence; no earlier result rewritten.  
+* Prompt-use record: usage\_id HDE-CRD-0005-WU-PR-14-PR-40-01 (change HDE-CRD-0005 (CRD); implementation\_plan docs/ephemeral/HDE-CRD-0005-implementation-plan-v1.1.md with Plan deltas 01 to 03 (2.11, 2.12, 2.17); work\_unit WU-PR-14 (S02, S05, S06; the 2.0.2 cut; Stage C); role\_stage whole-change IA / PR work-unit lineage review; captured\_at 2026-12-21; runtime session HDE-CRD-0005-IA-9 above; result\_refs the review record v1.0, glow-hdengine-v2\#938 (merge commit a5e85b5e1b716940549fb783fb31298d6b0a28d9) and glow-docs\#670); result ACCEPT, next OPS-10 for WU-OPS-01; inherited HDE-CRD-0005-WU-PR-14-PR-35-01 (result v1.1 §12) and the entries it inherits (PR-30-01, PR-20-01, PR-10-01). repository\_persistence: pending (no GCFPE\_PROMPT\_PROVENANCE.md under docs/changes in amthorn78/glow-hdengine-v2 at a5e85b5e; owner GCFPE-MGMT-10).  
+* Recovery envelope: paused\_prompt none (PR-40 111326.1 complete for WU-PR-14 at ACCEPT); landed glow-hdengine-v2 main a5e85b5e1b716940549fb783fb31298d6b0a28d9 (attested head d33fb6e5ded50b05d08b47310f2ddea1b499fc1e); release 2.0.2, release\_id d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400, build\_commit 21d1bdd5951b6200063fe48c1ec8cdb71f626daf; candidate ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7; docs\_head glow-docs main ef2f391; pending\_decisions CC-09 (Isis) and the docs/brand/ instruction for WU-PR-13 (the Product Owner); resume\_point OPS-10 for WU-OPS-01, by the whole-change IA.
+
+### Required canon drainage
+
+* All items unperformed. PR-40 emits no PF10 addendum itself (this addendum is the Condense step); no PF destination is established by the source for the items below.  
+* CC-09 (PROPOSED, carried, not yet reviewed; classification CANON\_RECONCILIATION; entry is the instruction's §13.3 O-1, unchanged): sources HDE Governance v2.8.16 Appendix C.4 and C.5 against effective Plan §7 WU-OPS-01 and Audit EC-17; affected unit WU-OPS-01's evidence home; alternatives: commit the report under artifacts/bench/, with its Index rows, in WU-OPS-01's evidence commit, or keep it under audit/ops/ with a Build Notes record, as HDE-EPIC044 did; recommended disposition: Isis decides before WU-OPS-01's Ops Task Record; drainage owner the Product Owner; reviewer, decision time and rationale not yet reviewed. Two facts new since the instruction: D-1 (b) kept 2.0.1's family, and the 2.0.2 family is declared and absent at a5e85b5e; OPS-10 also places Ops evidence under audit/ops/\<epic-id\>/\<task\_id\>/; neither changes the entry. This unit's acceptance does not depend on it; OPS-10 carries it.  
+* CANON\_CONFLICT\_REGISTER: CCR-01 to CCR-06 and CC-07, CC-08 carried unchanged from the Audit §4.3 and Plan §14. CCR-03 is resolved for 2.0.2's promotion by Q-06 (A) (2.20). CCR-05 and CC-07: EC-16's release coupling is delivered (§5.1 item 3 of the review). No new entry. The review is read-only and changes no entry's status.  
+* O-1: the Doc-Delta for the mirror check's direct form (carried since 2.2) remains open; QA-10 or WU-DOC-01. O-2: docs/EVIDENCE\_INDEX.md line 77 wording, WU-DOC-01's final pass if wanted. O-4: whether a pipeline runs the current-evidence modes is a candidate item for the Product Owner.  
+* GCFPE prompt-use repository persistence pending, owner GCFPE-MGMT-10.  
+* The review states no canon silence: canon and the Plan say how a merge commit, a clean review, a fully green head and the candidate digest are judged.
+
+### Deferred obligations and unresolved work
+
+* OPS-10 for WU-OPS-01 (the whole-change IA): author the bounded Ops task for release performance admission of the candidate by digest; set the last-known-good digest (INV-15), commands and evidence paths; carry CC-09 to Isis; carry 2.20 R-1's A7 recording requirement. Execution is OPS-20's, under the Product Owner's authorization; WU-OPS-02 (promotion decision), WU-DOC-01 and QA follow.  
+* Product Owner: merge this review's records pull request; INV-8's hold on member and manifest merges to main until WU-OPS-02's decision; the docs/brand/ instruction for WU-PR-13; candidate item O-4.  
+* Isis: CC-09 decision before WU-OPS-01's Ops Task Record.  
+* WU-DOC-01 and QA-10: O-1, O-2 and documents that state the active release.  
+* Not produced: the attribution skill's validated Markdown bundle (only its collector ran); any code, branch or commit in amthorn78/glow-hdengine-v2; any PF10 addendum by PR-40. Not executed: the release bench, OPS-10, any Ops, staging or production action, QA.
+
+### Scope boundaries and nonclaims
+
+* Accepts WU-PR-14's delivery and nothing else. It is not a merge, a waiver, a QA verdict, an Ops task or its execution, release performance admission, a promotion or closure; no PF09 movement; no PF-Canon movement.  
+* Edits no approved base, delta, canon, PF10, decision record, instruction, plan, result or prompt; writes nothing to amthorn78/glow-hdengine-v2 (the review's runs used discarded scratch clones); decides neither CC-09 nor anything for WU-OPS-01, WU-OPS-02 or WU-DOC-01; records no model or effort pick. No attribution bundle is claimed as validated.
+
+### Evidence and traceability
+
+* Merge facts ([\#938](https://github.com/amthorn78/glow-docs/issues/938)): state closed, merged true, merged\_at 2026-12-21T18:35:24Z, merged\_by amthorn78, merge\_commit\_sha a5e85b5e…, head d33fb6e5… (claude/compassionate-bardeen-a8w7c4), base main at 84a3b53d…. Landed commit (full-history clone, 1,644 commits): a5e85b5e has two parents 84a3b53d and d33fb6e5; author amthorn78, committer GitHub, 18:35:23Z; message "Merge pull request [\#938](https://github.com/amthorn78/glow-docs/pull/938) from amthorn78/claude/compassionate-bardeen-a8w7c4"; a merge commit, not a squash. Tree equality: a5e85b5e^{tree} \= d33fb6e5^{tree} \= 1068ab418abbc1ac79b4219abd5f27a5957b0887. Records \#670 merged 18:44:20Z as squash ef2f391; \#938's "referenced" event at 18:44:21Z is that merge.  
+* Attribution: native git diff \--binary \--full-index \--no-renames 84a3b53d d33fb6e5 and the same diff to a5e85b5e share SHA-256 prefix a8f02d17fc049f29… (152 paths, \+6,202 −4,804); reconciliation EXACT. Split by unit: 84a3b53d..b124c81a 60 paths (Stage B's, ACCEPTED at 2.18 and 2.19); b124c81a..d33fb6e5 94 paths (this unit's, \+320 −255, equal to result v1.0 §2.3); the sets share 2 paths, README.md and audit/gates/narratives/hde-crd-0005/pack\_identity.txt (60 \+ 94 − 2 \= 152). Shadow comparison by glow-merged-change-attribution-lock 1.2.0 (SHADOW\_VALIDATION): collector COLLECTED, profile SINGLE\_PR, access mode LOCAL\_GIT, full-history clone at a5e85b5e, read-only invariant PASS, run key auto-25bda9359ee1d9f173c04d8a, stage MERGE reconciliation EXACT (collector diff-form SHA-256 a8f02d17fc049f290ee7a9c9c4e24bb83842761aad9ab39d343f6d3b3e52989f for direct and landed delta), interstage divergence none, later committed divergence the empty delta (main is the merge), worktree divergence none, CURRENT\_EFFECT\_STATUS NOT\_ASSESSED; agrees with the native result. Attributable: the 152 paths (94 this unit's; 60 WU-PR-07's and WU-PR-12's, already accepted, reaching main through this merge as the Plan intends, EC-2); not attributable: nothing.  
+* Repository heads read: glow-hdengine-v2 main a5e85b5e (no later commit at 19:22Z); release/hde-crd-0005-2.0.2 b124c81a unchanged; glow-docs main ef2f391. Sessions (provenance only): PR-20 session\_01Q789u1waxzyJV7CiQcEgRS; PR-30 session\_01Q789u1ZhpaMjtnkWKLKWDJ; PR-35 session\_01Q789u2edX7FngFjTp5Kvbg; this review session\_01Q789tzLtdMTvAuXsTUGqLy.  
+* Repository sources at a5e85b5e: AGENTS.md (pytest readiness rule; "Code review guidelines"); catalog/manifest.json; engine/config/registry\_loader.py; the writers and checks above; tests/evidence/test\_evidence\_index\_missing\_state.py; tests/tools/test\_bench\_expected.py, test\_bench\_parity.py, test\_release\_bench.py; README.md; hosted job logs and the image run's artifacts read through gh api.  
+* Canon relied on (docs/hde/pfcanon/, glow-docs main ef2f391, canon last changed at c56e934): Plan Templates v2.0.8 "Canon precedence for template use" (applicable, active, non-superseded PF10 addenda supersede conflicting PF-Canon only for the exact scope they address; a formally approved bounded Product Owner rescope may supersede conflicting PF-Canon only for the exact decision it adjudicates; no rescope relied on); PR-40 111326.1 (4468549d); OPS-10 110226.1 (89284211; "Role and task", "Resolve the next approved Plan stage", the Ops evidence home); HDE Build Notes v15.6.2 (d2ca548d) 2.16 R-3, 2.17, 2.2 O-2, 2.20 R-1 to R-4; effective Plan (3dbc6878…) §3, §4 (INV-2, INV-3, INV-8 to INV-11, INV-14), §7 WU-PR-14 and WU-OPS-01; Change Process Guide v2.5.9 "PR review finding disposition" (line 1700 onward); HDE Governance v2.8.16 §9.7.7 (line 3262\) and Appendix C.4, C.5 (from line 4892); glow-merged-change-attribution-lock 1.2.0; the installed TypeSafe scoring skill (request v8.2) and PR-40 "Mandatory single-block handoff".
+
+### Relationship to existing PF10 guidance
+
+Addendum 2.20 (Q-06 (A): the instruction's gate; A7 for the promotion is WU-OPS-01's and WU-OPS-02's) and 2.16 R-3 (Q-03 expiry at this head) are applied by this review and coexist with this addendum unchanged; this addendum records that WU-PR-14 is accepted with no waiver at its head and supersedes neither. Addenda 2.17 (Plan delta 03), 2.18 (WU-PR-07 ACCEPT), 2.19 (WU-PR-12 ACCEPT), 2.13 (Q-02 (A)), 2.2 O-2 and 2.10 to 2.12 supply carried facts and coexist unchanged. Otherwise PF10 v15.6.2 is silent on the WU-PR-14 lineage review.
+
+## 2.22 HDE-CRD-0005 Implementation Plan delta 04: new unit WU-PR-15 corrects the release bench so one run compares images of different releases; WU-OPS-01 is gated on it; CC-09 decided, the 2.0.2 bench report at HDE Governance Appendix C.5's paths
+
+Timestamp: 122126 20:20 (UTC). Details:
+
+* What this records. The approval of the fourth Implementation Plan delta for the change HDE-CRD-0005, a CRD, and Isis's decision of the conflict-register entry CC-09. WU-OPS-01's planned release performance admission, the release 2.0.2 candidate against the release 2.0.1 last-known-good, cannot complete with the release bench as built. The delta adds one bounded non-release-member PR unit, WU-PR-15, that corrects it, and gates WU-OPS-01 on that unit. No code, test, evidence, Specification or canon text changes by this addendum.  
+* What this decides.  
+  * R-1: the new unit and WU-OPS-01's gate.  
+  * R-2: CC-09, where WU-OPS-01's evidence is committed.  
+  * R-3: the exact approved overlay.  
+  * R-4: what stays unchanged.  
+  * R-5: what this does not decide, and the return phase.
+
+### Decision and approval status
+
+* Decision. DELTA\_APPROVE by Isis, the change's Implementation Plan reviewer, on 2026-12-21, through IA-30 — Review Whole-Change Implementation Plan — 110226.1 (prompts/gcfpe/library/IA-30.md in amthorn78/glow-docs; GCFPE release GCFPE-20261113.1 / 111326.1). The decision record is docs/ephemeral/HDE-CRD-0005-implementation-plan-delta-04-review-v1.0.md in amthorn78/glow-docs.  
+* Approved delta. docs/ephemeral/HDE-CRD-0005-implementation-plan-delta-04-v1.0.md in amthorn78/glow-docs, authored by the change's whole-change Implementation Agent through IA-40 — Prepare or Revise Whole-Change Implementation Plan — 110226.1. Its application record is docs/ephemeral/HDE-CRD-0005-implementation-plan-delta-04-application-record.md.  
+* Immutable base. docs/ephemeral/HDE-CRD-0005-implementation-plan-v1.1.md in amthorn78/glow-docs, approved by Isis's INITIAL\_APPROVE, as overlaid by Plan deltas 01 (addendum 2.11), 02 (2.12) and 03 (2.17). No file is edited. The approved HDE-CRD-0005 Implementation Plan is that base plus deltas 01 to 04\.  
+* Authority and origin.  
+  * The finding: the WU-OPS-01 Ops task v1.0 (docs/ephemeral/HDE-CRD-0005-WU-OPS-01-ops-task-v1.0.md), state BLOCKED, blocker B-1.  
+  * The Product Owner's decision of 2026-12-21, alternative (A): fix the release bench through a Plan delta that adds one bounded non-member PR unit, then run WU-OPS-01 as planned (docs/ephemeral/HDE-CRD-0005-PO-decision-WU-OPS-01-bench-remedy-v1.0.md). Not taken: (B), admission without the regression against the last-known-good by an exception to HDE Governance §6.1.4; (C), deferring admission to HDE-COAG003.11's work.  
+  * The Plan's WU-OPS-01 Recovery routes a remediation that changes no release member through a Plan delta.  
+  * Isis's change assessment docs/ephemeral/HDE-CRD-0005-implementation-plan-change-assessment-WU-OPS-01-bench-v1.0.md found the change source-supported, material, compatible with the Specification and within Plan-delta authority, decided CC-09, and issued the sixteen redlines this delta applies.  
+* Prior addenda. For their stated scope, this addendum supersedes Plan v1.1's text at the sixteen lines R-3 names, which addenda 2.11, 2.12 and 2.17 left unchanged. 2.11, 2.12, 2.17, 2.20 and 2.21 stand. This addendum discharges 2.21's obligation "Isis: CC-09 decision before WU-OPS-01's Ops Task Record".
+
+### R-1 The new unit and WU-OPS-01's gate
+
+* The facts. The release bench driver (tools/ci/release\_bench.py in amthorn78/glow-hdengine-v2) mounts the dispatched checkout's tools/bench/ over each image's own copy. The harness binds the checkout's one-release tools/bench/expected\_results.json to the image's admitted release\_id and refuses BENCH\_EXPECTATION\_RELEASE\_MISMATCH when they differ. With the 2.0.2 checkout, the 2.0.1 last-known-good refuses, and the run ends RELEASE\_BENCH\_INCOMPLETE with no comparison. This was rehearsed with the real driver and images (Ops task §3) and reproduced by Isis. The comparator itself admits differing release identities in regression mode, as HDE Governance §6.1.2 requires.  
+* Each image carries its own release's expectations file. With only that file mounted in place of the checkout's, and the checkout's harness otherwise, the 2.0.1 image ran to completion (Isis, a small-profile feasibility check, not admission evidence). The two releases' files differ in nine release-bound values, so substituting a release\_id would not suffice.  
+* WU-PR-15 (PR; Coagulation; Stage C) changes the driver so each image is checked against the expectations it carries. Every other harness file and the fixture corpus still come from the checkout. The harness's binding check still runs in every container. The unit changes no release member and not catalog/manifest.json, so the post-cut hold on member and manifest merges does not apply, and the candidate digest (ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7) is unchanged.  
+* Its decisive acceptance is one recorded local run of the real driver on the two real published images, under a stated precondition (a container engine and anonymous pulls by digest), never emulated. Its owner tests check the driver's own logic. Neither run, nor the pull request's own release bench run, is admission evidence.  
+* Its business case is the Coagulation block's, through WU-OPS-01. Beneficiary: Glow users and the production operator. Evidence: the measured incomplete run; the Narrative Selection Router's recorded warm p99 failures on both HDE-EPIC044 final candidates, while 2.0.2 changes the narrative pack it selects from. Benefit: risk; a performance regression in 2.0.2 is not promoted unseen. Measure: WU-OPS-01's dispatch ends RELEASE\_BENCH\_COMPLETE with the regression comparison.  
+* WU-OPS-01 runs only after WU-PR-15 is accepted (PR-40) and merged into main, from a main head whose release bench inputs equal those at WU-PR-15's landed merge commit. Its Ops Task Record names that head.
+
+### R-2 CC-09: where WU-OPS-01's evidence is committed
+
+* The entry. CC-09 (classification CANON\_RECONCILIATION; recorded in the WU-PR-14 PR Instruction §13.3 O-1 and carried by 2.21): HDE Governance Appendix C.4 and C.5 place the bench report for the current cut at artifacts/bench/bench\_report\_{release\_id}.json, indexed in the same change, while the Implementation Audit's EC-17 places each Ops unit's evidence under audit/ops/hde-crd-0005/\<task\_id\>/.  
+* Decided by Isis on 2026-12-21: alternative (i).  
+  * The release bench report family of release 2.0.2 is committed by byte copy at Appendix C.5's paths: the default regression output as artifacts/bench/bench\_report\_{release\_id}.json; candidate run 1's default parity log as artifacts/bench/parity\_identity\_{release\_id}.log; its five transport snapshots under artifacts/bench/transport\_headers\_{release\_id}/. The Human Evidence Index, hash sentinel, Machine Evidence Mirror and path proofs are written by tools/evidence/update\_evidence\_index.py in the same change (HDE Governance §6.1.5).  
+  * WU-OPS-01's own record (dispatch, run, artifact identity, output map and outcome) is committed and registered under audit/ops/hde-crd-0005/wu-ops-01/, with audit/ops/hde-crd-0005/00\_meta/evidence\_registration.json.  
+* Rationale. Canon names those paths and no addendum overrides them for 2.0.2. Appendix C.5's only exception, HDE-EPIC044's replacement final candidate under audit/qa/hde-epic044/rem-03/, exists because two candidates shared one release\_id, and applies to that candidate only; 2.0.2's paths are free. The evidence updater already declares exactly this family for 2.0.2. EC-17 still governs the task's own record. 2.20 R-1's artifact proof then sits at the canon path that WU-OPS-02 cites.  
+* Bound. This covers the first release bench report of release 2.0.2. A second report for the same release\_id follows Appendix C.5's replacement-candidate precedent through its own HDE Build Notes record.  
+* Drainage: none. Canon is unchanged and followed.
+
+### R-3 The exact approved overlay
+
+Sixteen replacements of the effective Plan (Plan v1.1 with deltas 01, 02 and 03; 97,537 bytes, 805 lines, SHA-256 3dbc6878dfbc496b3272d2279b24892253f70194801e0c424fb6c0f8778357ee), each of one whole line that occurs once. Every other line is unchanged. The result is 106,245 bytes, 834 lines, SHA-256 453c0095288216d1acfc227f59133110e59face509d32ee992e37c3494ad0d52. Line numbers are the effective Plan's; table-row pipes are escaped here.
+
+* §1 What it plans (line 37). It becomes: Eighteen ordered single-phase work units: fifteen PR units, two Ops units, one documentation unit, and none for S15 (below). WU-PR-15, the release bench correction, was added by Plan delta 04 after the Product Owner's decision of 2026-12-21 on WU-OPS-01's bench blocker.  
+* §3 Stage C (line 97). The line stays, and this line is added before it: WU-PR-15 corrects the release bench driver so that one run compares images of different releases, each image checked against its own release's bench expectations. It starts after WU-PR-14's merge, changes no release member, and its pull request targets main; the candidate digest is unchanged (INV-8, INV-10).  
+* §4 INV-6 (line 117). It becomes: INV-6: closed rails. Every PR unit's checks run under SAFE\_MODE=1 and ALLOW\_NETWORK=0, with no secrets. Only WU-OPS-01 and WU-OPS-02 touch the hosted bench, staging or production, each under its own authorization. WU-PR-15's pull request starts the release bench workflow's pull-request repeatability run, as that workflow's path filter requires, and WU-PR-15 records one local run of the driver on the candidate and last-known-good images by digest (§7 WU-PR-15). Both are checks of that unit, run under closed rails in \--network none containers; neither is admission evidence.  
+* §6 Expected outcome row (line 191). It becomes: \| Expected outcome \| WU-PR-14, WU-PR-15, WU-OPS-01, WU-OPS-02, WU-DOC-01; QA \| 2.0.2 promoted by digest; every intent on main; production claims on the promoted image; the release bench completes the candidate's regression against the exact last-known-good (WU-PR-15, for WU-OPS-01) \|  
+* §7 Order, Stage C (line 204). It becomes: Stage C: WU-PR-14, WU-PR-15, WU-OPS-01, WU-OPS-02, WU-DOC-01. WU-PR-15 follows WU-PR-14's merge, because its acceptance runs the candidate image, and precedes WU-OPS-01, whose dispatch needs it.  
+* §7 Vehicles (line 220). It becomes: Stage B code pull requests target release/hde-crd-0005-2.0.2. WU-PR-14's and WU-PR-15's target main.  
+* §7 Environment for every PR unit (line 227). It becomes: Closed rails, no secrets, no network beyond package installation. WU-PR-15 also needs a container engine and anonymous pulls of its two published images by digest from ghcr.io; its containers run with \--network none (§7 WU-PR-15).  
+* §7, before WU-OPS-01's heading (line 539). A new unit section is inserted, headed "WU-PR-15 — The release bench compares images of different releases (PR; Coagulation; Stage C)", and reads:  
+  * Purpose. WU-OPS-01's planned run, the candidate against the last-known-good of release 2.0.1, completes and records the regression comparison that HDE Governance §6.1.4 requires. Added by Plan delta 04, after the Product Owner's decision of 2026-12-21 (docs/ephemeral/HDE-CRD-0005-PO-decision-WU-OPS-01-bench-remedy-v1.0.md, alternative (A)).  
+  * Gate. WU-PR-14 accepted (PR-40) and merged, so the candidate image exists (INV-10). The branch starts at a main head at or after WU-PR-14's landed merge commit, and the pull request targets main. It changes no release member and not catalog/manifest.json, so INV-8's hold does not apply to it.  
+  * Bounded scope.  
+    1. tools/ci/release\_bench.py: each image's container is checked against that image's own bench expectations, the /app/tools/bench/expected\_results.json the image carries. Every other file of tools/bench/, and fixtures/charts/, still comes from the checkout, mounted read-only. The harness's own check that the expectations belong to the image's admitted release still runs in every container.  
+    2. run\_manifest.json records, for each image run, the SHA-256 of the expectations that run was checked against.  
+    3. Owner tests in tests/tools/test\_release\_bench.py, the driver's registered owner test.  
+    4. The repository text that describes the driver's mounts, in the same pull request (§8.1): the driver's module docstring, README.md's release bench workflow entry and the workflow's header comment.  
+    5. Unchanged: tools/bench/ (the harness, expected\_results.json and that file's writer), the comparator and its bounds, the report schema, the run shapes, the rails read from ci/jobs/bench\_math\_transport.yml, \--network none, one job on one runner (HDE Governance §6.1.3), and every release member. If PR-20 finds that the driver alone cannot meet this scope, the unit stops and returns to this IA.  
+  * Environment. As every PR unit's, with a container engine and anonymous pulls, by digest, of the candidate ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7 (INV-10) and the last-known-good ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e (INV-15). No credential.  
+  * Business case. The Coagulation block's, through WU-OPS-01.  
+    1. Beneficiary: Glow users and the production operator.  
+    2. Evidence: measurement. The release bench driver at a5e85b5e, run with the candidate and the last-known-good images, ended RELEASE\_BENCH\_INCOMPLETE: the last-known-good refused BENCH\_EXPECTATION\_RELEASE\_MISMATCH, and no comparison ran (WU-OPS-01 Ops task v1.0 §3). The surface the regression guards has failed before: both of HDE-EPIC044's final candidates recorded FAIL on the Narrative Selection Router's warm p99 repeatability bound (Audit W-6), and 2.0.2 changes the narrative pack that Router selects from (S02).  
+    3. Benefit: risk. WU-OPS-01 can record the candidate's regression against the exact last-known-good, which HDE Governance §6.1.4 and the Specification (P-6) require, so a performance regression in 2.0.2 is not promoted unseen.  
+    4. Measure: WU-OPS-01's dispatched release bench, with the candidate and the last-known-good, ends RELEASE\_BENCH\_COMPLETE, and its default/regression.json holds the regression comparison of the two.  
+  * Acceptance and verification.  
+    1. Owner tests, through the driver's injected runner, each new test failing without the change: with a candidate and a baseline of different release\_id, each image's run is given that image's own expectations and the checkout's harness and corpus otherwise; the run manifest records each run's expectations SHA-256; the run ends incomplete, with a value-free token, when an image's own expectations cannot be read. Every existing case passes unchanged.  
+    2. One recorded local run of the driver at the unit head, with the workflow's environment and CANDIDATE and BASELINE set to the two images above, ends RELEASE\_BENCH\_COMPLETE with exit 0, and default/regression.json and long/regression.json each hold a regression comparison of the candidate against the last-known-good. Recorded: run\_manifest.json's SHA-256, both images' identities, and each run's expectations SHA-256, each equal to git show \<that image's hde.release.source\_commit\>:tools/bench/expected\_results.json. The run checks this unit only: it is not admission evidence or a release report, and nothing from it is committed (AGENTS.md, "Bench harness"). Stated precondition: the container engine and the two pulls. Without them the unit records TOOLING\_BLOCKED and returns to this IA; the run is never emulated.  
+    3. git diff \--quiet \<unit base\> \<unit head\> \-- catalog/manifest.json \<each path in catalog/manifest.json's files list\> succeeds, and load\_active\_mechanics\_bundle() at the head returns 2.0.2 with release\_id d1eebe6d… (INV-2).  
+    4. The pull request's release bench run (repeatability, on the published image of its base commit) completes; its comparison results are recorded, not judged.  
+  * Rollback. Revert the merge. The driver then checks every image against the checkout's expectations again, and WU-OPS-01's planned run cannot complete.  
+  * Recovery. As every PR unit's (§7). A failure of acceptance item 2 caused outside this unit's change is recorded and returned to this IA.  
+* §7 WU-OPS-01 Purpose (line 541). The line stays, and this line is added after it: Gate. WU-PR-15 accepted (PR-40) and merged into main. The dispatch's ref is a main head whose release bench inputs (tools/bench/, fixtures/charts/, tools/ci/release\_bench.py, .github/workflows/release-bench.yml, ci/jobs/bench\_math\_transport.yml, ci/jobs/slo\_verify.yml) equal those at WU-PR-15's landed merge commit; the Ops Task Record names that head.  
+* §7 WU-OPS-01 Ops Task Record (line 551). It becomes: Ops Task Record. Plan Templates §3 fields, authorized by the Product Owner; executed by the Product Owner or a delegated agent. Evidence, as CC-09's decision sets it (§14): the release bench report family of release 2.0.2 (the default regression output as the bench report, and candidate run 1's parity log and five transport snapshots) committed by byte copy at HDE Governance Appendix C.5's paths, artifacts/bench/bench\_report\_{release\_id}.json, artifacts/bench/parity\_identity\_{release\_id}.log and artifacts/bench/transport\_headers\_{release\_id}/, with its Index, Mirror, sentinel and path-proof rows written by tools/evidence/update\_evidence\_index.py in the same change (HDE Governance §6.1.5); the task's own record (dispatch, run, artifact identity, output map and outcome) committed and registered under audit/ops/hde-crd-0005/wu-ops-01/ (Audit EC-17). No production or staging change.  
+* §8.2 Expected CI posture (line 603). The line stays, and this line is added after it: \| WU-PR-15 \| Every selected lane green, including the release bench workflow's pull-request run, which completes on the published image of the pull request's base commit \|  
+* §10 Risks (line 637). The line stays, and this line is added after it: \| RK-12 \| The release bench cannot compare images of different releases: the driver checks every image against the checkout's one-release expectations, so the last-known-good refuses (WU-OPS-01 Ops task v1.0, B-1) \| WU-PR-15, WU-OPS-01 \| WU-PR-15, proved by its local run on the two images before WU-OPS-01 dispatches \|  
+* §14 Conflict-register treatment (line 686). The line stays, and this line is added after it: \| CC-09 \| Decided by Isis on 2026-12-21, at the WU-OPS-01 bench-remedy change assessment: alternative (i). The 2.0.2 release bench report family is committed at HDE Governance Appendix C.5's paths with its Index rows, and WU-OPS-01's own record under its Ops root (WU-OPS-01 Ops Task Record) \|  
+* §15 machine header, digest (line 695). It becomes: "digest": "Eighteen single-phase units deliver S01 to S14 and S16; S15 is held for Q-04. Stage A lands six non-member Distillation units on main (close-pack check and umask tests, runbook CI selection, parse and import populations, TMPDIR and order independence, request line on standard output, the historical manifest proof retired) and five Fermentation units (the editorial standard with a build-time check, examples, the evaluation record with the item 21 ADR naming the bank's source and evidence home, the bank copy validated through the export path, brand records). Stage B, on release/hde-crd-0005-2.0.2, lands S06's member text and the bank integration with current registry-diff and pack-identity evidence. Stage C cuts 2.0.2 once and lands the candidate on main by merge commit, corrects the release bench driver so one run compares images of different releases, admits its image under HDE Governance 6.1.4, promotes it to staging and production by digest once Q-06 resolves A7, and lands final documentation.",  
+* §15 machine header, context\_header (line 701). It becomes: "context\_header": "D=18 W=WU-PR-01..15,WU-OPS-01..02,WU-DOC-01 IFC=see §5 CU=none POC=none IC=INV-1..16 ESC=Q-01..Q-06,P-1..P-7 APPLY\_STEPS=per PR-20 VERIFY\_CHECKS=per unit §7 Ambiguities=Q-01..Q-06",  
+* §15 machine header, authorized\_route (line 710). It becomes: "authorized\_route": "PR for WU-PR-01..15 and WU-DOC-01; Ops for WU-OPS-01 and WU-OPS-02",
+
+### R-4 Unchanged
+
+* Every other line of the effective Plan, including WU-OPS-01's purpose, bounded scope, business case, rollback and recovery, and WU-OPS-02.  
+* INV-1 to INV-5 and INV-7 to INV-16; P-6 and P-7; the QA route; the exclusions.  
+* The approved Specification (base v1.1 and delta 01), the Implementation Audit, canon, the code and every release member. In WU-PR-15: tools/bench/ (the harness, expected\_results.json and its writer), the comparator and its bounds, the report schema, the run shapes, the rails, \--network none, and one job on one runner (HDE Governance §6.1.3).
+
+### R-5 What this does not decide, and the return phase
+
+* Not decided. WU-PR-15's detailed design (its per-PR plan) and its result; WU-OPS-01's outcome under HDE Governance §6.1.4 and P-6.  
+* Exclusions. This addendum authorizes no PR Instruction, Proceed, merge, Ops dispatch, QA, release, acceptance or closure, and grants no performance exception.  
+* Return phase. PR-10 — Create PR Work-Unit Instructions, for WU-PR-15, by the change's whole-change Implementation Agent, from the effective Plan with this delta. After WU-PR-15's acceptance, WU-OPS-01's Ops Task Record v1.1 carries R-1's gate and R-2's paths.  
+* Evidence. The delta's thirty-two target and overlay texts equal the change assessment's redlines byte for byte. Re-applying deltas 01 to 04 to Plan v1.1 gives the digest above. The facts were measured at amthorn78/glow-hdengine-v2 a5e85b5e.
+
+## 2.23 HDE-CRD-0005 WU-PR-15 PR work-unit lineage review (PR-40): ACCEPT; glow-hdengine-v2\#939 merged to main by merge commit bf474f82; the release bench checks each image against its own expectations; next stage OPS-10 for WU-OPS-01
+
+Timestamp: 122226 02:01 (UTC). Details:
+
+### Approval and source record
+
+* Approval type: PR-40 (Review PR Work-Unit Lineage, 111326.1; prompts/gcfpe/library/PR-40.md, blob 4468549da755357fd06a87ecfd28de98c950382c, equal to the release manifest pin; release GCFPE-20261113.1 / 111326.1, status SELECTED, manifest blob 7134048f9902ed2633124af881bd7a2c2804954e, read at glow-docs main 9977e0a). Decision: ACCEPT. Execution posture MANUAL\_PROMPT\_EXECUTION. REMEDIATION\_REVIEW\_ID NONE; RESCOPE\_REVIEW\_ID NONE (no rescope filed). Entry MERGE\_OBSERVED, delivered to the subscribed PR-35 session and recorded in result v1.2, handoff pasted by the Product Owner; the conditional block returned with result v1.1 is void; first and only PR-40 entry for this merge.  
+* Source: docs/ephemeral/HDE-CRD-0005-WU-PR-15-pr-work-unit-lineage-review-v1.0.md (amthorn78/glow-docs; created 2026-12-22). Change HDE-CRD-0005 (class CRD, "Magic-10 Narrative Redesign, App-Owned Discovery Ranking and Carried Engineering Defects, in Release 2.0.2"), work unit WU-PR-15 (the release bench correction; Stage C).  
+* Reviewer: the whole-change Implementation Agent (IA) for HDE-CRD-0005, the designated PR reviewer, read-only toward the reviewed work; session [HDE-CRD-0005-IA-10](https://claude.ai/code/session_01Q789u3xTrtrds1rau2ZuuS) (provenance only). The IA role wrote the PR Instruction and Plan delta 04 in an earlier session; this session wrote none of the plan, implementation or results.  
+* Lineage: code PR [amthorn78/glow-hdengine-v2\#939](https://github.com/amthorn78/glow-hdengine-v2/pull/939) (merged 2026-12-22T00:25:22Z by amthorn78 into main; merge commit bf474f82a56bb8b83178cb526fbc944587234df1, parents a5e85b5e1b716940549fb783fb31298d6b0a28d9 and 933714583eefc1aa93497f3fe1b75466d57e7707). Records [amthorn78/glow-docs\#682](https://github.com/amthorn78/glow-docs/issues/682) (results v1.0, v1.1, v1.2; merged 2026-12-22T00:52:40Z by amthorn78, squash 9977e0a9ab2cebd81f77ca8c984f421b23493ad6). Lineage only: glow-docs\#677 (instruction), [\#678](https://github.com/amthorn78/glow-docs/issues/678) (plan).  
+* Results: PR-30 result v1.0 PR\_CANDIDATE\_PUBLISHED (blob 0b548111ce4387f20291718bb5d906a2505a4541); PR-35 result v1.1 MERGE\_PENDING, historical pre-merge evidence, not rewritten (blob 168917012745fcec19ac50e282c7671d0b864b9c); v1.2 MERGE\_OBSERVED (blob 964d56288e00ff42823b0a060a98dc23b14a9135). PR Instruction v1.0 (blob 9384265f519564b9cb1ca404f863bce751d860b7); PR implementation plan v1.0 (blob 0443d89867c5216d3c964d0592e47757577bccf0), the plan the Product Owner's Proceed covers.  
+* Basis: Specification v1.1 (blob bad2e4b8809ecc1d3621804d9bfd89b8734f0401) plus Specification delta 01 (blob 11da61ad3be1b00869f212cc1764536e72f15f3b; 2.10); specification review v1.1 (CF-C-30 INITIAL\_APPROVE; blob 4c8ebcf48755410481b6d300fc91f2a90ef4d8eb); Implementation Audit v1.0 (AUDIT\_COMPLETE; blob b2c01aef8aa1f1235505dda5da1aa5870e9926fe); Implementation Plan v1.1 (blob 4a018745cbe0fc718d81e5bc2ee2832a3049e41f) overlaid by Plan deltas 01 (e8c1400b2c6de5de6c2ee575a2bb9d7553d23700; 2.11), 02 (16d20941be1cfae493ad99ead8f8f4c275df5864; 2.12), 03 (471e4017495b9a7bdd0a9996e469b3228fa1fea5; 2.17) and 04 (c0eec36b4298416b48c3e2a1988f2c73544081f7; 2.22), which adds this unit. Effective Plan SHA-256 453c0095288216d1acfc227f59133110e59face509d32ee992e37c3494ad0d52, as the delta 04 review and 2.22 record it; not rebuilt in the review. Plan review v1.1 (IA-30 INITIAL\_APPROVE; blob 718a56ef96ebe7a3f093f2cd3d26abd59ef2b7e5); delta reviews, each DELTA\_APPROVE: 01 (1b305d36ec102432eff9c66b467bf15bac9d5db4), 02 (b99372f00048fc607695e14c5590ce0fd9325394), 03 (2112680aa08c6d7794a80c4dfce6f2c6e348fd7d), 04 (7943754db8b2f07358d39f36370d866562d49274).  
+* Product Owner decisions: the unit originates in the bench-remedy decision, alternative (A), 2026-12-21 (docs/ephemeral/HDE-CRD-0005-PO-decision-WU-OPS-01-bench-remedy-v1.0.md; blob f6360baeb3d8e0d3d24ba482029a2a9c4a651438); the PR Implementation Proceed for plan v1.0 (result v1.0 front matter); PD-35-1 (result v1.1 §4), approval to push records to [\#682](https://github.com/amthorn78/glow-docs/issues/682)'s branch only.  
+* Gate and dependency: WU-PR-14 accepted (PR-40; review blob 6c025614a0f933656c1cccfea17846d5e0ad5cb8; 2.21) and merged, main held at a5e85b5e. Merge gate: PR-35's readiness gate with no direction or waiver, met at 93371458 (result v1.1 §6; verified in the review).  
+* Applicable PF10 addenda (docs/hde/pfcanon/PF10-HDE-Build-Notes-v15.6.4.md, blob ad6d17c69dc4e2df480e00ab6bc274f50360ce40, addenda 2.1 to 2.22; provenance, never a gate): 2.22 (this unit; WU-OPS-01's gate; CC-09 decided); 2.21 (WU-PR-14 ACCEPT; candidate digest); 2.20 R-1 (what WU-OPS-01's report must record for A7; this unit changes nothing it reads); 2.17 R-1 and 2.16 R-3 (their exceptions do not reach this unit, so every selected lane and common check must pass); 2.2 O-2 (mirror check's direct form).  
+* Material qualification: this ACCEPT is not a merge, waiver, QA verdict, Ops task, release performance admission, promotion or closure.
+
+### Retained decisions and requirements
+
+* WU-PR-15 is delivered in full, with attributable evidence, on main. The release bench driver checks each image against the bench expectations that image carries, so one run compares the 2.0.2 candidate with the 2.0.1 last-known-good. The Product Owner merged [\#939](https://github.com/amthorn78/glow-hdengine-v2/pull/939) by merge commit bf474f82; its tree equals the reviewed head's (70fb2ddb0edc9f88f5b91dc7125412fc91585882).  
+* Delivered contract at bf474f82:  
+  * read\_expectations copies the expectations file from a container it creates and never starts; container\_argv mounts it read-only after the unchanged HARNESS\_MOUNTS and /out; one path serves both events. Every other harness file and the corpus still come from the checkout.  
+  * The harness's binding check still runs in every container; tools/bench/ is unchanged and no bypass flag was added.  
+  * The run manifest records expectations\_sha256 by image role; both candidate runs use candidate's, and each run's recorded argv names the mounted file.  
+  * Refusal: RELEASE\_BENCH\_EXPECTATIONS\_UNAVAILABLE:\<role\>, exit 1, before any bench container starts; the created container is removed (four test cases).  
+  * Unchanged surfaces (2.22 R-4): tools/bench, fixtures/charts, ci/jobs/bench\_math\_transport.yml, ci/jobs/slo\_verify.yml. The workflow's only change is its header comment.  
+  * Documentation (Plan §8.1): the driver's docstring, README.md line 324, the workflow comment. No other repository text outside tests and evidence describes the mounts.  
+  * Invariants: INV-2, INV-8, INV-10 (no release member or manifest change, so the hold does not apply; candidate digest unchanged); INV-4 (Coagulation only); INV-6 (closed rails; every container \--network none); INV-16 (nothing under docs/hde/pfcanon/ or docs/brand/). No test skipped, disabled or deleted. Public images, anonymous pulls, no credential or secret recorded; no security review exists or is required.  
+  * Recovery: revert the merge; WU-OPS-01's planned run then cannot complete.  
+* Acceptance (effective Plan §7 WU-PR-15; verbatim in instruction §3.1), all four Met at bf474f82:  
+  4. Owner tests through the injected runner: tests/tools/test\_release\_bench.py 19 passed; with only the driver restored to a5e85b5e, 6 failed (exactly the new cases) and 13 passed. The 10 existing test functions are unchanged by source; 3 were added.  
+     5. Recorded real-driver run on the two images with both regressions and each expectations SHA-256 equal to its source commit's file: PR-30's record (result v1.0 §3.2; run\_manifest.json SHA-256 prefix a7948da8), reproduced by the review (below).  
+     6. No release member or manifest changed: git diff \--quiet a5e85b5e bf474f82 over catalog/manifest.json and its 52 members exit 0; admission returns 2.0.2, d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400.  
+     7. The PR's release bench run completed; results recorded, not judged (below).  
+* Common acceptance, each exit 0: update\_evidence\_index.py \--check; generate\_architecture\_snapshot.py \--check; ci/checks/check\_mirror\_schema.sh (direct form, 2.2 O-2); generate\_narrative\_registry\_diff.py \--check; the AGENTS.md citation check; check\_env\_pins.sh; release\_id\_recompute.py \--check-manifest-only; python \-m tools.bench expected \--check; git diff \--check.  
+* Item 2 reproduction: plan §10's command, unchanged, from a clean clone at bf474f82, both images pulled anonymously by digest; Docker 29.10.1 (API 1.57); 2026-12-22T00:58:36Z to 01:52:16Z; exit 0; last line RELEASE\_BENCH\_COMPLETE. run\_manifest.json SHA-256 e3dbad2e7d04b7dd152b71084cefb37a6350efe82c26fc6bd437e2aa2814e911; failure null; mode regression; head\_commit bf474f82; 50 outputs, each matching by path, SHA-256 and size. Plan Appendix C's check, unchanged, printed ITEM2\_OK, exit 0\. default/regression.json and long/regression.json each hold a repeatability comparison and a regression comparison of the candidate against the last-known-good.
+
+| Role | Digest | release\_id | Source commit | Expectations SHA-256, equal to git show \<source commit\>:tools/bench/expected\_results.json |
+| :---- | :---- | :---- | :---- | :---- |
+| candidate | sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7 | d1eebe6d… | a5e85b5e… | 23bae3dcfbf29e215ebbec5e0af2bc5be8be403b0c3fbc5b078f6e7f621078f4 |
+| baseline | sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e | c66d7e84… | d77f1531… | 1fb0025fde5fe76a99a809236d68bcbaddfd2364dae834a411019d2b620cf560 |
+
+* Image runs (seconds; each exit 0): default 281, 277, baseline 274; long 797, 792, baseline 794\. Before this unit the baseline refused within about a second (Ops task §3.1).  
+* All 12 bench containers had \--network none, read-only harness and corpus mounts, and one read-only expectations mount (baseline.json in the two baseline runs, candidate.json in the other ten); none left behind.  
+* Results, recorded and not judged: parity, transport and rails PASS in both profiles and default's budgets PASS; repeatability and regression FAIL in both profiles, on latency and histogram bounds only.  
+* The timings are not usable, even as a hint: the container shared its CPU and other checks ran beside the first default candidate run, which is the run the regression reads. The run proves the comparison completes and says nothing about 2.0.2's speed.  
+* Item 4, hosted artifact 17492282771 (SHA-256 prefix 0392736a), checked by script: last line RELEASE\_BENCH\_COMPLETE; run\_manifest.json SHA-256 99622048fa1d42becbb22fee80a9eec321facd410a422f32d2489e51767acac2; failure null; head\_commit 93371458; mode repeatability; image sha256:0b69072c, source a5e85b5e; expectations\_sha256.candidate equal to the a5e85b5e file; all 33 outputs match by path, SHA-256 and size; all 8 bench containers \--network none, read-only harness and corpus mounts, one read-only expectations mount. Its comparison results are in O-1 and are not judged for this unit.  
+* Code review of 93371458, the merged head: Codex summary comment 7929881487 (updated 2026-12-21T23:13:49Z): status completed, has\_any\_findings false, has\_unresolved\_findings false; reaction \+1 23:13:52Z; formal reviews 0, inline comments 0, threads \[\], no other comment, re-read after merge. No finding at any priority, so no P1 declined or open (Change Process Guide, "PR review finding disposition"). No corrective push.  
+* Hosted CI before merge on 93371458 (attempt 1; none retried, cancelled or waived):  
+  * ci 50922588059, job 157194742502: success (23:12:56Z to 00:14:34Z); paths=4; all eight lanes. Passed: changed tests 7,647; product 85; compat 199 (3 skipped, 2 xfailed); DB 270; rails 120, 115, 155 and 329; evidence 223; QA 488; release 103\. DIRECT\_DB\_CONTRACT\_OK, RAILS\_GATE\_EVIDENCE\_OK, RAILS\_JOB\_DEFINITIONS\_OK, SLO\_VERIFY:PASS, BENCH\_VENDOR\_OPEN:PASS, CI\_APPLICABILITY\_AND\_EXACT\_HEAD\_OK; no failed count.  
+  * image 50922587899, job 157194742320: success; publish skipped; summary:PASS, IMAGE\_SHUTDOWN\_PROOF:PASS; pre-flight and shutdown logs equal the committed records (SHA-256 prefixes 9d353788, b8c846f3).  
+  * release-bench 50922588025, job 157194742438: success (23:12:54Z to 23:38:51Z).  
+* After merge, on bf474f82 (push to main):  
+  * image 50934812458, job 157235946645: success (00:25:31Z to 00:27:21Z); summary:PASS, IMAGE\_SHUTDOWN\_PROOF:PASS, both logs equal the committed records; published ghcr.io/amthorn78/glow-hdengine-v2@sha256:567884817726dcb175629c2617e96e161672d8e1ccb291bc43737824530fbf60, release\_id d1eebe6d…, source\_commit bf474f82. This is not the candidate (O-3).  
+  * ci 50934812336, job 157235945793: success (00:25:32Z to 01:12:39Z; attempt 1); event=push, paths=4, all eight lanes; every count and closing token equal to the pre-merge run's, attestation build and CI\_APPLICABILITY\_AND\_EXACT\_HEAD\_OK included.  
+* In-flight decisions accepted, changing no code or result: PR-30 IFD-1 (branch name), IFD-2 (local lane grouping); PR-35 IFD-35-1 (no local lane re-run at an unchanged head), IFD-35-2 (records on [\#682](https://github.com/amthorn78/glow-docs/issues/682)'s branch).  
+* Findings against the delivered work: none.  
+* Observations (non-blocking):  
+  * O-1: The candidate has already recorded an admission FAIL on the hosted runner, outside P-6's exception. In run 50922588025, default/slo\_verify.txt reads release\_performance\_admission:FAIL on two repeatability bounds of reader\_dev\_harness.default.warm: p50 (delta 1.152 ms, limit 1.092 ms) and histogram distance (0.0622, limit 0.05). The Router's bounds passed. Results v1.0 (O-1) and v1.1 (O-35-1) call such a FAIL "P-6's to handle"; that is incomplete: P-6 allows a Product Owner exception only "if the Router warm p99 repeatability bound alone fails". Any other failure holds promotion for remediation and a fresh comparison, which the Plan does not plan (WU-OPS-01, Recovery). The run is not admission evidence and predicts nothing certain. No hosted run has yet measured the candidate's regression against the last-known-good. Owner: OPS-10 for WU-OPS-01, whose outcome rules state this case and its owner before the one dispatch.  
+  * O-2: A hosted pull-request run took 26 minutes. A dispatch with a baseline adds one image run per profile, about 13 minutes (result v1.1, O-35-2), and lists 50 outputs, not 48 (confirmed by the review's reproduction). Owner: OPS-10.  
+  * O-3: The post-merge image run published another 2.0.2 image (sha256:56788481…) with the same release\_id. The candidate stays sha256:0b69072c… (INV-10), so the dispatch names it by that digest, never by release\_id or main's tag. Owner: OPS-10.  
+  * O-4: The six release bench inputs at bf474f82, for 2.22 R-1's dispatch-head check: tools/bench/ tree 7b44f818cf1c36267f6c06bbf3e61598f94d1e85; fixtures/charts/ tree c50388f3363b8846087f6280a027912208329d83; tools/ci/release\_bench.py 745f94b4dbf48e46ebdc53121260fcab911889d4; .github/workflows/release-bench.yml 355fbebd2dc40e163bbfd17cd9645fab06849b47; ci/jobs/bench\_math\_transport.yml 747a1988a7773b738b699ed540541a1a7f94f15b; ci/jobs/slo\_verify.yml 68a78a0e8820b7c934928e1ad5c9d5008535be05. Owner: OPS-10.  
+  * O-5: The workflow comment and README.md line 324 still say "WU-PR-13 dispatches it", meaning HDE-EPIC044's unit. Older text, not this unit's. Owner: WU-DOC-01, if the wording is to change.  
+  * O-6: Result v1.2 records \#682 as open; it merged at 00:52:40Z, after v1.2 was written. True when written. Recorded.  
+  * O-7: PD-35-1 and the Proceed were taken from the records, not re-read in the sessions' transcripts. They bear on no criterion. Coverage limit.
+
+### Epic, task, and status effects
+
+* WU-PR-15: ACCEPTED, on main by merge commit bf474f82. No PF09 closure data is in the source; no PF09 row is assessed, recommended or changed.  
+* Order (effective Plan §7, as overlaid): "Stage C: WU-PR-14, WU-PR-15, WU-OPS-01, WU-OPS-02, WU-DOC-01." Upstream WU-PR-14 accepted and merged (2.21); delta 04 approved (2.22).  
+* WU-OPS-01's gate (2.22 R-1: "WU-PR-15 accepted (PR-40) and merged into main") holds with this review. Its two blockers are cleared: B-1 by this unit, B-2 by CC-09's decision.  
+* INV-8 stays in force: until WU-OPS-02's decision, the Product Owner holds every merge to main that changes a release member or catalog/manifest.json.  
+* Business-case measure (instruction §2): "WU-OPS-01's dispatched release bench, with the candidate and the last-known-good, ends RELEASE\_BENCH\_COMPLETE, and its default/regression.json holds the regression comparison of the two." Status: not yet observable; no dispatch has run. Its precondition, acceptance item 2, holds twice on the real driver and images. No effect on the decision; WU-OPS-01's receipt (OPS-30) records the measure.  
+* WU-PR-13 is not on this path: it still waits on the Product Owner's docs/brand/ instruction and gates nothing in Stage C.  
+* Repository heads at review: glow-hdengine-v2 main bf474f82 (no later commit at 01:52Z); release/hde-crd-0005-2.0.2 b124c81a unchanged; code branch claude/focused-fermat-6rh63u deleted by amthorn78 at 00:25:29Z, its one commit reachable from main; no open pull request. glow-docs main 9977e0a.  
+* Next stage selected: WU-OPS-01, release performance admission of the candidate (effective Plan §7; Ops; Stage C). It goes to OPS-10 — Create Bounded Ops Task — 110226.1 (prompts/gcfpe/library/OPS-10.md; blob 892842111761309b0c4fd685316ff994920c2e07) for task authoring, not execution. OPS-10 writes v1.1, the READY successor of the BLOCKED task v1.0 (docs/ephemeral/HDE-CRD-0005-WU-OPS-01-ops-task-v1.0.md; blob a3bdffbd). Receiving role and return owner: the whole-change IA, the task's creator and future acceptance owner.  
+* OPS-10 has from the review: reference commit for the dispatch head bf474f82a56bb8b83178cb526fbc944587234df1 and its six inputs (O-4); candidate ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7 and last-known-good ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e, unchanged; O-1's outcome case, O-2 and O-3. Not decided: the task's outcome rules, stop checks, commands, or anything about admission.  
+* TypeSafe reading for OPS-10: request v9, session kind authoring, label "HDE-CRD-0005 WU-OPS-01 OPS-10 task v1.1 authoring"; sent 2026-12-22T01:01:00Z; jev-1.16.0; HTTP 200\. Printed: Opus 5.6 at extra high; effort score 2.74 (confidence 0.63); level probabilities low 0.00, medium 0.04, high 0.27, extra high 0.60, max 0.09; ultracode off, P(on) 0.01; model probabilities Fable 5.2 0.01, Opus 5.6 0.96, Sonnet 5.6 0.03, Haiku 5.5 0.00 (confidence 0.95); no flag. The action text and all forty cells are in source §11. No Notion row written (as PR-40 directs); no pick stated or recorded for OPS-10 or the PR-40 session.  
+* Surface advice (OPS-10): a top-level Claude Code cloud session in this IA's lineage for HDE-CRD-0005, started from the handoff Nathan pastes after the review record's pull request merges; amthorn78/glow-hdengine-v2 read-only, full history, with API access for workflow, run and artifact reads; amthorn78/glow-docs with push access to the IA's own records branch; a container engine only to re-check the two digests and their labels. Not needed: Notion writes; production, staging, vendor, Railway or database access; any workflow dispatch (the dispatch is OPS-20's, under the Product Owner's authorization).
+
+### Required canon drainage
+
+* No new canon-drain requirement from this review.  
+* CANON\_CONFLICT\_REGISTER, carried unchanged: CCR-01 to CCR-06, CC-07, CC-08 (Audit §4.3; Plan §14). CCR-03 is resolved for 2.0.2's promotion (2.20). CCR-04 (HDE Governance §6.1.4 admission; P-6) bears on WU-OPS-01, unchanged.  
+* CC-09: DECIDED, alternative (i), by Isis on 2026-12-21 (2.22 R-2). It bears on WU-OPS-01's evidence paths, not on this unit.  
+* No new register entry. Canon does not say where the bench expectations come from; the approved Plan sets the method; the silence affects no decision. No scoped override relied on.  
+* GCFPE prompt-use repository persistence pending (no GCFPE\_PROMPT\_PROVENANCE.md under docs/changes in glow-hdengine-v2 at bf474f82); owner GCFPE-MGMT-10.
+
+### Deferred obligations and unresolved work
+
+* Product Owner: merge the review record's pull request; hold member and manifest merges (INV-8) until WU-OPS-02's decision; the docs/brand/ instruction for WU-PR-13.  
+* Whole-change IA: OPS-10 for WU-OPS-01 v1.1, stating O-1's outcome case and owner and applying O-2 to O-4. WU-OPS-02 and WU-DOC-01 follow.  
+* GCFPE-MGMT-10: prompt-use persistence.  
+* Open risk: O-1. WU-OPS-01's outcome under HDE Governance §6.1.4 and P-6 is undecided.  
+* WU-DOC-01: O-5 wording, if wanted.
+
+### Scope boundaries and nonclaims
+
+* Accepts WU-PR-15's delivery and nothing else. Not a merge, waiver, QA verdict, Ops task, release performance admission, promotion or closure. No bench run cited is admission evidence, A7 evidence or a release report, and no comparison result is judged.  
+* The review edits no approved base, delta, canon, PF10, decision record, instruction, plan, result or prompt, and writes nothing to amthorn78/glow-hdengine-v2 (every run used discarded scratch clones). It records no model or effort pick.  
+* Not produced by the review: any PF10 addendum (PR-40 is not a qualifying producer; this addendum is the Condense step); the attribution skill's validated bundle; any code, branch or commit in glow-hdengine-v2. Not executed: any workflow dispatch, OPS-10, any Ops, staging or production action, QA.
+
+### Evidence and traceability
+
+* Merge facts (gh api): [\#939](https://github.com/amthorn78/glow-docs/issues/939) closed, merged true, merged\_at 2026-12-22T00:25:22Z, merged\_by amthorn78, merge\_commit\_sha bf474f82, head 93371458, base main at a5e85b5e; 1 commit, 4 files, \+119 −16; auto\_merge null. Full-history clone (1,646 commits): bf474f82 is a merge commit with parents a5e85b5e and 93371458, committer GitHub; bf474f82^{tree} \= 93371458^{tree}. Commits a5e85b5e..bf474f82: 93371458 (with attribution trailer), then the merge.  
+* Landed blobs, equal to result v1.0 §2: release-bench.yml 355fbebd, README.md 2b1bba99, tests/tools/test\_release\_bench.py bf90e72a, tools/ci/release\_bench.py 745f94b4.  
+* Attribution: EXACT. git diff \--binary \--full-index \--no-renames from a5e85b5e to 93371458 and to bf474f82 share SHA-256 7d6055613ff0228828a2ecec18fd43d7e2b94c03ad90a9ebc15c4e441e2566c4. The three code and workflow files' diff equals plan Appendix A byte for byte; README.md equals base plus Appendix B's two replacements, each matching once. Shadow comparison by glow-merged-change-attribution-lock 1.2.0 (SHADOW\_VALIDATION): collector COLLECTED, LOCAL\_GIT, comparison SHA bf474f82, run key auto-50df7764d202dfb60c6d2801, read-only invariant held, stage MERGE, both deltas 7d605561, no interstage, later or worktree divergence, CURRENT\_EFFECT\_STATUS NOT\_ASSESSED; agrees with native. Attributable: the four files. Not attributable: nothing.  
+* Review environment: full-history scratch clone at bf474f82; CPython 3.12.3, INSTALLED\_SET\_OK:subset:17, pytest 8.4.2; closed rails; vendor keys and database URL unset; tree clean afterwards.  
+* Notion: searched for this unit and WU-OPS-01; no page tracks either; nothing written.  
+* Prompt-use record: usage\_id HDE-CRD-0005-WU-PR-15-PR-40-01; change HDE-CRD-0005 (CRD); work\_unit WU-PR-15; role\_stage whole-change IA / PR work-unit lineage review; captured\_at 2026-12-22; runtime session\_01Q789u3xTrtrds1rau2ZuuS; result ACCEPT, next OPS-10 for WU-OPS-01; result\_refs the review v1.0, glow-hdengine-v2\#939 (bf474f82) and glow-docs\#682; inherited HDE-CRD-0005-WU-PR-15-PR-35-01 (result v1.1 §11) and its entries (PR-30-01, PR-20-01, PR-10-01). Sessions (provenance only): PR-20 and PR-30 session\_01Q789tzmwzzp3yyUgqBL7Fw (one session, as plan §17 allows); PR-35 session\_01Q789tymuzMW4rr54QYW2bg.  
+* Recovery envelope: paused\_prompt none (PR-40 111326.1 complete for WU-PR-15 at ACCEPT); checkpoint the review record v1.0; landed main bf474f82 (merge of [\#939](https://github.com/amthorn78/glow-docs/issues/939); reviewed head 93371458); candidate and last-known-good as above; docs\_head 9977e0a; resume\_point OPS-10 for WU-OPS-01 v1.1, by the whole-change IA.  
+* Canon relied on (docs/hde/pfcanon/, glow-docs main 9977e0a, canon last changed at d7275b5): Plan Templates v2.0.8, "Canon precedence for template use" ("Applicable, active, non-superseded PF10 addenda supersede conflicting PF-Canon only for the exact scope they address; otherwise follow PF-Canon."); HDE Governance v2.8.16 §6.1.2 to §6.1.5, §9.7.7, Appendix C.4, C.5; Change Process Guide v2.5.9 "PR review finding disposition"; Specification v1.1 P-6; Plan v1.1 §7 WU-OPS-01 and §12; PR-40; OPS-10 110226.1.
+
+### Relationship to existing PF10 guidance
+
+* This addendum records the acceptance of the unit 2.22 approved and satisfies the WU-PR-15 half of 2.22 R-1's gate on WU-OPS-01; 2.22 otherwise stands, including R-1's dispatch-head requirement. 2.20, 2.21 and 2.2 O-2 are applied and coexist unchanged. It supersedes no addendum.
+
+## 2.24 HDE-CRD-0005 WU-OPS-01 Ops task receipt (OPS-30): ACCEPT; release 2.0.2 performance admission FAIL on the Router warm p99 repeatability bound alone; promotion HELD; P-6 open with the Product Owner
+
+Timestamp: 122226 (UTC). Details:
+
+### Approval and source record
+
+* Approval type: OPS-30 — Review Ops Execution Receipt — 110226.1 (prompts/gcfpe/library/OPS-30.md, blob de0e1a6137c7d9db70ee69e5b13099676651c68a, equal to the release manifest pin; release GCFPE-20261113.1 / 111326.1, manifest blob 7134048f9902ed2633124af881bd7a2c2804954e). Verdict: ACCEPT. Execution posture MANUAL\_PROMPT\_EXECUTION. REMEDIATION\_REVIEW\_ID NONE; RESCOPE\_REVIEW\_ID NONE.  
+* Source: docs/ephemeral/HDE-CRD-0005-WU-OPS-01-ops-task-receipt-v1.0.md (amthorn78/glow-docs; HDE-CRD-0005-WU-OPS-01-OPS-TASK-RECEIPT v1.0; predecessor none; created 2026-12-22). Change HDE-CRD-0005 (CRD), Ops unit WU-OPS-01.  
+* Verdict scope: task\_purpose\_state "SATISFIED. The unit establishes the admission result; it does not need a passing one". Measured result: "release performance admission FAIL; class FAIL\_BEHAVIOR; case ROUTER\_P99\_REPEATABILITY\_ONLY. Preserved". The receipt accepts the task, not the candidate: it grants no exception and starts nothing.  
+* Task: ops-task v1.1 (HDE-CRD-0005-WU-OPS-01-OPS-TASK v1.1; blob ede2806fc9141fe856a3068084914379a8257e8f; merged through glow-docs\#685). Execution result: ops-execution-result v1.0 (blob c08963e22d8e140de3308d009f004d5ae75d292d; PARTIAL only because the evidence merge was pending; merged through glow-docs\#686).  
+* Reviewed evidence: [amthorn78/glow-hdengine-v2\#940](https://github.com/amthorn78/glow-hdengine-v2/issues/940), merged by the Product Owner 2026-12-22T07:01:11Z as bccd23592ef4f86144a73729f1fc762cb6488c08 (head d376126df8f7dbe4f45ef3e2356f606e8fc5ff31, base bf474f82a56bb8b83178cb526fbc944587234df1); hosted run 50958145692, its job log and artifact 17508959514\.  
+* Reviewer: the whole-change Implementation Agent (IA) for HDE-CRD-0005, creator of the task and its acceptance owner (session [HDE-CRD-0005-IA-10](https://claude.ai/code/session_01Q789u3xTrtrds1rau2ZuuS); provenance only). Executor, not the reviewer: Codex, delegated by the Product Owner (codex://threads/01a29ba0-ee6c-7f01-9fcf-9842edc86a06).  
+* Basis: immutable base Specification v1.1 and Implementation Plan v1.1; overlay Plan delta 04 (2.22) for this unit; Plan deltas 01 to 03 and Specification delta 01 do not change it. PF10 v15.6.4 (blob ad6d17c69dc4e2df480e00ab6bc274f50360ce40), §§2.20, 2.21, 2.22; addendum 2.23 was a draft outside the PF10 file at review and changes nothing here.
+
+### Retained decisions and requirements
+
+* The task ran once, as written; main holds its result and evidence; all six criteria of task §10 are MET:  
+  6. One dispatch on a head with the right bench inputs, with §3's two references: GitHub lists three dispatches of the workflow ever (two of HDE-EPIC044 and run 50958145692). Head bf474f82; job log and run\_manifest.json name exactly the candidate sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7 and last-known-good sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e.  
+     7. Attempt 1, no previous attempt, conclusion success, 02:53:52Z to 03:59:27Z; re-downloaded artifact SHA-256 402c0ff2…4b7d, as GitHub and the job log give it; all 50 listed outputs match; the only other file is the manifest.  
+     8. result.json states the result as the report holds it: rebuilt from raw reports with identical bytes; the four default and three long failing checks are all there and nothing else failed; both A7 captures PASS.  
+     9. Seven bench family files at HDE Governance Appendix C.5's paths and three copied records equal the artifact byte for byte; checksums.sha256 verifies nine of nine; registration holds the ten entries; all 17 primaries agree across Index, Mirror and proofs; update\_evidence\_index.py \--check and the other eight S-6 checks exit 0 at bccd2359.  
+     10. 45 changed paths, all within task §7; ci 50971690911 (evidence 223 passed, release 103 passed, attestation verified) and image 50971690968 succeeded on d376126d; Codex code review no findings; the merge's tree equals that head's tree; merged by the Product Owner.  
+     11. MET on the stated basis: no second dispatch, re-run or cancellation; no code, test, workflow, updater or release member in the diff; release\_id\_recompute.py \--check-manifest-only exits 0\. That no Railway, production or vendor system was touched rests on the result's statement and was not checked separately.  
+* Authority: the Product Owner's OPS-20 invocation and evidence-commit instruction were given in the operator's Codex thread, which the IA cannot open; actions.log, the result and [\#940](https://github.com/amthorn78/glow-hdengine-v2/issues/940) agree, and the Product Owner merged [\#940](https://github.com/amthorn78/glow-hdengine-v2/issues/940). A credential-pattern search of the added lines found nothing.  
+* Post-merge on bccd2359: image 50995864186 succeeded; ci 50995864069 was still running at review time (not a criterion; same tree as passed on [\#940](https://github.com/amthorn78/glow-hdengine-v2/issues/940)).  
+* The accepted result is a FAIL. Release 2.0.2 did not meet HDE Governance §6.1.4: the Narrative Selection Router's default warm p99 was 5.465 ms in candidate run 1 and 10.762 ms in run 2; difference 5.298 ms against a 2 ms limit. It is the only failed check of the 64 that decide admission. Admission reason: bound:p99:repeatability:narrative\_selection\_router.default.warm, alone.  
+* Recomputation: tools/bench/compare.py and the verifier, run at bccd2359 on the raw per-run reports, gave six outputs (repeatability.json, regression.json, slo\_verify.txt for default and long) byte-identical to the hosted ones.
+
+| Admission part (default profile) | Result |
+| :---- | :---- |
+| Repeatability, governed surfaces | 31 of 32 pass; Router warm p99 fails |
+| Regression against 2.0.1, governed surfaces | 32 of 32 pass |
+| §6.2 budgets | Pass in all three runs; Router's slowest p99 10.795 ms against 75 ms |
+| Correctness, parity, transport, rails, both A7 captures | Pass |
+
+* Recorded, not admission conditions: the core computation microbenchmark fails three default and three long checks. One is a regression check: p95 46.249 ms in candidate run 1 against 37.268 ms for 2.0.1, limit 3.727 ms; candidate run 2 measured 40.490 ms, inside the limit; the long regression passes.  
+* A7 for the promotion (2.20 R-1): the artifact proof exists for the candidate (artifacts/bench/bench\_report\_d1eebe6d….json records transport.checks.a7\_capture PASS with provenance.code\_under\_test.image equal to the candidate digest). The deployed half (each environment's recorded refusal) is WU-OPS-02's, so A7 is not yet established anywhere. For a rollback inside WU-OPS-02, this run also captured A7 PASS on the last-known-good; result.json records it; the full report is only in the run artifact, which expires 2027-03-22.  
+* O-1 (for WU-OPS-02's task): never select the image by release\_id. The merge of [\#940](https://github.com/amthorn78/glow-hdengine-v2/issues/940) published a third 2.0.2 image (sha256:31eb09df…) with the same release\_id; the candidate stays sha256:0b69072c… (INV-10).  
+* O-2: the merge hold continues until WU-OPS-02's decision (INV-8): no merge to main that changes a release member or catalog/manifest.json. [\#940](https://github.com/amthorn78/glow-hdengine-v2/issues/940) changed neither.
+
+#### Facts for P-6 (Router default warm p99, ms, hosted release bench runs)
+
+| Run | Last-known-good or baseline | Candidate run 1 | Candidate run 2 | Candidate release |
+| :---- | :---- | :---- | :---- | :---- |
+| 47838011726 | — | 10.864 | 10.918 | 2.0.1 |
+| 47847742947 | — | 5.519 | 5.447 | 2.0.1 |
+| 48751899887 | 5.602 | 5.445 | 10.875 | 2.0.1 |
+| 49161285168 | 10.593 | 10.423 | 5.247 | 2.0.1 |
+| 50922588025 | — | 5.282 | 5.240 | 2.0.2, this candidate |
+| 50958145692 (this unit's) | 10.795 (2.0.1) | 5.465 | 10.762 | 2.0.2, this candidate |
+
+* Observed: of 15 readings, eight are 5.24 to 5.60 ms and seven 10.42 to 10.92 ms, none between; median steady at 0.13 to 0.26 ms; the bound fails exactly when a candidate's two runs land in different groups.  
+* Observed: in this run the 2.0.1 image measured slowest of the three. Glow Infrastructure v2.3.10 line 696 records that image in production on 2026-12-14; its live state was not read.  
+* Inference, not established (receipt): the groups are about 5 ms apart, Python's default thread switch interval, and the bench runs four threads per process, which would make the tail a scheduling effect. HDE-COAG003.11 owns the cause and is Not done.  
+* Limit: while the tail exists, the check cannot detect a Router p99 change smaller than the gap between the groups. The long profile's Router p99 has reached 31.8 ms (run 48751899887).  
+* This candidate also failed elsewhere once: in [\#939](https://github.com/amthorn78/glow-docs/issues/939)'s pull-request run 50922588025 it failed two Reader warm repeatability checks, outside P-6's exception. Those checks pass in this unit's run. That run was a check of WU-PR-15, not admission evidence (2.22 R-1).  
+* Not used: HDE-CRD-0005-WU-OPS-01-router-diagnostic-v1.0.log; the IA had not seen it at receipt time.  
+* Later companion record. docs/ephemeral/HDE-CRD-0005-WU-OPS-01-router-diagnostic-review-v1.0.md (same author role; in [amthorn78/glow-docs\#687](https://github.com/amthorn78/glow-docs/issues/687) with the receipt) reviews that log and states that, for P-6, its §4 replaces the receipt's §6 option costs and the receipt's statement that the Router's tail is unexplained. It is not condensed here. The receipt's verdict stays unedited.
+
+### Epic, task, and status effects
+
+* WU-OPS-01: ACCEPT (task purpose satisfied); measured result FAIL, preserved.  
+* Promotion HELD. P-6 is open; no exception is granted. Plan §7 makes WU-OPS-02 next, gated on "WU-OPS-01 passed, or P-6's exception granted"; neither holds, so no unit is ready and no handoff is issued. Next prompt: none until P-6 is decided. Return owner: Nathan, the Product Owner.  
+* WU-PR-15's business-case measure is met: the dispatch ended RELEASE\_BENCH\_COMPLETE and the committed report holds the regression comparison of 2.0.2 against 2.0.1.  
+* P-6 options (receipt §6; see the later companion record on option costs):  
+  * (A) Grant the exception for sha256:0b69072c… and the Router warm p99 repeatability bound only. Then the IA records the decision and drafts its HDE Build Notes entry, then OPS-10 for WU-OPS-02; no Plan delta (the gate already names the exception). The result stays FAIL. Cost as stated: 2.0.2 ships with the Router's slow tail unexplained, as 2.0.1 did.  
+  * (B) Require remediation first, with HDE-COAG003.11 if needed: the Plan's WU-OPS-01 Recovery (approved delta, work, new task version, fresh comparison). A fix changing a release member also needs a Specification delta and a second cut; a second 2.0.2 report needs its own HDE Build Notes record (2.22 R-2). Cost as stated: 2.0.2 and the INV-8 hold wait for unplanned work.  
+  * Not an option: re-running the bench for a better result (§6.1.4: "no averaging of failures and no majority vote").  
+* IA's recommendation, not a decision: (A). Every regression check against 2.0.1 passes, every budget passes, and the failing measure moves between the same two groups in 2.0.1.  
+* Resume point: the Product Owner's answer to P-6, given to the IA with the receipt.
+
+### PF09 row-closure record
+
+#### HDE-COAG003.11 — Release performance admission on an isolated runner, and the Router warm tail
+
+* PF09 source: HDE Build Checklist — Coagulation (v1.1.16, blob prefix 42729c7c).  
+* Row classification: relevant, unmapped. PF09 gap, since P-7 is undecided. Work item WU-OPS-01.  
+* Current recorded status: Not done.  
+* Status recommendation or performed action: no PF09 status change is supported or claimed. None performed.  
+* Mapped requirements or obligations: WU-OPS-01; contribution: documents.  
+* Current-state and later-work posture: the row owns the Router tail's cause, which the receipt did not establish.
+
+### Required canon drainage
+
+* No canon-drain requirement is stated by the source. No new conflict found.  
+* CANON\_CONFLICT\_REGISTER: CCR-01, CCR-02, CCR-05, CCR-06, CC-07, CC-08 carried unchanged. CCR-03 resolved for 2.0.2's promotion (2.20). CCR-04 (§6.1.4 admission; P-6): failure measured; open with the Product Owner. CC-09 decided (i) and applied: family at Appendix C.5's paths.  
+* Silence: canon defines no waiver of §6.1.4; P-6 in the approved Specification supplies the exception route for this release.  
+* Scoped override: 2.20 replaces HDE Governance §5.2.5's A7 for this promotion only. None other relied on.
+
+### Deferred obligations and unresolved work
+
+* Product Owner: decide P-6.  
+* After P-6 (A): IA decision record and HDE Build Notes entry, then OPS-10 for WU-OPS-02. After (B): approved delta, work, new WU-OPS-01 task version and fresh comparison.  
+* WU-OPS-02: the deployed half of A7; select the candidate by digest (O-1); INV-8 hold until its decision (O-2).  
+* Router tail cause: HDE-COAG003.11.  
+* Prompt-use persistence pending (no GCFPE\_PROMPT\_PROVENANCE.md under docs/changes in glow-hdengine-v2); owner GCFPE-MGMT-10.
+
+### Scope boundaries and nonclaims
+
+* No QA PASS, performance admission, exception, promotion, deployment, acceptance token, canon change or closure. No PF09 movement.  
+* PF10\_ADDENDUM\_OUTPUT: NOT\_PRODUCED\_BY\_OPS-30; this addendum is the Condense step.  
+* TypeSafe: not read (terminal return, no receiving session; OPS-30 "Terminal operator return"). No model or setting stated for the review session. Surface advice: answer P-6 in the IA's session or one continuing the IA role with push access to amthorn78/glow-docs.
+
+### Evidence and traceability
+
+* [\#940](https://github.com/amthorn78/glow-docs/issues/940) merge bccd2359 (head d376126d, base bf474f82); run 50958145692; artifact 17508959514 (SHA-256 402c0ff2…4b7d); artifacts/bench/bench\_report\_d1eebe6d….json; audit/ops/hde-crd-0005/wu-ops-01/ (2.22 R-2's registration home).  
+* Candidate sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7; last-known-good sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e.  
+* Prompt use: HDE-CRD-0005-WU-OPS-01-OPS-30-01, inheriting OPS-10-02 (task §15), OPS-20-01 and their entries; result ACCEPT, terminal return for P-6.  
+* Canon relied on (docs/hde/pfcanon/, glow-docs main be4f8e2): HDE Governance v2.8.16 (0901bf2e) §6.1, §6.1.4, §6.1.5, Appendix C.5; Plan Templates v2.0.8 (9d8ec360) §3, §11; Change Process Guide v2.5.9 (bffc5f4b) Ops tasks, "OPS outcome labels"; Glow Infrastructure v2.3.10 (bf6cb865) lines 635, 689, 696; HDE Build Checklist — Coagulation v1.1.16 (42729c7c). In-flight: Specification v1.1 P-6, P-7; Plan v1.1 with deltas 01 to 04 (WU-OPS-01, WU-OPS-02, INV-8, INV-10, INV-15, §§12, 14); Audit CCR-04; Q-06 decision record; WU-PR-15 lineage review.
+
+### Relationship to existing PF10 guidance
+
+* Applies 2.20 R-1 (artifact proof for A7 now exists for the candidate) and 2.22 R-1, R-2 (gate, dispatch head, evidence paths); those addenda stand. It supersedes none.
+
+## 2.25 HDE-CRD-0005 P-6 decision: the release 2.0.2 candidate image is admitted for release performance by a scoped Product Owner exception for the Narrative Selection Router's default warm p99 repeatability check; WU-OPS-01's recorded result stays FAIL
+
+Timestamp: 122226 07:30 (UTC). Details:
+
+* What this records. The Product Owner's answer to P-6 for the change HDE-CRD-0005, a CRD. WU-OPS-01 measured the release 2.0.2 candidate against the release 2.0.1 last-known-good, and release performance admission was FAIL on one check. This addendum changes no code, test, evidence, report or permanent canon text.  
+* What this decides.  
+  * R-1: the exception.  
+  * R-2: its limits.  
+  * R-3: nonclaims.
+
+### Decision and approval status
+
+* Decision. Option (A), by Nathan, the Product Owner, on 2026-12-22. The answer, verbatim: "grant the P-6 exception for the 2.0.2 candidate". The decision record is docs/ephemeral/HDE-CRD-0005-PO-decision-P-6-performance-admission-v1.0.md in amthorn78/glow-docs. Option (B), remediation and a fresh comparison first, is not taken.  
+* Authority. The approved Specification's P-6: "If the Router warm p99 repeatability bound alone fails, the Product Owner decides whether to grant a new, documented exception limited to that candidate and bound or require remediation first". The Implementation Plan (§12) names the Product Owner as P-6's owner.  
+* Prior addenda applicable to this topic. 2.20 R-1 (A7 for this promotion), 2.21 (the candidate digest) and 2.22 R-1 and R-2 (the comparison's gate and evidence paths) stand unchanged. HDE-EPIC044's exceptions, CC-11 and CC-13, are precedent only and do not carry to this image.
+
+### The facts that prompted it
+
+* The run. Release bench run 50958145692, attempt 1, on 2026-12-22, dispatched once at amthorn78/glow-hdengine-v2 bf474f82a56bb8b83178cb526fbc944587234df1. Accepted at OPS-30 (docs/ephemeral/HDE-CRD-0005-WU-OPS-01-ops-task-receipt-v1.0.md).  
+* The failure. The candidate's two runs measured the Router's default warm p99 at 5.464668 ms and 10.762474 ms. The difference, 5.297806 ms, exceeds HDE Governance §6.1.4's 2 ms bound. It is the only admission reason: bound:p99:repeatability:narrative\_selection\_router.default.warm.  
+* Everything else that decides admission passed: the other 31 governed repeatability checks, all 32 governed regression checks against the last-known-good, every §6.2 budget, and every correctness, parity, transport and rails predicate.  
+* The cause. A diagnostic (docs/ephemeral/HDE-CRD-0005-WU-OPS-01-router-diagnostic-v1.0.log) and its independent review (docs/ephemeral/HDE-CRD-0005-WU-OPS-01-router-diagnostic-review-v1.0.md) support one explanation: the bench's four threads compete for one interpreter while each Router call rebuilds the category set from 360 records. The code is the same in release 2.0.1. The hosted run holds no scheduler trace, so the hosted cause is strongly supported, not proven.
+
+### R-1 The exception
+
+* The candidate image ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7 (source commit a5e85b5e1b716940549fb783fb31298d6b0a28d9; release\_id d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400) is admitted for release performance by the Product Owner's decision.  
+* It covers only that one check, in the committed report artifacts/bench/bench\_report\_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400.json (SHA-256 094051d2351ffaefe3af5426d352cba43bc491a3563e6b1908a1405800f874aa), measured against the last-known-good ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e.  
+* For that image only, it supersedes HDE Governance §6.1.4's release performance admission rule, and §6.2's rule that controlled default-profile benchmark evidence governs release decisions, to the extent they would refuse the image for that one check.
+
+### R-2 Limits
+
+* The report's recorded result stays FAIL. It is not edited, rerun or reread. The exception is a decision about the result, not a change to it.  
+* Any change to the candidate image ends the exception. It does not carry to another digest, including another image with the same release\_id, to another report, or to another release.  
+* HDE Governance §6.1.4 and §6.2 stand unchanged for every other image and release.  
+* It grants no promotion, Ops or merge authority. WU-OPS-02 still needs its own Ops Task Record, authorized by the Product Owner.
+
+### R-3 Nonclaims
+
+* This is not a performance PASS, QA verdict, acceptance token, PF09 movement, promotion or closure. No deployed environment was measured.  
+* The Router's default warm p99 is still not held within 2 ms from report to report, and while that is so the check cannot detect a smaller real change.
+
+### Effects
+
+* P-6 is answered. WU-OPS-02's gate "WU-OPS-01 passed, or P-6's exception granted" is met by the exception, and its gate "Q-06 resolved" was met by 2.20. The Ops Task Record remains.  
+* The Implementation Plan and the Specification need no delta: both provide for this decision.  
+* The hold on merges to main that change a release member or catalog/manifest.json (INV-8) continues until WU-OPS-02's decision.
+
+### Conflicts
+
+CCR-04 (HDE Governance §6.1.4 admission, with HDE-COAG003.11 Not done, against HDE-EPIC044's scoped exceptions): resolved for this image only, by R-1 and R-2. No new conflict.
+
+### Required canon drainage
+
+* The exception: none. It is scoped to one image of one change. At the change's closure the Product Owner decides whether it is retired or kept as history.  
+* HDE Build Checklist — Coagulation, HDE-COAG003.11: a candidate note that the diagnostic and its review support a cause for the Router's warm slow tail, and that the repeated work sits in engine/narratives/loader.py, which is not a release member. No status change. Owner: the Product Owner, after closure. Unperformed.
+
+### Dependencies and unresolved obligations
+
+* WU-OPS-02's Ops Task Record (OPS-10) carries R-1 and R-2 and checks the deployed digest against R-1's.  
+* Correcting the Router's repeated work belongs to a later change. It is not planned or authorized here. P-7 is unchanged: HDE-COAG003.11 is not mapped into HDE-CRD-0005.
+
+## 2.26 HDE-CRD-0005 WU-OPS-02 Ops task receipt (OPS-30): ACCEPT; release 2.0.2 promoted to staging and production on one image; INV-8 merge hold ends; next stage DOC-10 for WU-DOC-01
+
+Timestamp: 122226 09:48 (UTC). Details:
+
+### Approval and source record
+
+* Approval type: OPS-30 — Review Ops Execution Receipt — 110226.1 (prompts/gcfpe/library/OPS-30.md, blob de0e1a6137c7d9db70ee69e5b13099676651c68a, equal to the release manifest pin; release GCFPE-20261113.1 / 111326.1, manifest blob 7134048f9902ed2633124af881bd7a2c2804954e). Verdict: ACCEPT. Execution posture MANUAL\_PROMPT\_EXECUTION. REMEDIATION\_REVIEW\_ID NONE; RESCOPE\_REVIEW\_ID NONE.  
+* Source: docs/ephemeral/HDE-CRD-0005-WU-OPS-02-ops-task-receipt-v1.0.md (amthorn78/glow-docs; HDE-CRD-0005-WU-OPS-02-OPS-TASK-RECEIPT v1.0; predecessor none; created 2026-12-22). Change HDE-CRD-0005 (CRD), Ops unit WU-OPS-02.  
+* Task purpose state: "SATISFIED. Staging and production run release 2.0.2 by the same digest, proven, with 2.0.1 retained". Promotion: "ACCEPTED under HDE Governance §5.2.5, with A7 as HDE Build Notes 2.20 sets it". Release performance admission: "FAIL, unchanged. Admitted by the P-6 exception (HDE Build Notes 2.25) for this image and one check".  
+* Task: ops-task v1.0 (blob 12489c40cb5fe0481ea6393a5df43179a6cc1378; merged through glow-docs\#690). Execution result: ops-execution-result v1.0 (blob 042a205ef0dd901a2914b7017a34ab4a71bc0d52; PARTIAL only because the evidence merge was pending; merged through glow-docs\#692).  
+* Reviewed evidence: [amthorn78/glow-hdengine-v2\#941](https://github.com/amthorn78/glow-hdengine-v2/issues/941), merged by the Product Owner 2026-12-22T09:23:48Z as 4177b5cefe8da22d87bd5e6682856c87a707021a (head ae35de22e96230717c5d52c775a2e53546a62e51, base bccd23592ef4f86144a73729f1fc762cb6488c08).  
+* Reviewer: the whole-change Implementation Agent (IA) for HDE-CRD-0005, the task's creator role and acceptance owner, labelled HDE-CRD-0005-IA-11 by the Product Owner (session [Session HDE-CRD-0005-IA-11](https://claude.ai/code/session_01Q789u3t8Qw8adHKN5Vo8kf); provenance only); the session that wrote the task was another one. Executor, not the reviewer: Codex, delegated by the Product Owner (codex://threads/01a29cb4-6e66-7681-9554-acc5e3ef0a19).  
+* Basis: immutable base Specification v1.1 and Implementation Plan v1.1; overlays Plan deltas 01 to 04 and Specification delta 01, none of which changes this unit. PF10 v15.6.6 (blob aa3e1f92d9ad4d1ba9a80ac0f6aeb91ba7f7a4d5, unchanged since the task), active §§2.1 (R-5, R-6), 2.20, 2.21, 2.22, 2.25.  
+* Material qualification: accepts the promotion as HDE Governance §5.2.5 defines it. It does not change the performance result, is not QA and does not close the change.
+
+### Retained decisions and requirements
+
+* Release 2.0.2 runs in staging and production from the same image, sha256:0b69072c…. All ten criteria are met, two partly on the operator's own statement (1 and 10). Nothing was rolled back.  
+* Last-known-good for the next promotion is now sha256:0b69072c… (runbook, "Promote to production", step 7). Release 2.0.1, sha256:d59b5906…, still resolves in the registry; both digests resolve.  
+* The INV-8 merge hold ends. It held merges to main that change a release member or catalog/manifest.json "until WU-OPS-02's decision"; this is that decision.  
+* S12's measure is met; WU-PR-05's business-case measure had waited on it (2.6).  
+* Criteria (task §10; evidence under audit/ops/hde-crd-0005/wu-ops-02/ in amthorn78/glow-hdengine-v2; "live" \= the IA's read-only Railway look, 2026-12-22 09:37Z to 09:41Z):  
+  * 1 Product Owner "yes" first, preflight passed with 2.25 and 2.20 published: MET on the stated basis. preflight.json PASS 08:47:21Z; first staged change 08:48:50Z. The "yes" is in the operator's Codex thread, which the IA cannot open; the result, preflight.json and [\#941](https://github.com/amthorn78/glow-hdengine-v2/issues/941) agree and the Product Owner merged [\#941](https://github.com/amthorn78/glow-hdengine-v2/issues/941).  
+  * 2 Both environments on 2.0.1, unchanged, full check set first: MET. Both \-before snapshots show one SUCCESS deployment on sha256:d59b5906…, nothing staged, settings and names as expected; s0 and p0 PASS on attempt 1\.  
+  * 3 One field per deployment, committed once: MET. Each review.json holds one change, source.image, 2.0.1 to 2.0.2; live, exactly one new deployment per environment (ee382367…, f7e45456…), recorded images and times, same "Healthcheck succeeded" lines.  
+  * 4 s1 passed before p1 was staged, every §6.1 check passed at both: MET. s1 PASS 08:50:33Z; p1 reviewed 08:50:47Z; smoke 13 of 13 at both; A3 and A4 six of six predicates; A7 below; public reads 200; on 2.0.2 the Reader v1 bytes are the same in staging and production (224526e0…).  
+  * 5 Artifact identity and release\_id in separate fields: MET. verify.json keeps artifact\_identity apart from release\_id at all four points; both release records match the images' registry labels.  
+  * 6 S12 level recorded for production on 2.0.2 beside 2.0.1: MET. p0 request-lines.json 18 at error; p1 19 at info.  
+  * 7 S05 Reader v2 check recorded for both: MET. reader-v2.json nine of nine predicates at all four points against the repository's schema (c9ee5c5d…).  
+  * 8 Rollback followed §6.2: MET, none needed (no s1r or p1r; live, no other deployment).  
+  * 9 Only §7 paths, hosted checks green, merged by the Product Owner: MET. 205 changed paths, all §7's, none deleted; on ae35de22 ci 51015813825 (evidence 223, release 103 passed, attestation verified) and image 51015813880 succeeded; Codex review no findings; merge tree equals head tree; post-merge ci 51021472649 and image 51021472857 succeeded on 4177b5ce.  
+  * 10 Nothing in §0's right column happened: MET on the stated basis. Live, no third deployment, nothing staged, settings and variable names equal the snapshots; no code, test, workflow or release member in the diff. That no database write, vendor call or variable value was involved rests on the script's text and the operator's statement.  
+* Stored proof re-run by the IA (clean clone at 4177b5ce, Python 3.12, closed rails): the nine read-only S-10 checks exit 0; all 205 paths not-member; checksums.sha256 96 of 96; all 97 new files agree across registration, Index, Mirror and path proofs; the ten WU-OPS-01 entries intact; both A7 reports match pinned hashes and images; credential, email and address search of the added Ops evidence found nothing. Production's public /internal/version serves d1eebe6d….  
+* S12, request lines now informational:
+
+| Deployment | Release | Task sample | Live |
+| :---- | :---- | :---- | :---- |
+| Production c79eb9f9… | 2.0.1 | 18 lines, all error | The same 18, from 08:47Z to its removal |
+| Staging ee382367… | 2.0.2 | 17 lines, all info | 119 lines since start, all info |
+| Production f7e45456… | 2.0.2 | 19 lines, all info | 112 lines since start, all info |
+
+* Refused requests (400, 403, 422\) also log at info; severity alone no longer finds them, the status and outcome fields do. Gunicorn's own start and stop lines stay at error, as the task says, outside S12. Every production request seen up to 09:37Z came from the task's checks or the /readyz polling (O-1); no member traffic observed.  
+* A7 for this promotion (2.20 R-1):
+
+| Half | Staging | Production |
+| :---- | :---- | :---- |
+| Artifact proof: artifacts/bench/bench\_report\_d1eebe6d….json records a7\_capture PASS for this exact image | Holds | Holds |
+| Deployed refusal: H-07, GET /reader refused with ERR\_READER\_FORBIDDEN | PASS | PASS |
+| H-13: the deployment's digest is that image | PASS | PASS |
+
+* A7 is established for both environments, in 2.20's sense only. No deployed service answered an A7 success request and none is claimed.
+
+### Observations (none blocks acceptance)
+
+* O-1: something, most likely Railway itself, now requests /readyz every 30 seconds on both services.  
+  * Observed: began about 50 seconds after each new deployment became healthy; 2.0.1 deployments show none; requests do not pass Railway's public edge; the image defines no health check, and no service setting the connector shows and no production monitor accounts for them.  
+  * Cause strongly supported, not proven: Railway's current documentation says the platform "keeps checking each replica after the deployment goes live". The execution result does not mention the polling.  
+  * Not established whether someone switched it on: Railway's announcement of 2026-12-10 describes an early-access option each service turns on; the documentation read that day describes no such step; the connector shows no field. Every setting the task checked is unchanged, so criterion 10 stands.  
+  * Effect: the documentation says a replica that repeatedly fails is restarted under the service's restart policy, so /readyz is now a running check, not only a deployment gate; the returned configuration sets no restart policy; the polling adds about 2,900 info lines a day per service.  
+  * Owners: the Product Owner (whether the option was turned on by hand, and which restart policy is wanted); WU-DOC-01 (the runbook's description of the health check).  
+* O-2: never select an image by release\_id. Merging [\#941](https://github.com/amthorn78/glow-hdengine-v2/issues/941) published a further 2.0.2 image (sha256:a5a54f22…, source 4177b5ce) with the same release\_id. The promoted image, and the one QA uses, is sha256:0b69072c… (INV-10).  
+* O-3: narrative text was not read in production; this task proves the release carrying S02's approved bank is served; QA covers the text.  
+* O-4: AGENTS.md line 142 (glow-hdengine-v2) now names the wrong running image and deployments; in WU-DOC-01's scope.  
+* O-5: Glow Infrastructure §4.1's "Deployed image" entry is superseded by this promotion, as its own text provides. Owner: the Product Owner, at canon drainage.  
+* O-6: the operator used Railway CLI 5.71.0; the task's notes name 5.91.2; disclosed by the result, every command worked.  
+* Carried from the task: its O-1 (staging vendor names in Glow Infrastructure; the Product Owner), O-2 (the runbook's log and digest reads; WU-DOC-01), O-3 (the Router fix is not in this image).
+
+### Epic, task, and status effects
+
+* WU-OPS-02: ACCEPT; promotion performed to staging and production.  
+* PF09: work item WU-OPS-02 is out of HDE phased-build scope (Plan v1.1, "PF09 posture"); phased document, Task ID and Subtask ID N/A by that disposition; contribution: documents. No status change recommended and none moved.  
+* Next stage: WU-DOC-01, final repository documentation, is ready: DOC-10 — Create Final Repository Documentation PR Instructions — 110226.1 (prompts/gcfpe/library/DOC-10.md, blob 4a2488ec651bcb1dec0a2e84a0a25c3ba4a13eae), by this IA role (return owner). Plan v1.1 §7 "WU-DOC-01" and §7 "Order", Stage C, as delta 04 left it. Gate "After WU-OPS-02" is met; no instruction exists yet.  
+* WU-PR-13 is still open and is the Product Owner's to release. It reconciles the brand records with the narrative standard (amthorn78/glow-docs) and waits on the explicit instruction for the docs/brand/ pull request (Plan §7; 2.21, 2.23). It does not gate WU-DOC-01. It is planned delivery, and QA-10 follows only when all required delivery is complete, so it must first be finished or formally removed.  
+* Then QA-10, after WU-DOC-01 and WU-PR-13.  
+* Recovery envelope: checkpoint the source receipt; pending decision the docs/brand/ instruction for WU-PR-13 (Product Owner); resume point DOC-10 for WU-DOC-01.
+
+### Required canon drainage
+
+* Glow Infrastructure §4.1 "Deployed image" entry superseded (O-5); owner the Product Owner; unperformed.  
+* Glow Infrastructure staging vendor names (task O-1); owner the Product Owner; unperformed.  
+* Silence: canon does not address a platform health check that continues after deployment (O-1 names the owners).  
+* CANON\_CONFLICT\_REGISTER: CCR-03 resolved for this promotion (2.20) and applied; CCR-04 resolved for this image only (2.25) and applied, preflight confirmed the single failing check; CC-09 decided (i); CCR-01, CCR-02, CCR-05, CCR-06, CC-07, CC-08 carried unchanged; no new conflict.  
+* Scoped overrides relied on: 2.20 replaces HDE Governance §5.2.5's A7 for this promotion; 2.25 sets aside §6.1.4 and §6.2 for this image and one check. None other.
+
+### Deferred obligations and unresolved work
+
+* WU-DOC-01: O-1 (runbook health check) and O-4; task O-2; HDE Build Notes 2.2 O-2, 2.21 O-2, 2.23 O-5. Not a complete list.  
+* Product Owner: O-1 (option and restart policy); the docs/brand/ instruction for WU-PR-13 (or its formal removal); O-5; task O-1.  
+* QA: narrative text (O-3); QA uses sha256:0b69072c… (O-2).  
+* Remaining operational risk: the Router's slow tail ships as in 2.0.1, under P-6; O-1's running check.  
+* Prompt-use persistence pending (no GCFPE\_PROMPT\_PROVENANCE.md under docs/changes in glow-hdengine-v2); owner GCFPE-MGMT-10.
+
+### Scope boundaries and nonclaims
+
+* No QA PASS, performance pass, acceptance token, PF09 status, canon change, merge authority or closure.  
+* PF10\_ADDENDUM\_OUTPUT: NOT\_PRODUCED\_BY\_OPS-30; this addendum is the Condense step.  
+* Run posture (Plan Templates §11): state-changing Ops run; hosted-service operation. actions.log holds remote commands, exit codes and output hashes; the execution result holds the connector calls; no secret value stored.
+
+### Evidence and traceability
+
+* [\#941](https://github.com/amthorn78/glow-docs/issues/941) merge 4177b5ce (head ae35de22, base bccd2359); audit/ops/hde-crd-0005/wu-ops-02/; promoted image sha256:0b69072c…; retained 2.0.1 sha256:d59b5906…; release\_id d1eebe6d…; deployments staging ee382367…, production f7e45456… (previous production 2.0.1 c79eb9f9…).  
+* TypeSafe for DOC-10: request v9, session kind review, label "HDE-CRD-0005 WU-DOC-01 DOC-10 instruction"; sent 2026-12-22T09:40:38Z; jev-1.16.0; HTTP 200\. Printed: Opus 5.6 at high; effort score 2.25 (confidence 0.68); level probabilities low 0.00, medium 0.06, high 0.63, extra high 0.30, max 0.01; ultracode off, P(on) 0.06; model probabilities Fable 5.2 0.04, Opus 5.6 0.85, Sonnet 5.6 0.11, Haiku 5.5 0.00 (confidence 0.80); no flag. Action text and forty cells are in source §8; its "about eighteen finished work units" is corrected there (18 units, 16 finished), the text not changed after the reading. No Notion row written; no pick stated or recorded.  
+* Surface advice (DOC-10): a top-level session in this IA role, full-history checkout of amthorn78/glow-hdengine-v2 to read and search, push access to amthorn78/glow-docs; no Railway, vendor, database or production access.  
+* Prompt use: HDE-CRD-0005-WU-OPS-02-OPS-30-01, inheriting OPS-10-01 (task §15), OPS-20-01 and their entries; result ACCEPT, next DOC-10 for WU-DOC-01.  
+* Canon relied on (docs/hde/pfcanon/, glow-docs main e2818a6): HDE Governance v2.8.16 (0901bf2e) §§5.2.1 to 5.2.5, 6.1.4, 6.1.5; HDE Build Notes v15.6.6 (aa3e1f92) 2.1 R-5, R-6, 2.6, 2.20, 2.21, 2.22 R-4, 2.25; Glow Infrastructure v2.3.10 (bf6cb865) §§2.2, 2.4, 3.1, 4.1; Change Process Guide v2.5.9 (bffc5f4b) Ops tasks, "OPS outcome labels"; Plan Templates v2.0.8 (9d8ec360) §3, §11. Repository sources at 4177b5ce: docs/runbooks/build\_verify\_release\_rollback.md, adapter/logging\_filter.py, ci/image/Containerfile, schemas/reader.v2.schema.json, AGENTS.md. Not canon, O-1 only: Railway documentation "Healthchecks", "Continuous healthchecks" and changelog 0320, read 2026-12-22.
+
+### Relationship to existing PF10 guidance
+
+* Applies 2.20 (A7 now established for both environments) and 2.25 (exception applied to the promoted image; WU-OPS-01's result stays FAIL); both stand. It meets 2.25's and INV-8's condition that the merge hold last until WU-OPS-02's decision. It supersedes none.
+
+## 2.27 HDE-CRD-0005 WU-PR-13 PR work-unit lineage review (PR-40): ACCEPT; glow-docs\#698 squash-merged at b389c8b2; brand records reconciled with the narrative standard; wording still a draft; WU-DOC-01 remains before QA-10
+
+Timestamp: 122226 11:10 (UTC). Details:
+
+### Approval and source record
+
+* Approval type: PR-40 — Review PR Work-Unit Lineage — 111326.1 (prompts/gcfpe/library/PR-40.md, blob 4468549da755357fd06a87ecfd28de98c950382c, equal to the release manifest pin; release GCFPE-20261113.1 / 111326.1, manifest blob 7134048f9902ed2633124af881bd7a2c2804954e). Decision: ACCEPT. Execution posture MANUAL\_PROMPT\_EXECUTION. REMEDIATION\_REVIEW\_ID NONE; RESCOPE\_REVIEW\_ID NONE.  
+* Source: docs/ephemeral/HDE-CRD-0005-WU-PR-13-pr-work-unit-lineage-review-v1.0.md (amthorn78/glow-docs; predecessor none; created 2026-12-22). Change HDE-CRD-0005 (CRD), work unit WU-PR-13. Paths without a repository are in amthorn78/glow-docs.  
+* Entry: the conditional PR-40 block of result v1.1 §8, pasted by the Product Owner as his assertion of the merge; no MERGE\_OBSERVED result was on main or supplied. First pasted while [\#698](https://github.com/amthorn78/glow-docs/issues/698) was open: PR-40 stopped at PENDING at 10:58Z and wrote nothing; pasted again after the merge. One PR-40 entry for this merge.  
+* Reviewer: the whole-change Implementation Agent (IA) for HDE-CRD-0005 (HDE-CRD-0005-IA-11), read-only toward the reviewed work; session [HDE-CRD-0005-IA-11](https://claude.ai/code/session_01Q789u3t8Qw8adHKN5Vo8kf) (provenance only). It wrote the PR Instruction and recorded the Product Owner's docs/brand/ instruction; none of the plan, delivery or results.  
+* Lineage: [amthorn78/glow-docs\#698](https://github.com/amthorn78/glow-docs/issues/698) (delivery; merged 2026-12-22T10:59:12Z by amthorn78, squash b389c8b2e1bc0635827d80c9f14b5bb8b89addb4 on 1476b9cfe9586c817a8ddbfc57c8c67f33b671bf; head 52ade33603a0b17ffd188833de050b40d6e90029); \#699 (records: results v1.0, v1.1; merged 2026-12-22T10:57:18Z, squash 1476b9cf). Lineage only: [\#695](https://github.com/amthorn78/glow-docs/issues/695) (instruction and decision record), [\#696](https://github.com/amthorn78/glow-docs/issues/696) (plan, patch, check script).  
+* Documents: PR Instruction v1.0 (blob 8f1ef421b745926cbb8ce2667993fc5d55e1a8bc); PR implementation plan v1.0 (blob 491f1ba9f6c363f82cedb41cd15f807831e233ba), covered by the Product Owner's Proceed; PR-30 result v1.0 PR\_CANDIDATE\_PUBLISHED (blob 93c5bcc063a9e5f676cf485b8187fa7c8992f85d); PR-35 result v1.1 MERGE\_PENDING, historical pre-merge evidence (blob d18fe16dd77d22c09ec531dfc32165d2396d0f62).  
+* Basis: Specification v1.1 S04 (blob bad2e4b8809ecc1d3621804d9bfd89b8734f0401; delta 01 leaves S04 unchanged); Implementation Audit v1.0 S04 (blob b2c01aef8aa1f1235505dda5da1aa5870e9926fe); Implementation Plan v1.1 §7 WU-PR-13 (blob 4a018745cbe0fc718d81e5bc2ee2832a3049e41f; deltas 01 to 04 do not change this unit); Plan review v1.1 (IA-30 INITIAL\_APPROVE; blob 718a56ef96ebe7a3f093f2cd3d26abd59ef2b7e5); Product Owner docs/brand/ instruction (blob 3f425089c94bcd9751185c41ddd66bdba7b8adc3). PF10 v15.6.7 (blob d5a31862f3d59592ecb79391a9591a9eeb61fe61), provenance, never a gate.  
+* Material qualification: accepting the unit approves no wording; the text is still a draft for the Product Owner's approval.
+
+### Retained decisions and requirements
+
+* WU-PR-13 is delivered in full on main: the brand records now describe the ten categories as the approved narrative standard does.  
+* The landed files are exactly the reviewed and planned ones: three files, one commit, 199 lines added, 5 removed; landed blobs fe6f9f48…, 08add4a5…, 46219fc9… equal the reviewed head's and plan §7's; git diff b389c8b^ b389c8b equals the plan's patch byte for byte.  
+* Acceptance (instruction §5), all five Met at the landed commit, no defect:  
+  * 1 Each category's construct matches the standard and no line names another's: voice-and-copy.md §7.3 has all ten descriptions word for word (script); the ten member lines read against standard §3.1 to §3.11.  
+  * 2 Neither file states safety, fairness, trust or repair as a fact: 13 search hits, same as the plan's, each a denial, prohibition, heading, key name or the app's own title.  
+  * 3 Band text agrees with standard §4: bands differ in strength, none is better, none compares areas; the "morning getting lighter" image and the unrechecked "more than one band" sentence are gone.  
+  * 4 Nothing else moved: three paths; drafts v1.0 unchanged; v1.1 §4 and §5 equal v1.0's; only §7.3 added to headings; one row added to the log, none changed.  
+  * 5 Member lines follow the brand copy rules: no listed word, digit, em dash or exclamation mark (script); read by hand against voice-and-copy.md §3 and §8; readability is O-7.  
+* The check script rerun on clean trees against the merge's parent and the branch point: 29 PASS, no FAIL, RESULT PASS, exit 0 each. docs/brand/tools/check\_assets.py and check\_tokens.py pass at the landed commit.  
+* Ten member lines: in the reviewer's reading each states its construct or a true part of it; Heat, Communication, Drive and Balance, which contradicted the standard in v1.0, no longer do. A blind reading of the final text (a fresh worker given only the ten names and ten lines in random order) matched all ten correctly, nine at high confidence, Harmony at medium. Allowed omissions (instruction F-1, stated in the plan): Harmony leaves out needs and values; Balance leaves out what is held in common or formed together.  
+* Gate: WU-PR-10 accepted (2.14); the Product Owner's instruction recorded. docs/brand/ changed only as instructed (voice-and-copy.md and the BD-13 row; BD-13 quotes the decision record correctly and says it approves no text).  
+* Authority (instruction §3.3): voice-and-copy.md §1 and the status line say the narrative standard governs where it differs from HDE Copy Tonality Guide, until canon takes it in; this is the ADR's Decision 1, approved per 2.13.  
+* Statements in drafts v1.1 §6 are as described (ADR targets T-09, T-10, T-12, T-13, N-01, N-02); bank check at 4177b5c ends result=PASS. No canon, standard, bank or approved base changed. No security or migration involved.  
+* Recovery: revert b389c8b2; v1.0 is untouched and voice-and-copy.md returns to 0.1.  
+* Attribution: native EXACT (git diff \--binary from branch point 8021e7e to head and from merge parent to merge: SHA-256 7b1a2ef386bd9191de82b2a40803b93da0e98a05b85089dd9f2a80a4209847bb). Shadow comparison (glow-merged-change-attribution-lock 1.2.0, SHADOW\_VALIDATION): LOCAL\_GIT, comparison SHA b389c8b2, run key auto-2e18f10791e58329d1be5339, SQUASH, EXACT, read-only invariant PASS, no later commit, CURRENT\_EFFECT\_STATUS NOT\_ASSESSED; agrees; collector only, no validated bundle. The only worktree difference was untracked Python cache from the review's own command, deleted. Attributable: the three files. Not attributable: [\#697](https://github.com/amthorn78/glow-docs/issues/697), [\#699](https://github.com/amthorn78/glow-docs/issues/699), [\#700](https://github.com/amthorn78/glow-docs/issues/700), which landed between branch point and merge and touch none of them.  
+* Review and checks: [\#698](https://github.com/amthorn78/glow-docs/issues/698) had 0 formal reviews, 0 inline and 0 conversation comments, and 0 check runs on the head (amthorn78/glow-docs has no automated checks; normal, not a waiver). No review before merge is not a clean review; this review was the first independent reading of the delivered text and judged the text itself.  
+* Observations (none blocks acceptance or needs a new work unit):  
+  * O-1 to O-5 of plan §13 carried unchanged; owner the Product Owner. O-1 is the "Still open" line in decisions.md on repeated sentences, which release 2.0.2 has fixed.  
+  * O-6: the Balance line ("How evenly you affect each other when you are together.") can still suggest equality: the blind reader rated a "fair" or "equal give and take" reading faint to moderate (the plan had called it faint). It does not state fairness, so criterion 2 holds. Faint to moderate readings of "safe" for Comfort and "trustworthy" for Consistency. Owner: the Product Owner, at wording approval.  
+  * O-7: the Heat line ("How much charge and movement there is between you.") is the hardest to read; "charge" can mean electricity or money; the words are the standard's own. Owner: as O-6.  
+* Coverage limit: whether a line reads well is a judgement resting on the plan's reader, PR-35, this reviewer and one blind worker, all AI sessions; no member has read the lines.
+
+### Epic, task, and status effects
+
+* WU-PR-13: ACCEPTED, on main at b389c8b2. It was the last Stage A unit.  
+* Business-case measure "the brand files state each category's construct as the standard does": met (criteria 1 and 2). The unit stops; further work needs a new business case (HDE Governance §9.7.7).  
+* Next stage: none runnable for this IA. Terminal return; no handoff emitted. One unit remains before QA (state read 2026-12-22T11:00Z):
+
+| Unit | State | What moves it |
+| :---- | :---- | :---- |
+| WU-DOC-01, final repository documentation | In progress; [amthorn78/glow-hdengine-v2\#942](https://github.com/amthorn78/glow-hdengine-v2/issues/942) and records glow-docs\#701 open | Its PR-30 session's handoff to PR-35, the Product Owner's merge, then PR-40 and DOC-20 by this IA |
+| QA-10 | Not ready: needs all planned delivery and documentation complete (Plan §7 "Order"; 2.26) | WU-DOC-01's completion |
+
+* WU-PR-13 no longer holds QA-10; the two units share no file.  
+* Recovery envelope: phase ACCEPT; docs\_head b389c8b2; code\_head 4177b5cefe8da22d87bd5e6682856c87a707021a (read only); pending decisions for this unit none; resume point PR-40 for WU-DOC-01, after its merge.
+
+### Required canon drainage
+
+* The difference between the narrative standard and HDE Copy Tonality Guide is the approved ADR's subject and waits for drainage, owned by the Product Owner; unperformed.  
+* Scoped override: the ADR's Decision 1 puts the narrative standard above HDE Copy Tonality Guide for these narratives until drainage.  
+* CANON\_CONFLICT\_REGISTER: CCR-01 to CCR-06 and CC-07 to CC-09 carried with the dispositions in the WU-OPS-02 receipt §6; no status change, no new entry.  
+* Silence: canon sets no rule for brand files; the brand folder's README and the approved Plan supply it.  
+* No other drainage from this review.
+
+### Deferred obligations and unresolved work
+
+* Product Owner: approve the wording (with O-6, O-7); O-1 to O-5 of plan §13; merge the review record's pull request so QA-10 can read it on main.  
+* WU-DOC-01 completion, then QA-10.  
+* Prompt-use persistence pending; owner GCFPE-MGMT-10.
+
+### Scope boundaries and nonclaims
+
+* Approves no wording. No QA result, PF09 status or closure is claimed. No code, brand file, canon, plan or result changed by the review; no merge, comment, workflow, Ops, QA, Notion or production action.  
+* PF10 addendum: none produced by PR-40 (not a qualifying producer); this addendum is the Condense step.  
+* TypeSafe: not read (terminal result, no receiving session). The session's own reading is in result v1.1 §7. No picks stated or recorded.
+
+### Evidence and traceability
+
+* [\#698](https://github.com/amthorn78/glow-docs/issues/698) merge b389c8b2; narrative standard docs/crd/hde-crd-0005-narrative-standard-v1.md in glow-hdengine-v2 (blob 0758a8328c0881bb702ee5f70c9bec2dd31e3248); docs/brand/voice-and-copy.md 0.2.  
+* Prompt use: HDE-CRD-0005-WU-PR-13-PR-40-01, inheriting PR-35-01 (result v1.1 §9) and its entries. PR-20 and PR-30 session\_01Q789tzAX2R8zYMxqLBpyjH; PR-35 session\_01Q789u3dTrD5PGJFqozGXad (provenance only).  
+* Canon relied on (docs/hde/pfcanon/, main b389c8b2): HDE Math Spec v1.3.13 (first Balance signal's limit: "not fairness, reciprocity, equality, care, or relationship quality"; "No outcome claim"); Change Process Guide v2.5.9 "PR review finding disposition"; HDE Governance v2.8.16 §9.7.7; HDE Build Notes v15.6.7 2.13, 2.14, 2.26. Read as quoted, not at source: other categories' signal constructs in HDE Math Spec §5.2.4 and HDE Copy Tonality Guide's old voices.
+
+### Relationship to existing PF10 guidance
+
+* Applies 2.13 (ADR approval) and 2.14 (gate). It discharges the WU-PR-13 item 2.26 records as still open before QA-10; 2.26 otherwise stands, including that QA-10 also waits on WU-DOC-01. It supersedes none.
+
+## 2.28 HDE-CRD-0005 Specification delta 02: requirement S15, GitHub's dependency graph, leaves the change undelivered, and its purpose is carried to a later change
+
+Timestamp: 122226 18:58 (UTC). Details:
+
+* What this records. The approval of the second Specification delta for the change HDE-CRD-0005, a CRD. It carries the Product Owner's decision on question Q-04. No code, test, evidence, image or canon text changes by this addendum.  
+* What this decides.  
+  * R-1: the approved scope.  
+  * R-2: the exact approved text.  
+  * R-3: what stays unchanged.  
+  * R-4: the material change, its consequences and the conflict register.  
+  * R-5: what this does not decide, the open items, and the return phase.
+
+### Decision and approval status
+
+* Decision. DELTA\_APPROVE by Thoth, the change's Specification reviewer, on 2026-12-22, through CF-C-30 — Review and Approve CRD Specification — 110226.1 (prompts/gcfpe/library/CF-C-30.md in amthorn78/glow-docs; GCFPE release GCFPE-20261113.1 / 111326.1). The decision record is docs/ephemeral/HDE-CRD-0005-specification-delta-02-review-v1.0.md in amthorn78/glow-docs.  
+* Approved delta. docs/ephemeral/HDE-CRD-0005-specification-delta-02-v1.0.md in amthorn78/glow-docs, authored by Isis, the change's Lead Developer, through CF-C-40 — Revise CRD Specification — 110226.1. Its application record is docs/ephemeral/HDE-CRD-0005-specification-delta-02-application-record.md.  
+* Immutable base. docs/ephemeral/HDE-CRD-0005-specification-v1.1.md in amthorn78/glow-docs, approved by Thoth's INITIAL\_APPROVE (docs/ephemeral/HDE-CRD-0005-specification-review-v1.1.md). Neither the base nor delta 01 is edited. The approved HDE-CRD-0005 Specification is that base plus deltas 01 and 02\.  
+* Authority. The Product Owner's decision of 2026-12-22 on Q-04: "Record and add both", answering "Want me to record S15 as a carryover and add both items to the Candidate CRD Items List?"; the same day: "I am willing to put it as a CRD carryover, but I don't want to just drop it completely unless it's completely useless." (docs/ephemeral/HDE-CRD-0005-PO-decision-Q-04-S15-carryover-v1.0.md). Thoth's correction assessment found it an authorized scope decision that justified a bounded correction (docs/ephemeral/HDE-CRD-0005-specification-correction-assessment-Q-04-S15-v1.0.md).  
+* Prior addenda applicable to this base, in order.  
+  * 2.10, Specification delta 01 (item 21's evaluation). It stays in force. Its statement that S04 to S16 are unchanged described that delta; for S15, this addendum now governs.  
+  * 2.9, 2.15, 2.19 and 2.22 state that S15 waits for Q-04 or is held for it. For S15 and Q-04, this addendum supersedes those statements; their other content is unaffected.
+
+### R-1 The approved scope
+
+* S15 (Candidate CRD Items List item 23, part (j)) is not a requirement of HDE-CRD-0005 and is not delivered by it. The approved requirements are S01 to S14 and S16. The identifier S15 is not reused.  
+* The reason. GitHub's job "Graph Update: pip in /." fails because it reads requirements.lock.path\_proof.txt, a path proof whose name canon fixes, as a package list. The change's Implementation Audit found no means inside canon to repair it. S15's measure, "the graph lists the locked packages", did not hold even before the failure.  
+* The carried purpose. Every exact package version the engine ships is checked automatically for known flaws, and alerts have an owner. This is residual work for a later change, recorded as Candidate CRD Items List item 27\. That item has no CRD ID and no implementation authorization.
+
+### R-2 The exact approved text
+
+Twelve operations on the base: ten replacements, each of a verbatim substring that occurs once, and two deletions, each of one whole line. Every other base line is unchanged, and none of these lines is one delta 01 changed. Base plus deltas 01 and 02 is 99,365 bytes, SHA-256 c6b89fe71f6508841d830b68783b392f171153699c281b3111c39e4719c730d8.
+
+CR01. Intake, analysis & bounded scope \> Affected surfaces. Replacement. Base text:
+
+```
+under an Ops Task Record, and, only if S15's means is a setting, a repository setting the Product Owner applies; documentation:
+```
+
+Approved text:
+
+```
+under an Ops Task Record; documentation:
+```
+
+CR02. Intake, analysis & bounded scope \> Bounded scope. Replacement. Base text:
+
+```
+requirements S01 to S16, one release cut (2.0.2)
+```
+
+Approved text:
+
+```
+requirements S01 to S14 and S16, one release cut (2.0.2)
+```
+
+CR03. Intake, analysis & bounded scope \> Expected outcome. Replacement. Base text:
+
+```
+Every acceptance intent of S01 to S16 holds on `main`
+```
+
+Approved text:
+
+```
+Every acceptance intent of S01 to S14 and S16 holds on `main`
+```
+
+CR04. Requirements \> Items 17, 16 and 23 \> row S15. Deletion of the whole line. Base text:
+
+```
+| S15 | 23(j) | GitHub's dependency graph for the repository's Python dependencies | "Graph Update: pip in /." succeeds on `main` again. Whether the means is a repository change or a repository setting is the Implementation Audit's finding; a setting is applied by the Product Owner | **Beneficiary:** delivery team, for the production service's dependencies. **Evidence:** observed failure. The update failed on `main` at `b29599ff` (run 47723812731, 2026-12-07); the last success is run 44416570133 (2026-11-18). The record gives the cause as the lock's path proof being read as a requirements file (HDE-EPIC044 WU-PR-02 acceptance, O-3). **Benefit:** risk. The repository's recorded Python dependencies, which GitHub's dependency information for this public repository reads, match the production lock again, instead of a state four weeks old. **Measure:** a "Graph Update: pip" run succeeds on `main` after delivery, and the graph lists the locked packages |
+```
+
+CR05. Requirements \> Internal-tooling saving and cost, opening paragraph. Replacement. Base text:
+
+```
+S07 to S11 and S13 to S16 are tooling, tests, CI or records
+```
+
+Approved text:
+
+```
+S07 to S11, S13, S14 and S16 are tooling, tests, CI or records
+```
+
+CR06. Requirements \> Internal-tooling saving and cost \> row S15. Deletion of the whole line. Base text:
+
+```
+| S15 | Failing since 2026-12-07; no success since 2026-11-18 | Current dependency information for every later change, without a hand check | One path-proof or configuration change, or one setting | The saving recurs; the cost is incurred once |
+```
+
+CR07. Exclusions \> bullet "Item 23(b)". Replacement. Base text:
+
+```
+- **Item 23(b)**, the request line's empty `release_id`: PF09 HDE-COAG001.10 (Lead Developer decision L-6).
+```
+
+Approved text:
+
+```
+- **Item 23(b)**, the request line's empty `release_id`: PF09 HDE-COAG001.10 (Lead Developer decision L-6).
+- **Item 23(j)**, GitHub's dependency graph for the repository's Python dependencies, which was requirement S15: removed from this change by the Product Owner's decision of 2026-12-22 on Q-04 (`docs/ephemeral/HDE-CRD-0005-PO-decision-Q-04-S15-carryover-v1.0.md`, amthorn78/glow-docs). The Implementation Audit found no means inside canon, and S15's measure, "the graph lists the locked packages", did not hold even before the failure (Audit M-11; §6, S15). S15's purpose is carried to a later change (**Closure result**, Deferred or residual work). The identifier S15 is not reused.
+```
+
+CR08. Phase blocks \> Distillation, Purpose and bounded scope. Replacement. Base text:
+
+```
+S06 to S16 and each Conditional part admitted under P-1.
+```
+
+Approved text:
+
+```
+S06 to S14, S16 and each Conditional part admitted under P-1.
+```
+
+CR09. Phase blocks \> Distillation, Completion boundary. Replacement. Base text:
+
+```
+their applicable checks hold on `main` or in the authorized repository setting.
+```
+
+Approved text:
+
+```
+their applicable checks hold on `main`.
+```
+
+CR10. Closure result \> Superseded or rejected scope. Replacement. Base text:
+
+```
+- **Superseded or rejected scope:** `None`
+```
+
+Approved text:
+
+```
+- **Superseded or rejected scope:** S15 (item 23(j)), removed by the Product Owner's decision of 2026-12-22 on Q-04 and not delivered; see **Exclusions**
+```
+
+CR11. Closure result \> Deferred or residual work. Replacement. Base text:
+
+```
+- **Deferred or residual work:** `None` at Specification level. A part dropped under P-1 is recorded here with its reason. Exclusions are not deferrals.
+```
+
+Approved text:
+
+```
+- **Deferred or residual work:** S15's purpose, with a corrected goal: every exact package version the engine ships is checked automatically for known flaws, and alerts have an owner. It is carried to a later change as Candidate CRD Items List item 27 (Product Owner decision, 2026-12-22). That item has no CRD ID and no implementation authorization, and HDE-CRD-0005 claims no part of it. Nothing else is deferred at Specification level. A part dropped under P-1 is recorded here with its reason. The other exclusions are not deferrals.
+```
+
+CR12. Kickoff open items and facts \> O-5. Replacement. Base text:
+
+```
+23(j): S15; its means is the Implementation Audit's finding |
+```
+
+Approved text:
+
+```
+23(j): S15, until the Product Owner removed it from this change on 2026-12-22 (Q-04), after the Implementation Audit found no means inside canon |
+```
+
+### R-3 Unchanged
+
+* Requirements S01 to S14 and S16, every field, as the base and delta 01 state them, with their business cases. This delta adds and changes no requirement, so it adds no business case.  
+* Conditional parts C-01 to C-12 and their route; every existing exclusion; every constraint; the compatibility dependencies; P-1 to P-7; O-7; the Fermentation and Coagulation blocks; the Distillation block except as R-2 states.  
+* Dated statements in the base that name S01 to S16 as history or as a limit: the Lead Developer's intake finding of 2026-12-16, and P-1's statement of what it does not gate. Neither brings S15 back into scope.  
+* Release 2.0.2, its image and its promotion.
+
+### R-4 Material change, consequences and conflicts
+
+* Material change. It changes approved scope, exclusions, the expected outcome, and one phase block's scope and completion boundary (HDE CRD Records §4.2 "Material update"). The Specification's second material-change entry is dated 2026-12-22 and affects Affected surfaces; Bounded scope; Expected outcome; S15 and its saving-and-cost row; the saving-and-cost tooling sentence; Exclusions; the Distillation block's scope and completion boundary; Superseded or rejected scope; Deferred or residual work; and O-5. Its decision sources are the Product Owner's decision record, the correction assessment and this approval; this addendum is its HDE Build Notes reference.  
+* Consequence. After HDE-CRD-0005, the pip graph job stays unrepaired, and the exact shipped versions stay unchecked for known flaws until a later change delivers the carried purpose. Repairing the job alone would not have given that check.  
+* Implementation Plan. The approved Plan (docs/ephemeral/HDE-CRD-0005-implementation-plan-v1.1.md with deltas 01 to 04\) holds no S15 unit, order, acceptance or evidence item, so no work changes. Its sentences that hold S15 for Q-04 stay as issued, and Q-04 is answered by this addendum.  
+* Conflict register. CC-08, the canon-fixed name of the lock's path proof against GitHub's reading of it, touched this change only through S15. Its disposition for HDE-CRD-0005: canon stands as written (HDE Schemas and Artifacts §8), the proof keeps its name and place, and no action remains in this change. It is a known constraint on the later change, not a decision made for it. CCR-01 to CCR-06, CC-07 and CC-09 are unaffected. New conflicts: NONE.  
+* Canon. No PF document changes, so no ADR is required.
+
+### R-5 What this does not decide, open items, and the return phase
+
+* Not decided. The means, timing, CRD ID or selection of the carried purpose. Whether the known flaws in Gunicorn 21.2.0 (CVE-2024-1135 and CVE-2024-6827) can be reached in production.  
+* Open items and owners. None blocks this approval.  
+  * Candidate item 27, the carried purpose: the Product Owner.  
+  * Candidate item 26, the Gunicorn upgrade, marked urgent: the Product Owner. It is not part of S15 or of HDE-CRD-0005, and removing S15 neither resolves nor delays it.  
+* Return phase. All planned units of HDE-CRD-0005 are delivered and accepted, and its documentation completion record is COMPLETE (docs/ephemeral/HDE-CRD-0005-WU-DOC-01-documentation-completion-v1.0.md). The change continues at QA-10 — Audit Implementation and Establish QA Readiness — 110226.1, by Isis, against S01 to S14 and S16.  
+* Exclusions. This addendum authorizes no implementation, dependency upgrade, repository setting, Plan change, Ops, QA, release, canon change, acceptance or closure.
 
 \<eof\>

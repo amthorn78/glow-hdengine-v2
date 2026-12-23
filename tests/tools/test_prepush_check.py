@@ -642,19 +642,23 @@ def test_reports_on_a_clone_of_the_repository_are_read_only(repo_clone: Path) ->
 
     notes = _run(repo_clone, "build-notes")
     assert notes.returncode == tool.EXIT_OK, notes.stdout + notes.stderr
-    (line,) = [line for line in _report_lines(notes.stdout, "build-notes") if line.startswith("path=")]
-    path, _size, digest = (part.split("=", 1)[1] for part in line.split())
-    # HDE-CRD-0003 S17: the vendored HDE Build Notes copy, in agreement with the resolver.
+    # HDE-CRD-0003 S17: each vendored Build Notes part, in agreement with the resolver.
     from tools.pf_tool_inputs import resolver
 
-    entry = resolver.pf_entry("PF10", repo_clone)
-    assert path == tool.BUILD_NOTES_COPY == resolver.copy_rel("PF10")
-    assert digest == entry.sha256 == hashlib.sha256(resolver.pf_document("PF10", root=repo_clone).read_bytes()).hexdigest()
-    (source,) = [line for line in _report_lines(notes.stdout, "build-notes") if line.startswith("source=")]
-    assert source == (
-        f"source=amthorn78/glow-docs:docs/hde/pfcanon/{entry.file_name} "
-        f"commit={resolver.source_commit(repo_clone)} blob={entry.source_blob}"
-    )
+    lines = _report_lines(notes.stdout, "build-notes")
+    paths = [line for line in lines if line.startswith("path=")]
+    sources = [line for line in lines if line.startswith("source=")]
+    entries = [entry for entry in resolver.pf_entries(repo_clone) if entry.pf_id == "PF10"]
+    assert entries
+    for line, source, entry in zip(paths, sources, entries, strict=True):
+        path, _size, digest = (part.split("=", 1)[1] for part in line.split())
+        assert path == resolver.copy_rel(entry.copy_id)
+        data = resolver.pf_document(entry.copy_id, root=repo_clone).read_bytes()
+        assert digest == entry.sha256 == hashlib.sha256(data).hexdigest()
+        assert source == (
+            f"source=amthorn78/glow-docs:docs/hde/pfcanon/{entry.file_name} "
+            f"commit={resolver.source_commit(repo_clone)} blob={entry.source_blob}"
+        )
 
     paths = [*ADMITTED_RELEASE_ROSTER, "tools/ci/prepush_check.py"]
     membership = _run(repo_clone, "membership", *(arg for p in paths for arg in ("--path", p)))
@@ -803,8 +807,8 @@ def _manifest_document(name: str, body: bytes, *, vendored: bool) -> dict[str, o
 
 
 @pytest.mark.parametrize("names, ok", [((), False), (("v1.0",), True), (("v1.0", "v1.1"), False)])
-def test_build_notes_requires_exactly_one_file(tmp_path: Path, names: tuple[str, ...], ok: bool) -> None:
-    # The PF tool-input manifest at HEAD must name exactly one vendored PF10 entry (HDE-CRD-0003 S17).
+def test_unlettered_build_notes_requires_exactly_one_file(tmp_path: Path, names: tuple[str, ...], ok: bool) -> None:
+    # Two unlettered versions can never constitute a single Build Notes set.
     documents = [_manifest_document("PF01-Other.md", b"x\n", vendored=False)] + [
         _manifest_document(f"PF10-HDE-Build-Notes-{n}.md", f"notes {n}\n".encode(), vendored=True) for n in names
     ]
