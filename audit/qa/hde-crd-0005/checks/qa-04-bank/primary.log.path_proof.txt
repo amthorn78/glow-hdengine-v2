@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0005/checks/qa-04-bank/primary.log
+size_bytes: 204279
+sha256: 076b4cd04979d27201cb08f436bf380ff10fae2435de6348b4873d1adf6b1463
+mtime_utc: 2026-12-23T16:53:47Z
+produced_at_utc: 2026-12-23T16:53:48Z

@@ -1,5 +1,5 @@
 path: audit/qa/hde-crd-0005/qa_step_logs_manifest.json
-size_bytes: 401
-sha256: ac89656a48b3c7d0fc53cb8cfdf795c84012d595ef98f99a038e58a22f23f88e
-mtime_utc: 2026-12-23T16:51:12Z
-produced_at_utc: 2026-12-23T16:51:13Z
+size_bytes: 530
+sha256: 07509f61c54c48a6f5886c85d557f4efdedbb468a5ea37eecbc7b00927c38945
+mtime_utc: 2026-12-23T16:53:47Z
+produced_at_utc: 2026-12-23T16:53:48Z
