@@ -1,1 +1,1 @@
-{"qa-01-discovery":{"check_id":"qa-01-discovery","log_path":"audit/qa/hde-crd-0005/checks/qa-01-discovery/primary.log","status":"PASS"}}
+{"qa-01-discovery":{"check_id":"qa-01-discovery","log_path":"audit/qa/hde-crd-0005/checks/qa-01-discovery/primary.log","status":"PASS"},"qa-02-doc-delta":{"check_id":"qa-02-doc-delta","log_path":"audit/qa/hde-crd-0005/checks/qa-02-doc-delta/primary.log","status":"PASS"}}
