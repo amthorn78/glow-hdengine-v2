@@ -640,7 +640,6 @@ class _StagedView:
     """Coherent read/write view of the updater's final, unpublished model."""
 
     root: Path
-    produced_default: str
     changes: dict[Path, bytes | _StagedDeletion] = dataclasses.field(
         default_factory=dict
     )
@@ -673,13 +672,17 @@ class _StagedView:
         return len(self.read_bytes(path))
 
     def proof_mtime(self, path: Path) -> float:
-        """Return stable provenance without requiring an inode for additions."""
+        """Return the provenance of the staged bytes, or of the untouched file.
+
+        A staged addition or replacement has no inode yet, so its provenance is
+        the capture that staged it, never the inode of the file it replaces.
+        """
 
         self._assert_scoped(path)
-        if path.exists():
-            return path.stat().st_mtime
+        if isinstance(self.changes.get(path), bytes):
+            return _parse_utc_iso8601(_capture_instant()).timestamp()
         if self.exists(path):
-            return _parse_utc_iso8601(self.produced_default).timestamp()
+            return path.stat().st_mtime
         raise FileNotFoundError(path)
 
     def stage_bytes(self, path: Path, content: bytes) -> None:
@@ -712,12 +715,10 @@ def _size_bytes(path: Path) -> int:
     return path.stat().st_size
 
 
-def _proof_mtime(path: Path, *, default_produced_at: str) -> float:
+def _proof_mtime(path: Path) -> float:
     if _STAGED_VIEW is not None:
         return _STAGED_VIEW.proof_mtime(path)
-    if path.exists():
-        return path.stat().st_mtime
-    return _parse_utc_iso8601(default_produced_at).timestamp()
+    return path.stat().st_mtime
 
 
 def _capture_transaction_preimage(path: Path) -> None:
@@ -2787,7 +2788,6 @@ EPIC038_PR03_PRIMARY_ARTIFACTS: list[dict[str, object]] = [
         "epic_id": "HDE-EPIC038",
         "record_type": "epic038_pr03_open_rails_abba_proof",
         "schema_version": "1.0",
-        "produced_at_utc": "2026-07-14T00:00:00Z",
         "notes": "Fixture-backed open-rails ABBA determinism proof; live vendor calls forbidden and acceptance_token_satisfied=false",
     },
     {
@@ -3204,6 +3204,383 @@ def _isolated_release_timestamp() -> str | None:
     return value
 
 
+def _utc_now() -> str:
+    return _isoformat(_dt.datetime.now(tz=_dt.timezone.utc))
+
+
+class _CaptureScope:
+    """One real UTC instant shared by every new binding of one capture.
+
+    The clock is read when the first new binding needs it, so an unchanged run
+    never reads it, and every alias and convergence pass of a changed run
+    shares the one value. The instant never comes from Git, a file time, a
+    constant or the previous Mirror.
+    """
+
+    def __init__(self) -> None:
+        self.instant: str | None = None
+
+    def __enter__(self) -> "_CaptureScope":
+        global _ACTIVE_CAPTURE
+        if _ACTIVE_CAPTURE is not None:
+            raise RuntimeError("nested evidence capture scope")
+        _ACTIVE_CAPTURE = self
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback) -> bool:
+        global _ACTIVE_CAPTURE
+        _ACTIVE_CAPTURE = None
+        return False
+
+
+_ACTIVE_CAPTURE: _CaptureScope | None = None
+
+
+def _capture_instant() -> str:
+    """The active capture's instant; an isolated release build uses its cut time."""
+    isolated = _isolated_release_timestamp()
+    if isolated is not None:
+        return isolated
+    if _ACTIVE_CAPTURE is None:
+        return _utc_now()
+    if _ACTIVE_CAPTURE.instant is None:
+        _ACTIVE_CAPTURE.instant = _utc_now()
+    return _ACTIVE_CAPTURE.instant
+
+
+# Production-time rule (HDE-CRD-0005 WU-PR-16, IF-12; HDE Schemas and Artifacts
+# §8.3). A record's production time is never earlier than the generation time
+# its own JSON payload states, and the path proof and every Mirror row of the
+# path carry the identical string. ci/checks/check_mirror_schema.sh applies the
+# same contract with its own code: neither imports the other.
+_PRODUCED_AT_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\Z")
+_RECORDED_INSTANT_RE = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})\Z"
+)
+# Families that must state $.generated_at_utc, known by artifact key, by payload
+# schema or by governed path, so a payload that lost the field is still refused.
+_GENERATED_KEY_FAMILIES = frozenset({
+    "engine_core_abba_logs",
+    "engine_core_json_compare_logs",
+    "engine_core_purity_report",
+    "engine_core_two_run_logs",
+    "sampler_abba_logs",
+    "sampler_diversity_artifacts",
+    "sampler_pool_snapshots",
+    "sampler_seed_replay_logs",
+    "sampler_two_run_logs",
+})
+_GENERATED_SCHEMAS = frozenset(
+    {f"{family}.v1" for family in _GENERATED_KEY_FAMILIES}
+    | {"canonical_json.gate.v1", "registry_report.v1"}
+)
+_GENERATED_PATH_RE = re.compile(
+    r"(?:artifacts/audit/ENDPOINTS_CATALOG|artifacts/reader/endpoints_snapshot"
+    r"|artifacts/registry/registry_report|artifacts/vendor/hdapi_v2/[^/]+"
+    r"|audit/gates/canonical_json/canonical_json\.gate"
+    r"|audit/gates/determinism/open_rails_(?:vendor_)?abba"
+    r"|audit/gates/evidence_index_snapshot/evidence_index_snapshot"
+    r"|audit/gates/json_gate/canonical/json_gate_structured_record"
+    r"|audit/gates/parity/reader_cli/summary"
+    r"|docs/ENDPOINTS_CATALOG|docs/acceptance_map_epic03[3-7])\.json\Z"
+)
+_BENCH_REPORT_SCHEMA = "hde_bench_report.v2"
+_BENCH_REPORT_PATH_RE = re.compile(r"(?:.*/)?bench_report(?:_[0-9a-f]{64})?\.json\Z")
+# A JSON record's own run, action, capture or creation time, at its root. Times
+# below the root describe something the record quotes.
+_OWN_TIME_FIELDS = (
+    "as_of_utc",
+    "captured_at_utc",
+    "checked_at_utc",
+    "committed_at_utc",
+    "created_at_utc",
+    "observed_at_utc",
+    "packaged_at_utc",
+    "produced_at_utc",
+    "recorded_at_utc",
+    "reviewed_at_utc",
+    "verified_at_utc",
+)
+_ACTION_LINE_RE = re.compile(r"(?P<at>[0-9]{4}-[0-9]{2}-[0-9]{2}T[^ ]+)(?: |\Z)")
+_CHECKSUM_LINE_RE = re.compile(r"(?P<sha256>[0-9a-f]{64})  (?P<path>\S.*)\Z")
+
+
+def _production_time_refusal(reason: str, keys: Iterable[str], rel: str, field: str) -> SystemExit:
+    """A refusal naming the artifact key, path and field, never a payload value."""
+    return SystemExit(f"PRODUCTION_TIME_{reason}:{','.join(sorted(set(keys))) or '-'}:{rel}:{field}")
+
+
+class _JsonObject(dict):
+    """A decoded JSON object that remembers which of its keys were repeated."""
+
+    def __init__(self, pairs: list[tuple[str, object]]) -> None:
+        super().__init__(pairs)
+        names = [name for name, _ in pairs]
+        self.repeated = frozenset(name for name in names if names.count(name) > 1) if len(self) != len(names) else frozenset()
+
+
+def _json_document(rel: str, data: bytes) -> object:
+    """The decoded JSON document at a ``.json`` path, or None when it is not JSON."""
+    if not rel.endswith(".json"):
+        return None
+    try:
+        return json.loads(data.decode("utf-8"), object_pairs_hook=_JsonObject)
+    except (UnicodeError, ValueError, RecursionError):
+        return None
+
+
+def _recorded_instant(
+    value: object, *, keys: Iterable[str], rel: str, field: str, utc: bool = False
+) -> _dt.datetime:
+    if isinstance(value, str) and _RECORDED_INSTANT_RE.match(value):
+        try:
+            parsed = _dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            pass
+        else:
+            if not utc or parsed.utcoffset() == _dt.timedelta(0):
+                return parsed
+    raise _production_time_refusal("INVALID_TIME", keys, rel, field)
+
+
+def _produced_instant(value: object, *, keys: Iterable[str], rel: str) -> _dt.datetime:
+    if isinstance(value, str) and _PRODUCED_AT_RE.match(value):
+        try:
+            return _parse_utc_iso8601(value)
+        except ValueError:
+            pass
+    raise _production_time_refusal("INVALID_TIME", keys, rel, "produced_at_utc")
+
+
+def _generation_times(
+    rel: str, data: bytes, keys: Iterable[str] = ()
+) -> list[tuple[str, _dt.datetime]]:
+    """Every generation time the payload states about itself, by JSON path.
+
+    Applicable: ``$.generated_at_utc``, and ``$.provenance.generated_at_utc`` of
+    a bench report. A schema's declaration of the field and a time quoted from
+    another artifact are neither, so nothing else in the document is searched.
+    """
+    keys = tuple(keys)
+    document = _json_document(rel, data)
+    root = document if isinstance(document, _JsonObject) else None
+    stated = (root.get("schema"), root.get("schema_version")) if root is not None else ()
+    schemas = {schema for schema in stated if isinstance(schema, str)}
+    bench = _BENCH_REPORT_SCHEMA in schemas or _BENCH_REPORT_PATH_RE.match(rel) is not None
+    required = (
+        not _GENERATED_KEY_FAMILIES.isdisjoint(keys)
+        or not _GENERATED_SCHEMAS.isdisjoint(schemas)
+        or _GENERATED_PATH_RE.match(rel) is not None
+    )
+    sources = []
+    if bench:
+        provenance = root.get("provenance") if root is not None else None
+        if root is not None and "provenance" in root.repeated:
+            raise _production_time_refusal("DUPLICATE_FIELD", keys, rel, "$.provenance")
+        sources.append(("$.provenance.generated_at_utc", provenance, True))
+    if required or (root is not None and "generated_at_utc" in root):
+        sources.append(("$.generated_at_utc", root, required))
+    times = []
+    for field, owner, needed in sources:
+        if not isinstance(owner, _JsonObject) or "generated_at_utc" not in owner:
+            if needed:
+                raise _production_time_refusal("MISSING_FIELD", keys, rel, field)
+            continue
+        if "generated_at_utc" in owner.repeated:
+            raise _production_time_refusal("DUPLICATE_FIELD", keys, rel, field)
+        times.append((
+            field,
+            _recorded_instant(owner["generated_at_utc"], keys=keys, rel=rel, field=field, utc=True),
+        ))
+    return times
+
+
+def _recorded_times(
+    rel: str, data: bytes, keys: Iterable[str] = (), *, _lists: tuple[str, ...] = ()
+) -> list[tuple[str, _dt.datetime]]:
+    """The times a record states as its own run, action, capture or generation.
+
+    Read only when a binding is written. Each source is fixed by the record's
+    format: a PF27 step-log header, an Ops ``actions.log`` line, the
+    ``run.time_utc`` line of an Epic run record, a doc-delta capture line, a
+    JSON record's own root field, and, for a checksum list, the same times in
+    each file it lists. No body is searched for text that looks like a date.
+    """
+    keys = tuple(keys)
+    times = _generation_times(rel, data, keys)
+    name = rel.rsplit("/", 1)[-1]
+
+    def add(field: str, value: object) -> None:
+        times.append((field, _recorded_instant(value, keys=keys, rel=rel, field=field)))
+
+    if name.endswith(".json"):
+        document = _json_document(rel, data)
+        if isinstance(document, _JsonObject):
+            for field in _OWN_TIME_FIELDS:
+                if field in document.repeated:
+                    raise _production_time_refusal("DUPLICATE_FIELD", keys, rel, f"$.{field}")
+                if isinstance(document.get(field), str):
+                    add(f"$.{field}", document[field])
+        return times
+    first_line = data.split(b"\n", 1)[0]
+    if first_line.startswith(b"{") and b"pf27.step_log_header." in first_line:
+        try:
+            header = qa_harness._loads_json_strict(first_line.decode("utf-8"))
+        except (UnicodeError, ValueError):
+            header = None
+        if not isinstance(header, dict):
+            raise _production_time_refusal("INVALID_RECORD", keys, rel, "step_log_header")
+        if str(header.get("schema_version", "")).startswith("pf27.step_log_header."):
+            add("header.timestamp_utc", header.get("timestamp_utc"))
+        return times
+    is_list = name == "checksums.sha256" or (
+        "sha256" in name and _CHECKSUM_LINE_RE.match(first_line.decode("utf-8", "replace")) is not None
+    )
+    is_run_record = first_line.startswith(b"schema: ") and b"\nrun." in data
+    if not (is_list or is_run_record or name == "actions.log" or name.endswith("doc_deltas.md")):
+        return times
+    try:
+        lines = data.decode("utf-8").splitlines()
+    except UnicodeError:
+        raise _production_time_refusal("INVALID_RECORD", keys, rel, "encoding") from None
+    if name == "actions.log":
+        for number, line in enumerate(lines, 1):
+            if line:
+                match = _ACTION_LINE_RE.match(line)
+                add(f"line {number}", match["at"] if match else None)
+    elif is_run_record:
+        stated = [line.partition(": ")[2] for line in lines if line.startswith("run.time_utc:")]
+        if len(stated) != 1:
+            raise _production_time_refusal(
+                "DUPLICATE_FIELD" if stated else "MISSING_FIELD", keys, rel, "run.time_utc"
+            )
+        add("run.time_utc", stated[0])
+    elif name.endswith("doc_deltas.md"):
+        for line in lines:
+            if line.startswith("captured_at_utc: "):
+                add("captured_at_utc", line.partition(": ")[2])
+    else:
+        # checksums.sha256 names files below its own directory; every other list
+        # and sentinel names repository-relative paths.
+        base = rel.rpartition("/")[0] if name == "checksums.sha256" else ""
+        listed: set[str] = set()
+        for number, line in enumerate(lines, 1):
+            field = f"line {number}"
+            match = _CHECKSUM_LINE_RE.match(line)
+            member = Path(match["path"]) if match else None
+            if member is None or member.is_absolute() or ".." in member.parts or member.as_posix() != match["path"]:
+                raise _production_time_refusal("INVALID_LIST_ENTRY", keys, rel, field)
+            target = f"{base}/{match['path']}" if base else match["path"]
+            if target in listed or target == rel or target in _lists:
+                raise _production_time_refusal("INVALID_LIST_ENTRY", keys, rel, field)
+            listed.add(target)
+            try:
+                contained = (ROOT / target).resolve().is_relative_to(ROOT.resolve())
+                content = _read_bytes(ROOT / target) if contained else None
+            except OSError:
+                content = None
+            if content is None or _sha256_bytes(content) != match["sha256"]:
+                raise _production_time_refusal("INVALID_LIST_ENTRY", keys, rel, field)
+            times.extend(
+                (f"{field}:{target}:{inner}", instant)
+                for inner, instant in _recorded_times(target, content, _lists=(*_lists, rel))
+            )
+    return times
+
+
+def _refuse_early_production(
+    produced: str, times: Iterable[tuple[str, _dt.datetime]], *, keys: Iterable[str], rel: str
+) -> None:
+    instant = _produced_instant(produced, keys=keys, rel=rel)
+    for field, recorded in times:
+        if recorded > instant:
+            raise _production_time_refusal("EARLIER_THAN_RECORDED", keys, rel, field)
+
+
+def _event_production_times() -> dict[tuple[str, str], str]:
+    """Index identities whose production time is a recorded event.
+
+    Only an evidence registration and the validated live vendor ABBA event have
+    that authority. Any other time in a row describes the binding it was
+    recorded with, and says nothing about other bytes.
+    """
+    times: dict[tuple[str, str], str] = {}
+    rows = [
+        row
+        for changes in (registered_changes(), ops_registered_changes())
+        for registration in changes.values()
+        for row in registration.entries
+    ]
+    rows.extend(
+        row for row in _load_epic038_pr03_entries()
+        if row["artifact_key"] == "epic038.pr03.open_rails_vendor_abba"
+    )
+    for row in rows:
+        if "produced_at_utc" in row:
+            times[(str(row["artifact_key"]), str(row["discovered_physical_path"]))] = str(row["produced_at_utc"])
+    return times
+
+
+def _drop_superseded_row_times(entries: Iterable[Mapping[str, object]]) -> list[dict[str, object]]:
+    """Drop a non-event row time once the path's current binding no longer has it."""
+    events = _event_production_times()
+    settled = []
+    for entry in entries:
+        entry = dict(entry)
+        rel = str(entry["discovered_physical_path"])
+        if (
+            "produced_at_utc" in entry
+            and (entry["artifact_key"], rel) not in events
+            and _path_exists(ROOT / rel)
+        ):
+            proof = _load_existing_proof(ROOT / f"{rel}.path_proof.txt")
+            if (
+                proof.get("sha256") != _sha256_path(ROOT / rel)
+                or proof.get("produced_at_utc") != entry["produced_at_utc"]
+            ):
+                del entry["produced_at_utc"]
+        settled.append(entry)
+    return settled
+
+
+def _check_stored_production_times() -> None:
+    """Apply the production-time rule to the stored Mirror rows and path proofs.
+
+    This runs before a proposed Index is compared, so a wrong pair is named for
+    this reason and not as generic staleness. Every other defect is left to the
+    check that owns it.
+    """
+    if not _path_exists(MIRROR_PATH):
+        return
+    rows: dict[str, list[tuple[str, object]]] = {}
+    for line in _read_bytes(MIRROR_PATH).splitlines():
+        try:
+            row = json.loads(line)
+            rows.setdefault(row["discovered_physical_path"], []).append(
+                (row["artifact_key"], row["produced_at_utc"])
+            )
+        except (ValueError, KeyError, TypeError):
+            continue
+    for rel, aliases in rows.items():
+        keys = [key for key, _ in aliases]
+        path, proof_path = ROOT / rel, ROOT / f"{rel}.path_proof.txt"
+        if not _path_exists(path) or not _path_exists(proof_path):
+            continue
+        try:
+            proof = _load_existing_proof(proof_path)
+        except SystemExit:
+            continue  # an aliased or malformed proof has its own named refusal
+        produced = proof.get("produced_at_utc")
+        for key, value in aliases:
+            if value != produced:
+                raise _production_time_refusal("ALIAS_MISMATCH", (key,), rel, "produced_at_utc")
+        data = _read_bytes(path)
+        if proof.get("sha256") == _sha256_bytes(data):
+            _refuse_early_production(
+                str(produced), _generation_times(rel, data, keys), keys=keys, rel=rel
+            )
+
+
 def _load_mirror_roles() -> dict[tuple[str, str], str]:
     roles: dict[tuple[str, str], str] = {}
     if not _path_exists(MIRROR_PATH):
@@ -3235,6 +3612,17 @@ def _load_existing_proof(proof_path: Path) -> dict[str, str]:
     return data
 
 
+# Proofs the active bounded refresh replaces: path to the SHA-256 of the proof
+# file it names. Once that proof is replaced the digest no longer matches, so a
+# later alias or convergence pass keeps the new one.
+_ACTIVE_REFRESH: dict[str, str] = {}
+
+
+def _is_requested_refresh(rel: str, proof_path: Path) -> bool:
+    prior = _ACTIVE_REFRESH.get(rel)
+    return prior is not None and _sha256_path(proof_path) == prior
+
+
 def _write_path_proof(
     rel: str,
     *,
@@ -3242,12 +3630,22 @@ def _write_path_proof(
     size_bytes: int,
     mtime_utc: str | None,
     produced_at: str | None,
-    default_produced_at: str,
+    default_produced_at: str | None = None,
     check: bool,
     stat_mtime: float,
     extra_fields: Mapping[str, str] | None = None,
+    payload: bytes | None = None,
+    artifact_keys: Iterable[str] = (),
+    event_at: str | None = None,
 ) -> tuple[str, str]:
     """Write or validate a path-proof for the given relative path.
+
+    An intact, valid binding is kept byte for byte. A new, changed or invalid
+    one takes nothing from the proof it replaces: its production time is
+    ``event_at`` (a registered or validated event), else the owner's explicit
+    ``produced_at``, else the capture's real UTC instant. ``default_produced_at``
+    is accepted for the direct callers and is never a production source. A time
+    earlier than one the payload records about itself is refused, not adjusted.
 
     mtime_utc captures provenance at evidence refresh time. Git does not
     preserve that metadata, so later checks validate its UTC shape while
@@ -3257,6 +3655,7 @@ def _write_path_proof(
 
     proof_rel = f"{rel}.path_proof.txt"
     proof_path = ROOT / proof_rel
+    keys = tuple(artifact_keys)
 
     def _normalize_utc(raw: str | None) -> str | None:
         if not raw:
@@ -3267,7 +3666,6 @@ def _write_path_proof(
             return None
         return raw
 
-    stat_mtime_iso = _isoformat_from_timestamp(stat_mtime)
     extra_fields = dict(extra_fields or {})
     expected_field_names = {
         "path",
@@ -3278,74 +3676,13 @@ def _write_path_proof(
         *extra_fields,
     }
     existing = _load_existing_proof(proof_path)
-    existing_produced = _normalize_utc(existing.get("produced_at_utc"))
-    existing_mtime = _normalize_utc(existing.get("mtime_utc"))
-    existing_sha_matches = existing.get("sha256") == sha256
-    try:
-        existing_size_matches = int(existing.get("size_bytes", "")) == size_bytes
-    except ValueError:
-        existing_size_matches = False
-    existing_integrity_matches = existing_sha_matches and existing_size_matches
-    requested_produced = _normalize_utc(produced_at)
-    requested_mtime = _normalize_utc(mtime_utc)
-    isolated_timestamp = _isolated_release_timestamp()
-    if isolated_timestamp is not None:
-        requested_produced = isolated_timestamp
-        requested_mtime = isolated_timestamp
-    if not check and existing:
-        existing_fields_match = (
-            set(existing) == expected_field_names
-            and all(existing.get(key) == value for key, value in extra_fields.items())
-        )
-        explicit_produced_matches = (
-            isolated_timestamp is not None
-            or requested_produced is None
-            or existing_produced == requested_produced
-        )
-        chronology_matches = True
-        if rel in NON_BACKDATED_PROOF_RELS:
-            try:
-                chronology_matches = _parse_utc_iso8601(
-                    existing_produced or ""
-                ) >= _parse_utc_iso8601(existing_mtime or "")
-            except Exception:  # noqa: BLE001
-                chronology_matches = False
-        if (
-            existing.get("path") == rel
-            and existing.get("sha256") == sha256
-            and existing_size_matches
-            and existing_fields_match
-            and explicit_produced_matches
-            and existing_mtime is not None
-            and existing_produced is not None
-            and chronology_matches
-        ):
-            return proof_rel, existing_produced
-    if (
-        not check
-        and existing
-        and rel in NON_BACKDATED_PROOF_RELS
-        and not existing_integrity_matches
-    ):
-        # A proof for different bytes cannot supply chronology for this capture.
-        # Explicit caller timestamps and isolated-release timestamps remain valid
-        # inputs; otherwise the staged/capture defaults below own the new proof.
-        existing_mtime = None
-        existing_produced = None
-    if requested_produced and existing_mtime:
+    if payload is None:
         try:
-            if _parse_utc_iso8601(existing_mtime) < _parse_utc_iso8601(requested_produced):
-                existing_mtime = None
-        except Exception:  # noqa: BLE001
-            existing_mtime = None
-    produced = requested_produced or existing_produced or default_produced_at
-    mtime_floor = requested_mtime or existing_mtime or stat_mtime_iso
-    if rel in NON_BACKDATED_PROOF_RELS:
-        try:
-            if _parse_utc_iso8601(produced) < _parse_utc_iso8601(mtime_floor):
-                produced = mtime_floor
-        except Exception:  # noqa: BLE001
-            produced = default_produced_at
+            payload = _read_bytes(ROOT / rel)
+        except OSError as exc:
+            raise SystemExit(f"PROOF_PAYLOAD_MISSING:{rel}") from exc
+    if _sha256_bytes(payload) != sha256 or len(payload) != size_bytes:
+        raise SystemExit(f"PROOF_PAYLOAD_MISMATCH:{rel}")
     if check:
         if not _path_exists(proof_path):
             raise SystemExit(f"MISSING_PROOF:{proof_rel}")
@@ -3377,10 +3714,69 @@ def _write_path_proof(
             raise SystemExit(f"PROOF_MTIME:{proof_rel}") from exc
         if rel in NON_BACKDATED_PROOF_RELS and produced_parsed < mtime_parsed:
             raise SystemExit(f"PROOF_PRODUCED_BACKDATED:{proof_rel}")
+        _refuse_early_production(
+            produced_raw, _generation_times(rel, payload, keys), keys=keys, rel=rel
+        )
+        if event_at and event_at != produced_raw and _isolated_release_timestamp() is None:
+            raise _production_time_refusal("EVENT_MISMATCH", keys, rel, "produced_at_utc")
 
         return proof_rel, produced_raw
 
-    mtime = mtime_floor
+    isolated_timestamp = _isolated_release_timestamp()
+    existing_produced = _normalize_utc(existing.get("produced_at_utc"))
+    existing_mtime = _normalize_utc(existing.get("mtime_utc"))
+    explicit_produced = event_at or produced_at
+    generation = _generation_times(rel, payload, keys)
+    if (
+        set(existing) == expected_field_names
+        and existing.get("path") == rel
+        and existing.get("sha256") == sha256
+        and existing.get("size_bytes") == str(size_bytes)
+        and all(existing.get(key) == value for key, value in extra_fields.items())
+        and existing_mtime is not None
+        and existing_produced is not None
+        and _PRODUCED_AT_RE.match(existing_produced)
+        and (
+            rel not in NON_BACKDATED_PROOF_RELS
+            or _parse_utc_iso8601(existing_produced) >= _parse_utc_iso8601(existing_mtime)
+        )
+        and all(instant <= _parse_utc_iso8601(existing_produced) for _, instant in generation)
+        and (isolated_timestamp is not None or explicit_produced in (None, "", existing_produced))
+        and not _is_requested_refresh(rel, proof_path)
+    ):
+        return proof_rel, existing_produced
+
+    recorded = _recorded_times(rel, payload, keys)
+    if event_at:
+        _refuse_early_production(event_at, recorded, keys=keys, rel=rel)
+        produced = event_at
+        if isolated_timestamp is not None and _parse_utc_iso8601(event_at) > _parse_utc_iso8601(isolated_timestamp):
+            raise _production_time_refusal("EVENT_AFTER_ISOLATED_CUT", keys, rel, "produced_at_utc")
+    elif produced_at and isolated_timestamp is None:
+        _refuse_early_production(produced_at, recorded, keys=keys, rel=rel)
+        produced = produced_at
+        if (
+            existing_produced is not None
+            and existing.get("sha256") != sha256
+            and _parse_utc_iso8601(produced_at) <= _parse_utc_iso8601(existing_produced)
+        ):
+            # A supplied time no later than the replaced binding's belongs to
+            # the replaced bytes, as an owner's constant does.
+            produced = _capture_instant()
+    else:
+        produced = _capture_instant()
+    mtime = (
+        isolated_timestamp
+        or _normalize_utc(mtime_utc)
+        or _isoformat_from_timestamp(stat_mtime)
+    )
+    if rel in NON_BACKDATED_PROOF_RELS and _parse_utc_iso8601(produced) < _parse_utc_iso8601(mtime):
+        if not event_at:
+            produced = _capture_instant()
+        if _parse_utc_iso8601(produced) < _parse_utc_iso8601(mtime):
+            raise SystemExit(f"PROOF_PRODUCED_BACKDATED:{proof_rel}")
+    _refuse_early_production(produced, recorded, keys=keys, rel=rel)
+
     proof_lines = [
         f"path: {rel}",
         f"size_bytes: {size_bytes}",
@@ -3395,12 +3791,7 @@ def _write_path_proof(
         "",
         ]
     )
-    proof_text = "\n".join(proof_lines)
-    if _path_exists(proof_path):
-        existing_text = _read_bytes(proof_path).decode("utf-8")
-        if existing_text == proof_text:
-            return proof_rel, produced
-    _write_if_changed(proof_path, proof_text.encode("utf-8"), check=False)
+    _write_if_changed(proof_path, "\n".join(proof_lines).encode("utf-8"), check=False)
     return proof_rel, produced
 
 
@@ -4348,7 +4739,8 @@ def _load_human_index() -> list[dict[str, object]]:
             *CONJUNCTION_WRITER_ARTIFACTS,
     ]
     rows.extend(_ops_registered_rows(ops_registrations, rows))
-    return _apply_current_release_label(_dedupe_entries(rows), _current_release_labels(release_labels))
+    settled = _drop_superseded_row_times(_dedupe_entries(rows))
+    return _apply_current_release_label(settled, _current_release_labels(release_labels))
 
 
 def _render_human_index(entries: Iterable[Mapping[str, object]]) -> bytes:
@@ -4457,19 +4849,76 @@ def _load_epic020_bundle_entries(epic_id: str, allowed_tokens: Sequence[str]) ->
     return _dedupe_entries(entries)
 
 
-def _render_mirror(
-    entries: Iterable[Mapping[str, str]], *, produced_default: str, check: bool
-) -> tuple[bytes, dict[str, object]]:
-    """Render the machine mirror with a deterministic self-record.
+def _retained_mirror_time(render: Callable[[str], bytes]) -> str | None:
+    """The Mirror's own production time, when the stored Mirror is still exact.
 
-    The self-record is derived only from the rendered body; it does not depend on
-    any on-disk mirror or path-proof state so that a write pass followed by
-    `--check` is idempotent when artifacts are unchanged.
+    The stored time is used only to rebuild the complete file. It is kept when
+    that candidate is byte-identical to the stored Mirror and the stored proof
+    binds it; a changed Mirror never inherits it.
+    """
+    proof = _load_existing_proof(ROOT / f"{MIRROR_REL}.path_proof.txt")
+    produced = proof.get("produced_at_utc", "")
+    if not _PRODUCED_AT_RE.match(produced) or not _path_exists(MIRROR_PATH):
+        return None
+    stored = _read_bytes(MIRROR_PATH)
+    if proof.get("sha256") != _sha256_bytes(stored) or render(produced) != stored:
+        return None
+    return produced
+
+
+def _render_mirror_records(records: list[dict[str, object]]) -> tuple[bytes, dict[str, object]]:
+    """Serialize ordered Mirror records after settling the self-record."""
+
+    def lines() -> list[str]:
+        return [json.dumps(record, separators=(",", ":"), sort_keys=True) for record in records]
+
+    self_index = next(
+        (
+            index
+            for index, record in enumerate(records)
+            if record["artifact_key"] == "index.machine_mirror"
+            and record["discovered_physical_path"] == MIRROR_REL
+        ),
+        None,
+    )
+    if self_index is None:  # pragma: no cover - defensive
+        raise SystemExit("MISSING_SELF_RECORD")
+    body = "".join(f"{line}\n" for index, line in enumerate(lines()) if index != self_index)
+    self_record = records[self_index]
+    self_record["sha256"] = _sha256_bytes(body.encode("utf-8"))
+
+    def render(produced: str) -> bytes:
+        self_record["produced_at_utc"] = produced
+        while True:
+            content = "".join(f"{line}\n" for line in lines()).encode("utf-8")
+            if self_record.get("size_bytes") == len(content):
+                return content
+            self_record["size_bytes"] = len(content)
+
+    return render(_retained_mirror_time(render) or _capture_instant()), self_record
+
+
+def _render_mirror(
+    entries: Iterable[Mapping[str, str]], *, check: bool
+) -> tuple[bytes, dict[str, object]]:
+    """Render the machine mirror and its self-record from the final model.
+
+    Each path is read, judged and bound once, and every alias carries the one
+    result.
     """
 
+    entries = list(entries)
     raise_on_duplicate: set[tuple[str, str]] = set()
     records: list[dict[str, object]] = []
     roles = _load_mirror_roles()
+    keys_by_path: dict[str, list[str]] = {}
+    for entry in entries:
+        keys_by_path.setdefault(entry["discovered_physical_path"], []).append(entry["artifact_key"])
+    events_by_path: dict[str, set[str]] = {}
+    for (key, path), produced in _event_production_times().items():
+        if key in keys_by_path.get(path, ()):
+            events_by_path.setdefault(path, set()).add(produced)
+    bindings: dict[str, dict[str, object]] = {}
 
     for entry in entries:
         path = entry["discovered_physical_path"]
@@ -4493,56 +4942,36 @@ def _render_mirror(
             records.append(record)
             continue
 
-        sha = _sha256_bytes(_read_bytes(rel_path))
-        proof_anchor, produced_at = _write_path_proof(
-            path,
-            sha256=sha,
-            size_bytes=_size_bytes(rel_path),
-            mtime_utc=None,
-            produced_at=str(entry.get("produced_at_utc")) if entry.get("produced_at_utc") else None,
-            default_produced_at=produced_default,
-            check=check,
-            stat_mtime=_proof_mtime(
-                rel_path, default_produced_at=produced_default
-            ),
-        )
-        record.update({
-            "sha256": sha,
-            "size_bytes": _size_bytes(rel_path),
-            "produced_at_utc": produced_at,
-            "proof_anchor": proof_anchor,
-        })
+        if path not in bindings:
+            data = _read_bytes(rel_path)
+            events = events_by_path.get(path, set())
+            if len(events) > 1:
+                raise _production_time_refusal("ALIAS_MISMATCH", keys_by_path[path], path, "produced_at_utc")
+            event_at = next(iter(events), None)
+            sha = _sha256_bytes(data)
+            proof_anchor, produced_at = _write_path_proof(
+                path,
+                sha256=sha,
+                size_bytes=len(data),
+                mtime_utc=None,
+                produced_at=None,
+                check=check,
+                stat_mtime=_proof_mtime(rel_path),
+                payload=data,
+                artifact_keys=keys_by_path[path],
+                event_at=event_at,
+            )
+            bindings[path] = {
+                "sha256": sha,
+                "size_bytes": len(data),
+                "produced_at_utc": produced_at,
+                "proof_anchor": proof_anchor,
+            }
+        record.update(bindings[path])
         records.append(record)
 
     records.sort(key=lambda rec: (rec["artifact_key"], rec["discovered_physical_path"]))
-
-    try:
-        mirror_key = next(
-            i
-            for i, rec in enumerate(records)
-            if rec["artifact_key"] == "index.machine_mirror"
-            and rec["discovered_physical_path"] == MIRROR_REL
-        )
-    except StopIteration as exc:  # pragma: no cover - defensive
-        raise SystemExit("MISSING_SELF_RECORD") from exc
-
-    rendered_lines = [json.dumps(rec, separators=(",", ":"), sort_keys=True) for rec in records]
-    body_lines = [line for i, line in enumerate(rendered_lines) if i != mirror_key]
-    body_text = "\n".join(body_lines) + ("\n" if body_lines else "")
-
-    mirror_rec = records[mirror_key]
-    mirror_rec["produced_at_utc"] = produced_default
-    mirror_rec["sha256"] = _sha256_bytes(body_text.encode("utf-8"))
-
-    while True:
-        rendered_lines = [json.dumps(rec, separators=(",", ":"), sort_keys=True) for rec in records]
-        text = "\n".join(rendered_lines) + "\n"
-        size = len(text.encode("utf-8"))
-        if size == mirror_rec.get("size_bytes"):
-            break
-        mirror_rec["size_bytes"] = size
-
-    return ("\n".join(rendered_lines) + "\n").encode("utf-8"), mirror_rec
+    return _render_mirror_records(records)
 
 
 def _render_orientation(
@@ -4620,22 +5049,61 @@ def _write_if_changed(path: Path, content: bytes, *, check: bool) -> None:
     _record_transaction_write(path, expected_content=content)
 
 
-def _refresh_path_proof(path: Path, *, default_produced_at: str, check: bool) -> None:
-    rel = path.relative_to(ROOT).as_posix()
-    proof_existing = _load_existing_proof(ROOT / f"{rel}.path_proof.txt")
+def _refresh_path_proof(path: Path, *, check: bool) -> None:
     _write_path_proof(
-        rel,
+        path.relative_to(ROOT).as_posix(),
         sha256=_sha256_path(path),
         size_bytes=_size_bytes(path),
-        mtime_utc=proof_existing.get("mtime_utc"),
-        produced_at=proof_existing.get("produced_at_utc"),
-        default_produced_at=default_produced_at,
+        mtime_utc=None,
+        produced_at=None,
         check=check,
-        stat_mtime=_proof_mtime(path, default_produced_at=default_produced_at),
+        stat_mtime=_proof_mtime(path),
     )
 
 
-def _rebind_sanity_log_model(*, produced_default: str, check: bool) -> None:
+def _bind_mirror(mirror_bytes: bytes, mirror_record: Mapping[str, object], *, check: bool) -> None:
+    """Write or check the Mirror, its checksum and both of their proofs."""
+    _write_if_changed(MIRROR_PATH, mirror_bytes, check=check)
+    mirror_sha = _sha256_bytes(mirror_bytes)
+    _write_if_changed(MIRROR_SHA_PATH, f"{mirror_sha}  {MIRROR_REL}\n".encode("utf-8"), check=check)
+    _refresh_path_proof(MIRROR_SHA_PATH, check=check)
+    _, produced = _write_path_proof(
+        MIRROR_REL,
+        sha256=mirror_sha,
+        size_bytes=len(mirror_bytes),
+        mtime_utc=None,
+        produced_at=str(mirror_record["produced_at_utc"]),
+        check=check,
+        stat_mtime=_proof_mtime(MIRROR_PATH),
+        extra_fields={"mirror_body_sha256": str(mirror_record["sha256"])},
+    )
+    if produced != mirror_record["produced_at_utc"]:
+        raise SystemExit(f"STALE_PRODUCED_AT:{MIRROR_REL}")
+
+
+def _refuse_unrelated_record_drift(records: Iterable[Mapping[str, object]]) -> None:
+    """Refuse a sanity rebind while another Mirror row differs from its bytes or proof."""
+    for record in records:
+        rel = str(record["discovered_physical_path"])
+        if rel in (SANITY_LOG_REL, MIRROR_REL):
+            continue
+        try:
+            data = _read_bytes(ROOT / rel)
+        except OSError:
+            data = None
+        proof = _load_existing_proof(ROOT / f"{rel}.path_proof.txt")
+        if (
+            data is None
+            or proof.get("path") != rel
+            or record.get("proof_anchor") != f"{rel}.path_proof.txt"
+            or not (record.get("sha256") == proof.get("sha256") == _sha256_bytes(data))
+            or not (str(record.get("size_bytes")) == proof.get("size_bytes") == str(len(data)))
+            or record.get("produced_at_utc") != proof.get("produced_at_utc")
+        ):
+            raise SystemExit(f"SANITY_REBIND_UNRELATED_RECORD_DRIFT:{record['artifact_key']}:{rel}")
+
+
+def _rebind_sanity_log_model(*, check: bool) -> None:
     """Render or validate the targeted sanity-log rebind model."""
     for updater_input in (HUMAN_INDEX, HASH_SENTINEL, MIRROR_PATH):
         _assert_unaliased_write_path(updater_input)
@@ -4719,20 +5187,20 @@ def _rebind_sanity_log_model(*, produced_default: str, check: bool) -> None:
 
         if sanity_bytes != _sanity_pass_model():
             raise SystemExit("SANITY_REBIND_LOG_NOT_FAIL")
+        # A PASS is never bound over a drifted ledger. A FAIL log still is: the
+        # drift may be the failure it records, and no other row is repaired.
+        _refuse_unrelated_record_drift(records)
 
-    sanity_mtime = _proof_mtime(
-        sanity_path, default_produced_at=produced_default
-    )
-    sanity_proof = _load_existing_proof(ROOT / f"{SANITY_LOG_REL}.path_proof.txt")
     proof_anchor, sanity_produced = _write_path_proof(
         SANITY_LOG_REL,
         sha256=_sha256_bytes(sanity_bytes),
         size_bytes=len(sanity_bytes),
-        mtime_utc=sanity_proof.get("mtime_utc"),
-        produced_at=produced_default,
-        default_produced_at=produced_default,
+        mtime_utc=None,
+        produced_at=None,
         check=check,
-        stat_mtime=sanity_mtime,
+        stat_mtime=_proof_mtime(sanity_path),
+        payload=sanity_bytes,
+        artifact_keys=(SANITY_LOG_KEY[0],),
     )
     by_key[SANITY_LOG_KEY].update(
         {
@@ -4742,94 +5210,26 @@ def _rebind_sanity_log_model(*, produced_default: str, check: bool) -> None:
             "size_bytes": len(sanity_bytes),
         }
     )
-
-    mirror_record = by_key[mirror_key]
-    mirror_record["produced_at_utc"] = produced_default
-    mirror_record["proof_anchor"] = f"{MIRROR_REL}.path_proof.txt"
-    mirror_record["role"] = "self_record"
-
-    self_index = mirror_keys.index(mirror_key)
-    rendered = [json.dumps(record, separators=(",", ":"), sort_keys=True) for record in records]
-    body_lines = [line for index, line in enumerate(rendered) if index != self_index]
-    body_text = "\n".join(body_lines) + ("\n" if body_lines else "")
-    mirror_record["sha256"] = _sha256_bytes(body_text.encode("utf-8"))
-    while True:
-        rendered = [json.dumps(record, separators=(",", ":"), sort_keys=True) for record in records]
-        mirror_bytes = ("\n".join(rendered) + "\n").encode("utf-8")
-        if mirror_record.get("size_bytes") == len(mirror_bytes):
-            break
-        mirror_record["size_bytes"] = len(mirror_bytes)
-    _write_if_changed(MIRROR_PATH, mirror_bytes, check=check)
-
-    mirror_size = _size_bytes(MIRROR_PATH)
-    mirror_mtime = _proof_mtime(
-        MIRROR_PATH, default_produced_at=produced_default
+    by_key[mirror_key].update(
+        {"proof_anchor": f"{MIRROR_REL}.path_proof.txt", "role": "self_record"}
     )
-    mirror_file_sha = _sha256_path(MIRROR_PATH)
-    mirror_sha_bytes = f"{mirror_file_sha}  {MIRROR_REL}\n".encode("utf-8")
-    _write_if_changed(MIRROR_SHA_PATH, mirror_sha_bytes, check=check)
-    _refresh_path_proof(
-        MIRROR_SHA_PATH, default_produced_at=produced_default, check=check
-    )
-    mirror_proof = _load_existing_proof(ROOT / f"{MIRROR_REL}.path_proof.txt")
-    _write_path_proof(
-        MIRROR_REL,
-        sha256=mirror_file_sha,
-        size_bytes=mirror_size,
-        mtime_utc=mirror_proof.get("mtime_utc"),
-        produced_at=produced_default,
-        default_produced_at=produced_default,
-        check=check,
-        stat_mtime=mirror_mtime,
-        extra_fields={"mirror_body_sha256": str(mirror_record["sha256"])},
-    )
-
-    _write_path_proof(
-        SANITY_LOG_REL,
-        sha256=_sha256_bytes(sanity_bytes),
-        size_bytes=len(sanity_bytes),
-        mtime_utc=None,
-        produced_at=None,
-        default_produced_at=produced_default,
-        check=True,
-        stat_mtime=sanity_mtime,
-    )
-    _refresh_path_proof(
-        MIRROR_SHA_PATH, default_produced_at=produced_default, check=True
-    )
-    _write_path_proof(
-        MIRROR_REL,
-        sha256=mirror_file_sha,
-        size_bytes=mirror_size,
-        mtime_utc=None,
-        produced_at=None,
-        default_produced_at=produced_default,
-        check=True,
-        stat_mtime=mirror_mtime,
-        extra_fields={"mirror_body_sha256": str(mirror_record["sha256"])},
-    )
+    mirror_bytes, mirror_record = _render_mirror_records(records)
+    _bind_mirror(mirror_bytes, mirror_record, check=check)
 
 
 def _run_sanity_log_rebind_transaction() -> None:
     """Publish the failure-log rebind through the atomic ledger boundary."""
 
     global _STAGED_VIEW
-    produced_default = _isoformat(_dt.datetime.now(tz=_dt.timezone.utc))
     try:
-        with _WriteTransaction(ROOT):
-            _STAGED_VIEW = _StagedView(ROOT, produced_default)
-            _rebind_sanity_log_model(
-                produced_default=produced_default, check=False
-            )
-            _rebind_sanity_log_model(
-                produced_default=produced_default, check=True
-            )
+        with _WriteTransaction(ROOT), _CaptureScope():
+            _STAGED_VIEW = _StagedView(ROOT)
+            _rebind_sanity_log_model(check=False)
+            _rebind_sanity_log_model(check=True)
             staged = dict(_STAGED_VIEW.changes)
             _STAGED_VIEW = None
             _publish_staged(staged)
-            _rebind_sanity_log_model(
-                produced_default=produced_default, check=True
-            )
+            _rebind_sanity_log_model(check=True)
     finally:
         _STAGED_VIEW = None
 
@@ -4841,72 +5241,28 @@ def _rebind_sanity_log_only() -> None:
 
 
 def _run_once(*, check: bool, epic_ids: frozenset[str] = frozenset()) -> None:
+    if check:
+        _check_stored_production_times()
     _validate_epic038_pr02_semantics()
-    isolated_timestamp = _isolated_release_timestamp()
-    produced_default = isolated_timestamp or _isoformat(
-        _dt.datetime.now(tz=_dt.timezone.utc)
-    )
-    mirror_proof_path = MIRROR_PATH.with_suffix(".jsonl.path_proof.txt")
-    mirror_proof_existing = _load_existing_proof(mirror_proof_path)
-    mirror_produced = mirror_proof_existing.get("produced_at_utc")
-    if mirror_produced:
-        try:
-            _parse_utc_iso8601(mirror_produced)
-        except Exception:  # noqa: BLE001
-            mirror_produced = None
-    if mirror_produced and isolated_timestamp is None:
-        produced_default = mirror_produced
     entries = _load_human_index()
     if "HDE-EPIC020" in epic_ids:
         epic020_tokens = _load_epic020_tokens("HDE-EPIC020")
-        entries = _dedupe_entries(entries + _load_epic020_bundle_entries("HDE-EPIC020", epic020_tokens))
+        entries = _drop_superseded_row_times(
+            _dedupe_entries(entries + _load_epic020_bundle_entries("HDE-EPIC020", epic020_tokens))
+        )
 
     index_bytes = _render_human_index(entries)
     _write_if_changed(HUMAN_INDEX, index_bytes, check=check)
     hash_line = f"{_sha256_bytes(index_bytes)}  docs/evidence/INDEX.json\n".encode("utf-8")
     _write_if_changed(HASH_SENTINEL, hash_line, check=check)
-    _refresh_path_proof(HUMAN_INDEX, default_produced_at=produced_default, check=check)
-    _refresh_path_proof(HASH_SENTINEL, default_produced_at=produced_default, check=check)
+    _refresh_path_proof(HUMAN_INDEX, check=check)
+    _refresh_path_proof(HASH_SENTINEL, check=check)
 
     orientation_bytes = _render_orientation(entries)
     _write_if_changed(ORIENTATION_PATH, orientation_bytes, check=check)
 
-    mirror_bytes, mirror_rec = _render_mirror(entries, produced_default=produced_default, check=check)
-    mirror_size = len(mirror_bytes)
-    mirror_rec["size_bytes"] = mirror_size
-    _write_if_changed(MIRROR_PATH, mirror_bytes, check=check)
-
-    mirror_file_sha = _sha256_path(MIRROR_PATH)
-    mirror_sha_line = f"{mirror_file_sha}  {MIRROR_REL}\n".encode("utf-8")
-    _write_if_changed(MIRROR_SHA_PATH, mirror_sha_line, check=check)
-    _refresh_path_proof(MIRROR_SHA_PATH, default_produced_at=produced_default, check=check)
-
-    mirror_body_sha = str(mirror_rec["sha256"])
-    proof_anchor, produced_at = _write_path_proof(
-        MIRROR_REL,
-        sha256=mirror_file_sha,
-        size_bytes=_size_bytes(MIRROR_PATH),
-        mtime_utc=mirror_proof_existing.get("mtime_utc"),
-        produced_at=str(mirror_rec.get("produced_at_utc")),
-        default_produced_at=produced_default,
-        check=check,
-        stat_mtime=_proof_mtime(
-            MIRROR_PATH, default_produced_at=produced_default
-        ),
-        extra_fields={"mirror_body_sha256": mirror_body_sha},
-    )
-    if proof_anchor != mirror_rec["proof_anchor"]:
-        mirror_rec["proof_anchor"] = proof_anchor
-        if check:
-            raise SystemExit(f"STALE_PROOF:{proof_anchor}")
-    if produced_at != mirror_rec["produced_at_utc"]:
-        mirror_rec["produced_at_utc"] = produced_at
-        if check:
-            raise SystemExit(f"STALE_PRODUCED_AT:{MIRROR_REL}")
-    if _size_bytes(MIRROR_PATH) != int(mirror_rec["size_bytes"]):
-        if check:
-            raise SystemExit(f"STALE_SIZE:{MIRROR_REL}")
-        mirror_rec["size_bytes"] = _size_bytes(MIRROR_PATH)
+    mirror_bytes, mirror_record = _render_mirror(entries, check=check)
+    _bind_mirror(mirror_bytes, mirror_record, check=check)
 
 
 def _converge_and_publish(
@@ -4919,37 +5275,27 @@ def _converge_and_publish(
     if _ACTIVE_WRITE_TRANSACTION is None or _STAGED_VIEW is not None:
         raise RuntimeError("evidence convergence requires one active write transaction")
     try:
-        initial_produced = _isoformat(_dt.datetime.now(tz=_dt.timezone.utc))
-        existing_mirror_proof = _load_existing_proof(
-            MIRROR_PATH.with_suffix(".jsonl.path_proof.txt")
-        )
-        staged_produced = existing_mirror_proof.get(
-            "produced_at_utc", initial_produced
-        )
-        try:
-            _parse_utc_iso8601(staged_produced)
-        except (TypeError, ValueError):
-            staged_produced = initial_produced
-        _STAGED_VIEW = _StagedView(ROOT, staged_produced)
-        max_passes = 6
-        last_error: SystemExit | None = None
-        for _ in range(max_passes):
-            _run_once(check=False, epic_ids=epic_ids)
-            try:
-                _run_once(check=True, epic_ids=epic_ids)
-                last_error = None
-                break
-            except SystemExit as exc:
-                last_error = exc
+        with _CaptureScope():
+            _STAGED_VIEW = _StagedView(ROOT)
+            max_passes = 6
+            last_error: SystemExit | None = None
+            for _ in range(max_passes):
+                _run_once(check=False, epic_ids=epic_ids)
+                try:
+                    _run_once(check=True, epic_ids=epic_ids)
+                    last_error = None
+                    break
+                except SystemExit as exc:
+                    last_error = exc
 
-        if last_error is not None:
-            raise SystemExit(f"MIRROR_CONVERGENCE_FAILED:{last_error}")
-        staged = dict(_STAGED_VIEW.changes)
-        _STAGED_VIEW = None
-        if before_publish is not None:
-            before_publish(staged)
-        _publish_staged(staged)
-        _run_once(check=True, epic_ids=epic_ids)
+            if last_error is not None:
+                raise SystemExit(f"MIRROR_CONVERGENCE_FAILED:{last_error}")
+            staged = dict(_STAGED_VIEW.changes)
+            _STAGED_VIEW = None
+            if before_publish is not None:
+                before_publish(staged)
+            _publish_staged(staged)
+            _run_once(check=True, epic_ids=epic_ids)
     finally:
         _STAGED_VIEW = None
 
@@ -4985,6 +5331,171 @@ _CONFIG_COMPANION_PATHS = (
     | {path + ".path_proof.txt" for path in _CONFIG_BOUND_PRIMARY_PATHS}
 )
 _CONFIG_WRITE_PATHS = CONFIG_PRIMARY_PATHS | _CONFIG_COMPANION_PATHS
+
+
+# Bounded proof refresh (HDE-CRD-0005 WU-PR-16, IF-13). An operator names
+# bindings proven stale whose bytes and digests are intact, so nothing else
+# would replace their times. The caller supplies every precondition; this module
+# holds no list of paths, exemption or waiver.
+_REFRESH_FIELDS = frozenset({"artifact_keys", "path", "primary_sha256", "prior_proof_sha256"})
+_SHA256_RE = re.compile(r"[0-9a-f]{64}\Z")
+
+
+@dataclasses.dataclass(frozen=True)
+class _RefreshEntry:
+    path: str
+    artifact_keys: tuple[str, ...]
+    primary_sha256: str
+    prior_proof_sha256: str
+    already_corrected: bool
+
+    @property
+    def proof_path(self) -> Path:
+        return ROOT / f"{self.path}.path_proof.txt"
+
+
+def _refresh_refusal(reason: str, detail: str) -> SystemExit:
+    return SystemExit(f"PROOF_REFRESH_{reason}:{detail}")
+
+
+def _load_refresh_request(raw: bytes) -> tuple[_RefreshEntry, ...]:
+    """Read the strict request; the orientation's own entry, when given, is last."""
+    try:
+        request = qa_harness._loads_json_strict(raw.decode("utf-8"))
+    except (UnicodeError, ValueError):
+        raise _refresh_refusal("INVALID_REQUEST", "not strict UTF-8 JSON") from None
+    if not isinstance(request, dict) or not {"entries"} <= set(request) <= {"entries", "orientation"}:
+        raise _refresh_refusal("INVALID_REQUEST", "fields")
+    if not isinstance(request["entries"], list) or not request["entries"]:
+        raise _refresh_refusal("INVALID_REQUEST", "entries")
+    labelled = [(f"entries[{index}]", item) for index, item in enumerate(request["entries"])]
+    if "orientation" in request:
+        labelled.append(("orientation", request["orientation"]))
+    orientation_rel = ORIENTATION_PATH.relative_to(ROOT).as_posix()
+    parsed: list[_RefreshEntry] = []
+    for label, item in labelled:
+        if (
+            not isinstance(item, dict)
+            or set(item) - {"already_corrected"} != _REFRESH_FIELDS
+            or item.get("already_corrected", True) is not True
+        ):
+            raise _refresh_refusal("INVALID_ENTRY", f"{label}: fields")
+        path, keys = item["path"], item["artifact_keys"]
+        if (
+            not isinstance(path, str)
+            or not path
+            or Path(path).is_absolute()
+            or ".." in Path(path).parts
+            or Path(path).as_posix() != path
+        ):
+            raise _refresh_refusal("INVALID_ENTRY", f"{label}: path")
+        if (
+            not isinstance(keys, list)
+            or not keys
+            or not all(isinstance(key, str) and key for key in keys)
+            or keys != sorted(set(keys))
+        ):
+            raise _refresh_refusal("INVALID_ENTRY", f"{label}: artifact_keys")
+        for field in ("primary_sha256", "prior_proof_sha256"):
+            if not isinstance(item[field], str) or not _SHA256_RE.match(item[field]):
+                raise _refresh_refusal("INVALID_ENTRY", f"{label}: {field}")
+        # The skeleton is rebuilt from the final model, never named by a caller;
+        # its orientation has the one separate entry.
+        if (path == orientation_rel) != (label == "orientation") or path in _CONFIG_SKELETON_PATHS - {orientation_rel}:
+            raise _refresh_refusal("SKELETON_PATH", path)
+        if any(entry.path == path for entry in parsed):
+            raise _refresh_refusal("DUPLICATE_PATH", path)
+        parsed.append(_RefreshEntry(
+            path, tuple(keys), item["primary_sha256"], item["prior_proof_sha256"],
+            "already_corrected" in item,
+        ))
+    return tuple(parsed)
+
+
+def _refresh_rows(rows: Iterable[Mapping[str, object]]) -> dict[str, dict[str, Mapping[str, object]]]:
+    by_path: dict[str, dict[str, Mapping[str, object]]] = {}
+    for row in rows:
+        by_path.setdefault(str(row["discovered_physical_path"]), {})[str(row["artifact_key"])] = row
+    return by_path
+
+
+def _assert_refresh_bytes(entries: Iterable[_RefreshEntry]) -> None:
+    """Refuse unless each primary and proof on disk still has the given digest."""
+    for entry in entries:
+        for path, digest, name in (
+            (ROOT / entry.path, entry.primary_sha256, "PRIMARY"),
+            (entry.proof_path, entry.prior_proof_sha256, "PROOF"),
+        ):
+            _assert_unaliased_write_path(path)
+            if not path.is_file():
+                raise _refresh_refusal(f"{name}_MISSING", entry.path)
+            if _sha256_bytes(path.read_bytes()) != digest:
+                raise _refresh_refusal(f"{name}_MISMATCH", entry.path)
+
+
+def _assert_refresh_preconditions(entries: Sequence[_RefreshEntry]) -> None:
+    _assert_refresh_bytes(entries)
+    mirror = _refresh_rows(_config_ledger_records(MIRROR_PATH.read_bytes(), mirror=True).values())
+    ledgers = (
+        _refresh_rows(_config_ledger_records(HUMAN_INDEX.read_bytes(), mirror=False).values()),
+        mirror,
+        _refresh_rows(_load_human_index()),
+    )
+    event_paths = {path for _, path in _event_production_times()}
+    for entry in entries:
+        if any(set(rows.get(entry.path, {})) != set(entry.artifact_keys) for rows in ledgers):
+            raise _refresh_refusal("KEYS_MISMATCH", entry.path)
+        if entry.path in event_paths:
+            raise _refresh_refusal("EVENT_RECORD", entry.path)
+        proof = _load_existing_proof(entry.proof_path)
+        size = len((ROOT / entry.path).read_bytes())
+        if (
+            (proof.get("path"), proof.get("sha256"), proof.get("size_bytes"))
+            != (entry.path, entry.primary_sha256, str(size))
+        ):
+            raise _refresh_refusal("PROOF_BINDING", entry.path)
+        for row in mirror[entry.path].values():
+            if (
+                (row.get("sha256"), row.get("size_bytes"), row.get("proof_anchor"), row.get("produced_at_utc"))
+                != (entry.primary_sha256, size, f"{entry.path}.path_proof.txt", proof.get("produced_at_utc"))
+            ):
+                raise _refresh_refusal("MIRROR_BINDING", entry.path)
+
+
+def _refresh_stale_proofs(entries: Sequence[_RefreshEntry]) -> int:
+    """Rebind the named stale proofs in one ordinary updater transaction.
+
+    Every precondition holds for the whole set or nothing is written. An entry
+    marked already corrected must still have the exact proof it names and is
+    left alone; a set of only those is verified read-only.
+    """
+    if os.environ.get("HDE_ISOLATED_RELEASE_BUILD"):
+        raise _refresh_refusal("ISOLATED_RELEASE_FORBIDDEN", "HDE_ISOLATED_RELEASE_BUILD")
+    _assert_refresh_preconditions(entries)
+    pending = [entry for entry in entries if not entry.already_corrected]
+    if not pending:
+        _run_once(check=True)
+        return 0
+
+    def guard(staged: Mapping[Path, bytes | _StagedDeletion]) -> None:
+        _assert_refresh_bytes(entries)
+        mirror = _refresh_rows(
+            _config_ledger_records(staged.get(MIRROR_PATH, MIRROR_PATH.read_bytes()), mirror=True).values()
+        )
+        for entry in entries:
+            proof = staged.get(entry.proof_path)
+            if ROOT / entry.path in staged or (proof is not None) == entry.already_corrected:
+                raise _refresh_refusal("POSTIMAGE", entry.path)
+            if set(mirror.get(entry.path, {})) != set(entry.artifact_keys):
+                raise _refresh_refusal("POSTIMAGE", entry.path)
+
+    _ACTIVE_REFRESH.update({entry.path: entry.prior_proof_sha256 for entry in pending})
+    try:
+        with _WriteTransaction(ROOT):
+            _converge_and_publish(before_publish=guard)
+    finally:
+        _ACTIVE_REFRESH.clear()
+    return len(pending)
 
 
 class _ConfigWriteTransaction(_WriteTransaction):
@@ -5179,9 +5690,9 @@ def _config_logical_delta(
         mutable = {"sha256", "size_bytes"} if (
             identity[1] in changed_primaries or identity[1] in _CONFIG_SKELETON_PATHS
         ) else set()
-        if mirror and identity[1] in _CONFIG_SKELETON_PATHS and before[identity].get("sha256") != row.get("sha256"):
-            # The existing skeleton writer refreshes capture provenance when
-            # its content changes (notably orientation after new registrations).
+        if mirror and mutable and before[identity].get("sha256") != row.get("sha256"):
+            # New bytes of an authorized primary or of the skeleton carry a new
+            # production time. A time that moves without them is drift.
             mutable.add("produced_at_utc")
         prior = {key: value for key, value in before[identity].items() if key not in mutable}
         current = {key: value for key, value in row.items() if key not in mutable}
@@ -5561,15 +6072,35 @@ def main(argv: list[str] | None = None) -> None:
         default=[],
         help="Integrate epic-specific governed artifacts (e.g. HDE-EPIC020)",
     )
+    parser.add_argument(
+        "--refresh-proofs",
+        metavar="FILE",
+        help=(
+            "Rebind only the proven-stale proofs the JSON request names, each with its path, artifact keys, "
+            "primary SHA-256 and prior proof SHA-256, inside one ordinary write run"
+        ),
+    )
     args = parser.parse_args(argv)
 
     ensure_determinism_env()
     print(f"[evidence-index] env pins: {_render_env_pins()}")
 
     if args.rebind_sanity_log:
-        if args.check or args.epic_id:
-            parser.error("--rebind-sanity-log cannot be combined with --check or --epic-id")
+        if args.check or args.epic_id or args.refresh_proofs is not None:
+            parser.error("--rebind-sanity-log cannot be combined with --check, --epic-id or --refresh-proofs")
         _rebind_sanity_log_only()
+        return
+
+    if args.refresh_proofs is not None:
+        if args.check or args.epic_id:
+            parser.error("--refresh-proofs cannot be combined with --check or --epic-id")
+        try:
+            raw = Path(args.refresh_proofs).read_bytes()
+        except OSError:
+            raise _refresh_refusal("INVALID_REQUEST", "unreadable") from None
+        entries = _load_refresh_request(raw)
+        refreshed = _refresh_stale_proofs(entries)
+        print(f"[evidence-index] proofs refreshed: {refreshed}; already corrected: {len(entries) - refreshed}")
         return
 
     epic_ids = frozenset(args.epic_id)

@@ -745,7 +745,7 @@ def test_epic029_roster_flows_to_human_and_machine_renderers(
     monkeypatch.setattr(update_evidence_index, "MIRROR_PATH", mirror_path)
     monkeypatch.setattr(update_evidence_index, "_load_mirror_roles", lambda: {})
     monkeypatch.setattr(update_evidence_index, "_read_bytes", lambda _path: b"fixture\n")
-    monkeypatch.setattr(update_evidence_index, "_size_bytes", lambda _path: 8)
+    monkeypatch.setattr(update_evidence_index, "_proof_mtime", lambda _path: 0.0)
 
     proof_requests = []
 
@@ -762,11 +762,7 @@ def test_epic029_roster_flows_to_human_and_machine_renderers(
         *roster,
     ]
 
-    rendered, _ = update_evidence_index._render_mirror(
-        entries,
-        produced_default="2026-08-18T00:00:00Z",
-        check=True,
-    )
+    rendered, _ = update_evidence_index._render_mirror(entries, check=True)
     records = [json.loads(line) for line in rendered.splitlines()]
     by_lookup = {
         (record["artifact_key"], record["discovered_physical_path"]): record
@@ -855,7 +851,40 @@ def test_epic038_live_index_entry_uses_current_artifact_timestamp(
     by_key = {entry["artifact_key"]: entry for entry in entries}
 
     assert by_key["epic038.pr03.open_rails_vendor_abba"]["produced_at_utc"] == "2026-07-27T23:38:12Z"
-    assert by_key["epic038.pr03.open_rails_abba"]["produced_at_utc"] == "2026-07-14T00:00:00Z"
+    # The fixture proof is not an event: its row states no production time, and
+    # the binding's own time is in its path proof and Mirror rows.
+    assert "produced_at_utc" not in by_key["epic038.pr03.open_rails_abba"]
+
+
+def test_epic038_fixture_proof_time_comes_from_its_binding(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    rel = "audit/gates/determinism/open_rails_abba.json"
+    key = "epic038.pr03.open_rails_abba"
+    fixture = Path(rel).read_bytes()
+    generated = json.loads(fixture)["generated_at_utc"]
+    human = [row for row in json.loads(Path("docs/evidence/INDEX.json").read_bytes()) if row["discovered_physical_path"] == rel]
+    mirror = [
+        row for row in map(json.loads, Path("artifacts/evidence_index.jsonl").read_bytes().splitlines())
+        if row["discovered_physical_path"] == rel
+    ]
+    proof = update_evidence_index._load_existing_proof(Path(f"{rel}.path_proof.txt").resolve())
+    assert [row["artifact_key"] for row in human] == [row["artifact_key"] for row in mirror] == [key]
+    assert "produced_at_utc" not in human[0]
+    assert mirror[0]["produced_at_utc"] == proof["produced_at_utc"] > generated
+
+    # The real writer binds the unchanged fixture at the capture time, then keeps it.
+    (tmp_path / rel).parent.mkdir(parents=True)
+    (tmp_path / rel).write_bytes(fixture)
+    monkeypatch.setattr(update_evidence_index, "ROOT", tmp_path)
+    monkeypatch.setattr(update_evidence_index, "MIRROR_PATH", tmp_path / update_evidence_index.MIRROR_REL)
+    entries = [
+        *(row for row in update_evidence_index._load_epic038_pr03_entries() if row["artifact_key"] == key),
+        {"artifact_key": "index.machine_mirror", "discovered_physical_path": update_evidence_index.MIRROR_REL},
+    ]
+    for clock in ("2026-12-23T06:00:00Z", "2026-12-24T06:00:00Z"):
+        monkeypatch.setattr(update_evidence_index, "_utc_now", lambda clock=clock: clock)
+        rendered, _ = update_evidence_index._render_mirror(entries, check=False)
+        assert json.loads(rendered.splitlines()[0])["produced_at_utc"] == "2026-12-23T06:00:00Z"
+    assert (tmp_path / rel).read_bytes() == fixture
 
 
 def test_epic038_live_index_entry_is_omitted_when_conditional_artifact_absent(

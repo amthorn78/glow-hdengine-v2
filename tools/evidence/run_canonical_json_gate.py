@@ -1163,7 +1163,9 @@ def _write_if_changed(path: Path, content: bytes) -> None:
     update_evidence_index._publish_staged({path: content})
 
 
-def _write_path_proof(rel_path: str, *, produced_at: str) -> None:
+def _write_path_proof(rel_path: str) -> None:
+    # GATE_CAPTURED_AT_UTC is the logs' content time. A proof takes the real
+    # capture time when its log changed, and a valid proof is kept.
     path = ROOT / rel_path
     stat = path.stat()
     update_evidence_index._write_path_proof(
@@ -1171,8 +1173,7 @@ def _write_path_proof(rel_path: str, *, produced_at: str) -> None:
         sha256=_sha256(path.read_bytes()),
         size_bytes=stat.st_size,
         mtime_utc=update_evidence_index._isoformat_from_timestamp(stat.st_mtime),
-        produced_at=produced_at,
-        default_produced_at=produced_at,
+        produced_at=None,
         check=False,
         stat_mtime=stat.st_mtime,
     )
@@ -1474,13 +1475,21 @@ def _run_gate(targets: Sequence[Target], *, check_only: bool = False) -> int:
             for path in _stale_outputs(outputs)
         )
     else:
+        # Refuse before the first replacement when the clock cannot support the
+        # new proofs; then bind the whole set with one capture time.
+        for path in _stale_outputs(outputs):
+            rel_path = path.relative_to(ROOT).as_posix()
+            update_evidence_index._refuse_early_production(
+                update_evidence_index._capture_instant(),
+                update_evidence_index._generation_times(rel_path, outputs[path]),
+                keys=(),
+                rel=rel_path,
+            )
         for path, content in outputs.items():
             _write_if_changed(path, content)
-        for path in outputs:
-            _write_path_proof(
-                path.relative_to(ROOT).as_posix(),
-                produced_at=generated_at,
-            )
+        with update_evidence_index._CaptureScope():
+            for path in outputs:
+                _write_path_proof(path.relative_to(ROOT).as_posix())
 
     _report_failed_rows(check_rows, details)
     if failures:

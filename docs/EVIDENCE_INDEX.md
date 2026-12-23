@@ -209,17 +209,48 @@ The two registration files and `tools/evidence/update_evidence_index.py`, not th
 * Showcompat args/env record: `artifacts/cli/showcompat/args.json`
 * Serializer guard log: `artifacts/cli/guards/serializer_grep_guard.log`
 
+## Production times and the bounded proof refresh (HDE-CRD-0005 WU-PR-16)
+
+`produced_at_utc` in a path proof and in every Mirror row of its path is one identical `YYYY-MM-DDThh:mm:ssZ` string: when the evidence for the current bytes was produced. `mtime_utc` is separate capture provenance and is never compared with a checkout's file times.
+
+**What both checks refuse.** `python tools/evidence/update_evidence_index.py --check` and `ci/checks/check_mirror_schema.sh` apply the rule with separate code. Each exits nonzero, naming the artifact key, path and field and no payload value, when:
+
+* a payload's own generation time is later than its production time (equal is valid);
+* a family that must state its generation time omits it, repeats it, or states something that is not a UTC time;
+* a Mirror row and the path proof carry different production strings.
+
+A payload's own generation time is `$.generated_at_utc`, or `$.provenance.generated_at_utc` in a bench report. A schema that declares the field, and a time quoted from another artifact below the root, are not generation times. A record that states none is judged on its other checks. Limit: neither check compares the times inside step logs, `actions.log` files, run records or checksum lists; the updater does that only when it writes a binding, so older records with that fault stay as they are and are not certified by a passing check.
+
+**How a write chooses the time.** An intact, valid binding is kept byte for byte. For a new, changed or invalid one the updater uses the recorded event time where the evidence is an event record (an evidence registration's `produced_at_utc`, or the live vendor ABBA proof) and otherwise reads the clock once for the whole run. It takes no time from the proof it replaces, from Git, from a file time or from a constant. It refuses, writing nothing, a time earlier than one the record states about itself: a PF27 step-log header's `timestamp_utc`, any `actions.log` line, `run.time_utc`, a doc delta's `captured_at_utc`, a JSON record's own time fields at its root, or, for a checksum list, such a time in a file it lists. A fixed time in an updater row describes the bytes it was recorded with; the row loses it when those bytes change. In an isolated release build a valid later proof is kept, and a new binding takes the cut time or is refused.
+
+**Refreshing a proof proven stale.** When the bytes and digests are right but a proof's time is proven wrong, no ordinary run replaces it. Name it in a JSON request kept outside the repository and run, under closed rails:
+
+```bash
+python tools/evidence/update_evidence_index.py --refresh-proofs /tmp/refresh-request.json
+```
+
+```json
+{"entries":[{"artifact_keys":["epic038.pr02.reader_cli_ab"],"path":"audit/gates/parity/reader_cli/ab.json","primary_sha256":"<sha256sum of the file>","prior_proof_sha256":"<sha256sum of its .path_proof.txt>"}]}
+```
+
+* `artifact_keys` is the sorted list of every key the Human Index has for the path. An optional `orientation` member holds one entry of the same shape for `audit/gates/topology/orientation_demo.txt`; no other skeleton file is accepted.
+* The updater refuses the whole set, writing nothing, when any path, key set, digest or stored binding differs, or when the record's time is a registered event: correct that in its registration file. It takes no time from the request.
+* It is one ordinary write run, so it also applies every other pending change; it restores the tree if anything fails.
+* The same request does not run twice, because the proof it names is gone. To confirm a completed refresh, give each entry the digest of the proof the run wrote and `"already_corrected":true`; the run then writes nothing.
+
 ## Canonical JSON gate (closed rails)
 * Gate runner: `python tools/evidence/run_canonical_json_gate.py` (`--check-only` available for read-only validation)
 * Check log: `audit/gates/json_gate/canonical/json_gate_check_log.ndjson`
 * Compare log: `audit/gates/json_gate/canonical/json_gate_compare_log.ndjson`
 * Structured record: `audit/gates/json_gate/canonical/json_gate_structured_record.json`
-* All gate artifacts have co-located `.path_proof.txt` siblings. Read-only validation uses `python tools/evidence/run_canonical_json_gate.py --check-only` as stage 03 of the generic release-sanity pipeline when the change-aware release lane applies; `.github/workflows/ci.yml` has no standalone step named “Run canonical JSON gate (closed rails).” The legacy catalog check report remains at `audit/gates/canonical_json/json_canonical_check.log`.
+* The records' and logs' content time is fixed (`GATE_CAPTURED_AT_UTC`), so identical inputs give identical bytes. It is not their proofs' production time: a write run binds a changed file at the real UTC time and keeps a valid proof.
+* All gate artifacts have co-located `.path_proof.txt` siblings. `--check-only` compares the output bytes, not the path proofs, which the updater's `--check` and the Mirror check validate. Read-only validation uses `python tools/evidence/run_canonical_json_gate.py --check-only` as stage 03 of the generic release-sanity pipeline when the change-aware release lane applies; `.github/workflows/ci.yml` has no standalone step named “Run canonical JSON gate (closed rails).” The legacy catalog check report remains at `audit/gates/canonical_json/json_canonical_check.log`.
 
 ## Evidence index snapshot gate (closed rails)
 * Gate runner: `python tools/evidence/generate_evidence_index_snapshot.py` (use `--check` for read-only validation)
 * Snapshot artifact: `audit/gates/evidence_index_snapshot/evidence_index_snapshot.json`
 * Path proof: `audit/gates/evidence_index_snapshot/evidence_index_snapshot.json.path_proof.txt`
+* Order: it binds the Human Index and Mirror digests and is not indexed itself, so run it last, after the updater. No CI lane runs its `--check`, which fails after any later Index change until the generator runs again.
 * Validation behavior: RFC3339 UTC validation for `generated_at_utc`, and non-object JSONL lines in the mirror fail validation (see `python -m pytest tests/evidence/test_evidence_index_snapshot.py`).
 
 ## Evidence-paths + LF endings gates

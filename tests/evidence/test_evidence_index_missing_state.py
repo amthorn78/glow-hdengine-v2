@@ -2533,7 +2533,8 @@ def test_the_bench_family_is_complete_or_absent_and_refuses_partial_alias_and_co
     (repo / "artifacts/bench/notes.txt").unlink()
 
     # Partial: the report alone, then four of five snapshots, are refused.
-    _write_record(repo, paths[0], "{}\n")
+    report = {"provenance": {"generated_at_utc": "2026-12-11T09:18:38Z"}, "schema_version": "hde_bench_report.v2"}
+    _write_record(repo, paths[0], json.dumps(report) + "\n")
     _refused(repo, "DECLARED_FAMILY_INCOMPLETE:bench")
     for path in paths[1:-1]:
         _write_record(repo, path, "x\n")
@@ -2556,7 +2557,7 @@ def test_the_bench_family_is_complete_or_absent_and_refuses_partial_alias_and_co
             (repo / path).unlink()
     _refused(repo, "DECLARED_FAMILY_INDEXED_BUT_ABSENT:bench", "--check")
     for path in paths:
-        _write_record(repo, path, "{}\n" if path == paths[0] else "x\n")
+        _write_record(repo, path, json.dumps(report) + "\n" if path == paths[0] else "x\n")
     _success(_run(repo, "tools/evidence/update_evidence_index.py", "--check"))
 
     # An aliased snapshot directory: refused.
@@ -2663,7 +2664,7 @@ def test_a_new_epic_and_a_new_crd_register_ops_evidence_with_no_updater_edit(ops
     epic_file = f"audit/ops/{NEW_EPIC_DIR}/wu-ops-01/result.json"
     crd_file = f"audit/ops/{NEW_CRD_DIR}/wu-ops-01/actions.log"
     _write_record(repo, epic_file, '{"state": "fixture"}\n')
-    _write_record(repo, crd_file)
+    _write_record(repo, crd_file, "2026-12-08T23:57:52Z S-0 fixture action\n")
     _write_ops_registration(repo, NEW_EPIC_DIR, _registration("HDE-EPIC998", [{
         "artifact_key": OPS_EPIC_KEY,
         "path": epic_file,
@@ -2855,11 +2856,17 @@ def test_the_epic044_ops_registration_admits_the_ten_wu_ops_01_paths(ops_repo: P
     entries = []
     for name in WU_OPS_01_NAMES:
         path = f"audit/ops/hde-epic044/wu-ops-01/{name}"
-        _write_record(repo, path, "placeholder\n")
+        if name == "actions.log":
+            _write_record(repo, path, "2026-12-08T23:57:52.942123+00:00 | fixture action\n")
+        elif name != "checksums.sha256":
+            _write_record(repo, path, "placeholder\n")
         entries.append({
             "artifact_key": "audit.ops.hde_epic044.wu_ops_01." + name.replace(".", "_").replace("-", "_"),
             "path": path,
         })
+    base = "audit/ops/hde-epic044/wu-ops-01"
+    listed = [name for name in WU_OPS_01_NAMES if name != "checksums.sha256"]
+    _write_record(repo, f"{base}/checksums.sha256", "".join(f"{_sha256(repo / base / name)}  {name}\n" for name in listed))
     _write_ops_registration(repo, "hde-epic044", _registration("HDE-EPIC044", entries))
     _success(_run(repo, UPDATER))
     pairs = _index_pairs(repo)
@@ -2946,3 +2953,493 @@ def test_the_index_ops_rows_are_exactly_the_admitted_entries():
         for row in registration.entries
     }
     assert indexed == admitted
+
+
+# --- HDE-CRD-0005 WU-PR-16: production times (IF-12) and the bounded refresh (IF-13) ---------
+#
+# The updater's --check and the Mirror check run as the two separate programs
+# they are, on one disposable copy whose altered records are rebound here so
+# that every digest, size and sentinel is right and only a time is wrong.
+
+MIRROR_CHECK = "ci/checks/check_mirror_schema.sh"
+MIRROR_FILE = "artifacts/evidence_index.jsonl"
+CORE_REPORT = "artifacts/core/purity/purity_report.json"
+READER_SUMMARY = "audit/gates/parity/reader_cli/summary.json"
+RELEASE_BINDING = "artifacts/vendor/hdapi_v2/release_binding.snapshot.json"
+SCHEMA_DECLARATION = "docs/schemas/core/engine_core_purity_report.schema.json"
+GENERATION_FREE = "audit/gates/parity/reader_cli/ab.json"
+A7_BENCH_REPORT = "audit/ops/hde-epic044/wu-ops-02/a7-baseline/bench_report.json"
+FUTURE = "2099-01-01T00:00:00Z"
+
+
+def _mirror_rows(repo: Path) -> list[dict[str, object]]:
+    return [json.loads(line) for line in (repo / MIRROR_FILE).read_bytes().splitlines()]
+
+
+def _proof_fields(repo: Path, relative: str) -> dict[str, str]:
+    text = (repo / f"{relative}.path_proof.txt").read_text(encoding="utf-8")
+    return dict(line.split(": ", 1) for line in text.splitlines())
+
+
+def _write_proof(repo: Path, relative: str, produced: str, **extra: str) -> None:
+    data = (repo / relative).read_bytes()
+    fields = {
+        "path": relative, "size_bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), **extra,
+        "mtime_utc": produced, "produced_at_utc": produced,
+    }
+    (repo / f"{relative}.path_proof.txt").write_text("".join(f"{key}: {value}\n" for key, value in fields.items()))
+
+
+def _bind_time(repo: Path, relative: str, produced: str, *, row_times: dict[str, str] | None = None) -> None:
+    """Rebind one record in the copy at a given time, with every byte binding valid."""
+    data = (repo / relative).read_bytes()
+    rows = _mirror_rows(repo)
+    for row in rows:
+        if row["discovered_physical_path"] == relative:
+            time = (row_times or {}).get(str(row["artifact_key"]), produced)
+            row.update(sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data), produced_at_utc=time)
+    _write_proof(repo, relative, produced)
+    line = lambda row: json.dumps(row, separators=(",", ":"), sort_keys=True) + "\n"
+    own, = [row for row in rows if row["artifact_key"] == "index.machine_mirror"]
+    own["sha256"] = body = hashlib.sha256("".join(line(row) for row in rows if row is not own).encode()).hexdigest()
+    while own["size_bytes"] != len("".join(map(line, rows)).encode()):
+        own["size_bytes"] = len("".join(map(line, rows)).encode())
+    (repo / MIRROR_FILE).write_text("".join(map(line, rows)))
+    _write_proof(repo, MIRROR_FILE, str(own["produced_at_utc"]), mirror_body_sha256=body)
+    (repo / f"{MIRROR_FILE}.sha256").write_text(f"{_sha256(repo / MIRROR_FILE)}  {MIRROR_FILE}\n")
+    _write_proof(repo, f"{MIRROR_FILE}.sha256", str(own["produced_at_utc"]))
+
+
+@pytest.fixture(scope="module")
+def _chronology_copy(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    return _copy_repo(tmp_path_factory.mktemp("chronology"))
+
+
+@pytest.fixture
+def chronology_repo(_chronology_copy: Path):
+    """The module's one copy, restored after each case."""
+    before = {path: path.read_bytes() for path in _chronology_copy.rglob("*") if path.is_file() and not path.is_symlink()}
+    yield _chronology_copy
+    for path in _chronology_copy.rglob("*"):
+        if path.is_file() and not path.is_symlink() and path not in before:
+            path.unlink()
+    for path, content in before.items():
+        if not path.exists() or path.read_bytes() != content:
+            path.write_bytes(content)
+
+
+def _altered(repo: Path, relative: str, alter) -> str:
+    """Apply one text change to a real payload and return its generation time."""
+    path = repo / relative
+    text = path.read_text(encoding="utf-8")
+    match = re.search(r'"generated_at_utc": ?"([^"]+)"', text)
+    changed = alter(text, match)
+    assert changed != text
+    path.write_text(changed, encoding="utf-8")
+    return match.group(1)
+
+
+def _replace_time(value: str):
+    return lambda text, match: text[:match.start(1)] + value + text[match.end(1):]
+
+
+def _repeat_field(text: str, match) -> str:
+    return text[:match.start()] + match.group(0) + "," + text[match.start():]
+
+
+def _drop_field(text: str, match) -> str:
+    end = match.end()
+    return text[:match.start()] + text[end + 1:] if text[end] == "," else text[:match.start() - 1] + text[end:]
+
+
+def _repeat_provenance(text: str, match) -> str:
+    return text.replace('"provenance":', '"provenance":{},"provenance":', 1)
+
+
+GENERATION_REFUSALS = {
+    # case: (payload, change, field, updater reason, Mirror check reason)
+    "root-missing": (CORE_REPORT, _drop_field, "$.generated_at_utc", "MISSING_FIELD", "MISSING"),
+    "root-duplicate": (CORE_REPORT, _repeat_field, "$.generated_at_utc", "DUPLICATE_FIELD", "DUPLICATE"),
+    "root-malformed": (CORE_REPORT, _replace_time("2026-99-99T00:00:00Z"), "$.generated_at_utc", "INVALID_TIME", "INVALID"),
+    "root-not-utc": (
+        CORE_REPORT, _replace_time("2025-01-01T00:00:00+02:00"), "$.generated_at_utc", "INVALID_TIME", "INVALID",
+    ),
+    "root-future": (READER_SUMMARY, _replace_time(FUTURE), "$.generated_at_utc", "EARLIER_THAN_RECORDED", "AFTER_PRODUCTION"),
+    "bench-missing": (
+        A7_BENCH_REPORT, _drop_field, "$.provenance.generated_at_utc", "MISSING_FIELD", "MISSING",
+    ),
+    "bench-later": (
+        A7_BENCH_REPORT, _replace_time(FUTURE), "$.provenance.generated_at_utc", "EARLIER_THAN_RECORDED", "AFTER_PRODUCTION",
+    ),
+    "bench-duplicate-provenance": (A7_BENCH_REPORT, _repeat_provenance, "$.provenance", "DUPLICATE_FIELD", "DUPLICATE"),
+}
+
+
+def _assert_both_refuse(repo: Path, relative: str, field: str, updater_reason: str, mirror_reason: str, secret: str = "") -> None:
+    keys = ",".join(sorted(str(row["artifact_key"]) for row in _mirror_rows(repo) if row["discovered_physical_path"] == relative))
+    before = _whole_tree_state(repo)
+    updater = _run(repo, "tools/evidence/update_evidence_index.py", "--check")
+    mirror = _run(repo, MIRROR_CHECK)
+    assert _whole_tree_state(repo) == before
+    assert updater.returncode != 0 and mirror.returncode != 0
+    assert updater.stderr.splitlines()[-1] == f"PRODUCTION_TIME_{updater_reason}:{keys}:{relative}:{field}"
+    lines = mirror.stderr.splitlines()
+    assert [re.sub(r":\d+:", ":", line, count=1) for line in lines] == [f"{mirror_reason}:{keys}:{relative}:{field}"]
+    assert mirror.stdout == "" and "Traceback" not in updater.stderr + mirror.stderr
+    assert not secret or secret not in updater.stdout + updater.stderr + mirror.stderr
+
+
+@pytest.mark.parametrize("case", GENERATION_REFUSALS)
+def test_both_programs_refuse_a_generation_time_that_breaks_the_rule(chronology_repo: Path, case: str) -> None:
+    relative, alter, field, updater_reason, mirror_reason = GENERATION_REFUSALS[case]
+    _altered(chronology_repo, relative, alter)
+    _bind_time(chronology_repo, relative, _proof_fields(chronology_repo, relative)["produced_at_utc"])
+    _assert_both_refuse(
+        chronology_repo, relative, field, updater_reason, f"GENERATION_{mirror_reason}",
+        secret=FUTURE if "EARLIER" in updater_reason else "",
+    )
+
+
+@pytest.mark.parametrize("relative", [CORE_REPORT, READER_SUMMARY, A7_BENCH_REPORT])
+def test_both_programs_accept_production_at_generation_and_refuse_one_second_before(chronology_repo: Path, relative: str) -> None:
+    text = (chronology_repo / relative).read_text(encoding="utf-8")
+    generated = re.search(r'"generated_at_utc": ?"([^"]+)"', text).group(1)
+    _bind_time(chronology_repo, relative, generated)
+    if relative != A7_BENCH_REPORT:  # that row's time is a registered event, compared separately
+        _success(_run(chronology_repo, "tools/evidence/update_evidence_index.py", "--check"))
+    _success(_run(chronology_repo, MIRROR_CHECK))
+
+    earlier = f"{generated[:17]}{int(generated[17:19]) - 1:02d}Z"
+    _bind_time(chronology_repo, relative, earlier)
+    field = "$.provenance.generated_at_utc" if relative == A7_BENCH_REPORT else "$.generated_at_utc"
+    _assert_both_refuse(chronology_repo, relative, field, "EARLIER_THAN_RECORDED", "GENERATION_AFTER_PRODUCTION")
+
+
+def test_declarations_quoted_times_and_records_without_one_are_not_generation(chronology_repo: Path) -> None:
+    old = "2025-01-01T00:00:00Z"
+    declared = json.loads((chronology_repo / SCHEMA_DECLARATION).read_bytes())
+    assert isinstance(declared["properties"]["generated_at_utc"], dict)
+    assert b"generated_at_utc" not in (chronology_repo / GENERATION_FREE).read_bytes()
+    for relative in (SCHEMA_DECLARATION, GENERATION_FREE):
+        _bind_time(chronology_repo, relative, old)
+    binding = json.loads((chronology_repo / RELEASE_BINDING).read_bytes())
+    quoted = binding["pr_evidence_bindings"]["pr01_hde_ferm008_3_provider_outcome"]
+    quoted["generated_at_utc"] = FUTURE
+    (chronology_repo / RELEASE_BINDING).write_text(json.dumps(binding, sort_keys=True, separators=(",", ":")) + "\n")
+    _bind_time(chronology_repo, RELEASE_BINDING, binding["generated_at_utc"])
+    _success(_run(chronology_repo, "tools/evidence/update_evidence_index.py", "--check"))
+    _success(_run(chronology_repo, MIRROR_CHECK))
+
+    # The same record's own root time still counts.
+    _bind_time(chronology_repo, RELEASE_BINDING, old)
+    _assert_both_refuse(
+        chronology_repo, RELEASE_BINDING, "$.generated_at_utc", "EARLIER_THAN_RECORDED", "GENERATION_AFTER_PRODUCTION"
+    )
+
+
+@pytest.mark.parametrize("relative", ["docs/ENDPOINTS_CATALOG.json", MIRROR_FILE], ids=["alias", "self-record"])
+def test_both_programs_refuse_a_row_whose_time_differs_from_the_proof(chronology_repo: Path, relative: str) -> None:
+    keys = sorted(str(row["artifact_key"]) for row in _mirror_rows(chronology_repo) if row["discovered_physical_path"] == relative)
+    proof = chronology_repo / f"{relative}.path_proof.txt"
+    produced = _proof_fields(chronology_repo, relative)["produced_at_utc"]
+    if relative == MIRROR_FILE:
+        proof.write_text(proof.read_text().replace(f"produced_at_utc: {produced}", "produced_at_utc: 2098-01-01T00:00:00Z"))
+    else:
+        assert len(keys) == 2
+        _bind_time(chronology_repo, relative, produced, row_times={keys[1]: "2098-01-01T00:00:00Z"})
+    updater = _run(chronology_repo, "tools/evidence/update_evidence_index.py", "--check")
+    mirror = _run(chronology_repo, MIRROR_CHECK)
+    assert updater.returncode != 0 and mirror.returncode != 0
+    assert updater.stderr.splitlines()[-1] == f"PRODUCTION_TIME_ALIAS_MISMATCH:{keys[-1]}:{relative}:produced_at_utc"
+    mismatch, = mirror.stderr.splitlines()
+    assert re.sub(r":\d+:", ":", mismatch, count=1) == f"PRODUCED_MISMATCH:{keys[-1]}:{relative}:produced_at_utc"
+
+
+def test_the_mirror_check_is_its_own_program() -> None:
+    source = (ROOT / MIRROR_CHECK).read_text(encoding="utf-8")
+    imports = re.findall(r"^(?:import|from) (\S+)", source, re.MULTILINE)
+    assert set(imports) <= {"datetime", "hashlib", "json", "re", "sys", "pathlib"}
+    assert "update_evidence_index" not in source
+
+
+def test_a_replaced_payload_and_an_added_one_are_bound_at_the_run_time(registration_repo: Path) -> None:
+    """The two ways the 2.0.2 records took an old time: replaced bytes and a new file."""
+    repo = registration_repo
+    # Replaced: the owner writes a later generation into a payload the ledger already binds.
+    prior = _proof_fields(repo, CORE_REPORT)["produced_at_utc"]
+    start = subprocess.run(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], capture_output=True, text=True, check=True).stdout.strip()
+    _altered(repo, CORE_REPORT, _replace_time(start))
+    # Added: a report no earlier ledger holds, registered with no production time.
+    added = f"audit/ops/{NEW_CRD_DIR}/wu-ops-01/bench_report.json"
+    _write_record(repo, added, json.dumps({
+        "provenance": {"generated_at_utc": start}, "schema_version": "hde_bench_report.v2",
+    }) + "\n")
+    path = repo / "audit/ops" / NEW_CRD_DIR / REGISTRATION_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(_registration("HDE-CRD-9998", [{
+        "artifact_key": "audit.ops.hde_crd_9998.wu_ops_01.bench_report", "path": added,
+    }])))
+    _success(_run(repo, "tools/evidence/update_evidence_index.py"))
+    times = {_proof_fields(repo, relative)["produced_at_utc"] for relative in (CORE_REPORT, added, MIRROR_FILE)}
+    assert len(times) == 1 and min(times) >= start > prior
+    _checks(repo)
+    state = _whole_tree_state(repo, metadata=True)
+    _success(_run(repo, "tools/evidence/update_evidence_index.py"))
+    assert _whole_tree_state(repo, metadata=True) == state
+
+
+def test_an_early_registration_is_refused_before_any_write_and_an_old_record_is_kept(registration_repo: Path) -> None:
+    repo = registration_repo
+    base = f"audit/ops/{NEW_CRD_DIR}/wu-ops-01"
+    header = {"check_id": "qa-01", "schema_version": "pf27.step_log_header.v2", "timestamp_utc": "2026-12-22T03:59:45Z"}
+    _write_record(repo, f"{base}/actions.log", "2026-12-22T02:53:44Z S-1 preflight\n2026-12-22T03:59:45Z S-5 stage\n")
+    _write_record(repo, f"{base}/run.txt", "schema: fixture_record.v1\nrun.time_utc: 2026-12-22T03:59:45Z\n")
+    _write_record(repo, f"{base}/primary.log", json.dumps(header, sort_keys=True) + "\nbody\n")
+    listed = "".join(f"{_sha256(repo / base / name)}  {name}\n" for name in ("actions.log", "primary.log", "run.txt"))
+    _write_record(repo, f"{base}/checksums.sha256", listed)
+    registration = repo / "audit/ops" / NEW_CRD_DIR / REGISTRATION_REL
+    registration.parent.mkdir(parents=True, exist_ok=True)
+    # The known older records keep their own faults: a write run visits them and changes none.
+    old = "audit/qa/hde-crd-0001/checks/qa-01-setup/primary.log"
+    timestamp = json.loads((repo / old).read_text(encoding="utf-8").splitlines()[0])["timestamp_utc"]
+    assert _proof_fields(repo, old)["produced_at_utc"] < timestamp
+
+    def register(name: str, produced: str) -> None:
+        registration.write_text(json.dumps(_registration("HDE-CRD-9998", [{
+            "artifact_key": f"audit.ops.hde_crd_9998.wu_ops_01.{name}", "path": f"{base}/{name}", "produced_at_utc": produced,
+        }])))
+
+    for name, field in (
+        ("actions.log", "line 2"), ("run.txt", "run.time_utc"), ("primary.log", "header.timestamp_utc"),
+        ("checksums.sha256", f"line 1:{base}/actions.log:line 2"),
+    ):
+        register(name, "2026-12-22T03:59:37Z")
+        before = _whole_tree_state(repo, metadata=True)
+        result = _run(repo, "tools/evidence/update_evidence_index.py")
+        assert result.returncode != 0
+        assert result.stderr.splitlines()[-1] == (
+            f"PRODUCTION_TIME_EARLIER_THAN_RECORDED:audit.ops.hde_crd_9998.wu_ops_01.{name}:{base}/{name}:{field}"
+        )
+        assert "proofs refreshed" not in result.stdout
+        assert _whole_tree_state(repo, metadata=True) == before
+    unchanged = (repo / f"{old}.path_proof.txt").read_bytes()
+    register("checksums.sha256", "2026-12-22T03:59:45Z")
+    _success(_run(repo, "tools/evidence/update_evidence_index.py"))
+    assert _proof_fields(repo, f"{base}/checksums.sha256")["produced_at_utc"] == "2026-12-22T03:59:45Z"
+    # The same bytes with a corrected event time are rebound to it.
+    register("checksums.sha256", "2026-12-22T03:59:52Z")
+    _success(_run(repo, "tools/evidence/update_evidence_index.py"))
+    assert _proof_fields(repo, f"{base}/checksums.sha256")["produced_at_utc"] == "2026-12-22T03:59:52Z"
+    assert (repo / f"{old}.path_proof.txt").read_bytes() == unchanged
+    _checks(repo)
+
+
+REFRESH_ALIASED = "docs/ENDPOINTS_CATALOG.json"
+REFRESH_PATHS = (GENERATION_FREE, REFRESH_ALIASED)
+ORIENTATION = "audit/gates/topology/orientation_demo.txt"
+
+
+def _refresh_entry(repo: Path, relative: str) -> dict[str, object]:
+    return {
+        "artifact_keys": sorted(
+            str(row["artifact_key"]) for row in _mirror_rows(repo) if row["discovered_physical_path"] == relative
+        ),
+        "path": relative,
+        "primary_sha256": _sha256(repo / relative),
+        "prior_proof_sha256": _sha256(repo / f"{relative}.path_proof.txt"),
+    }
+
+
+def _refresh_request(repo: Path, *paths: str) -> dict[str, object]:
+    return {"entries": [_refresh_entry(repo, path) for path in paths], "orientation": _refresh_entry(repo, ORIENTATION)}
+
+
+def _refresh(repo: Path, tmp_path: Path, request: object) -> subprocess.CompletedProcess[str]:
+    path = tmp_path / "refresh-request.json"
+    path.write_text(request if isinstance(request, str) else json.dumps(request))
+    return _run(repo, "tools/evidence/update_evidence_index.py", "--refresh-proofs", str(path))
+
+
+def test_the_bounded_refresh_rebinds_only_the_named_proofs_and_replays_as_a_no_op(registration_repo: Path, tmp_path: Path) -> None:
+    repo = registration_repo
+    before = _whole_tree_state(repo)
+    request = _refresh_request(repo, *REFRESH_PATHS)
+    _success(_refresh(repo, tmp_path, request))
+    after = _whole_tree_state(repo)
+    changed = {path for path in after if after[path] != before.get(path)}
+    refreshed = {f"{path}.path_proof.txt" for path in (*REFRESH_PATHS, ORIENTATION)}
+    assert changed == refreshed | {
+        MIRROR_FILE, f"{MIRROR_FILE}.path_proof.txt", f"{MIRROR_FILE}.sha256", f"{MIRROR_FILE}.sha256.path_proof.txt",
+    }
+    times = {_proof_fields(repo, path)["produced_at_utc"] for path in (*REFRESH_PATHS, ORIENTATION, MIRROR_FILE)}
+    assert len(times) == 1
+    _checks(repo)
+
+    # The consumed request describes a proof that no longer exists: drift, not completion.
+    state = _whole_tree_state(repo, metadata=True)
+    stale = _refresh(repo, tmp_path, request)
+    assert stale.returncode != 0 and "PROOF_REFRESH_PROOF_MISMATCH:" in stale.stderr
+    # The replay names the proofs the operation wrote, and writes nothing.
+    replay = _refresh_request(repo, *REFRESH_PATHS)
+    for entry in (*replay["entries"], replay["orientation"]):
+        entry["already_corrected"] = True
+    result = _refresh(repo, tmp_path, replay)
+    _success(result)
+    assert "proofs refreshed: 0; already corrected: 3" in result.stdout
+    _success(_run(repo, "tools/evidence/update_evidence_index.py"))
+    assert _whole_tree_state(repo, metadata=True) == state
+    # A replayed entry beside a new one is left alone.
+    replay["entries"][1].pop("already_corrected")
+    _success(_refresh(repo, tmp_path, replay))
+    kept = _whole_tree_state(repo)
+    assert kept[f"{GENERATION_FREE}.path_proof.txt"] == after[f"{GENERATION_FREE}.path_proof.txt"]
+    _checks(repo)
+
+
+def _refresh_fault(repo: Path, request: dict[str, object], fault: str) -> object:
+    entry = request["entries"][1]
+    if fault == "missing-alias":
+        entry["artifact_keys"] = entry["artifact_keys"][:1]
+    elif fault == "foreign-key":
+        entry["artifact_keys"] = sorted([*entry["artifact_keys"], "foreign.key"])
+    elif fault in ("primary", "proof"):
+        entry["primary_sha256" if fault == "primary" else "prior_proof_sha256"] = "0" * 64
+    elif fault == "wrong-path":
+        entry["path"] = "README.md"
+    elif fault == "traversal":
+        entry["path"] = f"docs/../{REFRESH_ALIASED}"
+    elif fault == "skeleton":
+        request["entries"].append(_refresh_entry(repo, "docs/evidence/INDEX.json"))
+    elif fault == "event":
+        request["entries"].append(_refresh_entry(repo, A7_BENCH_REPORT))
+    elif fault == "duplicate-path":
+        request["entries"].append(dict(entry))
+    elif fault == "unknown-field":
+        entry["produced_at_utc"] = FUTURE
+    elif fault == "duplicate-field":
+        return json.dumps(request).replace('"path":', '"path": "x", "path":', 1)
+    elif fault == "empty":
+        request["entries"] = []
+    return request
+
+
+@pytest.mark.parametrize(("fault", "refusal"), [
+    ("missing-alias", "KEYS_MISMATCH"), ("foreign-key", "KEYS_MISMATCH"), ("primary", "PRIMARY_MISMATCH"),
+    ("proof", "PROOF_MISMATCH"), ("wrong-path", "PROOF_MISSING"), ("traversal", "INVALID_ENTRY"),
+    ("skeleton", "SKELETON_PATH"), ("event", "EVENT_RECORD"), ("duplicate-path", "DUPLICATE_PATH"),
+    ("unknown-field", "INVALID_ENTRY"), ("duplicate-field", "INVALID_REQUEST"), ("empty", "INVALID_REQUEST"),
+])
+def test_the_bounded_refresh_refuses_the_whole_set_on_one_failed_precondition(
+    chronology_repo: Path, tmp_path: Path, fault: str, refusal: str
+) -> None:
+    request = _refresh_fault(chronology_repo, _refresh_request(chronology_repo, *REFRESH_PATHS), fault)
+    if fault == "wrong-path":  # that file exists and is not evidence
+        request["entries"][1]["primary_sha256"] = _sha256(chronology_repo / "README.md")
+    before = _whole_tree_state(chronology_repo, metadata=True)
+    result = _refresh(chronology_repo, tmp_path, request)
+    assert result.returncode != 0
+    assert result.stderr.splitlines()[-1].startswith(f"PROOF_REFRESH_{refusal}:")
+    assert "proofs refreshed" not in result.stdout
+    assert _whole_tree_state(chronology_repo, metadata=True) == before
+
+
+@pytest.mark.parametrize("failure", ["changed-preimage", "write", "post-check"])
+def test_an_interrupted_bounded_refresh_restores_the_whole_tree(chronology_repo: Path, tmp_path: Path, failure: str) -> None:
+    path = tmp_path / "refresh-request.json"
+    path.write_text(json.dumps(_refresh_request(chronology_repo, *REFRESH_PATHS)))
+    before = _whole_tree_state(chronology_repo, metadata=True)
+    result = subprocess.run([sys.executable, "-c", f"""
+from tools.evidence import update_evidence_index as writer
+failure = {failure!r}
+publish, run = writer._publish_staged, writer._run_once
+published = []
+def failing_publish(staged):
+    if failure == "write":
+        targets = sorted(staged)
+        publish({{path: staged[path] for path in targets[:-1]}})
+        raise OSError("injected failure after earlier writes")
+    publish(staged)
+    published.append(True)
+def failing_run(*, check, **kwargs):
+    if published and check:
+        raise RuntimeError("injected failure of the final check")
+    run(check=check, **kwargs)
+def changed_preimage(entries):
+    if writer._ACTIVE_WRITE_TRANSACTION is not None:
+        raise writer._refresh_refusal("PROOF_MISMATCH", "injected concurrent change")
+    original_bytes(entries)
+writer._publish_staged = failing_publish
+if failure == "post-check":
+    writer._run_once = failing_run
+if failure == "changed-preimage":
+    original_bytes, writer._assert_refresh_bytes = writer._assert_refresh_bytes, changed_preimage
+try:
+    writer.main(["--refresh-proofs", {str(path)!r}])
+except (OSError, RuntimeError, SystemExit) as exc:
+    assert "injected" in str(exc), exc
+else:
+    raise AssertionError("an injected failure returned success")
+assert writer._ACTIVE_REFRESH == {{}} and writer._ACTIVE_CAPTURE is None
+assert writer._ACTIVE_WRITE_TRANSACTION is None and writer._STAGED_VIEW is None
+"""], cwd=chronology_repo, env=ENV, capture_output=True, text=True, check=False)
+    _success(result)
+    assert "proofs refreshed" not in result.stdout
+    assert _whole_tree_state(chronology_repo, metadata=True) == before
+
+
+def test_config_publication_rebinds_regenerated_gate_logs_and_no_unchanged_primary(config_repo: Path) -> None:
+    """The gate's content time is not its proofs' time, for both families and both aliases."""
+    repo = config_repo
+    logs = (
+        "audit/gates/canonical_json/json_canon_compare.log",
+        "audit/gates/canonical_json/json_canonical_check.log",
+        "audit/gates/json_gate/canonical/json_gate_check_log.ndjson",
+        "audit/gates/json_gate/canonical/json_gate_compare_log.ndjson",
+    )
+    records = (
+        "audit/gates/canonical_json/canonical_json.gate.json",
+        "audit/gates/json_gate/canonical/json_gate_structured_record.json",
+    )
+    current = {log: (repo / log).read_bytes() for log in logs}
+    for log in logs:
+        (repo / log).write_bytes(b"{}\n" + current[log])
+    _success(_run(repo, "tools/evidence/update_evidence_index.py"))
+    unchanged = {path: (repo / f"{path}.path_proof.txt").read_bytes() for path in (*records, *CONFIG_LOGS)}
+    rows = {(row["artifact_key"], row["discovered_physical_path"]): row for row in _mirror_rows(repo)}
+    _success(_config_program(repo, "publish()"))
+    content_time = json.loads((repo / records[0]).read_bytes())["generated_at_utc"]
+    for log in logs:
+        assert (repo / log).read_bytes() == current[log]
+        assert _proof_fields(repo, log)["produced_at_utc"] > content_time
+    assert unchanged == {path: (repo / f"{path}.path_proof.txt").read_bytes() for path in unchanged}
+    moved = {row["discovered_physical_path"] for row in _mirror_rows(repo)
+             if rows[(row["artifact_key"], row["discovered_physical_path"])] != row}
+    assert moved == {*logs, MIRROR_FILE}
+    assert sum(row["discovered_physical_path"] in logs for row in _mirror_rows(repo)) == 6  # two logs have two keys
+    _checks(repo)
+    state = _whole_tree_state(repo, metadata=True)
+    _success(_config_program(repo, "publish()"))
+    assert _whole_tree_state(repo, metadata=True) == state
+
+
+def test_config_publication_moves_a_production_time_only_with_new_bytes():
+    from tools.evidence import update_evidence_index as writer
+
+    identity = ("catalog.catalog_schema_validation", CONFIG_LOGS[0])
+    row = {"artifact_key": identity[0], "discovered_physical_path": identity[1], "sha256": "a", "produced_at_utc": "t1"}
+    before = {identity: row}
+
+    def refused(after: dict[str, object], changed: frozenset[str], mirror: bool = True) -> bool:
+        try:
+            writer._config_logical_delta(before, {identity: after}, changed_primaries=changed, mirror=mirror)
+        except ValueError as exc:
+            assert str(exc).startswith("CONFIG_PUBLICATION_UNRELATED_RECORD_DRIFT:")
+            return True
+        return False
+
+    changed = frozenset({identity[1]})
+    assert not refused({**row, "sha256": "b", "produced_at_utc": "t2"}, changed)
+    assert refused({**row, "produced_at_utc": "t2"}, changed)  # selected, but its bytes did not change
+    assert refused({**row, "sha256": "b", "produced_at_utc": "t2"}, frozenset())  # not in the changed set
+    assert refused({**row, "sha256": "b", "produced_at_utc": "t2"}, changed, mirror=False)
+    assert refused({**row, "sha256": "b", "produced_at_utc": "t2", "role": "other"}, changed)
