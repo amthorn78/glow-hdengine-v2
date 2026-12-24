@@ -3291,7 +3291,9 @@ def _require_v2_semantics(
         raise _fail("DECISION_CONTRADICTION")
     # A MET criterion binds the primary of a check that the QA ledger records as PASS and whose
     # plan mapping names the criterion (Change Process Guide 3.5.2.1; PO-35-21). An accepted gap
-    # is not PASS evidence (Change Process Guide 3.5.4, "No posture-only PASS").
+    # is not PASS evidence (Change Process Guide 3.5.4, "No posture-only PASS"). A criterion that
+    # the QA plan maps to no check may instead rest on the accepted delivery records its row
+    # names (HDE-CRD-0005 CL-05, close-tooling repair B-1).
     passing = {
         entry["log_path"]: check
         for check, entry in _qa_ledger(
@@ -3307,9 +3309,36 @@ def _require_v2_semantics(
             and str(item["criterion_id"]) in mapping.get(passing[bindings[binding].rel], frozenset())
             for binding in item["evidence_bindings"]
         )
+        and not _rests_on_delivery_records(item, source, bindings, mapping, report_path)
         for item in source["acceptance"]
     ):
         raise _fail("ACCEPTANCE_EVIDENCE_UNBOUND")
+
+
+def _rests_on_delivery_records(
+    item: Mapping[str, Any],
+    source: Mapping[str, Any],
+    bindings: Mapping[str, FileSnapshot],
+    mapping: Mapping[str, frozenset[str]],
+    report_path: str,
+) -> bool:
+    # The approved QA plan binds the criterion to accepted delivery records instead of a check,
+    # and the PASS QA report accepts it on them. A criterion that any planned check maps never
+    # qualifies, so a check that failed, was blocked or is not bound cannot be stepped around.
+    # The row also binds tracked delivery evidence: an input that is not the change's own QA
+    # evidence, supporting ledger or QA RCA.
+    own_qa_root = f"audit/qa/{str(source['change_id']).lower()}/"
+    qa_rca = report_path.removesuffix("_close_report.md") + "_QA_RCA.md"
+    return (
+        bool(item.get("delivery_records"))
+        and source["qa_verdict"] == "PASS"
+        and not any(str(item["criterion_id"]) in named for named in mapping.values())
+        and any(
+            not bindings[binding].rel.startswith((own_qa_root, "audit/docdeltas/"))
+            and bindings[binding].rel != qa_rca
+            for binding in item["evidence_bindings"]
+        )
+    )
 
 
 def _require_canon_names_v2(
@@ -3583,14 +3612,24 @@ def _render_candidate_v2(model: CandidateModelV2) -> dict[str, bytes]:
         "",
         f"Authorized decision: the QA report {planning['qa_report']}, verdict "
         f"`{source['qa_verdict']}`. Each MET criterion binds the primary of a PASS check "
-        "whose QA plan mapping names it.",
+        "whose QA plan mapping names it"
+        # Said only by a pack that uses it, so every other pack keeps its bytes (B-1).
+        + (
+            "; one that the QA plan maps to no check was not tested by QA and rests on the "
+            "accepted delivery records its line names"
+            if any("delivery_records" in item for item in source["acceptance"])
+            else ""
+        )
+        + ".",
         "",
     ]
     for item in source["acceptance"]:
         evidence = ", ".join(bound(binding) for binding in item["evidence_bindings"])
+        records = "; ".join(item.get("delivery_records", ()))
         lines.append(
             f"- `{item['criterion_id']}`: {item['result']}; evidence {evidence}; "
-            f"limitation: {item['limitation']}"
+            + (f"accepted delivery records: {records}; " if records else "")
+            + f"limitation: {item['limitation']}"
         )
     lines.extend(
         section(
