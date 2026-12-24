@@ -1056,19 +1056,27 @@ def report_build_notes(context: Context, report: Report) -> None:
         entries = [d for d in documents if isinstance(d, dict) and d.get("pf_id") == "PF10" and d.get("vendored") is True]
     except (UnicodeDecodeError, ValueError):
         entries = []
-    if len(entries) != 1:
-        report.fail(f"expected exactly one vendored PF10 entry in {PF_TOOL_INPUTS_MANIFEST}, found {len(entries)}")
+    # Inspect the committed manifest as data, including each physical part of PF10.
+    parts = [re.fullmatch(r"PF10-HDE-Build-Notes-v([0-9]+(?:\.[0-9]+)*)([a-z]?)\.md",
+                          str(entry.get("file_name"))) for entry in entries]
+    if not parts or any(part is None for part in parts):
+        report.fail(f"expected one Build Notes version in {PF_TOOL_INPUTS_MANIFEST}, found {len(entries)} entries")
         return
-    (entry,) = entries
-    copy = git(context.repo, "cat-file", "blob", f"HEAD:{BUILD_NOTES_COPY}", check=False)
-    data = copy.stdout
-    digest = hashlib.sha256(data).hexdigest()
-    if copy.returncode != 0 or len(data) != entry.get("size_bytes") or digest != entry.get("sha256"):
-        report.fail("vendored PF10 bytes do not match the manifest")
+    expected = [""] if len(parts) == 1 else [chr(ord("a") + i) for i in range(len(parts))]
+    if len({part[1] for part in parts}) != 1 or [part[2] for part in parts] != expected:
+        report.fail(f"expected one Build Notes version in {PF_TOOL_INPUTS_MANIFEST}, found {len(entries)} entries")
         return
-    report.out(f"path={BUILD_NOTES_COPY} bytes={len(data)} sha256={digest}")
-    report.out(f"source={payload.get('source_repository')}:{payload.get('source_path')}{entry.get('file_name')} "
-               f"commit={payload.get('source_commit')} blob={entry.get('source_blob')}")
+    for entry, suffix in zip(entries, expected, strict=True):
+        path = BUILD_NOTES_COPY.removesuffix(".md") + suffix + ".md"
+        copy = git(context.repo, "cat-file", "blob", f"HEAD:{path}", check=False)
+        data = copy.stdout
+        digest = hashlib.sha256(data).hexdigest()
+        if copy.returncode != 0 or len(data) != entry.get("size_bytes") or digest != entry.get("sha256"):
+            report.fail(f"vendored PF10 bytes do not match the manifest: {path}")
+            return
+        report.out(f"path={path} bytes={len(data)} sha256={digest}")
+        report.out(f"source={payload.get('source_repository')}:{payload.get('source_path')}{entry.get('file_name')} "
+                   f"commit={payload.get('source_commit')} blob={entry.get('source_blob')}")
 
 
 # --------------------------------------------------------------------------

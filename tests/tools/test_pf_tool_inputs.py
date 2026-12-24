@@ -63,7 +63,7 @@ def _glow_docs_checkout(path: Path, origin: str = "https://github.com/amthorn78/
     directory.mkdir(parents=True)
     for entry in resolver.pf_entries():
         data = (
-            resolver.pf_document(entry.pf_id).read_bytes()
+            resolver.pf_document(entry.copy_id).read_bytes()
             if entry.vendored and entry.pf_id is not None
             else f"placeholder for {entry.file_name}\n".encode()
         )
@@ -118,10 +118,10 @@ def test_a_non_canonical_manifest_fails_the_check(tmp_path: Path) -> None:
 def test_an_extra_or_missing_copy_fails_the_check(tmp_path: Path) -> None:
     root = _copy_input_set(tmp_path)
     (root / resolver.copy_rel("PF12")).write_text("not vendored\n", encoding="utf-8")
-    (root / resolver.copy_rel("PF10")).unlink()
+    (root / resolver.copy_rel("PF10b")).unlink()
     assert refresh.check(root) == [
         (refresh.DOCUMENT_UNEXPECTED, resolver.copy_rel("PF12")),
-        (resolver.DOCUMENT_MISSING, resolver.copy_rel("PF10")),
+        (resolver.DOCUMENT_MISSING, resolver.copy_rel("PF10b")),
     ]
 
 
@@ -129,7 +129,7 @@ def test_the_vendored_set_is_exact() -> None:
     entries = resolver.pf_entries()
     assert {entry.pf_id for entry in entries if entry.vendored} == refresh.VENDORED_IDS
     assert sorted(path.name for path in (ROOT / resolver.DOCUMENTS_REL).iterdir()) == sorted(
-        f"{pf_id}.md" for pf_id in refresh.VENDORED_IDS
+        f"{entry.copy_id}.md" for entry in entries if entry.vendored
     )
 
 
@@ -180,7 +180,7 @@ def test_titles_and_names_come_from_the_manifest() -> None:
     assert resolver.pf_titles() == tuple(entry.title for entry in entries)
     assert resolver.pf_file_names() == tuple(entry.file_name for entry in entries)
     assert all(entry.file_name.startswith("PF") and entry.file_name.endswith(".md") for entry in entries)
-    assert len(set(resolver.pf_titles())) == len(entries)
+    assert len(set(resolver.pf_titles())) == len({entry.pf_id or entry.file_name for entry in entries})
 
 
 def test_the_qa_harness_pf_refs_name_manifest_documents() -> None:
@@ -208,8 +208,39 @@ def test_refresh_reproduces_the_vendored_inputs(tmp_path: Path) -> None:
         assert produced[entry.file_name].vendored == entry.vendored
         if entry.vendored:
             assert produced[entry.file_name] == entry
-            assert (target / resolver.copy_rel(entry.pf_id)).read_bytes() == (ROOT / resolver.copy_rel(entry.pf_id)).read_bytes()
+            assert (target / resolver.copy_rel(entry.copy_id)).read_bytes() == (ROOT / resolver.copy_rel(entry.copy_id)).read_bytes()
     assert refresh.check(target) == []
+
+
+@pytest.mark.parametrize("versions", [("1.0",), ("1.0a", "1.0b"), ("1.0a", "1.0b", "1.0c")])
+def test_one_logical_version_keeps_every_source_blob(tmp_path: Path, versions: tuple[str, ...]) -> None:
+    docs = [(f"PF10-HDE-Build-Notes-v{v}.md", v.encode(), refresh.git_blob_id(v.encode())) for v in versions]
+    refresh.write_input_set(tmp_path, "0" * 40, reversed(docs), vendored_ids=("PF10",))
+    entries = resolver.pf_entries(tmp_path)
+    assert {(e.pf_id, e.title) for e in entries} == {("PF10", "HDE Build Notes")}
+    assert [e.file_name for e in entries] == [name for name, _, _ in docs]
+    for entry, (_, data, blob) in zip(entries, docs, strict=True):
+        assert entry.source_blob == blob
+        path = resolver.pf_document(entry.copy_id, root=tmp_path)
+        assert path.read_bytes() == data
+        path.write_bytes(data + b"!")
+        with pytest.raises(PfToolInputError, match=resolver.DOCUMENT_MISMATCH):
+            resolver.pf_document(entry.copy_id, root=tmp_path)
+    if len(versions) > 1:
+        with pytest.raises(PfToolInputError, match=resolver.DOCUMENT_UNKNOWN):
+            resolver.pf_entry("PF10", tmp_path)
+
+
+@pytest.mark.parametrize("versions", [
+    ("1.0a",), ("1.0b", "1.0c"), ("1.0a", "1.0c"), ("1.0a", "1.1b"),
+    ("1.0", "1.0a", "1.0b"), ("1.0a", "1.0a"), ("1.0", "1.1"),
+])
+def test_incomplete_or_mixed_build_notes_refused_before_writing(tmp_path: Path, versions: tuple[str, ...]) -> None:
+    docs = [(f"PF10-HDE-Build-Notes-v{v}.md", b"x", refresh.git_blob_id(b"x")) for v in versions]
+    with pytest.raises(PfToolInputError) as refused:
+        refresh.write_input_set(tmp_path, "0" * 40, docs, vendored_ids=("PF10",))
+    assert refused.value.code in {resolver.MANIFEST_INVALID, refresh.SOURCE_DUPLICATE_ID}
+    assert not list(tmp_path.iterdir())
 
 
 def test_refresh_refuses_an_unusable_source(tmp_path: Path) -> None:

@@ -3,7 +3,7 @@
 Tools and tests that read a PF document at run time read it from the tracked,
 digest-pinned tool-input set in this directory: ``manifest.json`` names every PF
 Markdown file of ``docs/hde/pfcanon/`` in ``amthorn78/glow-docs`` at one commit,
-and ``documents/<pf_id>.md`` holds a byte-identical copy of each document a
+and ``documents/<copy_id>.md`` holds a byte-identical copy of each document a
 reader reads by content. ``tools/pf_tool_inputs/refresh.py`` writes and checks
 the set. The copies are tool input: they confer no PF authority, they are not a
 governed evidence family, and no reader fetches a PF document over the network.
@@ -45,7 +45,8 @@ DOCUMENT_NOT_VENDORED = "PF_TOOL_INPUTS_DOCUMENT_NOT_VENDORED"
 DOCUMENT_MISSING = "PF_TOOL_INPUTS_DOCUMENT_MISSING"
 DOCUMENT_MISMATCH = "PF_TOOL_INPUTS_DOCUMENT_MISMATCH"
 
-_PF_ID_RE = re.compile(r"PF[0-9]{2}(?:\.[0-9]+)?\Z")
+_PF_ID_RE = re.compile(r"(?:PF[0-9]{2}(?:\.[0-9]+)?|PF10[a-z])\Z")
+_NOTES_PART = re.compile(r"PF10-HDE-Build-Notes-v([0-9]+(?:\.[0-9]+)*)([a-z])\.md\Z")
 _PF_ID_PREFIX_RE = re.compile(r"PF(?P<number>[0-9]{2}(?:\.[0-9]+)?)(?![0-9.]*[0-9])")
 # A PF file's title: its name after the optional PF number and the optional Canon or
 # Reference kind, and before the optional version, the parts separated by hyphens,
@@ -78,6 +79,16 @@ class PfDocument:
     size_bytes: int
     vendored: bool
 
+    @property
+    def copy_id(self) -> str | None:
+        """Lettered Build Notes share one PF ID but each has its own pinned bytes."""
+        return copy_id(self.file_name)
+
+
+def copy_id(file_name: str) -> str | None:
+    part = _NOTES_PART.fullmatch(file_name)
+    return "PF10" + part[2] if part else pf_id_from_file_name(file_name)
+
 
 def pf_id_from_file_name(file_name: str) -> str | None:
     """The PF number a file name starts with, as ``PF04`` or ``PF09.3``, or None."""
@@ -89,6 +100,8 @@ def pf_id_from_file_name(file_name: str) -> str | None:
 def title_from_file_name(file_name: str) -> str | None:
     """A PF file's versionless title, hyphens read as spaces, or None if it has none."""
 
+    if _NOTES_PART.fullmatch(file_name):
+        return "HDE Build Notes"
     match = _TITLE_RE.fullmatch(file_name)
     return " ".join(match["name"].replace("-", " ").split()) if match else None
 
@@ -190,9 +203,20 @@ def parse_manifest(data: bytes) -> tuple[PfDocument, ...]:
         raise PfToolInputError(MANIFEST_INVALID)
     entries = tuple(_entry(raw) for raw in payload["documents"])
     names = [entry.file_name for entry in entries]
-    ids = [entry.pf_id for entry in entries if entry.pf_id is not None]
+    ids = [entry.copy_id for entry in entries if entry.pf_id is not None]
     if any(left >= right for left, right in zip(names, names[1:])) or len(ids) != len(set(ids)):
         raise PfToolInputError(MANIFEST_INVALID)
+    notes = [entry for entry in entries if entry.pf_id == "PF10"]
+    if any(entry.copy_id != "PF10" for entry in notes):
+        # One base version, all parts in order from a, never mixed with a single file.
+        first = _NOTES_PART.fullmatch(notes[0].file_name)
+        if first is None or len(notes) < 2:
+            raise PfToolInputError(MANIFEST_INVALID)
+        for index, entry in enumerate(notes):
+            part = _NOTES_PART.fullmatch(entry.file_name)
+            if (part is None or part[1] != first[1] or part[2] != chr(ord("a") + index)
+                    or entry.vendored != notes[0].vendored):
+                raise PfToolInputError(MANIFEST_INVALID)
     return entries
 
 
@@ -211,12 +235,12 @@ def pf_entries(root: Path = ROOT) -> tuple[PfDocument, ...]:
 
 
 def pf_entry(pf_id: str, root: Path = ROOT) -> PfDocument:
-    """The one manifest entry for a PF ID."""
+    """Resolve a physical copy. Never silently select one part of a lettered set."""
 
     if not isinstance(pf_id, str) or not _PF_ID_RE.fullmatch(pf_id):
         raise PfToolInputError(DOCUMENT_UNKNOWN)
     for entry in pf_entries(root):
-        if entry.pf_id == pf_id:
+        if entry.copy_id == pf_id:
             return entry
     raise PfToolInputError(DOCUMENT_UNKNOWN)
 

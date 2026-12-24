@@ -1,5 +1,5 @@
 path: audit/gates/narratives/hde-crd-0005/registry.diff.json
 size_bytes: 1445
-sha256: 7c4d8c3d662a1e47dd48e455dd5f6a80ac512ec2aab78c33e210cab1e82be1da
-mtime_utc: 2026-12-21T21:54:57Z
-produced_at_utc: 2026-12-23T06:30:15Z
+sha256: 8c058d13851e9f688affc6a178cbf3f3a833e41a62c08f5786ec6393926c88bb
+mtime_utc: 2026-12-23T22:35:12Z
+produced_at_utc: 2026-12-23T22:35:14Z

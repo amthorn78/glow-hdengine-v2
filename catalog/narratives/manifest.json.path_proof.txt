@@ -1,5 +1,5 @@
 path: catalog/narratives/manifest.json
 size_bytes: 630
-sha256: fde21b0ebd8b709c59be549f4a8dd8532890183caa5ceea95b95b6ac4e13f40c
-mtime_utc: 2026-12-21T21:54:57Z
-produced_at_utc: 2026-12-23T06:30:15Z
+sha256: 11f45057a23b8fbbe8fa7ca798d1740bc8dd0ee0bf99925754e18007c9dac9af
+mtime_utc: 2026-12-23T22:32:49Z
+produced_at_utc: 2026-12-23T22:35:14Z

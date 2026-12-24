@@ -5616,7 +5616,9 @@ def test_v2_pf_titles_agree_with_the_pf_tool_input_resolver() -> None:
     assert close_pack.PF_TOOL_INPUTS_DOCUMENTS_REL == pf_inputs.DOCUMENTS_REL
     names = pf_inputs.pf_file_names()
     assert close_pack._pf_titles(names) == {close_pack._pf_title_key(title) for title in pf_inputs.pf_titles()}
-    assert len(close_pack._pf_titles(names)) == len(names)
+    # Each physical part of PF10 resolves to the same versionless title.
+    assert all(close_pack._pf_titles([entry.file_name]) == {close_pack._pf_title_key(entry.title)}
+               for entry in pf_inputs.pf_entries())
 
 
 def test_v2_register_copy_must_match_its_manifest_digest(

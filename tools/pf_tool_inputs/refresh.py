@@ -196,10 +196,11 @@ def write_input_set(
         title = resolver.title_from_file_name(name)
         if title is None:
             raise PfToolInputError(SOURCE_UNSUPPORTED_ENTRY)
-        if pf_id is not None:
-            if pf_id in seen_ids:
+        copy_id = resolver.copy_id(name)
+        if copy_id is not None:
+            if copy_id in seen_ids:
                 raise PfToolInputError(SOURCE_DUPLICATE_ID)
-            seen_ids.add(pf_id)
+            seen_ids.add(copy_id)
         is_vendored = pf_id is not None and pf_id in vendored
         entries.append(
             {
@@ -212,9 +213,9 @@ def write_input_set(
                 "vendored": is_vendored,
             }
         )
-        if is_vendored:
-            copies[pf_id] = data
-    if set(copies) != vendored:
+        if is_vendored and copy_id is not None:
+            copies[copy_id] = data
+    if {e["pf_id"] for e in entries if e["vendored"]} != vendored:
         raise PfToolInputError(SOURCE_INCOMPLETE)
     manifest = sercanon(
         {
@@ -282,9 +283,9 @@ def check(root: Path = ROOT) -> list[tuple[str, str]]:
     failures: list[tuple[str, str]] = []
     if sercanon(json.loads(data.decode("utf-8"))) != data:
         failures.append((MANIFEST_NOT_CANONICAL, resolver.MANIFEST_REL))
-    by_id = {entry.pf_id: entry for entry in entries if entry.pf_id is not None}
-    vendored = {entry.pf_id for entry in entries if entry.vendored}
-    if vendored != VENDORED_IDS:
+    by_id = {entry.copy_id: entry for entry in entries if entry.copy_id is not None}
+    vendored = {key for key, entry in by_id.items() if entry.vendored}
+    if {entry.pf_id for entry in entries if entry.vendored} != VENDORED_IDS:
         failures.append((VENDORED_SET_MISMATCH, resolver.MANIFEST_REL))
     documents_dir = root / resolver.DOCUMENTS_REL
     present = {child.name for child in documents_dir.iterdir()} if documents_dir.is_dir() else set()
