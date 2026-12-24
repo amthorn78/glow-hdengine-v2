@@ -1,5 +1,5 @@
 path: audit/gates/evidence_index_snapshot/evidence_index_snapshot.json
 size_bytes: 394
-sha256: 901d9fae3582fc6d5b9c5998813584f23c9db000ea681af9b326c9f3c40fe4fd
-mtime_utc: 2026-12-24T09:23:11Z
-produced_at_utc: 2026-12-24T09:23:11Z
+sha256: 84f6eb3a647804208a9efb5ac86615ae40482eb1a4190adda041ac2e195ef854
+mtime_utc: 2026-12-24T15:57:23Z
+produced_at_utc: 2026-12-24T15:57:23Z
