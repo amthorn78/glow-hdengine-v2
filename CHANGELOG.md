@@ -1,5 +1,18 @@
 # CHANGELOG
 
+Unreleased — HDE-CRD-0006: release 2.0.3 and its operator guidance (in progress)
+
+### Added
+- Release `2.0.3` (S02; #946, #947): 52 members, `release_id` `8e188de7f95f667814a55c91e821bfcdbde2441b901d605e9f72735e8c2a3041`, `build_commit` `58e738db260f3ff6475877bd51067bd7c07df271`, on `main` since 2026-12-23. #947 cut it from the narrative copy that #946 corrected. It corrects three fallback texts, `nar.alignment.open.shared.3.face-01`, `nar.creativity.cool.shared.2.make-01` and `nar.creativity.warm.b_to_a.2.make-01`. The configuration (`config_id` `m10-relevance-centers-type-v2.0.0`), scores and Reader shapes are unchanged. `main` no longer admits release `2.0.2`.
+- Both pull requests landed under HDE-CRD-0005's name but outside its approved scope. HDE-CRD-0006 reviews and ships the release.
+
+### Changed / Fixed
+- `docs/INDEX.md` names the release on `main` and the release last recorded in production separately. The release runbook states the standing A7 rule for staging, production and rollback, in place of a decision by each change, and says that only the digest check tells two images of one release apart (S02; WU-PR-01).
+
+### Operations
+- Release `2.0.3` had not been promoted as of 2026-12-24. Production was last recorded on release `2.0.2`, on 2026-12-22 (`audit/ops/hde-crd-0005/wu-ops-02/production-after.json`); its served identity was read again on 2026-12-23 (`audit/qa/hde-crd-0005/checks/qa-05-production-identity/primary.log`).
+- Nonclaims: no QA verdict, acceptance, performance admission, promotion, SLO attainment, canon drainage or closure is claimed.
+
 Unreleased — HDE-CRD-0005: Magic-10 narrative redesign, app-owned discovery ranking and carried engineering defects, in release 2.0.2 (final repository documentation, WU-DOC-01)
 
 ### Added
