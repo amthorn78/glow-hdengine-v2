@@ -1,0 +1,5 @@
+path: audit/HDE-CRD-0005_close_report.md
+size_bytes: 52625
+sha256: c0f5b343da674b362a293c0c4febba936f5f9f2804c7133e9173ad304511b46a
+mtime_utc: 2026-12-24T14:50:36Z
+produced_at_utc: 2026-12-24T14:50:49Z
