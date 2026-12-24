@@ -1,0 +1,1150 @@
+{
+  "acceptance": [
+    {
+      "criterion_id": "S01",
+      "delivery_records": [
+        "HDE-CRD-0005 WU-PR-08 lineage review v1.0, ACCEPT (SHA-256 9452e593383a932d91e58be04e36d311ce22682166e613170a46b684aa2aed04)",
+        "HDE-CRD-0005 WU-PR-09 lineage review v1.0, ACCEPT (SHA-256 7b00bf2fb6e7088c1602cf0826431e37db590958b20c7a7a3cbbe8d16a4fa27b)",
+        "HDE-CRD-0005 WU-PR-10 lineage review v1.0, ACCEPT (SHA-256 68635abc0bb4056a251505076ff48164dd1fda727f8550007b40ed6872d6cf5e)"
+      ],
+      "evidence_bindings": [
+        "qa_manifest",
+        "narrative_standard",
+        "narrative_examples",
+        "narrative_evaluation"
+      ],
+      "limitation": "Not tested by QA: the QA Plan reserves this judgement to the Product Owner under P-4. One Claude session and the Product Owner judged the 72 examples, with no participants (Specification delta 01). The Product Owner accepted the evaluation on 2026-12-20 with its recorded exceptions.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S02",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_01",
+        "qa_check_04",
+        "qa_check_05",
+        "qa_check_06",
+        "qa_check_07",
+        "qa_check_08",
+        "narrative_bank_copy"
+      ],
+      "limitation": "Closed with 25 approved exceptions; not recorded as fully met. In release 2.0.2, 335 of the 360 paragraphs meet every criterion. The Product Owner accepted the other 25 on 2026-12-24 for release 2.0.2 only: 17 first choices that members can receive, and eight fallbacks that no request can return while the suppression map is empty. Check 4 records each one's key, criterion, reason and risk. The bound copy is the approved 2.0.2 text; release 2.0.3's text on main is outside this change.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S03",
+      "delivery_records": [
+        "HDE-CRD-0005 WU-PR-10 lineage review v1.0, ACCEPT (SHA-256 68635abc0bb4056a251505076ff48164dd1fda727f8550007b40ed6872d6cf5e)"
+      ],
+      "evidence_bindings": [
+        "qa_manifest",
+        "narrative_evaluation"
+      ],
+      "limitation": "Not tested by QA. The three earlier responses are used in aggregate only (evaluation record, section 10). Release 2.0.1's text stays retrievable from repository history as blob 75428904. External circulation of delivered reports is unobserved.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S04",
+      "delivery_records": [
+        "HDE-CRD-0005 WU-PR-10 lineage review v1.0, ACCEPT (SHA-256 68635abc0bb4056a251505076ff48164dd1fda727f8550007b40ed6872d6cf5e)",
+        "HDE-CRD-0005 WU-PR-13 lineage review v1.0, ACCEPT (SHA-256 2efd7321b758760205ddb735d6165551436a71a1c3c42115cf5b83caa4fc2a2c)"
+      ],
+      "evidence_bindings": [
+        "qa_manifest",
+        "narrative_adr"
+      ],
+      "limitation": "Check 2 recorded document drift only and does not prove this requirement. The ADR was approved on 2026-12-20; the brand records are in amthorn78/glow-docs (#698). Canon drainage is outstanding except one target (CCR-05).",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S05",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_05",
+        "qa_check_06"
+      ],
+      "limitation": "Checks 5 and 6 confirm on the promoted release that the Reader still serves six keys and bands only. The canon record is HDE Build Notes 2.1. All sixteen of its drain targets are outstanding (CCR-01), and the app's own ranking is outside this change.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S06",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03"
+      ],
+      "limitation": "Check 3 proves that every engine and adapter module still imports alone. The corrected text and the removed function rest on the WU-PR-07 lineage review and the WU-PR-14 cut, which the final QA Report binds. The measure at the next Reality Audit of these members is not yet observable.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S07",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03"
+      ],
+      "limitation": "Check 3 confirms both deletions and that the 653 active tracked Python files are unchanged since the complete parse the QA Plan binds; it ran no new parse. The archive under .audit_src is excluded, as the requirement states.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S08",
+      "evidence_bindings": [
+        "qa_manifest",
+        "qa_check_03"
+      ],
+      "limitation": "Check 3 imported all 114 engine and adapter modules, each alone, with no failure. The loader was deleted, not repaired, by the Product Owner's decision P-2.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S09",
+      "delivery_records": [
+        "HDE-CRD-0005 WU-PR-04 lineage review v1.0, ACCEPT (SHA-256 78c522bbb3281d12c744f30974512327ed6427e6d966c0e031fe524fc404b36a)"
+      ],
+      "evidence_bindings": [
+        "qa_manifest",
+        "prepush_tests"
+      ],
+      "limitation": "Not tested by QA: the QA Plan binds the delivery record, which ran the test with a 40-hex TMPDIR. The bound test file also carries a later, unrelated edit by #947.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S10",
+      "delivery_records": [
+        "HDE-CRD-0005 WU-PR-01 lineage review v1.0, ACCEPT (SHA-256 1e8eb22340b2d9768737dcfa343621229e781584ea09ef9f7c97854b54f7e173)"
+      ],
+      "evidence_bindings": [
+        "qa_manifest",
+        "close_pack_tests"
+      ],
+      "limitation": "Not tested by QA: the QA Plan binds the delivery record. The bound test file holds this requirement's owner tests and, since this close's own tooling repair, further tests of the writer.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S11",
+      "delivery_records": [
+        "HDE-CRD-0005 WU-PR-01 lineage review v1.0, ACCEPT (SHA-256 1e8eb22340b2d9768737dcfa343621229e781584ea09ef9f7c97854b54f7e173)"
+      ],
+      "evidence_bindings": [
+        "qa_manifest",
+        "config_artifact_tests",
+        "close_pack_tests"
+      ],
+      "limitation": "Not tested by QA: the QA Plan binds the delivery record, which ran both tests under all four combinations of checkout and test umask.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S12",
+      "delivery_records": [
+        "HDE-CRD-0005 WU-PR-05 lineage review v1.0, ACCEPT (SHA-256 c85ed097e8cfac3c7c517ac832048a1be171d5fc169cc4ac7e9c1724c0204680)",
+        "HDE-CRD-0005 WU-OPS-02 Ops acceptance record v1.0, ACCEPT (SHA-256 140bbf8b1d89d9bd225ea6c907b960bd112705d1be0fe83ac6cf3324dbb86cfd)"
+      ],
+      "evidence_bindings": [
+        "qa_manifest",
+        "request_line_tests",
+        "request_lines_before",
+        "request_lines_after"
+      ],
+      "limitation": "Not tested by QA: the QA Plan binds the delivery and Ops records. The platform classed 18 request lines as error before the promotion and 19 as info after it. Refused requests also log at info. No claim is made about alerts.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S13",
+      "delivery_records": [
+        "HDE-CRD-0005 WU-PR-04 lineage review v1.0, ACCEPT (SHA-256 78c522bbb3281d12c744f30974512327ed6427e6d966c0e031fe524fc404b36a)"
+      ],
+      "evidence_bindings": [
+        "qa_manifest",
+        "lane_selection_tests",
+        "vendor_client_tests"
+      ],
+      "limitation": "Not tested by QA: the QA Plan binds the delivery record, which ran the two in the failing order in one process, 329 passed. The claim covers that order, not every possible order.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S14",
+      "delivery_records": [
+        "HDE-CRD-0005 WU-PR-02 lineage review v1.0, ACCEPT (SHA-256 bbf56c55089fa0ac7a9dfb7990608c609c1d33a32f6e8feac51a5d5392521424)"
+      ],
+      "evidence_bindings": [
+        "qa_manifest",
+        "lane_selection_tests"
+      ],
+      "limitation": "Not tested by QA: the QA Plan binds the delivery record's classifier test. No synthetic runbook change was made.",
+      "result": "MET"
+    },
+    {
+      "criterion_id": "S16",
+      "delivery_records": [
+        "HDE-CRD-0005 WU-PR-06 lineage review v1.0, ACCEPT (SHA-256 d0c57f0737262b6f1e15e8a3da9e5c92f25a47722cd97ee8656c5ee19712d80c)"
+      ],
+      "evidence_bindings": [
+        "qa_manifest",
+        "evidence_index_tests"
+      ],
+      "limitation": "Not tested by QA: the QA Plan binds the delivery record. The stale proof was retired by the Product Owner's decision Q-05, its bytes stay in repository history, and the bound test file, which also carries a later edit by #945, guards against its return. The measure at the next Reality Audit is not yet observable.",
+      "result": "MET"
+    }
+  ],
+  "adr_block": {
+    "decisions": [
+      {
+        "bounding_canon": [
+          "HDE Math Spec",
+          "HDE Mechanics Guide",
+          "HDE Architecture",
+          "HDE CLI API Vendor Ref"
+        ],
+        "decision_point": "Canon placed member ordering in an HDE ranker that no production path calls (S05).",
+        "doc_delta_targets": [
+          "HDE Math Spec",
+          "HDE Mechanics Guide",
+          "HDE Architecture",
+          "HDE CLI API Vendor Ref",
+          "HDE Build Checklist Dissolution"
+        ],
+        "final_decision": "Adopted by the Product Owner's publication of HDE Build Notes 2.1 on 2026-12-16.",
+        "label": "Member discovery ranking belongs to the Glow app",
+        "options_considered": [],
+        "scope": "canonical",
+        "statement": "The app ranks members at band level; the HDE supplies the bands-only pair read, and its sampler and ranker stay dev and admin tools."
+      },
+      {
+        "bounding_canon": [
+          "HDE Narratives Guide",
+          "HDE Copy Tonality Guide",
+          "HDE Schemas and Artifacts"
+        ],
+        "decision_point": "Style canon prescribed wording the standard refuses, and the generator compared the bank with an older text (S01, S02, S04; Q-01, Q-02).",
+        "doc_delta_targets": [
+          "HDE Copy Tonality Guide",
+          "HDE Narratives Guide",
+          "HDE Narrative Deliverables",
+          "HDE Schemas and Artifacts"
+        ],
+        "final_decision": "The item 21 ADR, approved by the Product Owner on 2026-12-20 (HDE Build Notes 2.13).",
+        "label": "Narrative standard, copy source and evidence home",
+        "options_considered": [],
+        "scope": "canonical",
+        "statement": "The approved standard governs Magic-10 copy; HDE Narrative Deliverables holds the approved text the pack is exported from; current narrative evidence has its own home beside the frozen history."
+      },
+      {
+        "bounding_canon": [
+          "HDE Narratives Guide",
+          "HDE Governance"
+        ],
+        "decision_point": "Participant research depended on people outside the team (P-4).",
+        "doc_delta_targets": [],
+        "final_decision": "Decided by the Product Owner on 2026-12-18; Specification delta 01 (HDE Build Notes 2.10).",
+        "label": "Evaluation without participants",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "Item 21's examples were judged in a Claude session with the Product Owner as the only human judge."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance",
+          "HDE Narratives Guide"
+        ],
+        "decision_point": "S02 asks every paragraph to conform; 335 do.",
+        "doc_delta_targets": [],
+        "final_decision": "The Product Owner accepted all 25 on 2026-12-24, for release 2.0.2 only. The requirement's text is unchanged, and closure does not record it as fully met.",
+        "label": "S02 closes with 25 approved exceptions",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "25 of the 360 paragraphs in release 2.0.2 do not fully meet the standard and stay as released."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance",
+          "Glow QA Guide"
+        ],
+        "decision_point": "Two pull requests, #946 and #947, cut release 2.0.3 during QA, outside the approved scope.",
+        "doc_delta_targets": [],
+        "final_decision": "The Product Owner decided on 2026-12-24 to close on 2.0.2; the closure decision records 2.0.3 as work without a unit or lineage review.",
+        "label": "The change closes on release 2.0.2",
+        "options_considered": [
+          "Close on 2.0.2, accepting four fallback paragraphs",
+          "Promote 2.0.3 first and close on it"
+        ],
+        "scope": "change_specific",
+        "statement": "Release 2.0.2, manifest digest d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400, is the closed release. Release 2.0.3 on main is outside this change's accepted delivery and is not certified here."
+      },
+      {
+        "bounding_canon": [
+          "HDE Schemas and Artifacts",
+          "HDE Governance"
+        ],
+        "decision_point": "No means existed inside canon, and the measure had not held before the failure (Q-04, CC-08).",
+        "doc_delta_targets": [],
+        "final_decision": "Specification delta 02, approved on the Product Owner's decision of 2026-12-22 (HDE Build Notes 2.28).",
+        "label": "S15 leaves the change",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "The dependency-graph requirement is removed, not delivered, and its identifier is not reused."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance"
+        ],
+        "decision_point": "None carried an observed problem, and the choice had been left open since the Specification (P-1).",
+        "doc_delta_targets": [],
+        "final_decision": "Decided by the Product Owner on 2026-12-24, after a business-case and technical-debt analysis.",
+        "label": "Conditional parts C-01 to C-12 leave the change",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "None is delivered. C-01, C-03 and C-08 wait for a trigger; C-02, C-07, C-09, C-10 and C-11 are cleanup candidates; C-04, C-05, C-06 and C-12 are dropped for good."
+      },
+      {
+        "bounding_canon": [
+          "HDE Build Checklist Coagulation",
+          "Change Process Guide"
+        ],
+        "decision_point": "Four Coagulation rows touch the same surfaces: HDE-COAG001.10, HDE-COAG003.8, HDE-COAG003.9 and HDE-COAG003.11 (O-1, P-7).",
+        "doc_delta_targets": [],
+        "final_decision": "The Product Owner decided not to map HDE-COAG003.8 and HDE-COAG003.9 (O-1). The other two were never mapped, and the closure decision records that no checklist task is mapped (P-7). All four keep their recorded status.",
+        "label": "Checklist scope: none",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "The approved build-checklist scope of this change is empty. No task or subtask is mapped to it, completed by it or proposed for a status move by this close."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance",
+          "HDE CLI API Vendor Ref",
+          "HDE Schemas and Artifacts"
+        ],
+        "decision_point": "Neither deployed environment serves an A7-eligible success route (Q-06, CCR-03).",
+        "doc_delta_targets": [
+          "HDE Governance"
+        ],
+        "final_decision": "Decided by the Product Owner on 2026-12-21, for release 2.0.2's promotion only (HDE Build Notes 2.20).",
+        "label": "A7 proven in two parts for this promotion",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "A7 rests on the image's own capture together with the refusal each environment records, on one image digest."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance",
+          "HDE Build Checklist Coagulation"
+        ],
+        "decision_point": "The same bound had failed on the previous release's candidates (P-6, CCR-04).",
+        "doc_delta_targets": [
+          "HDE Build Checklist Coagulation"
+        ],
+        "final_decision": "Decided by the Product Owner on 2026-12-22 (HDE Build Notes 2.25). It is not a performance PASS.",
+        "label": "Performance admission with one failed check",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "The Router's default warm p99 repeatability measured 5.297806 ms against a 2 ms limit. It stays FAIL and is admitted for that one image and report."
+      },
+      {
+        "bounding_canon": [
+          "Plan Templates",
+          "HDE Governance"
+        ],
+        "decision_point": "Member changes cannot pass admission before the cut (Q-03).",
+        "doc_delta_targets": [],
+        "final_decision": "Decided by the Product Owner on 2026-12-20 (HDE Build Notes 2.16); ended when #938 landed the cut.",
+        "label": "Scoped check direction on the release branch",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "Named failures were tolerated at the heads of WU-PR-07 and WU-PR-12 only, never on main."
+      },
+      {
+        "bounding_canon": [
+          "HDE Governance",
+          "HDE Schemas and Artifacts"
+        ],
+        "decision_point": "The bench checked every image against one release and refused the last-known-good.",
+        "doc_delta_targets": [],
+        "final_decision": "Decided by the Product Owner on 2026-12-21; Implementation Plan delta 04 (HDE Build Notes 2.22).",
+        "label": "The release bench compares different releases",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "WU-PR-15 was added so that the bench checks each image against its own release's expectations."
+      },
+      {
+        "bounding_canon": [
+          "HDE Schemas and Artifacts",
+          "HDE Governance"
+        ],
+        "decision_point": "Readiness found records dated before their own content (FND-005).",
+        "doc_delta_targets": [],
+        "final_decision": "Approved through ESC-40 and delivered by WU-PR-16 (HDE Build Notes 2.29 and 2.30).",
+        "label": "Evidence times follow the bytes they describe",
+        "options_considered": [],
+        "scope": "canonical",
+        "statement": "The evidence updater records when the current bytes were produced and refuses a time earlier than one the record states."
+      },
+      {
+        "bounding_canon": [
+          "Glow QA Guide"
+        ],
+        "decision_point": "Canon scopes the minimum to Epics and leaves a CRD to the Product Owner (P-3).",
+        "doc_delta_targets": [],
+        "final_decision": "The Product Owner decided on 2026-12-23, in these words: \"yes always a live compat test\". Nothing was waived.",
+        "label": "The live compat test runs for this CRD",
+        "options_considered": [],
+        "scope": "change_specific",
+        "statement": "Production, the Reader and the live vendor path were exercised on synthetic births."
+      },
+      {
+        "bounding_canon": [
+          "Change Process Guide",
+          "HDE Schemas and Artifacts",
+          "Plan Templates"
+        ],
+        "decision_point": "QA Plan v1.3 has no mapping line, and the close-pack writer accepted a met requirement only with a passing check mapped to it.",
+        "doc_delta_targets": [
+          "HDE Schemas and Artifacts"
+        ],
+        "final_decision": "The close-pack ADR's amendment of 2026-12-24, adopted by the Product Owner's merge of the tooling repair, #949.",
+        "label": "Requirements proven by accepted delivery records",
+        "options_considered": [
+          "Repair the writer to record the accepted delivery record",
+          "Leave ten approved requirements out of the acceptance rows"
+        ],
+        "scope": "canonical",
+        "statement": "Ten requirements that the QA Plan maps to no check are met on the delivery records the Plan binds and the final QA Report accepts. Each such row names its record, and the report shows that QA did not test it."
+      }
+    ]
+  },
+  "allocation": [
+    {
+      "deliverable": "S01: an approved editorial standard for the Magic-10 narratives and 72 representative examples, evaluated against its five criteria before the bank was rewritten.",
+      "slice": "WU-PR-08"
+    },
+    {
+      "deliverable": "S01: an approved editorial standard for the Magic-10 narratives and 72 representative examples, evaluated against its five criteria before the bank was rewritten.",
+      "slice": "WU-PR-09"
+    },
+    {
+      "deliverable": "S01: an approved editorial standard for the Magic-10 narratives and 72 representative examples, evaluated against its five criteria before the bank was rewritten.",
+      "slice": "WU-PR-10"
+    },
+    {
+      "deliverable": "S02: the narrative bank of 360 paragraphs rewritten to the approved standard, exported from its governed source and shipped in release 2.0.2, with 25 approved exceptions.",
+      "slice": "WU-PR-11"
+    },
+    {
+      "deliverable": "S02: the narrative bank of 360 paragraphs rewritten to the approved standard, exported from its governed source and shipped in release 2.0.2, with 25 approved exceptions.",
+      "slice": "WU-PR-12"
+    },
+    {
+      "deliverable": "S02: the narrative bank of 360 paragraphs rewritten to the approved standard, exported from its governed source and shipped in release 2.0.2, with 25 approved exceptions.",
+      "slice": "WU-PR-14"
+    },
+    {
+      "deliverable": "S03: delivered reports left unchanged, release 2.0.1's text kept retrievable, and each earlier feedback response bound to its report or marked aggregate only.",
+      "slice": "WU-PR-10"
+    },
+    {
+      "deliverable": "S04: the item 21 ADR with each canon drain target and its text, and the brand records reconciled with the standard.",
+      "slice": "WU-PR-10"
+    },
+    {
+      "deliverable": "S04: the item 21 ADR with each canon drain target and its text, and the brand records reconciled with the standard.",
+      "slice": "WU-PR-13"
+    },
+    {
+      "deliverable": "S05: canon records that the Glow app owns member discovery ranking and that the HDE supplies bands only (HDE Build Notes 2.1), with no HDE code of its own; confirmed at the cut and on the promoted release.",
+      "slice": "WU-PR-14"
+    },
+    {
+      "deliverable": "S05: canon records that the Glow app owns member discovery ranking and that the HDE supplies bands only (HDE Build Notes 2.1), with no HDE code of its own; confirmed at the cut and on the promoted release.",
+      "slice": "WU-OPS-02"
+    },
+    {
+      "deliverable": "S06: stale docstrings in four release members corrected and an unused validator removed.",
+      "slice": "WU-PR-07"
+    },
+    {
+      "deliverable": "S06: stale docstrings in four release members corrected and an unused validator removed.",
+      "slice": "WU-PR-14"
+    },
+    {
+      "deliverable": "S07 and S08: a tracked note posing as code and a presets loader that could not import removed, with the parse and import scans free of exceptions.",
+      "slice": "WU-PR-03"
+    },
+    {
+      "deliverable": "S09 and S13: one test made independent of TMPDIR and one of test order.",
+      "slice": "WU-PR-04"
+    },
+    {
+      "deliverable": "S10 and S11: the close-pack check skips git-ignored leftovers of an editable install, and two tests no longer depend on the umask.",
+      "slice": "WU-PR-01"
+    },
+    {
+      "deliverable": "S12: production request lines written to standard output and classed as informational by the platform.",
+      "slice": "WU-PR-05"
+    },
+    {
+      "deliverable": "S12: production request lines written to standard output and classed as informational by the platform.",
+      "slice": "WU-OPS-02"
+    },
+    {
+      "deliverable": "S14: a change under docs/runbooks selects the runbook test.",
+      "slice": "WU-PR-02"
+    },
+    {
+      "deliverable": "S16: the misleading path proof beside the release manifest retired.",
+      "slice": "WU-PR-06"
+    },
+    {
+      "deliverable": "Release 2.0.2 cut and landed on main.",
+      "slice": "WU-PR-14"
+    },
+    {
+      "deliverable": "The release bench compares images of different releases.",
+      "slice": "WU-PR-15"
+    },
+    {
+      "deliverable": "Release 2.0.2's performance measured against its predecessor: one check FAIL, admitted for that one image under P-6.",
+      "slice": "WU-OPS-01"
+    },
+    {
+      "deliverable": "Release 2.0.2 promoted to staging and then production, by the same image digest.",
+      "slice": "WU-OPS-02"
+    },
+    {
+      "deliverable": "Evidence production times made to follow the bytes they describe (FND-005), with the affected records rebound.",
+      "slice": "WU-PR-16"
+    },
+    {
+      "deliverable": "Final repository documentation for release 2.0.2.",
+      "slice": "WU-DOC-01"
+    }
+  ],
+  "change_id": "HDE-CRD-0005",
+  "closure_decision": {
+    "decision": "SATISFIED",
+    "posture": "review_trace_only"
+  },
+  "deferrals": [
+    {
+      "adr_status": "Removed from this change by Specification delta 02; carried by the Product Owner as Candidate CRD Items List item 27",
+      "id": "S15",
+      "rationale": "The repository's dependency graph could not be delivered inside canon, and its measure had never held (Q-04; HDE Build Notes 2.28). Its purpose, with a corrected goal, waits for a later change. No part of it was delivered here."
+    },
+    {
+      "adr_status": "Deferred by the Product Owner to the next change of the scoring configuration, item 18",
+      "id": "C-01",
+      "rationale": "225 lines of retired scoring code that four test files still import (P-1)."
+    },
+    {
+      "adr_status": "Dropped from this change by the Product Owner; cleanup candidate, item 28",
+      "id": "C-02",
+      "rationale": "Two tests marked as expected failures hide no product fault (P-1)."
+    },
+    {
+      "adr_status": "Deferred by the Product Owner to the next change of the scoring configuration, item 18",
+      "id": "C-03",
+      "rationale": "The cutover guard skips one application factory and four of its rules lack their own tests (P-1)."
+    },
+    {
+      "adr_status": "Dropped from this change by the Product Owner; cleanup candidate, item 28",
+      "id": "C-07",
+      "rationale": "An unused release script would overwrite a tracked file if anyone ran it (P-1)."
+    },
+    {
+      "adr_status": "Deferred by the Product Owner to the next update of the canon that names it, item 29",
+      "id": "C-08",
+      "rationale": "An unused helper writes an outdated log header; five canon documents name it (P-1)."
+    },
+    {
+      "adr_status": "Dropped from this change by the Product Owner; cleanup candidate, item 28",
+      "id": "C-09",
+      "rationale": "A tracked development environment file holds placeholder values and serves no current need (P-1)."
+    },
+    {
+      "adr_status": "Dropped from this change by the Product Owner; cleanup candidate, item 28",
+      "id": "C-10",
+      "rationale": "A symlink duplicates a checksum file, with no recorded effect (P-1)."
+    },
+    {
+      "adr_status": "Dropped from this change by the Product Owner; cleanup candidate, item 28",
+      "id": "C-11",
+      "rationale": "One test reads a value from an outdated stored copy and passes today (P-1)."
+    },
+    {
+      "adr_status": "Candidate, urgent, Product Owner",
+      "id": "ITEM-26",
+      "rationale": "Gunicorn 21.2.0 has two known high-severity flaws that this change did not introduce. The image that fixes them also ships release 2.0.3."
+    },
+    {
+      "adr_status": "Candidate, Product Owner; best decided with item 26",
+      "id": "ITEM-30",
+      "rationale": "Release 2.0.3 landed on main during QA through #946 and #947, outside the approved scope. It still needs lineage review, scope, QA, performance admission, an A7 decision, promotion, live checks and a changelog entry."
+    },
+    {
+      "adr_status": "Open in its own checklist row, unchanged by this change",
+      "id": "HDE-COAG003.11",
+      "rationale": "The Narrative Selection Router's default warm p99 repeatability failed on release 2.0.2. P-6 admits that one image only; the fix belongs to this row."
+    },
+    {
+      "adr_status": "Approved; drainage outstanding with the Product Owner",
+      "id": "CCR-01",
+      "rationale": "Sixteen drain targets of HDE Build Notes 2.1 R-8 on member discovery ranking."
+    },
+    {
+      "adr_status": "Proposed; Product Owner",
+      "id": "CCR-02",
+      "rationale": "Text maintenance of the published ranking record only. It does not affect this closure."
+    },
+    {
+      "adr_status": "Approved for release 2.0.2's promotion only (Q-06); drainage outstanding with the Product Owner",
+      "id": "CCR-03",
+      "rationale": "HDE Governance 5.2.5, with 5.2.2 steps 3 and 6, does not provide for a deployed posture that serves no A7-eligible route (HDE Build Notes 2.20). A later release needs its own basis."
+    },
+    {
+      "adr_status": "Approved for one image and one check (P-6); Product Owner",
+      "id": "CCR-04",
+      "rationale": "The exception stays bound to that image and report. Whether it is retired or kept as history is the Product Owner's to decide (HDE Build Notes 2.25)."
+    },
+    {
+      "adr_status": "Approved (Q-01, Q-02, with CC-07); drainage outstanding with the Product Owner",
+      "id": "CCR-05",
+      "rationale": "The item 21 ADR's drain table, except D-01, which is drained."
+    },
+    {
+      "adr_status": "Proposed; Product Owner",
+      "id": "CCR-06",
+      "rationale": "An informational reconciliation of the earlier performance exception. It does not affect this closure."
+    },
+    {
+      "adr_status": "Proposed; Product Owner",
+      "id": "QA10-CC-10",
+      "rationale": "HDE CLI API Vendor Ref 5.12 asks for closed rails for the deterministic conjunction capture; HDE Mechanics Guide 10.6.1 says open (FND-006)."
+    },
+    {
+      "adr_status": "Approved as changed; drainage outstanding with the Product Owner",
+      "id": "QA70-CC-11",
+      "rationale": "Fenced code blocks are allowed and never block approval (HDE Build Notes 2.32)."
+    },
+    {
+      "adr_status": "Outstanding with the Product Owner, through canon maintenance",
+      "id": "FND-007",
+      "rationale": "HDE Narratives Guide 4.4 still says the suppression map holds two entries; it is empty."
+    },
+    {
+      "adr_status": "Outstanding with whoever drains the item 21 ADR",
+      "id": "FND-008",
+      "rationale": "One line of the ADR names WU-PR-11 where WU-PR-12 did the work."
+    },
+    {
+      "adr_status": "Outstanding with the Product Owner, as Glow Infrastructure owner",
+      "id": "FND-015",
+      "rationale": "The recorded deployed image in Glow Infrastructure 4.1 is superseded, and the staging vendor names are not recorded (HDE Build Notes 2.26)."
+    },
+    {
+      "adr_status": "Outside this change's scope; Product Owner",
+      "id": "FND-017",
+      "rationale": "243 older evidence rows carry a production time earlier than a time they record. No check here certifies them."
+    },
+    {
+      "adr_status": "Outside this change's scope; Product Owner",
+      "id": "FND-018",
+      "rationale": "Four older tools can write a constant production time. docs/EVIDENCE_INDEX.md does not say so."
+    },
+    {
+      "adr_status": "Open repository documentation item; Product Owner",
+      "id": "FND-019",
+      "rationale": "docs/EVIDENCE_INDEX.md does not state the accepted form of a checksum list."
+    },
+    {
+      "adr_status": "Open; Product Owner",
+      "id": "FND-021",
+      "rationale": "No lane runs the Evidence Index snapshot check, so it fails after any later Index change, this close's registration included, until its generator runs again (HDE Build Notes 2.30 O-6)."
+    },
+    {
+      "adr_status": "Open canon text item; Product Owner",
+      "id": "OBS-M",
+      "rationale": "Change Process Guide 0.2 says the Product Owner merges by squash; practice uses merge commits (HDE Build Notes 2.2)."
+    },
+    {
+      "adr_status": "Routed to the GCFPE-MGMT-10 maintenance owner",
+      "id": "RC-5",
+      "rationale": "Prompt lessons from QA and closure, with the QA Plans that passed review without the template's mapping line and the change's prompt-use records."
+    }
+  ],
+  "deliverables": [
+    "S01: an approved editorial standard for the Magic-10 narratives and 72 representative examples, evaluated against its five criteria before the bank was rewritten.",
+    "S02: the narrative bank of 360 paragraphs rewritten to the approved standard, exported from its governed source and shipped in release 2.0.2, with 25 approved exceptions.",
+    "S03: delivered reports left unchanged, release 2.0.1's text kept retrievable, and each earlier feedback response bound to its report or marked aggregate only.",
+    "S04: the item 21 ADR with each canon drain target and its text, and the brand records reconciled with the standard.",
+    "S05: canon records that the Glow app owns member discovery ranking and that the HDE supplies bands only (HDE Build Notes 2.1), with no HDE code of its own; confirmed at the cut and on the promoted release.",
+    "S06: stale docstrings in four release members corrected and an unused validator removed.",
+    "S07 and S08: a tracked note posing as code and a presets loader that could not import removed, with the parse and import scans free of exceptions.",
+    "S09 and S13: one test made independent of TMPDIR and one of test order.",
+    "S10 and S11: the close-pack check skips git-ignored leftovers of an editable install, and two tests no longer depend on the umask.",
+    "S12: production request lines written to standard output and classed as informational by the platform.",
+    "S14: a change under docs/runbooks selects the runbook test.",
+    "S16: the misleading path proof beside the release manifest retired.",
+    "Release 2.0.2 cut and landed on main.",
+    "The release bench compares images of different releases.",
+    "Release 2.0.2's performance measured against its predecessor: one check FAIL, admitted for that one image under P-6.",
+    "Release 2.0.2 promoted to staging and then production, by the same image digest.",
+    "Evidence production times made to follow the bytes they describe (FND-005), with the affected records rebound.",
+    "Final repository documentation for release 2.0.2."
+  ],
+  "evidence_inputs": [
+    {
+      "binding": "doc_deltas",
+      "path": "audit/docdeltas/hde-crd-0005_doc_deltas.md"
+    },
+    {
+      "binding": "drain_targets",
+      "path": "audit/docdeltas/hde-crd-0005_drain_targets.md"
+    },
+    {
+      "binding": "qa_manifest",
+      "path": "audit/qa/hde-crd-0005/qa_step_logs_manifest.json"
+    },
+    {
+      "binding": "qa_check_01",
+      "path": "audit/qa/hde-crd-0005/checks/qa-01-discovery/primary.log"
+    },
+    {
+      "binding": "qa_check_02",
+      "path": "audit/qa/hde-crd-0005/checks/qa-02-doc-delta/primary.log"
+    },
+    {
+      "binding": "qa_check_03",
+      "path": "audit/qa/hde-crd-0005/checks/qa-03-imports/primary.log"
+    },
+    {
+      "binding": "qa_check_04",
+      "path": "audit/qa/hde-crd-0005/checks/qa-04-bank/primary.log"
+    },
+    {
+      "binding": "qa_check_05",
+      "path": "audit/qa/hde-crd-0005/checks/qa-05-production-identity/primary.log"
+    },
+    {
+      "binding": "qa_check_06",
+      "path": "audit/qa/hde-crd-0005/checks/qa-06-reader/primary.log"
+    },
+    {
+      "binding": "qa_check_07",
+      "path": "audit/qa/hde-crd-0005/checks/qa-07-aux/primary.log"
+    },
+    {
+      "binding": "qa_check_08",
+      "path": "audit/qa/hde-crd-0005/checks/qa-08-live-compat/primary.log"
+    },
+    {
+      "binding": "narrative_standard",
+      "path": "docs/crd/hde-crd-0005-narrative-standard-v1.md"
+    },
+    {
+      "binding": "narrative_examples",
+      "path": "docs/crd/hde-crd-0005-narrative-examples-v2.json"
+    },
+    {
+      "binding": "narrative_evaluation",
+      "path": "docs/crd/hde-crd-0005-narrative-evaluation-v1.md"
+    },
+    {
+      "binding": "narrative_bank_copy",
+      "path": "docs/crd/hde-crd-0005-narrative-bank-copy-v1.md"
+    },
+    {
+      "binding": "narrative_adr",
+      "path": "docs/adr/hde/narrative_editorial_standard_adr.md"
+    },
+    {
+      "binding": "prepush_tests",
+      "path": "tests/tools/test_prepush_check.py"
+    },
+    {
+      "binding": "close_pack_tests",
+      "path": "tests/qa/test_generate_epic_close_pack.py"
+    },
+    {
+      "binding": "config_artifact_tests",
+      "path": "tests/config/test_config_artifacts.py"
+    },
+    {
+      "binding": "request_line_tests",
+      "path": "tests/compliance/test_production_request_line_stream.py"
+    },
+    {
+      "binding": "request_lines_before",
+      "path": "audit/ops/hde-crd-0005/wu-ops-02/p0/request-lines.json"
+    },
+    {
+      "binding": "request_lines_after",
+      "path": "audit/ops/hde-crd-0005/wu-ops-02/p1/request-lines.json"
+    },
+    {
+      "binding": "lane_selection_tests",
+      "path": "tests/evidence/test_rails_ci_workflow_integration.py"
+    },
+    {
+      "binding": "vendor_client_tests",
+      "path": "tests/bodygraph/test_vendor_client.py"
+    },
+    {
+      "binding": "evidence_index_tests",
+      "path": "tests/evidence/test_evidence_index_missing_state.py"
+    },
+    {
+      "binding": "promotion_result",
+      "path": "audit/ops/hde-crd-0005/wu-ops-02/result.json"
+    },
+    {
+      "binding": "bench_report",
+      "path": "artifacts/bench/bench_report_d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400.json"
+    }
+  ],
+  "follow_ups": [],
+  "key_outputs": {
+    "close_manifest": "audit/HDE-CRD-0005_MANIFEST.json",
+    "close_report": "audit/HDE-CRD-0005_close_report.md",
+    "doc_deltas": "audit/docdeltas/hde-crd-0005_doc_deltas.md",
+    "drain_targets": "audit/docdeltas/hde-crd-0005_drain_targets.md",
+    "qa_step_logs_manifest": "audit/qa/hde-crd-0005/qa_step_logs_manifest.json"
+  },
+  "later_drain_statements": [
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Math Spec",
+        "HDE Mechanics Guide",
+        "HDE Architecture",
+        "HDE CLI API Vendor Ref",
+        "HDE Build Checklist Dissolution"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "States or implies that the HDE orders members by preference (CCR-01)",
+      "evidence_bindings": [
+        "qa_check_05",
+        "qa_check_06"
+      ],
+      "evidence_records": [
+        "HDE Build Notes 2.1 R-8, which gives each passage and its replacement text"
+      ],
+      "locators": [
+        "HDE Math Spec, six passages",
+        "HDE Mechanics Guide, seven passages",
+        "HDE Architecture, viewer-preference normalization",
+        "HDE CLI API Vendor Ref, viewer-preference handoff",
+        "Task HDE-DISS003, a status note; its status stays as recorded"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Copy Tonality Guide",
+        "HDE Narratives Guide",
+        "HDE Schemas and Artifacts"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Holds the earlier category voices, a superseded guide title and no home for current narrative evidence (CCR-05)",
+      "evidence_bindings": [
+        "narrative_adr"
+      ],
+      "locators": [
+        "The item 21 ADR's rows T-01 to T-14, T-17, T-18 and T-20",
+        "Rows N-01, N-02 and Q2-2",
+        "Row Q2-1"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Narrative Deliverables"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "v0.9 holds the published copy, now release 2.0.3's text",
+      "evidence_bindings": [
+        "narrative_adr"
+      ],
+      "evidence_records": [
+        "HDE-CRD-0005 closure decision v1.0, section 9.2"
+      ],
+      "locators": [
+        "The narrative transcript rows, ADR row D-01"
+      ],
+      "readiness": "Already drained into PF-canon"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Governance",
+        "Plan Templates"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Prohibits fenced code blocks and lets them block approval (QA70-CC-11)",
+      "evidence_bindings": [],
+      "evidence_records": [
+        "HDE Build Notes 2.32"
+      ],
+      "locators": [
+        "HDE Governance 9.8.2",
+        "HDE Governance 9.8.3",
+        "Plan Templates, Template-safe placeholders and omission syntax"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Governance"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Requires an A7 success in staging and production, with no provision for a posture that serves no A7-eligible route (CCR-03)",
+      "evidence_bindings": [
+        "promotion_result"
+      ],
+      "evidence_records": [
+        "HDE Build Notes 2.20"
+      ],
+      "locators": [
+        "5.2.5",
+        "5.2.2, steps 3 and 6"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Build Checklist Coagulation"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Not done; does not record the diagnosed cause of the Router's slow tail",
+      "evidence_bindings": [
+        "bench_report"
+      ],
+      "evidence_records": [
+        "HDE Build Notes 2.25"
+      ],
+      "locators": [
+        "HDE-COAG003.11"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Mechanics Guide",
+        "HDE CLI API Vendor Ref"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "The two disagree on the rails for the deterministic conjunction capture (FND-006, QA10-CC-10)",
+      "evidence_bindings": [
+        "qa_check_02"
+      ],
+      "locators": [
+        "HDE Mechanics Guide 10.6.1",
+        "HDE CLI API Vendor Ref 5.12"
+      ],
+      "readiness": "Not yet supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Narratives Guide"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Says the checked-in suppression map holds two conflict suppressions (FND-007)",
+      "evidence_bindings": [
+        "qa_check_02"
+      ],
+      "locators": [
+        "4.4"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "Glow Infrastructure"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Records an earlier deployed image, and no staging vendor names (FND-015)",
+      "evidence_bindings": [
+        "qa_check_02",
+        "promotion_result"
+      ],
+      "locators": [
+        "4.1, Deployed image",
+        "The staging service's vendor configuration names"
+      ],
+      "readiness": "Supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "Change Process Guide"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Says the Product Owner merges by squash (OBS-M)",
+      "evidence_bindings": [],
+      "evidence_records": [
+        "HDE Build Notes 2.2, which records the difference and establishes no target text"
+      ],
+      "locators": [
+        "0.2"
+      ],
+      "readiness": "Not yet supportable from repo evidence"
+    },
+    {
+      "action": "No status change recommended",
+      "canon_homes": [
+        "HDE Schemas and Artifacts"
+      ],
+      "close_expectation": "after a separate canon-only drain step",
+      "current_posture": "Does not name the accepted delivery record a met requirement may rest on when the QA plan maps no check to it",
+      "evidence_bindings": [
+        "close_pack_tests"
+      ],
+      "evidence_records": [
+        "the close-pack ADR's amendment of 2026-12-24"
+      ],
+      "locators": [
+        "Generic close-pack writer (normative)"
+      ],
+      "readiness": "Supportable from repo evidence"
+    }
+  ],
+  "nonclaims": [
+    "no_canon_drainage_or_register_movement",
+    "no_execution_by_writer",
+    "no_hosted_feedback_inputs",
+    "no_unbound_claim"
+  ],
+  "planning_records": {
+    "implementation_plan": "HDE-CRD-0005 Implementation Plan v1.3 (approved by the FND-005 remediation review v1.2; SHA-256 93e1964712e3d5c5e99387cacb8791166d88070f0b950f299db073a9c0cf8781), which carries v1.1 and its deltas 01 to 04",
+    "qa_plan": "HDE-CRD-0005 QA Plan v1.3 (approved by QA Plan review v1.3; SHA-256 4b4adbabd1af7cb0cb88b7e4bd7c98b2f022ea840acccf66fbe1ab7f7a549520). It has no mapping line; the criteria are those its section 1 coverage table and check blocks give a check and the final QA Report records as tested by it",
+    "qa_report": "HDE-CRD-0005 final QA Report v1.1 (HDE-CRD-0005-QA-120-QA-REPORT, verdict PASS, Live test RAN; SHA-256 2cc670bc0acb6867698bda3e2b46f8c5a11a4aa56b18b3f815d8e75ea0bc5401)",
+    "specification": "HDE-CRD-0005 Specification v1.1 (approved; SHA-256 584f46fb2d068b71e732b24eb892e5b590b387ba202de2d9b39c4e6a79511ca5) with approved Specification Delta 01 v1.0 (SHA-256 169588d31651ec4e3cab3ff9618524a602ec67c97820404f8b23264e84bc8a53) and Delta 02 v1.0, which removes S15 (SHA-256 d2ad362d043fba5cc861c05d750d3ec9c9b043818f1a2963c82f696ffb02b1eb)"
+  },
+  "pointers": [
+    "audit/qa/hde-crd-0005/qa_step_logs_manifest.json",
+    "audit/docdeltas/hde-crd-0005_doc_deltas.md",
+    "audit/docdeltas/hde-crd-0005_drain_targets.md",
+    "audit/qa/hde-crd-0005/close/"
+  ],
+  "qa_checks": [
+    {
+      "check_id": "qa-01-discovery",
+      "criteria": [
+        "S02"
+      ]
+    },
+    {
+      "check_id": "qa-02-doc-delta",
+      "criteria": []
+    },
+    {
+      "check_id": "qa-03-imports",
+      "criteria": [
+        "S06",
+        "S07",
+        "S08"
+      ]
+    },
+    {
+      "check_id": "qa-04-bank",
+      "criteria": [
+        "S02"
+      ]
+    },
+    {
+      "check_id": "qa-05-production-identity",
+      "criteria": [
+        "S02",
+        "S05"
+      ]
+    },
+    {
+      "check_id": "qa-06-reader",
+      "criteria": [
+        "S02",
+        "S05"
+      ]
+    },
+    {
+      "check_id": "qa-07-aux",
+      "criteria": [
+        "S02"
+      ]
+    },
+    {
+      "check_id": "qa-08-live-compat",
+      "criteria": [
+        "S02"
+      ]
+    }
+  ],
+  "qa_rca": {
+    "summary_lines": [
+      "QA RCA of record: HDE-CRD-0005 QA RCA v1.0 (verdict analyzed PASS; SHA-256 33d4997b714c864d518e23ca91d37172a949b33bcf8b9d444ccaeb47f4afccb6), summarized here with the final QA Report v1.1.",
+      "What ran: the eight checks of approved QA Plan v1.3, tasks T01 to T08, and two publication steps, on the tested source of release 2.0.2. The evidence landed through #945 and #948.",
+      "Outcome meaning: all eight current statuses are PASS. No FAIL_BEHAVIOR, FAIL_TOOLING or TOOLING_BLOCKED status stands. QA-110 review v1.2 accepted all eight.",
+      "Live test: RAN on 2026-12-23, in checks 5, 6 and 8: four production requests matched the promoted release and image, five Reader requests were symmetric, and five live vendor runs on synthetic births matched production's bands. Check 7 compared three released paragraphs in production. The production log level rests on the Ops record of the promotion, not on QA (S12).",
+      "QA timeline, in UTC: checks 1 to 8 ran on 2026-12-23 from 16:46 to 17:17, with check 4 failing; its second attempt ran on 2026-12-24 from 09:22 to 09:24; the evidence merged on 2026-12-24 at 04:04 (#945) and 10:19 (#948). Check 1 is the discovery record.",
+      "Coverage in plan order: checks 1 to 8 are each PASS and fully evidenced by their own primary. Ten requirements are bound to accepted delivery records and were not tested by QA; their rows say so.",
+      "Original and accepted evidence for check 4: attempt 1 recorded FAIL_BEHAVIOR (15 of 16 comparisons; SHA-256 076b4cd04979d27201cb08f436bf380ff10fae2435de6348b4873d1adf6b1463) and is kept inside attempt 2, which is PASS (25 of 25) and is the accepted basis. The released text did not change between them.",
+      "Deviation, check 4: one bounded rerun, authorized by QA-110 review v1.1 after the Product Owner accepted four paragraphs and chose release 2.0.2. The reading was corrected in five rows and not repeated. The acceptance target is unchanged.",
+      "Deviation, check 4: attempt 1's log shows two different digests beside one true equality, a fault in the capture code. The texts were recomputed as equal, and attempt 2 corrected the code.",
+      "Deviation, check 4: attempt 2 tested release 2.0.2's source while main held release 2.0.3, by the Product Owner's recorded release choice.",
+      "Deviations of execution, accepted in the QA Report section 9: the 294 rehearsal tests ran in four parts, and both attempts moved their working folder for lack of disk space. Neither changes a result.",
+      "RC-1 and RC-2, content: four fallback paragraphs shipped below the standard, one after an edit dropped its reference to the other person. No request can return them; the Product Owner accepted them for release 2.0.2.",
+      "RC-3, RC-4, RC-6 and RC-7, QA's own work: a reading with no place for a weakness that does not fail, the capture fault, three denied Plan versions, and three remarks judged against the wrong release. All are corrected.",
+      "RC-5, sequence: release 2.0.3 was cut before anyone asked which release closes the change.",
+      "Release performance: one check stays FAIL and is admitted for one image under P-6. It is not one of S01 to S16.",
+      "Residual risks: the next image built from main ships release 2.0.3; Gunicorn 21.2.0 has two known flaws; the Router's slow tail; canon that is not yet drained; and nobody has measured whether members find the new copy helpful.",
+      "Doc deltas: the Step-0B capture in check 2 recorded no blocker and eleven caveats, carried in the doc-deltas ledger.",
+      "Source-of-truth posture: the QA Report v1.1 and RCA v1.0 are the primary execution sources; HDE Build Notes 2.1 to 2.35 record the change's decisions and carry both evidence pointers and prose; Glow QA Guide, Change Process Guide and HDE Governance govern interpretation; the QA Plan frames intended QA only.",
+      "Proof-class separation: implementation support, QA result, close-pack packaging, canon drainage, formal closeout and deferred work are distinct. This summary is limited to repo-supported completion.",
+      "Canon drainage, formal close-pack completion, merge provenance and board state are not claimed. Isis's closure decision of CLOSE is the closure authority and is recorded outside this pack.",
+      "Closeout-readiness recommendation: Ready, distinct from the close report's SATISFIED decision."
+    ]
+  },
+  "qa_verdict": "PASS",
+  "requirement_ids": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10",
+    "S11",
+    "S12",
+    "S13",
+    "S14",
+    "S16"
+  ],
+  "reuse_boundary": [
+    "The v2 close-pack writer, the canonical evidence updater, the QA harness and the CRD close-run family are reused as earlier changes delivered them, with one amendment that this close's own tooling repair, #949, landed on main first: a met requirement may rest on an accepted delivery record.",
+    "Release 2.0.1 and its 52 members are the inherited baseline that release 2.0.2 replaced; its manifest and narrative text are unchanged in repository history.",
+    "QA bound the accepted delivery records of ten requirements instead of repeating their tests; no close step repeats them either."
+  ],
+  "schema_version": "close_candidate_source.v2",
+  "superseded": [
+    {
+      "evidence_change": "Superseded by QA Readiness v1.1, READY_FOR_QA, after WU-PR-16 repaired the evidence production times (FND-005).",
+      "record": "HDE-CRD-0005 QA Readiness v1.0 (NOT_READY; SHA-256 b7328b1ee2a746641413e6cbb0f69281c854cb6dde79ae7d17313190892761b3)"
+    },
+    {
+      "evidence_change": "Superseded by review v2.0, ACCEPT, after #943 corrected the documentation that #942 landed.",
+      "record": "HDE-CRD-0005 WU-DOC-01 lineage review v1.0 (REJECT; SHA-256 0edbd2e2fe3bbb0a34c8998d1c22a2a1b07814b2163b9e8f1a1ce5dd839b28d1)"
+    },
+    {
+      "evidence_change": "Superseded by review v1.2, ACCEPT, after check 4's second attempt landed through #948.",
+      "record": "HDE-CRD-0005 QA evidence review v1.0 (INCOMPLETE; SHA-256 0d8cc860b6913863c12e0570dceffef59c2634406246f602118a561b356a1025) and v1.1 (BOUNDED_RERUN_REQUIRED; SHA-256 7381737ebf14f2eda4af9e9848502a2b6f8c0750466788580b16519438331ac3)"
+    },
+    {
+      "evidence_change": "Superseded by v1.1 with the same verdict, evidence and exceptions; it records HDE Build Notes 2.32 and 2.33.",
+      "record": "HDE-CRD-0005 final QA Report v1.0 (PASS; SHA-256 c865fa1d5e4dfafef5aa04bc780a4951663a93ad3d859ba7ba4f755ac1f453d4)"
+    }
+  ],
+  "tracked_issues": []
+}

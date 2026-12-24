@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0005/close/mirror-schema/primary.log
+size_bytes: 578
+sha256: e3e69c92448bafa4d1eee6f952a52a17f078e3a9dd52c646071d3b3f4cf065c6
+mtime_utc: 2026-12-24T14:51:11Z
+produced_at_utc: 2026-12-24T14:51:12Z
