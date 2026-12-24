@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0005/close/orientation-check/primary.log
+size_bytes: 611
+sha256: 32f6d56f91c54b0470d5f571812456522a9deff389ac27e545d9426cc1f37dae
+mtime_utc: 2026-12-24T14:51:11Z
+produced_at_utc: 2026-12-24T14:51:12Z
