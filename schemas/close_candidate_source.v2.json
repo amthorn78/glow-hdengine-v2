@@ -1,7 +1,7 @@
 {
   "$id": "schemas/close_candidate_source.v2.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Closed causal-source contract (v2) for the feedback-free close pack of one Epic or CRD. Every causal value is a tracked path, a binding name, a fixed vocabulary value or a single neutral text line. No causal input lies under docs/ephemeral/ (planning only) or docs/pfcanon/ (versions change at any time): the change's requirement IDs, QA plan checks and their criteria, and QA verdict are recorded here, and its planning documents are named by provenance text only, never read. Requirement and acceptance text is never copied. The writer adds runtime checks the schema cannot express (bindings resolve, criteria are recorded requirement IDs, decision consistency, prohibited causal inputs, and that an evidence path admitted only as a QA primary is one the bound QA step-logs manifest records for the source's own change); at write time only, it also checks PF titles and register headings against the current tracked PF-Canon by stable identity.",
+  "description": "Closed causal-source contract (v2) for the feedback-free close pack of one Epic or CRD. Every causal value is a tracked path, a binding name, a fixed vocabulary value or a single neutral text line. No causal input lies under docs/ephemeral/ (planning only) or docs/pfcanon/ (versions change at any time): the change's requirement IDs, QA plan checks and their criteria, and QA verdict are recorded here, and its planning documents are named by provenance text only, never read. Requirement and acceptance text is never copied. A criterion that the QA plan maps to no check may name the accepted delivery records it rests on (delivery_records), each by identity and SHA-256. The writer adds runtime checks the schema cannot express (bindings resolve, criteria are recorded requirement IDs, decision consistency, prohibited causal inputs, and that an evidence path admitted only as a QA primary is one the bound QA step-logs manifest records for the source's own change); at write time only, it also checks PF titles and register headings against the current tracked PF-Canon by stable identity.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -133,6 +133,15 @@
           },
           "limitation": {
             "$ref": "#/$defs/causal_text"
+          },
+          "delivery_records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/delivery_record"
+            },
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true
           }
         },
         "required": [
@@ -640,6 +649,16 @@
           "not": {
             "pattern": "(?:^[ \\t]*#{1,2}(?:[ \\t]+|$)|^[ \\t]*(?:`{3,}|~{3,})|^[ \\t]*(?:=+|-+)[ \\t]*$|^[ \\t]*(?:>|[-+*][ \\t]+|[0-9]{1,9}[.)][ \\t]+)|^[ \\t]*\\[[^\\]\\r\\n]+\\]:|[<>])"
           }
+        }
+      ]
+    },
+    "delivery_record": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/causal_text"
+        },
+        {
+          "pattern": "SHA-256 [0-9a-f]{64}(?:[^0-9a-f]|$)"
         }
       ]
     },

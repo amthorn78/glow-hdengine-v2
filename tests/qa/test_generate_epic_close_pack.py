@@ -7047,3 +7047,146 @@ def test_s10_an_ignored_case_alias_of_a_tracked_path_still_refuses(
     _s10_seed(write_repo, (alias,))
     assert _run(write_repo, monkeypatch, "--source", SOURCE_REL, "--write") == 1
     assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:DIRTY_TREE"
+
+
+# HDE-CRD-0005 CL-05, close-tooling repair B-1: the approved QA plan binds ten of the change's
+# requirements to accepted delivery records and maps no check to them, and the PASS QA report
+# accepts them on those records. The writer refused the change's own evidence of record.
+DELIVERY_EVIDENCE_REL = "tests/owner/test_delivered.py"
+DELIVERY_RECORD = f"HDE-CRD-0002 WU-PR-07 lineage review v1.0, ACCEPT (SHA-256 {'a' * 64})"
+
+
+def _unmapped_source(change_id: str = "HDE-CRD-0002") -> dict[str, object]:
+    """The QA plan maps no check to the first requirement; its row binds delivery evidence."""
+    source = _v2_source(change_id)
+    source["qa_checks"][0]["criteria"] = source["requirement_ids"][1:]  # type: ignore[index]
+    source["evidence_inputs"].append({"binding": "owner_test", "path": DELIVERY_EVIDENCE_REL})  # type: ignore[attr-defined]
+    row = source["acceptance"][0]  # type: ignore[index]
+    row["evidence_bindings"] = ["qa_manifest", "owner_test"]
+    row["delivery_records"] = [DELIVERY_RECORD]
+    row["limitation"] = "Not tested by QA."
+    return source
+
+
+def _init_delivery_repo(tmp_path: Path, source: dict[str, object]) -> tuple[Path, str]:
+    repo, source_rel = _init_v2_repo(tmp_path, source)
+    _write_and_commit(repo, {DELIVERY_EVIDENCE_REL: "def test_delivered():\n    pass\n"}, "the owner test")
+    return repo, source_rel
+
+
+@pytest.mark.parametrize("change_id", ("HDE-CRD-0002", "HDE-EPIC041"))
+def test_crd0005_b1_an_unmapped_criterion_rests_on_its_accepted_delivery_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], change_id: str
+) -> None:
+    source = _unmapped_source(change_id)
+    first, second = source["requirement_ids"][:2]  # type: ignore[index]
+    repo, source_rel = _init_delivery_repo(tmp_path, source)
+    assert _run_v2_write(repo, monkeypatch, source_rel) == 0, _error(capsys)
+    report = (repo / close_pack._derived_paths_v2(change_id)[0]).read_text(encoding="utf-8")
+    # The report says which criterion QA did not test and what it rests on instead.
+    assert (
+        "Each MET criterion binds the primary of a PASS check whose QA plan mapping names it; one that "
+        "the QA plan maps to no check was not tested by QA and rests on the accepted delivery records its "
+        "line names.\n" in report
+    )
+    assert (
+        f"- `{first}`: MET; evidence `qa_manifest` (`{_ledger_paths(change_id)['qa_step_logs_manifest']}`), "
+        f"`owner_test` (`{DELIVERY_EVIDENCE_REL}`); accepted delivery records: {DELIVERY_RECORD}; "
+        "limitation: Not tested by QA.\n" in report
+    )
+    (tested,) = [line for line in report.splitlines() if line.startswith(f"- `{second}`: ")]
+    assert "delivery records" not in tested
+    # The coverage ledger credits no check with the criterion.
+    (coverage,) = [line for line in report.splitlines() if line.startswith("- 1. `qa-01-setup`")]
+    assert f"`{second}`" in coverage and f"`{first}`" not in coverage
+    _commit_all(repo, "commit the pair")
+    for mode in ((), ("--current-tree",)):
+        assert _run(repo, monkeypatch, "--source", source_rel, "--check", *mode) == 0, _error(capsys)
+
+
+@pytest.mark.parametrize(
+    ("case", "code"),
+    (
+        # The defect: without a record, the same evidence is refused as before.
+        ("no_record", "ACCEPTANCE_EVIDENCE_UNBOUND"),
+        # A mapped check is never stepped around: not one that did not pass, nor one left unbound.
+        ("mapped_check_not_pass", "ACCEPTANCE_EVIDENCE_UNBOUND"),
+        ("mapped_check_left_unbound", "ACCEPTANCE_EVIDENCE_UNBOUND"),
+        # The change's own QA evidence, ledgers and RCA are not delivery evidence.
+        ("only_qa_evidence", "ACCEPTANCE_EVIDENCE_UNBOUND"),
+        ("only_a_supporting_ledger", "ACCEPTANCE_EVIDENCE_UNBOUND"),
+        ("only_the_qa_rca", "ACCEPTANCE_EVIDENCE_UNBOUND"),
+        # The record is accepted by a PASS QA report or not at all.
+        ("verdict_not_pass", "ACCEPTANCE_EVIDENCE_UNBOUND"),
+        # A record is named by its identity and digest, and stays under every text refusal.
+        ("record_without_digest", "SOURCE_SCHEMA_INVALID"),
+        ("empty_records", "SOURCE_SCHEMA_INVALID"),
+        ("hosted_result_as_record", "SOURCE_SCHEMA_INVALID"),
+    ),
+)
+def test_crd0005_b1_every_other_met_row_is_still_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], case: str, code: str
+) -> None:
+    source = _unmapped_source()
+    row = source["acceptance"][0]  # type: ignore[index]
+    if case == "no_record":
+        del row["delivery_records"]
+    elif case in ("mapped_check_not_pass", "mapped_check_left_unbound"):
+        source["qa_checks"][0]["criteria"] = list(source["requirement_ids"])  # type: ignore[index, call-overload]
+    elif case == "only_qa_evidence":
+        row["evidence_bindings"] = ["qa_manifest", "qa_primary"]
+    elif case == "only_a_supporting_ledger":
+        row["evidence_bindings"] = ["doc_deltas", "drain_targets"]
+    elif case == "only_the_qa_rca":
+        row["evidence_bindings"] = ["qa_rca"]
+    elif case == "verdict_not_pass":
+        source["qa_verdict"] = "FAIL"
+    elif case == "record_without_digest":
+        row["delivery_records"] = ["HDE-CRD-0002 WU-PR-07 lineage review v1.0, ACCEPT"]
+    elif case == "empty_records":
+        row["delivery_records"] = []
+    elif case == "hosted_result_as_record":
+        row["delivery_records"] = [f"Hosted check result, success (SHA-256 {'a' * 64})"]
+    if case in ("mapped_check_not_pass", "verdict_not_pass"):
+        source["closure_decision"]["decision"] = "NOT SATISFIED"  # type: ignore[index]
+        source["follow_ups"] = ["Prove the requirement before closure."]
+    if case == "mapped_check_not_pass":
+        source["acceptance"] = [row]
+    repo, source_rel = _init_delivery_repo(tmp_path, source)
+    if case == "mapped_check_not_pass":
+        _write_and_commit(
+            repo,
+            {
+                _ledger_paths("HDE-CRD-0002")["qa_step_logs_manifest"]: _qa_ledger_text("HDE-CRD-0002", "FAIL_BEHAVIOR"),
+                _primary_rel("HDE-CRD-0002"): _primary_text("FAIL_BEHAVIOR"),
+            },
+            "the mapped check failed",
+        )
+    assert _run_v2_write(repo, monkeypatch, source_rel) == 1
+    assert _error(capsys) == f"EPIC_CLOSE_PACK_ERROR:{code}"
+    assert not (repo / CRD_REPORT_REL).exists()
+
+
+def test_crd0005_b1_a_pack_without_delivery_records_keeps_its_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # The committed packs are compared byte for byte, so the new wording may not reach them.
+    repo, source_rel = _init_v2_repo(tmp_path)
+    assert _run_v2_write(repo, monkeypatch, source_rel) == 0, _error(capsys)
+    report = (repo / CRD_REPORT_REL).read_text(encoding="utf-8")
+    assert "Each MET criterion binds the primary of a PASS check whose QA plan mapping names it.\n" in report
+    assert "delivery record" not in report
+
+
+def test_crd0005_b1_an_epic_acceptance_map_still_needs_a_passing_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source = _epic_source_with_acceptance_map()
+    unmapped = _unmapped_source(str(source["change_id"]))
+    for key in ("acceptance", "qa_checks"):
+        source[key] = unmapped[key]
+    source["evidence_inputs"].append({"binding": "owner_test", "path": DELIVERY_EVIDENCE_REL})  # type: ignore[attr-defined]
+    repo, source_rel = _init_epic_map_repo(tmp_path, source)
+    _write_and_commit(repo, {DELIVERY_EVIDENCE_REL: "def test_delivered():\n    pass\n"}, "the owner test")
+    assert _run_map_write(repo, monkeypatch, source_rel) == 1
+    assert _error(capsys) == "EPIC_CLOSE_PACK_ERROR:ACCEPTANCE_MAP_NOT_VIABLE"
