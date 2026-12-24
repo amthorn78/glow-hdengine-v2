@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0005/checks/qa-06-reader/primary.log
+size_bytes: 36284
+sha256: af3d5d4289af5ee1d4a9f14b07f6855bd2a3b3c6137891dbbda914324806ff3c
+mtime_utc: 2026-12-23T17:14:32Z
+produced_at_utc: 2026-12-23T17:14:32Z

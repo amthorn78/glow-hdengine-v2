@@ -1,0 +1,5 @@
+path: audit/qa/hde-crd-0005/checks/qa-05-production-identity/primary.log
+size_bytes: 23548
+sha256: 9e3af1c23dfcfe24993f6e5f732c859c658d96582d4de1e072122b72f03c7e84
+mtime_utc: 2026-12-23T17:13:49Z
+produced_at_utc: 2026-12-23T17:13:50Z

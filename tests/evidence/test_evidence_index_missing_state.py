@@ -1043,6 +1043,7 @@ def test_admitted_crds_are_their_registrations_and_match_the_harness_roots():
         "HDE-CRD-0002": ("audit/qa/hde-crd-0002", "audit.qa.hde_crd_0002"),
         "HDE-CRD-0003": ("audit/qa/hde-crd-0003", "audit.qa.hde_crd_0003"),
         "HDE-CRD-0004": ("audit/qa/hde-crd-0004", "audit.qa.hde_crd_0004"),
+        "HDE-CRD-0005": ("audit/qa/hde-crd-0005", "audit.qa.hde_crd_0005"),
     }
     for crd_id, (root_rel, key) in admitted.items():
         assert qa.HarnessConfig(crd_id=crd_id, repo_root=writer.ROOT).qa_root == writer.ROOT / root_rel
@@ -1104,7 +1105,7 @@ def test_crd_publication_refuses_an_unadmitted_id_by_name(crd_repo):
         "writer.publish_crd_check_family(qa.HarnessConfig(crd_id='HDE-CRD-9999', repo_root=writer.ROOT), (observed(),))\n"
     ))
     assert result.returncode != 0
-    assert "admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004; refused HDE-CRD-9999" in result.stderr
+    assert "admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004, HDE-CRD-0005; refused HDE-CRD-9999" in result.stderr
     assert _whole_tree_state(crd_repo, metadata=True) == before
 
 
@@ -2198,7 +2199,7 @@ second = qa.HarnessConfig(crd_id="HDE-CRD-9998", repo_root=writer.ROOT)
 writer.publish_crd_check_family(second, (observed(),), captured_at_utc=timestamp)
 ''')
     assert result.returncode != 0
-    assert "governed CRD publication admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004; refused HDE-CRD-9998" in result.stderr
+    assert "governed CRD publication admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004, HDE-CRD-0005; refused HDE-CRD-9998" in result.stderr
 
 
 def _registered_changes_in_checkout() -> list[str]:
@@ -2848,7 +2849,7 @@ second = qa.HarnessConfig(crd_id="HDE-CRD-9998", repo_root=writer.ROOT)
 writer.publish_crd_check_family(second, (observed(),), captured_at_utc=timestamp)
 ''')
     assert result.returncode != 0
-    assert "governed CRD publication admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004; refused HDE-CRD-9998" in result.stderr
+    assert "governed CRD publication admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004, HDE-CRD-0005; refused HDE-CRD-9998" in result.stderr
 
 
 def test_the_epic044_ops_registration_admits_the_ten_wu_ops_01_paths(ops_repo: Path) -> None:
