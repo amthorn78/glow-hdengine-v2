@@ -8,6 +8,7 @@ Unreleased — HDE-CRD-0006: release 2.0.3 and its operator guidance (in progres
 
 ### Changed / Fixed
 - `docs/INDEX.md` names the release on `main` and the release last recorded in production separately. The release runbook states the standing A7 rule for staging, production and rollback, in place of a decision by each change, and says that only the digest check tells two images of one release apart (S02; WU-PR-01).
+- The production web server is Gunicorn `23.0.0`; it was `21.2.0`. It fixes CVE-2024-1135 and CVE-2024-6827. The start command is unchanged. The server now refuses more malformed requests itself, with a plain HTML answer, and ignores request headers whose name contains an underscore (S01; WU-PR-02).
 
 ### Operations
 - Release `2.0.3` had not been promoted as of 2026-12-24. Production was last recorded on release `2.0.2`, on 2026-12-22 (`audit/ops/hde-crd-0005/wu-ops-02/production-after.json`); its served identity was read again on 2026-12-23 (`audit/qa/hde-crd-0005/checks/qa-05-production-identity/primary.log`).
