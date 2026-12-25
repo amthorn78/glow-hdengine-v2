@@ -1,0 +1,16 @@
+{
+  "declarations": [
+    {
+      "authority": "HDE Build Notes, \"Release performance admission in HDE-CRD-0006: the two planned promotions may differ from their baseline only in the dependency lock and, for the second, the Python version, with exact values declared before the run\"",
+      "baseline_image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+      "fields": {
+        "dependency_lock_sha256": {
+          "baseline": "ae7ade4935059428acb244b315e696a66174034a71fa1ff1b2bf6b9855e9ec0b",
+          "candidate": "1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27"
+        }
+      },
+      "name": "hde-crd-0006-stage-1"
+    }
+  ],
+  "schema_version": "hde_bench_declared_updates.v1"
+}

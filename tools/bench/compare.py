@@ -1,7 +1,8 @@
 """The bench comparator (HDE-EPIC044 WU-PR-04; HDE Governance §6.1.2 to §6.1.4).
 
 ``python -m tools.bench compare repeatability --first <report> --second <report> --out <path>``
-``python -m tools.bench compare regression --baseline <report> --candidate <report> --out <path>``
+``python -m tools.bench compare regression --baseline <report> --candidate <report> --out <path>
+[--declared-update <name>]``
 
 Given two report files a caller names, the comparator returns a binary ``PASS``
 or ``FAIL`` and records every decisive input, delta, limit and per-check result.
@@ -15,6 +16,13 @@ conjunction of its own decisive checks and every comparison, and writes it to
   reports and equal; repeatability also requires the identity group equal;
   regression records it, since it identifies the candidate and the
   last-known-good releases.  A missing or mismatched field is ``FAIL``.
+* Declared update (HDE-CRD-0006 WU-PR-03): a regression comparison whose caller
+  names a declaration of ``tools/bench/declared_updates.json`` accepts, in the
+  fields it declares, exactly the declared baseline and candidate values, and
+  only against the declared baseline image.  Any other value there, equal values
+  included, is ``mismatch:<field>``.  The comparison then holds a
+  ``declared_update`` block and the admission block names the declaration.
+  Without a name nothing changes and the file is not read.
 * Correctness before latency: a report whose parity or transport failed, or an
   entry that failed or carries no statistics, gives ``FAIL`` with no latency
   evaluated.  An entry only one report holds is an ``entry_missing:<entry>``
@@ -54,8 +62,9 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any, Mapping
 
-from tools.bench import corpus, governance_table, report, stats, surfaces
+from tools.bench import corpus, declared_updates, governance_table, report, stats, surfaces
 from tools.bench.corpus import BenchRefusal
+from tools.bench.declared_updates import Declaration
 
 EXIT_PASS = 0
 EXIT_FAIL = 1
@@ -131,7 +140,9 @@ def _key_text(key: tuple[str, str, str]) -> str:
     return ".".join(key)
 
 
-def check_comparability(mode: str, first: Mapping[str, Any], second: Mapping[str, Any]) -> tuple[list[str], list[str]]:
+def check_comparability(
+    mode: str, first: Mapping[str, Any], second: Mapping[str, Any], declared: Declaration | None = None
+) -> tuple[list[str], list[str]]:
     """Return (fields checked, failure reasons) for the run-level comparability fields."""
 
     checked = []
@@ -141,13 +152,32 @@ def check_comparability(mode: str, first: Mapping[str, Any], second: Mapping[str
         if identity and mode == "regression":
             continue
         checked.append(field)
+        pair = None if declared is None else declared.fields.get(field)
         a = _get(first.get("comparability"), field)
         b = _get(second.get("comparability"), field)
         if a is _MISSING or b is _MISSING or report._is_missing(a) or report._is_missing(b):
             failures.append(f"missing:{field}")
-        elif a != b:
+        elif (a != b) if pair is None else ((a, b) != pair):
             failures.append(f"mismatch:{field}")
     return checked, failures
+
+
+def _observed(value: Mapping[str, Any], path: str) -> Any:
+    observed = _get(value, path)
+    return "" if observed is _MISSING else observed
+
+
+def _declared_update_block(declared: Declaration, baseline: Mapping[str, Any], candidate: Mapping[str, Any]) -> dict[str, Any]:
+    """The basis of a declared comparison: what was declared, by what authority, and what the reports hold."""
+
+    fields = {}
+    for field, (old, new) in declared.fields.items():
+        fields[field] = {
+            "baseline": {"declared": old, "observed": _observed(baseline, f"comparability.{field}")},
+            "candidate": {"declared": new, "observed": _observed(candidate, f"comparability.{field}")},
+        }
+    image = {"declared": declared.baseline_image, "observed": _observed(baseline, "provenance.code_under_test.image")}
+    return {"authority": declared.authority, "baseline_image": image, "fields": fields, "name": declared.name}
 
 
 def _bound_check(mode: str, statistic: str, a_ns: int, b_ns: int, percent: str, floor_ms: str) -> dict[str, Any]:
@@ -254,15 +284,21 @@ def _entry_comparison(mode: str, a: Mapping[str, Any], b: Mapping[str, Any]) -> 
 
 
 def compare(
-    mode: str, first: Mapping[str, Any], second: Mapping[str, Any], *, first_sha256: str, second_sha256: str
+    mode: str, first: Mapping[str, Any], second: Mapping[str, Any], *, first_sha256: str, second_sha256: str,
+    declared: Declaration | None = None,
 ) -> dict[str, Any]:
     """The comparison of ``second`` against ``first`` (repeatability) or of candidate ``second``
-    against baseline ``first`` (regression)."""
+    against baseline ``first`` (regression, the only mode a declaration applies to)."""
 
-    if mode not in MODES:
+    if mode not in MODES or (declared is not None and mode != "regression"):
         raise ValueError(mode)
     roles = ("first", "second") if mode == "repeatability" else ("baseline", "candidate")
-    checked, failures = check_comparability(mode, first, second)
+    checked, failures = check_comparability(mode, first, second, declared)
+    basis = {}
+    if declared is not None:
+        basis["declared_update"] = _declared_update_block(declared, first, second)
+        if basis["declared_update"]["baseline_image"]["observed"] != declared.baseline_image:
+            failures.append("mismatch:declared_update.baseline_image")
     inputs = {}
     for role, value, digest in ((roles[0], first, first_sha256), (roles[1], second, second_sha256)):
         comparability = value.get("comparability") or {}
@@ -293,6 +329,7 @@ def compare(
     result = "PASS" if not failures and compared and all(e["result"] == "PASS" for e in compared) else "FAIL"
     return {
         "comparability": {"checked": checked, "failures": failures},
+        **basis,
         "entries": compared,
         "inputs": inputs,
         "mode": mode,
@@ -348,19 +385,51 @@ def _entries(value: Any) -> list[Mapping[str, Any]]:
     return [entry for entry in (value or []) if isinstance(entry, Mapping)]
 
 
+def _declared_update_holds(output: Mapping[str, Any], comparison: Mapping[str, Any]) -> bool:
+    """Whether a comparison's ``declared_update`` block supports itself, read from the output alone.
+
+    The declaration file is not read again: a committed report must still verify
+    after the file has changed.
+    """
+
+    fields = _get(comparison, "declared_update.fields")
+    if comparison.get("mode") != "regression" or not isinstance(fields, Mapping) or not fields:
+        return False
+    pairs = [_get(comparison, "declared_update.baseline_image")]
+    for field, sides in fields.items():
+        old, new = _get(sides, "baseline"), _get(sides, "candidate")
+        if (
+            field not in declared_updates.DECLARABLE_FIELDS
+            or _get(old, "declared") == _get(new, "declared")
+            or _get(new, "observed") != _get(output.get("comparability"), field)
+        ):
+            return False
+        pairs += [old, new]
+    declared = [_get(pair, "declared") for pair in pairs]
+    return all(isinstance(value, str) and value for value in declared) and declared == [
+        _get(pair, "observed") for pair in pairs
+    ]
+
+
 def release_performance_admission(output: Mapping[str, Any]) -> dict[str, Any]:
     """The release admission result of a comparator output (HDE Build Notes addendum 2.8 R-3).
 
     Read only from what the output holds: its own entries, budgets, parity,
-    transport and rails, and each comparison's record of the other report.
+    transport and rails, and each comparison's record of the other report.  When a
+    comparison used a declared update, the result names it.
     """
 
     keys = release_comparator_keys()
+    comparisons = _entries(output.get("comparisons"))
+    used = [comparison["declared_update"] for comparison in comparisons if "declared_update" in comparison]
+    named = {"declared_updates": [{key: _observed(basis, key) for key in ("authority", "name")} for basis in used]}
 
     def block(result: str, reasons: list[str]) -> dict[str, Any]:
-        return {"entries": keys, "reasons": sorted(set(reasons)), "result": result, "statement": ADMISSION_STATEMENT}
+        return {
+            **(named if used else {}),
+            "entries": keys, "reasons": sorted(set(reasons)), "result": result, "statement": ADMISSION_STATEMENT,
+        }
 
-    comparisons = _entries(output.get("comparisons"))
     if not comparisons:
         return block("NOT_APPLICABLE", ["no_comparison"])
     own = {_key_text(_entry_key(entry)): entry for entry in _entries(output.get("entries"))}
@@ -385,6 +454,8 @@ def release_performance_admission(output: Mapping[str, Any]) -> dict[str, Any]:
         # (c) comparability; parity or transport failed in a compared report.
         if any(f.startswith(("missing:", "mismatch:")) for f in comparability_failures):
             failures.append(f"comparability:{mode}")
+        if "declared_update" in comparison and not _declared_update_holds(output, comparison):
+            failures.append(f"declared_update:{mode}")
         compared = {_key_text(_entry_key(entry)): entry for entry in _entries(comparison.get("entries"))}
         if "correctness" in comparability_failures:
             failures.append(f"run_correctness:{mode}")
@@ -437,20 +508,23 @@ def release_performance_admission(output: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def comparison_report(
-    mode: str, first: Mapping[str, Any], second: Mapping[str, Any], *, first_sha256: str, second_sha256: str
+    mode: str, first: Mapping[str, Any], second: Mapping[str, Any], *, first_sha256: str, second_sha256: str,
+    declared: Declaration | None = None,
 ) -> dict[str, Any]:
     """A copy of the first (repeatability) or candidate (regression) report with the comparison appended."""
 
     base = copy.deepcopy(dict(first if mode == "repeatability" else second))
-    comparison = compare(mode, first, second, first_sha256=first_sha256, second_sha256=second_sha256)
+    comparison = compare(
+        mode, first, second, first_sha256=first_sha256, second_sha256=second_sha256, declared=declared
+    )
     base["comparisons"] = [*(base.get("comparisons") or []), comparison]
     base["overall_result"] = report.overall_result(base)
     base[ADMISSION_FIELD] = release_performance_admission(base)
     return base
 
 
-def command(mode: str, a: Path, b: Path, out: Path, *, root: Path) -> int:
-    """Run one comparison and write its output report."""
+def command(mode: str, a: Path, b: Path, out: Path, *, root: Path, declared_update: str | None = None) -> int:
+    """Run one comparison, under the named declared update when one is given, and write its output report."""
 
     from engine.runtime.determinism_env import DeterminismEnvError, ensure_determinism_env
 
@@ -459,9 +533,12 @@ def command(mode: str, a: Path, b: Path, out: Path, *, root: Path) -> int:
             ensure_determinism_env()
         except DeterminismEnvError:
             raise BenchRefusal("BENCH_ENV_PINS_MISMATCH") from None
+        declared = None if declared_update is None else declared_updates.load(declared_update)
         first, first_sha = load(a)
         second, second_sha = load(b)
-        output = comparison_report(mode, first, second, first_sha256=first_sha, second_sha256=second_sha)
+        output = comparison_report(
+            mode, first, second, first_sha256=first_sha, second_sha256=second_sha, declared=declared
+        )
         report.check_output_path(out, root)
         data = corpus.canonical_bytes(output)
         report._refuse_existing_in_repository(out, root.resolve())

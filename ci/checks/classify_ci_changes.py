@@ -1332,6 +1332,9 @@ _BENCH_TOOL_TEST_OWNERS = {
     "tools/bench/child.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST),
     "tools/bench/compare.py": (_BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/corpus.py": ("tests/tools/test_bench_corpus.py", _BENCH_HARNESS_TEST),
+    # HDE-CRD-0006 WU-PR-03: the declared updates of a regression comparison and their reader.
+    "tools/bench/declared_updates.json": (_BENCH_COMPARE_TEST, "tests/tools/test_release_bench.py", _BENCH_HARNESS_TEST),
+    "tools/bench/declared_updates.py": (_BENCH_COMPARE_TEST, "tests/tools/test_release_bench.py", _BENCH_HARNESS_TEST),
     "tools/bench/expected.py": ("tests/tools/test_bench_expected.py", _BENCH_HARNESS_TEST),
     "tools/bench/expected_results.json": ("tests/tools/test_bench_expected.py", _BENCH_HARNESS_TEST),
     "tools/bench/fixture_manifest.json": ("tests/tools/test_bench_corpus.py", _BENCH_HARNESS_TEST),
