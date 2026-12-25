@@ -78,7 +78,7 @@
     "server_set": [
       "SERVER_SOFTWARE"
     ],
-    "server_set_source": "Gunicorn 21.2.0 (requirements.lock), gunicorn/arbiter.py Arbiter.__init__: os.environ[\"SERVER_SOFTWARE\"] is set in the server's own process before any worker loads the factory; the image starts the factory under Gunicorn (ci/image/Containerfile)",
+    "server_set_source": "Gunicorn 23.0.0 (requirements.lock), gunicorn/arbiter.py Arbiter.__init__: os.environ[\"SERVER_SOFTWARE\"] is set in the server's own process before any worker loads the factory; the image starts the factory under Gunicorn (ci/image/Containerfile)",
     "source": {
       "blob": "eca69366fc607f3d2a4b6d6c54c7baad2534c91f",
       "path": "audit/ops/hde-epic044/wu-ops-01/runtime-keys.json"

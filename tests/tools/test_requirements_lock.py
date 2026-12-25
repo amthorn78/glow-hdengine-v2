@@ -82,7 +82,7 @@ def test_a_dropped_extra_is_refused() -> None:
 
 
 def test_an_unpinned_line_is_refused() -> None:
-    edited = LOCK_TEXT.replace("gunicorn==21.2.0 \\", "gunicorn>=21 \\")
+    edited = LOCK_TEXT.replace("gunicorn==23.0.0 \\", "gunicorn>=21 \\")
     assert any(refusal.startswith("LOCK_PIN_INVALID:gunicorn>=21") for refusal in tool.check(edited, REQUIREMENTS_TEXT))
 
 

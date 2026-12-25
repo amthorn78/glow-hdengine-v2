@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -123,3 +124,48 @@ def test_router_missing_mappings_return_missing_key_without_fallbacks():
             "personal_key": MISSING_NARRATIVE_KEY,
             "shared_key": MISSING_NARRATIVE_KEY,
         }
+
+
+class _CountingKeys(dict):
+    """Pack records that count how often the whole collection is read."""
+
+    reads = 0
+
+    def values(self):
+        self.reads += 1
+        return super().values()
+
+
+def test_category_set_is_built_once_per_pack_over_many_routes(monkeypatch):
+    keys = _CountingKeys(get_pack().keys)
+    pack = replace(get_pack(), keys=keys)
+    monkeypatch.setattr(narrative_state, "_PACK", pack)
+
+    for category in EXPECTED_CATEGORIES:
+        for band in BANDS:
+            for perspective in PERSPECTIVES:
+                route_keys(category, band, perspective)
+
+    assert pack.categories == set(EXPECTED_CATEGORIES)
+    assert keys.reads == 1
+
+
+def test_a_replaced_pack_gets_its_own_category_set(monkeypatch):
+    original = get_pack()
+    harmony = {key: record for key, record in original.keys.items() if record.category_slug == "harmony"}
+    replaced = replace(original, keys=harmony)
+
+    assert replaced.categories == {"harmony"}
+    assert original.categories == set(EXPECTED_CATEGORIES)
+    assert replace(original) == original
+
+    monkeypatch.setattr(narrative_state, "_PACK", replaced)
+    assert route_keys("harmony", "Cool", "shared")["shared_key"].startswith("nar.harmony.cool.shared.")
+    assert route_keys("heat", "Cool", "shared")["shared_key"] == MISSING_NARRATIVE_KEY
+
+
+def test_the_category_set_cannot_be_changed():
+    pack = get_pack()
+    assert isinstance(pack.categories, frozenset)
+    with pytest.raises(AttributeError):
+        pack.categories = frozenset()

@@ -1,6 +1,6 @@
 """HDE-EPIC044 WU-PR-09 acceptance item 3: SIGTERM on a real server process.
 
-The production factory runs under Gunicorn 21.2.0 as a subprocess on loopback,
+The production factory runs under Gunicorn 23.0.0 as a subprocess on loopback,
 with the probe hooks loaded on the test's own command line
 (``--config python:adapter.probe_hooks``) and ``--threads 4``, which selects the
 image's ``gthread`` worker (``--threads 1`` would run the ``sync`` worker). The

@@ -283,8 +283,8 @@ def test_server_set_names_are_the_ones_the_locked_gunicorn_sets() -> None:
     table = load_env_key_table()
     assert table.platform_server_set == frozenset({"SERVER_SOFTWARE"})
     assert 'os.environ["SERVER_SOFTWARE"] = SERVER_SOFTWARE' in inspect.getsource(gunicorn.arbiter.Arbiter.__init__)
-    assert "gunicorn==21.2.0" in (ROOT / "requirements.lock").read_text(encoding="utf-8")
-    check_process_environment(deployed_environ() | {"SERVER_SOFTWARE": "gunicorn/21.2.0"})
+    assert "gunicorn==23.0.0" in (ROOT / "requirements.lock").read_text(encoding="utf-8")
+    check_process_environment(deployed_environ() | {"SERVER_SOFTWARE": "gunicorn/23.0.0"})
 
 
 @pytest.mark.parametrize("name", RD5_UNOBSERVED)
@@ -380,7 +380,7 @@ def _representative_deployed_environ() -> dict[str, str]:
     environ.update({key: value for key, value in record["pins"].items() if value is not None})
     environ["PORT"] = record["port"]
     environ["DATABASE_URL"] = "postgresql://placeholder@localhost/placeholder"
-    environ["SERVER_SOFTWARE"] = "gunicorn/21.2.0"
+    environ["SERVER_SOFTWARE"] = "gunicorn/23.0.0"
     environ["container"] = "placeholder"
     return environ
 

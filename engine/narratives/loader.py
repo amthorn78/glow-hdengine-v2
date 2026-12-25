@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, Mapping
 
@@ -63,10 +63,15 @@ class NarrativePack:
     palettes: Mapping[str, object]
     primary_by_perspective: Dict[tuple[str, str, str], NarrativeKeyRecord]
     mount_path: Path
+    _categories: frozenset[str] = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        # Once per pack: route_keys reads the set on every route (HDE-CRD-0006 S03).
+        self._categories = frozenset(record.category_slug for record in self.keys.values())
 
     @property
-    def categories(self) -> set[str]:
-        return {record.category_slug for record in self.keys.values()}
+    def categories(self) -> frozenset[str]:
+        return self._categories
 
 
 class NarrativePackError(RuntimeError):
