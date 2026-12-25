@@ -1,5 +1,5 @@
 path: artifacts/proofs/success_encoding_invariance.txt
 size_bytes: 403
-sha256: 9edb5ecdcb3563546c2262f052c120e27d605c5ba2ae74968b7e57c406a2271c
-mtime_utc: 2026-12-25T16:08:54Z
-produced_at_utc: 2026-12-25T16:09:09Z
+sha256: 6f067b30777bc0abd6e8d40f0dcee4bf732fb7694672d0097c3e00f2b54bcf01
+mtime_utc: 2026-12-25T16:45:08Z
+produced_at_utc: 2026-12-25T16:45:37Z

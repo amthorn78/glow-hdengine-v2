@@ -6,23 +6,23 @@ work_unit_id: WU-PR-01
 hash_basis: sha256 over the LF-terminated canonical magic10_compat_result.v2 body that hdctl showcompat prints (engine.compat.compute.evaluate_pair, which calls engine.core.core.compute_core and engine.magic10_v2.compat.compat_result_v2, then engine.presenter.emitter.emit_public)
 canonical_form: UTF-8, no BOM, no CRLF, exactly one trailing LF, canonical re-serialization equal
 excluded_sources: artifacts/compat/AB.json, artifacts/compat/BA.json
-release_id: ca6313c741377d2237419689356b3abd9ba0db223bde84e8cd8d3402b64574ad
+release_id: 1dd98744044c605830a0e0eae20d41d1ae79c14ca92a0f578f80b0d2c0f8ed59
 config_id: m10-relevance-centers-type-v2.0.0
 compat_schema: magic10_compat_result.v2
 corpus: hde-epic042-pr01-complete-fixture-charts
 pair_count: 1
 pair.1.a: fixtures/charts/alice.json
 pair.1.b: fixtures/charts/bob.json
-pair.1.pair_key: fb0993c61c3219a068d3c1c391f62be3a3bd4a6b5860250e815b10db56ce3c38
+pair.1.pair_key: 90891ff5e63a72a7aa0cba41cd1d1841930005acbb1c9528a54b5287f0055cd9
 pair.1.body_size_bytes: 3324
 pair.1.run.ab.source: in-process evaluate_pair(a, b)
-pair.1.run.ab.sha256: 8d6b6a5ac9b39600e49b916830afeae64e156d18cd0ad2126525e6fd01869457
+pair.1.run.ab.sha256: 5e57f30b5022be6ae188b1205ee1c5b0b2c764df6d6537461597f3245a582e60
 pair.1.run.ba.source: in-process evaluate_pair(b, a)
-pair.1.run.ba.sha256: 8d6b6a5ac9b39600e49b916830afeae64e156d18cd0ad2126525e6fd01869457
+pair.1.run.ba.sha256: 5e57f30b5022be6ae188b1205ee1c5b0b2c764df6d6537461597f3245a582e60
 pair.1.run.ab_repeat.source: in-process evaluate_pair(a, b), second run
-pair.1.run.ab_repeat.sha256: 8d6b6a5ac9b39600e49b916830afeae64e156d18cd0ad2126525e6fd01869457
+pair.1.run.ab_repeat.sha256: 5e57f30b5022be6ae188b1205ee1c5b0b2c764df6d6537461597f3245a582e60
 pair.1.run.cli.source: python -m engine.cli showcompat --a-file a --b-file b, stdout
-pair.1.run.cli.sha256: 8d6b6a5ac9b39600e49b916830afeae64e156d18cd0ad2126525e6fd01869457
+pair.1.run.cli.sha256: 5e57f30b5022be6ae188b1205ee1c5b0b2c764df6d6537461597f3245a582e60
 pair.1.canonical_form_ok: true
 pair.1.ab_ba_equal: true
 pair.1.two_run_equal: true

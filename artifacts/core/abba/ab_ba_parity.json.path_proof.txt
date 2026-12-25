@@ -1,5 +1,5 @@
 path: artifacts/core/abba/ab_ba_parity.json
 size_bytes: 6723
-sha256: 1d5fc4291e3bb74f37616eec5b55d6c70cad26c3a8a1d8dd113b7a25be9b1f3a
-mtime_utc: 2026-12-25T16:09:09Z
-produced_at_utc: 2026-12-25T16:09:09Z
+sha256: d021bbc1bc0fc5cf8b79095d6b3dcae8dc557cccee5aa09a9c9b6dc04f8cada2
+mtime_utc: 2026-12-25T16:45:36Z
+produced_at_utc: 2026-12-25T16:45:37Z

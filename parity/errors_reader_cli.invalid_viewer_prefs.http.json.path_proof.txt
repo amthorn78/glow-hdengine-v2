@@ -1,5 +1,5 @@
 path: parity/errors_reader_cli.invalid_viewer_prefs.http.json
-size_bytes: 512
-sha256: c2c66808e962581758fd7be6882e295e1129238b40da019f791892399867c2a0
-mtime_utc: 2026-12-25T16:08:40Z
-produced_at_utc: 2026-12-25T16:08:46Z
+size_bytes: 447
+sha256: a59e95ece036ee187cd387ae0977d46ef82f0f26af6fb2ea878aa369e58e33cd
+mtime_utc: 2026-12-25T16:44:38Z
+produced_at_utc: 2026-12-25T16:44:48Z

@@ -1,5 +1,5 @@
 path: artifacts/audit/ENDPOINTS_CATALOG.json.sha256
 size_bytes: 105
-sha256: 8ec6dc9eb525f80300daf43e8c6514790778ad20ef38722a40ac18c8841ef4d8
-mtime_utc: 2026-12-25T16:08:54Z
-produced_at_utc: 2026-12-25T16:09:09Z
+sha256: 77c37bdc1a206e39fa743d9468d6098a62d9154c0852a453a0534c3a82bc381c
+mtime_utc: 2026-12-25T16:45:08Z
+produced_at_utc: 2026-12-25T16:45:37Z

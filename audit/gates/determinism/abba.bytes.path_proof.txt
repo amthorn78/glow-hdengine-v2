@@ -1,5 +1,5 @@
 path: audit/gates/determinism/abba.bytes
 size_bytes: 169
-sha256: da5c05b016a19b974a4d498bb1def08ffe4e5f30eed8699a68b7bbd3ca75f9a6
-mtime_utc: 2026-12-25T16:08:56Z
-produced_at_utc: 2026-12-25T16:09:09Z
+sha256: 596c32074a418933cd4a2c77fb1c6e6cc7b22a0034019510f07d7d494b6d3ece
+mtime_utc: 2026-12-25T16:45:12Z
+produced_at_utc: 2026-12-25T16:45:37Z

@@ -1,5 +1,5 @@
 path: parity/errors_reader_cli.db_unavailable.http.json
-size_bytes: 440
-sha256: ab092b6b759f1244e23d80d0f6f4ccd9f02e18620730598c6f8fc4280099d574
-mtime_utc: 2026-12-25T16:08:41Z
-produced_at_utc: 2026-12-25T16:08:46Z
+size_bytes: 375
+sha256: d92c3c1212ab27578b5a0cf7c252bb98da34cde3239b70d0588306b13c31dde4
+mtime_utc: 2026-12-25T16:44:39Z
+produced_at_utc: 2026-12-25T16:44:48Z
