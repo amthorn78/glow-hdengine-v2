@@ -279,8 +279,8 @@ python tools/evidence/update_evidence_index.py --refresh-proofs /tmp/refresh-req
 
 ## Error-envelope parity and env pins (D1)
 * Env pins gate: `ci/checks/check_env_pins.sh`; log and proof under `audit/gates/determinism/env_pins.log` and `.path_proof.txt`
-* Closed-rails refusal parity: `parity/errors_reader_cli.db_unavailable.{cli.txt,http.json}` and `parity/errors_reader_cli.vendor_attempt_closed_rails.{cli.txt,http.json}` (all with `.path_proof.txt` siblings)
-* CLI/Reader error parity harness: `tests/cli/test_errors_parity.py::test_http_and_cli_parity` validates both scenarios
+* Failure captures: `parity/errors_reader_cli.<scenario>.{cli.txt,http.json}` for `invalid_json`, `invalid_viewer_prefs`, `db_unavailable` and `vendor_attempt_closed_rails` (all with `.path_proof.txt` siblings). The first three pairs have equal codes; the last is two different refusals
+* CLI/Reader error parity harness: `tests/cli/test_errors_parity.py::test_http_and_cli_parity` validates all four scenarios
 * Acceptance scaffolding: `docs/acceptance_map_epic022.json`, `audit/qa/hde-epic022/token_evidence_matrix.md`, `audit/EPIC-022_MANIFEST.json`, `audit/EPIC-022_close_report.md`
 
 ## /internal/version identity bundle (D3)

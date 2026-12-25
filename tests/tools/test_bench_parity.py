@@ -23,7 +23,7 @@ from tools.bench import harness, parity, report
 from tools.bench.corpus import BenchRefusal
 
 ROOT = Path(__file__).resolve().parents[2]
-PINNED_READER = "cf08100fb98e860913a9e9950458a0b31ed29067955cceba7e3fbf257c2138e5"
+PINNED_READER = "d30448eba4b974aaed10c3f807625dc277aba2b6c921ed27d56eea28391f3986"
 
 
 def _env() -> dict[str, str]:
