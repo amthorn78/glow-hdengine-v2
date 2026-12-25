@@ -3,7 +3,7 @@ epic_id: HDE-EPIC043
 task_id: HDE-SEPA008
 subtask_ids: HDE-SEPA008.1,HDE-SEPA008.2,HDE-SEPA008.3
 work_unit_id: WU-PR-11
-run.time_utc: 2026-12-25T16:47:11Z
+run.time_utc: 2026-12-25T22:53:33Z
 run.actor: HDE-CRD-0006 WU-PR-10 PR-35
 run.python: 3.12.15
 input.docs/schemas/config_bundle_be.json.sha256: 310cf90fd65d3760ce2463c6a26bf0d359a978979f3944afe309433339b4c072
@@ -20,11 +20,11 @@ input.artifacts/thresholds/band_edges.json.sha256: dfd1df21e694b08fde81aa782c26b
 input.artifacts/thresholds/band_edges.json.size_bytes: 638
 input.math/thresholds.json.sha256: b4e7639f0f42a3221b06e026a0fb2fe19ce940736d099d5e5e47159970567f5d
 input.math/thresholds.json.size_bytes: 543
-input.catalog/manifest.json.sha256: 1dd98744044c605830a0e0eae20d41d1ae79c14ca92a0f578f80b0d2c0f8ed59
+input.catalog/manifest.json.sha256: 3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3
 input.catalog/manifest.json.size_bytes: 6943
 tested_inputs.count: 8
-tested_inputs.sha256: c8bbb5519b242a8bb7cfd0d0c4e1904b2e1c7788932e32fe0c53a6a2b931c31e
-release.release_id: 1dd98744044c605830a0e0eae20d41d1ae79c14ca92a0f578f80b0d2c0f8ed59
+tested_inputs.sha256: 9911400461db7baf9c2775787b67c4f209820c2d37191b97020ba65260c73d9b
+release.release_id: 3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3
 release.config_id: m10-relevance-centers-type-v2.0.0
 bundle.be.path: artifacts/config_bundles/be_bundle.json
 bundle.be.schema_path: docs/schemas/config_bundle_be.json
