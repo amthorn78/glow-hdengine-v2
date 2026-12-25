@@ -240,10 +240,10 @@ def _load_viewer_prefs(path: str | None) -> Dict[str, Any]:
     try:
         data = json.loads(raw)
     except (json.JSONDecodeError, RecursionError) as exc:
-        raise CliError("INVALID_VIEWER_PREFS") from exc
+        raise CliError("ERR_INVALID_VIEWER_PREFS", exit_code=1) from exc
     err = validate_viewer_prefs(data)
     if err:
-        raise CliError("INVALID_VIEWER_PREFS")
+        raise CliError("ERR_INVALID_VIEWER_PREFS", exit_code=1)
     return normalize_viewer_prefs(data)
 
 
@@ -359,6 +359,17 @@ def _parse_input(raw: str) -> Dict[str, Any]:
     return data
 
 
+def _parse_pair_input(raw: str) -> Dict[str, Any]:
+    """The pair document of ``showcompat``; a malformed one has the compat route's code (PF05 §4.1.4)."""
+
+    try:
+        return _parse_input(raw)
+    except CliError as exc:
+        if exc.code == "INVALID_JSON":
+            raise CliError("ERR_COMPAT_INVALID_JSON", exit_code=1) from exc
+        raise
+
+
 def _normalize_party(obj: Any, label: str) -> Dict[str, Any]:
     """Normalize one file/stdin party into the resolver's input shape.
 
@@ -441,37 +452,80 @@ def _party_from_normalized(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], Dic
 
 
 def _fetch_db_bodygraph(user_id: str, db_access: DBAccess | None = None) -> Tuple[MappedBodyGraphRow, str]:
-    """Read-only current-row lookup for an engine user key; returns the bound row and canonical UUID."""
+    """Read-only current-row lookup for an engine user key; returns the bound row and canonical UUID.
+
+    A failed lookup carries the production Reader's code for the same cause (PF05
+    §4.1.4 and §5.2.3), exit 1.  ``BODYGRAPH_NOT_FOUND`` is internal: conjunction
+    mode goes on from it, and ``_resolve_db_pair`` translates it.
+    """
 
     normalized = resolve_db_user_id(user_id)
     canonical = canonical_uuid(normalized)
     if canonical is None:
         raise CliError("INVALID_DB_USER")
     if os.environ.get("HDE_FORCE_DB_UNAVAILABLE") == "1":
-        raise CliError("DB_QUERY_FAILED")
+        raise CliError("ERR_M10_RESOLVER_UNAVAILABLE", exit_code=1)
     try:
         db = db_access or DBAccess.for_current_env()
     except AdapterError as exc:
-        raise CliError("DB_QUERY_FAILED") from exc
+        raise CliError("ERR_M10_RESOLVER_UNAVAILABLE", exit_code=1) from exc
     try:
         row = read_current_mapped_bodygraph(db, canonical)
     except MappedCacheError as exc:
-        if exc.code == "DB_QUERY_FAILED":
-            raise CliError("DB_QUERY_FAILED") from exc
-        raise CliError("INVALID_BODYGRAPH_PAYLOAD") from exc
+        # The Reader's own split (``_reader_failure`` in adapter/http_reader.py).
+        lookup_failed = exc.code in {"DB_QUERY_FAILED", "DB_ROW_CONTRACT_VIOLATED", "PROVIDER_INPUT_INVALID"}
+        raise CliError(
+            "ERR_M10_RESOLVER_UNAVAILABLE" if lookup_failed else "ERR_M10_BODYGRAPH_INCOMPLETE", exit_code=1
+        ) from exc
     except BodyGraphProjectionError as exc:
-        raise projection_refusal(exc) from None
+        raise CliError(projection_refusal(exc).reader_token, exit_code=1) from None
     if row is None:
         raise CliError("BODYGRAPH_NOT_FOUND")
     return row, canonical
 
 
-def _resolve_db_party(user_id: str) -> ResolvedCompatChart:
-    row, canonical = _fetch_db_bodygraph(user_id)
-    return _resolve_party(
-        {"user_id": user_id},
-        source_policy="local",
-        local_lookup=lambda key: row if key == canonical else None,
+def _resolve_looked_up_party(
+    payload: Mapping[str, Any],
+    local_lookup,
+    *,
+    source_policy: str = "local",
+    acquisition=None,
+) -> ResolvedCompatChart:
+    """Resolve one party through ``local_lookup``.
+
+    Once the lookup has found a row, a refusal is about that stored chart and
+    carries the Reader's code for it (PF05 §4.1.4), exit 1.  A chart supplied
+    directly or acquired keeps its own code.
+    """
+
+    found = False
+
+    def lookup(key: str):
+        nonlocal found
+        row = local_lookup(key)
+        found = row is not None
+        return row
+
+    try:
+        return _resolve_party(payload, source_policy=source_policy, local_lookup=lookup, acquisition=acquisition)
+    except CompatBoundaryError as exc:
+        if not found:
+            raise
+        raise CliError(exc.reader_token, exit_code=1) from None
+
+
+def _resolve_db_pair(user_a: str, user_b: str) -> Tuple[ResolvedCompatChart, ResolvedCompatChart]:
+    """Resolve two stored users.  Like the Reader, read both rows before binding either chart."""
+
+    try:
+        rows = {canonical: row for row, canonical in (_fetch_db_bodygraph(user_a), _fetch_db_bodygraph(user_b))}
+    except CliError as exc:
+        if exc.code == "BODYGRAPH_NOT_FOUND":
+            raise CliError("ERR_M10_PERSON_UNRESOLVED", exit_code=1) from exc
+        raise
+    return (
+        _resolve_looked_up_party({"user_id": user_a}, rows.get),
+        _resolve_looked_up_party({"user_id": user_b}, rows.get),
     )
 
 
@@ -734,7 +788,7 @@ def showcompat(_: argparse.Namespace) -> int:
             if _.a_file or _.b_file:
                 raise CliError("CONFLICTING_FILE_ARGS")
             raw = _read_file(_.pair_file)
-            data = _parse_input(raw)
+            data = _parse_pair_input(raw)
             left = _conjunction_party_from_payload(data.get("left"), "left")
             right = _conjunction_party_from_payload(data.get("right"), "right")
             return left, right
@@ -745,7 +799,7 @@ def showcompat(_: argparse.Namespace) -> int:
             right = _conjunction_party_from_payload(_load_party_file(_.b_file, "right"), "right")
             return left, right
         raw = sys.stdin.read()
-        data = _parse_input(raw)
+        data = _parse_pair_input(raw)
         left = _conjunction_party_from_payload(data.get("left"), "left")
         right = _conjunction_party_from_payload(data.get("right"), "right")
         return left, right
@@ -790,7 +844,7 @@ def showcompat(_: argparse.Namespace) -> int:
         if source == "db":
             if not (_.user_a and _.user_b):
                 raise CliError("MISSING_DB_USER")
-            return _resolve_db_party(_.user_a), _resolve_db_party(_.user_b)
+            return _resolve_db_pair(_.user_a, _.user_b)
         if source == "vendor":
             # PF05 §4.1.2: vendor only, birth tuple explicit, rails decide inside the resolver.
             left_birth = _vendor_inputs_from_args(_, "a")
@@ -802,7 +856,7 @@ def showcompat(_: argparse.Namespace) -> int:
         if source == "auto":
             # PF05 §4.1.2: auto is DB-only; the birth-based vendor fallback is prohibited.
             if _.user_a and _.user_b:
-                return _resolve_db_party(_.user_a), _resolve_db_party(_.user_b)
+                return _resolve_db_pair(_.user_a, _.user_b)
             raise CliError("AUTO_SOURCE_UNRESOLVED")
         raise CliError("UNSUPPORTED_SOURCE")
 
@@ -813,7 +867,7 @@ def showcompat(_: argparse.Namespace) -> int:
             if _.a_file or _.b_file:
                 raise CliError("CONFLICTING_FILE_ARGS")
             raw = _read_file(_.pair_file)
-            data = _parse_input(raw)
+            data = _parse_pair_input(raw)
             left_payload = _normalize_party(data.get("left"), "left")
             right_payload = _normalize_party(data.get("right"), "right")
         elif _.a_file or _.b_file:
@@ -823,7 +877,7 @@ def showcompat(_: argparse.Namespace) -> int:
             right_payload = _normalize_party(_load_party_file(_.b_file, "right"), "right")
         else:
             raw = sys.stdin.read()
-            data = _parse_input(raw)
+            data = _parse_pair_input(raw)
             left_payload = _normalize_party(data.get("left"), "left")
             right_payload = _normalize_party(data.get("right"), "right")
         # File and stdin modes perform no DB or vendor access (PF05 §4.1.2 B/C).
@@ -836,15 +890,14 @@ def showcompat(_: argparse.Namespace) -> int:
         if getattr(_, "dump_reader", None) or getattr(_, "dump_admin_dir", None):
             raise CliError("CONJUNCTION_DUMPS_UNSUPPORTED")
         left, right = _conjunction_inputs()
-        source = getattr(_, "source", None)
-        conjunction_payload = conjunction_public_resolved(
-            left,
-            right,
-            env=_resolver_env(),
-            local_lookup=_lookup_local_conjunction,
-            acquisition=acquisition,
-            source_policy="local" if source in ("db", "auto") else "vendor",
+        source_policy = "local" if getattr(_, "source", None) in ("db", "auto") else "vendor"
+        left_party, right_party = (
+            _resolve_looked_up_party(
+                party, _lookup_local_conjunction, source_policy=source_policy, acquisition=acquisition
+            )
+            for party in (left, right)
         )
+        conjunction_payload = conjunction_public_resolved(left_party, right_party)
         _emit_stdout_bytes(emitter.emit_public(conjunction_payload))
         return 0
 

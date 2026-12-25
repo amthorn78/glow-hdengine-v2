@@ -122,13 +122,13 @@ def _s19_run(argv, capsys, stdin: str | None = None, monkeypatch=None):
 
 
 def test_s19_deeply_nested_stdin_is_invalid_json(monkeypatch, capsys):
-    assert _s19_run(["showcompat"], capsys, stdin=_S19_DEEP, monkeypatch=monkeypatch) == (64, "", "INVALID_JSON\n")
+    assert _s19_run(["showcompat"], capsys, stdin=_S19_DEEP, monkeypatch=monkeypatch) == (1, "", "ERR_COMPAT_INVALID_JSON\n")
 
 
 def test_s19_deeply_nested_pair_file_is_invalid_json(capsys, tmp_path):
     pair = tmp_path / "pair.json"
     pair.write_text(_S19_DEEP, encoding="utf-8")
-    assert _s19_run(["showcompat", "--pair-file", str(pair)], capsys) == (64, "", "INVALID_JSON\n")
+    assert _s19_run(["showcompat", "--pair-file", str(pair)], capsys) == (1, "", "ERR_COMPAT_INVALID_JSON\n")
 
 
 def test_s19_deeply_nested_party_files_are_invalid_json(capsys, tmp_path):
@@ -150,4 +150,41 @@ def test_s19_deeply_nested_viewer_prefs_is_invalid_viewer_prefs(tmp_path):
     prefs.write_text(_S19_DEEP, encoding="utf-8")
     with pytest.raises(cli_main.CliError) as caught:
         cli_main._load_viewer_prefs(str(prefs))
-    assert caught.value.code == "INVALID_VIEWER_PREFS"
+    assert (caught.value.code, caught.value.exit_code) == ("ERR_INVALID_VIEWER_PREFS", 1)
+
+
+# --- HDE-CRD-0006 WU-PR-10 (S20): malformed pair input and bad viewer preferences carry the compat
+# route's code in every showcompat mode; the neighbouring failures keep their own (HDE CLI/API/Vendor Ref §4.1.4)
+
+
+@pytest.mark.parametrize("mode", [[], ["--conjunction"]], ids=["ordinary", "conjunction"])
+@pytest.mark.parametrize("text", ["{bad", "[1]"])
+def test_s20_malformed_pair_input_has_the_compat_code(monkeypatch, capsys, tmp_path, mode, text):
+    pair = tmp_path / "pair.json"
+    pair.write_text(text, encoding="utf-8")
+    wanted = (1, "", "ERR_COMPAT_INVALID_JSON\n")
+    assert _s19_run(["showcompat", *mode, "--pair-file", str(pair)], capsys) == wanted
+    assert _s19_run(["showcompat", *mode], capsys, stdin=text, monkeypatch=monkeypatch) == wanted
+
+
+@pytest.mark.parametrize("mode", [[], ["--conjunction"]], ids=["ordinary", "conjunction"])
+@pytest.mark.parametrize("text", ["{bad", "{}", '{"top_category":"not_a_category"}'])
+def test_s20_bad_viewer_prefs_have_the_compat_code(capsys, tmp_path, mode, text):
+    prefs = tmp_path / "prefs.json"
+    prefs.write_text(text, encoding="utf-8")
+    code, out, err = _s19_run(["showcompat", *mode, "--viewer-prefs-file", str(prefs)], capsys)
+    assert (code, out, err) == (1, "", "ERR_INVALID_VIEWER_PREFS\n")
+
+
+def test_s20_neighbouring_input_failures_keep_their_own_codes(monkeypatch, capsys, tmp_path):
+    bad, good = tmp_path / "bad.json", tmp_path / "good.json"
+    bad.write_text("{bad", encoding="utf-8")
+    _write_json(good, complete_chart(UUID_A, GATES_A))
+    for argv, token in (
+        (["aux-preview", "--pair-file", str(bad)], "INVALID_JSON"),
+        (["showcompat", "--a-file", str(bad), "--b-file", str(good)], "INVALID_JSON_LEFT"),
+        (["showcompat", "--a-file", str(good), "--b-file", str(bad)], "INVALID_JSON_RIGHT"),
+        (["showcompat", "--viewer-prefs-file", str(tmp_path / "none.json")], "VIEWER_PREFS_NOT_FOUND"),
+    ):
+        assert _s19_run(argv, capsys) == (64, "", f"{token}\n")
+    assert _s19_run(["showcompat"], capsys, stdin="", monkeypatch=monkeypatch) == (64, "", "EMPTY_INPUT\n")

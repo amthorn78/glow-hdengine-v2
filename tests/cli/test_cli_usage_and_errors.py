@@ -33,13 +33,11 @@ def test_missing_file_returns_64_and_stderr():
     assert result.stderr
 
 
-def test_bad_json_returns_64_and_stderr(tmp_path: pathlib.Path):
+def test_bad_pair_json_has_the_compat_routes_code(tmp_path: pathlib.Path):
     bad = tmp_path / "bad.json"
     bad.write_text("{bad}\n", encoding="utf-8")
-    result = subprocess.run(["hdctl", "showcompat", "--pair-file", str(bad)], capture_output=True, text=True, env=_cli_env())
-    assert result.returncode == 64
-    assert result.stdout == ""
-    assert result.stderr
+    result = subprocess.run(["hdctl", "showcompat", "--pair-file", str(bad)], capture_output=True, env=_cli_env())
+    assert (result.returncode, result.stdout, result.stderr) == (1, b"", b"ERR_COMPAT_INVALID_JSON\n")
 
 
 @pytest.fixture(scope="module")

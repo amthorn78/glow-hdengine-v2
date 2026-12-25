@@ -10,10 +10,13 @@ import pytest
 
 from engine.compat.error_tokens import ERROR_TOKEN_MAP, admission_token_for
 import tools.errors.generate_error_artifacts as error_artifacts
+from tools.errors.failure_code_proof import expected
 from tools.errors.generate_error_artifacts import (
     SCENARIOS,
-    capture_cli,
-    capture_http,
+    capture_scenario,
+    render_cli,
+    render_http,
+    render_schema_log,
     render_token_map,
 )
 
@@ -35,19 +38,6 @@ def _rails(monkeypatch):
         monkeypatch.setenv(key, value)
 
 
-def _load_cli_artifact(path: Path) -> dict[str, object]:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    payload: dict[str, object] = {"returncode": int(lines[0].split(":", 1)[1].strip())}
-    stdout_line = lines[1].split(":", 1)[1] if ":" in lines[1] else ""
-    payload["stdout"] = stdout_line
-    # Remaining lines after "stderr:" belong to stderr payload
-    stderr_lines = []
-    for line in lines[3:]:
-        stderr_lines.append(line)
-    payload["stderr"] = "\n".join(stderr_lines)
-    return payload
-
-
 def test_parity_scenarios_are_bound():
     names = [scenario.name for scenario in SCENARIOS]
     assert names == [
@@ -57,25 +47,25 @@ def test_parity_scenarios_are_bound():
         "vendor_attempt_closed_rails",
     ]
 
+
+
 def _assert_http_and_cli_parity(scenario):
-    stored_http = json.loads(
-        Path(f"parity/errors_reader_cli.{scenario.name}.http.json").read_text(encoding="utf-8")
-    )
-    http_result = capture_http(scenario)
+    http_result, cli_result = capture_scenario(scenario)
+    assert http_result == expected(scenario, "http", 1, scenario.orders[0])
+    assert cli_result == expected(scenario, "cli", 1, scenario.orders[0])
 
-    assert http_result["body"]["code"] == scenario.token
-    assert http_result["body"]["code"] in ERROR_TOKEN_MAP
-    assert http_result == stored_http
+    stored = Path("parity") / f"errors_reader_cli.{scenario.name}"
+    assert Path(f"{stored}.http.json").read_bytes() == render_http(http_result)
+    assert Path(f"{stored}.cli.txt").read_bytes() == render_cli(cli_result)
+    log = Path(f"errors/schema_check/error_envelope_{scenario.name}.log")
+    assert log.read_bytes() == render_schema_log(scenario, http_result)
 
-    stored_cli = _load_cli_artifact(
-        Path(f"parity/errors_reader_cli.{scenario.name}.cli.txt")
-    )
-    cli_result = capture_cli(scenario)
-
-    assert cli_result["returncode"] != 0
-    assert cli_result["stdout"] == ""
-    assert scenario.stderr_expectation in cli_result["stderr"]
-    assert cli_result == stored_cli
+    codes = (json.loads(http_result["body"])["code"], cli_result["stderr"].removesuffix("\n"))
+    if scenario.name == "vendor_attempt_closed_rails":
+        # Two different refusals, each with its own code: never an equality.
+        assert codes == ("ERR_WRITER_RAILS_CLOSED", "PROVIDER_REFUSED")
+    else:
+        assert codes[0] == codes[1]
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS)
@@ -86,6 +76,17 @@ def test_http_and_cli_parity(monkeypatch, scenario):
 def test_known_errors_parity(monkeypatch):
     for scenario in SCENARIOS:
         _assert_http_and_cli_parity(scenario)
+
+
+def test_the_mirror_roles_are_the_governed_ones():
+    """HDE Schemas and Artifacts §8.6.3.6: captures and schema checks are logs, the token map a snapshot."""
+    rows = [json.loads(line) for line in Path("artifacts/evidence_index.jsonl").read_text(encoding="utf-8").splitlines()]
+    roles: dict[str, list[str]] = {}
+    for row in rows:
+        roles.setdefault(row["artifact_key"], []).append(row["role"])
+    assert roles["ERRORS_READER_CLI_PARITY_V1"] == ["log"] * 8
+    assert roles["ERROR_SCHEMA_CHECK_V1"] == ["log"] * 4
+    assert roles["ERROR_TOKEN_MAP_V1"] == ["snapshot"]
 
 
 def test_token_map_snapshot_matches_canonical():

@@ -692,13 +692,13 @@ def _with_local_store(monkeypatch, lookup):
 
     import engine.cli.main as cli_main
 
-    real = cli_main.conjunction_public_resolved
+    real = cli_main.resolve_compat_chart
 
-    def run(left, right, **kwargs):
+    def run(party, **kwargs):
         kwargs["local_lookup"] = lookup
-        return real(left, right, **kwargs)
+        return real(party, **kwargs)
 
-    monkeypatch.setattr(cli_main, "conjunction_public_resolved", run)
+    monkeypatch.setattr(cli_main, "resolve_compat_chart", run)
 
 
 @pytest.mark.parametrize("kind", ["conjunction_vendor", "conjunction_absent"])
