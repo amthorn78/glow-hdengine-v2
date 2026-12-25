@@ -55,7 +55,9 @@ def _assert_http_and_cli_parity(scenario):
     assert cli_result == expected(scenario, "cli", 1, scenario.orders[0])
 
     stored = Path("parity") / f"errors_reader_cli.{scenario.name}"
-    assert Path(f"{stored}.http.json").read_bytes() == render_http(http_result)
+    raw = Path(f"{stored}.http.json").read_bytes()
+    assert raw == render_http(http_result)
+    assert raw == (json.dumps(json.loads(raw), sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
     assert Path(f"{stored}.cli.txt").read_bytes() == render_cli(cli_result)
     log = Path(f"errors/schema_check/error_envelope_{scenario.name}.log")
     assert log.read_bytes() == render_schema_log(scenario, http_result)

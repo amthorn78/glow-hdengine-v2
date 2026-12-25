@@ -419,7 +419,7 @@ _LOCAL_SCHEMAS = frozenset({
 # active loader accepts this exact sorted union only; catalog/manifest.json itself
 # is never a member.
 ADMITTED_RELEASE_VERSION = "2.0.4"
-ADMITTED_RELEASE_BUILT_AT_UTC = "2026-12-25T16:08:28Z"
+ADMITTED_RELEASE_BUILT_AT_UTC = "2026-12-25T16:44:20Z"
 ADMITTED_RELEASE_ROSTER = tuple(sorted({
     "adapter/http_reader.py",
     "adapter/schemas/error_v1.schema.json",

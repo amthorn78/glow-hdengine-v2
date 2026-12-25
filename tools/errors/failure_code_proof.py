@@ -355,16 +355,27 @@ def subject(image: str | None) -> dict[str, Any]:
     }
 
 
+def _differences(label: str, facts: Mapping[str, Any], wanted: Mapping[str, Any]) -> Iterator[str]:
+    """Keep absent fields distinct from null and JSON booleans distinct from numbers, even in observations."""
+    for key in sorted(set(wanted) | set(facts)):
+        if (
+            key not in facts
+            or key not in wanted
+            or json.dumps(facts[key], sort_keys=True) != json.dumps(wanted[key], sort_keys=True)
+        ):
+            yield f"{label}:{key}"
+
+
 def judge(record: Mapping[str, Any], *, image: str | None) -> tuple[list[str], list[str]]:
     """Return ``(outcome per case, differences)`` for one record against this package."""
 
     problems: list[str] = []
     if record.get("schema") != SCHEMA:
         problems.append("record:schema")
-    here = subject(image)
-    recorded = record.get("subject") or {}
-    problems += [f"subject:{key}" for key in ("image", "release_id", "version") if recorded.get(key) != here[key]]
-    problems += [f"subject:{key}" for key in ("executable", "python") if not recorded.get(key)]
+    recorded = record.get("subject")
+    if not isinstance(recorded, dict):
+        raise ProofRefused("INVALID_SUBJECT")
+    problems.extend(_differences("subject", recorded, subject(image)))
     captures: dict[tuple[Any, ...], Mapping[str, Any]] = {}
     for facts in record.get("captures") or []:
         slot = tuple(facts.get(key) for key in ("case", "side", "run", "order"))
@@ -379,9 +390,7 @@ def judge(record: Mapping[str, Any], *, image: str | None) -> tuple[list[str], l
             problems.append(f"{label}:missing")
             continue
         wanted = expected(case, side, run, order)
-        problems += [
-            f"{label}:{key}" for key in sorted(set(wanted) | set(facts)) if key not in facts or facts[key] != wanted.get(key)
-        ]
+        problems.extend(_differences(label, facts, wanted))
         if side == "cli":
             continue
         partner = captures.get((case.number, "cli", run, order), {})
@@ -431,7 +440,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             record = json.loads(args.record.read_text(encoding="utf-8"))
         outcomes, problems = judge(record, image=args.image)
-    except (ProofRefused, OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError) as exc:
+    except (ProofRefused, OSError, subprocess.SubprocessError, ValueError, TypeError, AttributeError, RecursionError) as exc:
         print(f"FAILURE_CODE_PROOF:REFUSED:{exc}", file=sys.stderr)
         return 2
     verdict = "FAIL" if problems else "PASS"

@@ -233,13 +233,12 @@ def _load_viewer_prefs(path: str | None) -> Dict[str, Any]:
         return base
     try:
         raw = Path(path).read_text(encoding="utf-8")
+        data = json.loads(raw)
     except FileNotFoundError as exc:
         raise CliError("VIEWER_PREFS_NOT_FOUND") from exc
     except OSError as exc:
         raise CliError("VIEWER_PREFS_READ_ERROR") from exc
-    try:
-        data = json.loads(raw)
-    except (json.JSONDecodeError, RecursionError) as exc:
+    except (ValueError, RecursionError) as exc:
         raise CliError("ERR_INVALID_VIEWER_PREFS", exit_code=1) from exc
     err = validate_viewer_prefs(data)
     if err:
@@ -359,15 +358,22 @@ def _parse_input(raw: str) -> Dict[str, Any]:
     return data
 
 
-def _parse_pair_input(raw: str) -> Dict[str, Any]:
+def _read_pair_input(path: str | None = None) -> Dict[str, Any]:
     """The pair document of ``showcompat``; a malformed one has the compat route's code (PF05 §4.1.4)."""
 
     try:
+        if path:
+            raw = _read_file(path)
+        else:
+            # Decode the pipe as strictly as a pair file, even on a surrogateescape terminal.
+            stream = getattr(sys.stdin, "buffer", None)
+            raw = stream.read().decode("utf-8") if stream is not None else sys.stdin.read()
         return _parse_input(raw)
-    except CliError as exc:
-        if exc.code == "INVALID_JSON":
-            raise CliError("ERR_COMPAT_INVALID_JSON", exit_code=1) from exc
-        raise
+    except (CliError, ValueError) as exc:
+        if isinstance(exc, CliError) and exc.code != "INVALID_JSON":
+            raise
+        # UTF-8 decoding and JSON's integer digit limit can both raise ValueError.
+        raise CliError("ERR_COMPAT_INVALID_JSON", exit_code=1) from exc
 
 
 def _normalize_party(obj: Any, label: str) -> Dict[str, Any]:
@@ -787,8 +793,7 @@ def showcompat(_: argparse.Namespace) -> int:
         if _.pair_file:
             if _.a_file or _.b_file:
                 raise CliError("CONFLICTING_FILE_ARGS")
-            raw = _read_file(_.pair_file)
-            data = _parse_pair_input(raw)
+            data = _read_pair_input(_.pair_file)
             left = _conjunction_party_from_payload(data.get("left"), "left")
             right = _conjunction_party_from_payload(data.get("right"), "right")
             return left, right
@@ -798,8 +803,7 @@ def showcompat(_: argparse.Namespace) -> int:
             left = _conjunction_party_from_payload(_load_party_file(_.a_file, "left"), "left")
             right = _conjunction_party_from_payload(_load_party_file(_.b_file, "right"), "right")
             return left, right
-        raw = sys.stdin.read()
-        data = _parse_pair_input(raw)
+        data = _read_pair_input()
         left = _conjunction_party_from_payload(data.get("left"), "left")
         right = _conjunction_party_from_payload(data.get("right"), "right")
         return left, right
@@ -866,8 +870,7 @@ def showcompat(_: argparse.Namespace) -> int:
         if _.pair_file:
             if _.a_file or _.b_file:
                 raise CliError("CONFLICTING_FILE_ARGS")
-            raw = _read_file(_.pair_file)
-            data = _parse_pair_input(raw)
+            data = _read_pair_input(_.pair_file)
             left_payload = _normalize_party(data.get("left"), "left")
             right_payload = _normalize_party(data.get("right"), "right")
         elif _.a_file or _.b_file:
@@ -876,8 +879,7 @@ def showcompat(_: argparse.Namespace) -> int:
             left_payload = _normalize_party(_load_party_file(_.a_file, "left"), "left")
             right_payload = _normalize_party(_load_party_file(_.b_file, "right"), "right")
         else:
-            raw = sys.stdin.read()
-            data = _parse_pair_input(raw)
+            data = _read_pair_input()
             left_payload = _normalize_party(data.get("left"), "left")
             right_payload = _normalize_party(data.get("right"), "right")
         # File and stdin modes perform no DB or vendor access (PF05 §4.1.2 B/C).

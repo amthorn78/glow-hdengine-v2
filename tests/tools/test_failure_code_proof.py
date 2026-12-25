@@ -103,6 +103,10 @@ def _swap_orders(record: dict) -> None:
     pytest.param(_swap_orders, "case-1:person_missing:http:run-1:ab:request", id="swapped-orders"),
     pytest.param(lambda record: record["subject"].update(release_id="0" * 64), "subject:release_id", id="another-package"),
     pytest.param(lambda record: record["subject"].update(image="other"), "subject:image", id="another-image"),
+    pytest.param(lambda record: record["subject"].update(executable="/other/venv/bin/python"), "subject:executable", id="another-executable"),
+    pytest.param(lambda record: record["subject"].update(python="3.11.0"), "subject:python", id="another-python"),
+    pytest.param(_set(6, "cli", exit=True), "case-6:invalid_json:cli:run-1:none:exit", id="non-integer-exit"),
+    pytest.param(_set(1, "cli", status=None), "case-1:person_missing:cli:run-1:ab:status", id="extra-null-field"),
     pytest.param(
         _set(9, "http", observed={"failure_injected": False, "network_attempts": 1, "queries": []}),
         "case-9:vendor_attempt_closed_rails:http:run-1:none:observed", id="network-attempt"),
@@ -125,6 +129,14 @@ def test_verify_reads_a_stored_record_and_fails_on_a_difference(record: dict, tm
     assert capsys.readouterr().out.splitlines()[-1].startswith("FAILURE_CODE_PROOF:FAIL:")
     path.write_text("[]", encoding="utf-8")
     assert proof.main(["verify", str(path)]) == 2
+
+
+@pytest.mark.parametrize("body", ["{}", '{"subject":null}', '{"subject":[]}'])
+def test_verify_refuses_an_unidentified_record(body, tmp_path, capsys) -> None:
+    path = tmp_path / "record.json"
+    path.write_text(body, encoding="utf-8")
+    assert proof.main(["verify", str(path)]) == 2
+    assert capsys.readouterr().err.startswith("FAILURE_CODE_PROOF:REFUSED:")
 
 
 def test_a_package_that_differs_from_its_manifest_is_refused(monkeypatch, tmp_path, capsys) -> None:

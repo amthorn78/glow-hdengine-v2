@@ -82,7 +82,7 @@ def render_http(result: Mapping[str, Any]) -> bytes:
         "headers": {key.lower(): value for key, value in result["headers"]},
         "status": result["status"],
     }
-    return (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    return canon.sercanon(payload, sort_keys=True)
 
 
 def render_cli(result: Mapping[str, Any]) -> bytes:
@@ -96,8 +96,7 @@ def _write_canonical_json(path: Path, payload: object) -> None:
     """Write a promoted release member in its exact canonical byte form.
 
     ``errors/token_map/token_map.json`` is a member of the admitted release
-    roster, whose member-format rule requires canonical JSON bytes; the parity
-    captures keep their indented writer.
+    roster, whose member-format rule requires canonical JSON bytes.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(canon.sercanon(payload, sort_keys=True))

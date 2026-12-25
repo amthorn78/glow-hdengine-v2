@@ -176,6 +176,24 @@ def test_s20_bad_viewer_prefs_have_the_compat_code(capsys, tmp_path, mode, text)
     assert (code, out, err) == (1, "", "ERR_INVALID_VIEWER_PREFS\n")
 
 
+@pytest.mark.parametrize("mode", [[], ["--conjunction"]], ids=["ordinary", "conjunction"])
+@pytest.mark.parametrize("raw", [
+    pytest.param(b'{"left":"\xc3', id="truncated-utf8"),
+    pytest.param(b'{"left":"\xff"}', id="undecodable-string"),
+    pytest.param(b'{"left":' + b"1" * 4301, id="over-limit-integer"),
+])
+def test_s20_pair_and_preferences_decode_failures(monkeypatch, capsys, tmp_path, mode, raw):
+    document = tmp_path / "input.json"
+    document.write_bytes(raw)
+    args = ["showcompat", *mode]
+    invalid_pair = (1, "", "ERR_COMPAT_INVALID_JSON\n")
+    assert _s19_run([*args, "--pair-file", str(document)], capsys) == invalid_pair
+    stream = io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8", errors="surrogateescape")
+    monkeypatch.setattr("sys.stdin", stream)
+    assert _s19_run(args, capsys) == invalid_pair
+    assert _s19_run([*args, "--viewer-prefs-file", str(document)], capsys) == (1, "", "ERR_INVALID_VIEWER_PREFS\n")
+
+
 def test_s20_neighbouring_input_failures_keep_their_own_codes(monkeypatch, capsys, tmp_path):
     bad, good = tmp_path / "bad.json", tmp_path / "good.json"
     bad.write_text("{bad", encoding="utf-8")
