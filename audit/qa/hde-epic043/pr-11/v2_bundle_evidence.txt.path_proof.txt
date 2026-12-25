@@ -1,5 +1,5 @@
 path: audit/qa/hde-epic043/pr-11/v2_bundle_evidence.txt
-size_bytes: 4930
-sha256: 20586e37567f68c4ccea2d54c1a7a421334752a5a36d76945b58d4fb7b9b73da
-mtime_utc: 2026-12-25T16:09:57Z
-produced_at_utc: 2026-12-25T16:12:53Z
+size_bytes: 4909
+sha256: 7b84f7d392129143a04675b93977fbad8cf045fb1ea72d8aaf1bdeb42c21b62e
+mtime_utc: 2026-12-25T16:47:18Z
+produced_at_utc: 2026-12-25T16:53:43Z

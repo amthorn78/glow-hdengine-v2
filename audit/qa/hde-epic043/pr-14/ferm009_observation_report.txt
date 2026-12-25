@@ -3,10 +3,10 @@ epic_id: HDE-EPIC043
 task_id: HDE-FERM009
 requirement_id: R-17
 work_unit_id: WU-PR-14
-run.time_utc: 2026-12-25T16:09:56Z
-run.actor: HDE-CRD-0006 WU-PR-10 PR-30 session (Claude Code)
-run.python: 3.12.3
-input.catalog/manifest.json.sha256: ca6313c741377d2237419689356b3abd9ba0db223bde84e8cd8d3402b64574ad
+run.time_utc: 2026-12-25T16:47:12Z
+run.actor: HDE-CRD-0006 WU-PR-10 PR-35
+run.python: 3.12.15
+input.catalog/manifest.json.sha256: 1dd98744044c605830a0e0eae20d41d1ae79c14ca92a0f578f80b0d2c0f8ed59
 input.catalog/manifest.json.size_bytes: 6943
 input.tools/score_distribution/score_distribution.py.sha256: 479d516be4cdb885674644c425ee52e0451b93965619eb23e48e463aee473ec0
 input.tools/score_distribution/score_distribution.py.size_bytes: 35222
@@ -31,7 +31,7 @@ input.tests/conftest.py.size_bytes: 201
 input.tools/evidence/generate_hde_epic043_ferm009_observation_report.py.sha256: 4112ddada493702dc9d5e8769362719809045c1a0687cb29175cf84cbff95cd4
 input.tools/evidence/generate_hde_epic043_ferm009_observation_report.py.size_bytes: 25395
 tested_inputs.count: 12
-tested_inputs.sha256: 28e19481a9212db6e177770c8ad9bbdbfb82d93268dfd3489809c499bf43173b
+tested_inputs.sha256: ce2029db533d7aa4bb2d5c26c1daf9bb73ea46e1493e68929baae45b00a6548f
 tested_state: the inputs above; this record carries no git state, and the PR result maps tested_inputs.sha256 to the tested head
 command: python tools/score_distribution/score_distribution.py observation
 command.working_directory: the repository root
@@ -39,14 +39,14 @@ command.environment: {"LC_ALL":"C","LANG":"C","TZ":"UTC","SAFE_MODE":"1","ALLOW_
 command.environment_passed: PATH, HOME, APP_ENV when set, by name only, with no value recorded
 command.environment_excluded: every other variable, including database URLs, tokens, proxies and PYTHONPATH
 command.exit_code: 0
-command.stdout_sha256: c157d48790b3518263a9549eb9bfbf7a5ef301824f2b7631e27983085661a3cc
+command.stdout_sha256: 8512acab5f1888dad5300e5de08d6dc926f860a345348e263b1abdc28cb9b78f
 command.stdout_size_bytes: 8659
 command.stderr_size_bytes: 0
 command.interpreter: run.python
-release.release_id: ca6313c741377d2237419689356b3abd9ba0db223bde84e8cd8d3402b64574ad
+release.release_id: 1dd98744044c605830a0e0eae20d41d1ae79c14ca92a0f578f80b0d2c0f8ed59
 release.version: 2.0.4
 release.config_id: m10-relevance-centers-type-v2.0.0
-release.manifest_sha256: ca6313c741377d2237419689356b3abd9ba0db223bde84e8cd8d3402b64574ad
+release.manifest_sha256: 1dd98744044c605830a0e0eae20d41d1ae79c14ca92a0f578f80b0d2c0f8ed59
 invariant.report_shape: true
 invariant.release_id_equals_manifest_sha256: true
 invariant.population_path_pinned: true
