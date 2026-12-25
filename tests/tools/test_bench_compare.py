@@ -18,6 +18,10 @@ requirement.
 HDE-EPIC044 WU-PR-14 (rule R3 of HDE Build Notes addendum 2.8 and the release
 performance admission result) adds acceptance items 1, 2, 4 and 5 below the
 WU-PR-04 tests; item 3 is in test_bench_governance_table.py.
+
+HDE-CRD-0006 WU-PR-03 adds the declared updates at the end: the tracked
+declaration, its reader, and what a regression comparison accepts and still
+refuses under one.
 """
 
 from __future__ import annotations
@@ -33,7 +37,8 @@ from pathlib import Path
 
 import pytest
 
-from tools.bench import compare, governance_table, harness, report, stats, surfaces
+from tools.bench import compare, declared_updates, governance_table, harness, report, stats, surfaces
+from tools.bench.corpus import BenchRefusal
 
 ROOT = Path(__file__).resolve().parents[2]
 FORBIDDEN = re.compile(rb"statistically|significan|likely|probab|confidence|p-value", re.IGNORECASE)
@@ -692,3 +697,254 @@ def test_result_words_are_pass_fail_and_not_applicable_for_admission_only(base: 
             assert set(words) <= {"PASS", "FAIL"}
         seen.add(output[compare.ADMISSION_FIELD]["result"])
     assert seen == {"PASS", "FAIL", "NOT_APPLICABLE"}
+
+
+# --- Declared updates (HDE-CRD-0006 WU-PR-03) ---------------------------------
+
+LOCK, PYTHON = "dependency_lock_sha256", "python.version"
+STAGE_1 = declared_updates.load("hde-crd-0006-stage-1")
+#: Invented values: a later declaration of both fields is data only.
+BOTH = declared_updates.Declaration(
+    "both-fields", "an invented authority", f"ghcr.io/amthorn78/glow-hdengine-v2@sha256:{'5' * 64}",
+    {LOCK: ("1" * 64, "2" * 64), PYTHON: ("3.12.16", "3.14.11")},
+)
+
+
+def _set(value: dict, path: str, new: object) -> None:
+    *parents, last = path.split(".")
+    for part in parents:
+        value = value.setdefault(part, {})
+    if new is None:
+        value.pop(last, None)
+    else:
+        value[last] = new
+
+
+def _held(value: dict, declared: declared_updates.Declaration, side: int, changes: dict[str, object] | None = None) -> dict:
+    """A copy of a report that holds the declaration's baseline (0) or candidate (1) values, then ``changes``."""
+
+    held = copy.deepcopy(value)
+    image = declared.baseline_image if side == 0 else f"ghcr.io/amthorn78/glow-hdengine-v2@sha256:{'c' * 64}"
+    values = {PYTHON: "3.12.16", **{field: pair[side] for field, pair in declared.fields.items()}}
+    _set(held, "provenance.code_under_test.image", image)
+    for field, new in {**{f"comparability.{field}": new for field, new in values.items()}, **(changes or {})}.items():
+        _set(held, field, new)
+    return held
+
+
+def _declared_chain(
+    first: dict, second: dict, baseline: dict, declared: declared_updates.Declaration, *, name: bool = True,
+    old: dict[str, object] | None = None, new: dict[str, object] | None = None,
+) -> dict:
+    first, second = (_held(value, declared, 1, new) for value in (first, second))
+    rep = compare.comparison_report("repeatability", first, second, first_sha256="1" * 64, second_sha256="2" * 64)
+    return compare.comparison_report(
+        "regression", _held(baseline, declared, 0, old), rep, first_sha256="3" * 64, second_sha256="4" * 64,
+        declared=declared if name else None,
+    )
+
+
+def _good(base: dict, entries: dict) -> tuple[dict, dict, dict]:
+    return _default(base, entries), _default(base, entries), _default(base, entries, commit="c" * 40)
+
+
+def test_the_tracked_stage_1_declaration_holds_its_exact_values() -> None:
+    assert STAGE_1.authority.startswith('HDE Build Notes, "Release performance admission in HDE-CRD-0006: ')
+    assert STAGE_1.baseline_image == (
+        "ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7")
+    assert STAGE_1.fields == {LOCK: (
+        "ae7ade4935059428acb244b315e696a66174034a71fa1ff1b2bf6b9855e9ec0b",
+        "1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27",
+    )}
+
+
+@pytest.mark.parametrize("declared", [STAGE_1, BOTH], ids=lambda d: d.name)
+def test_exactly_the_declared_update_passes_and_the_output_shows_its_basis(
+    base: dict, default_entries: dict, declared: declared_updates.Declaration
+) -> None:
+    output = _declared_chain(*_good(base, default_entries), declared)
+    repeatability, regression = output["comparisons"]
+    assert "declared_update" not in repeatability and regression["result"] == "PASS" == output["overall_result"]
+    assert regression["declared_update"] == {
+        "authority": declared.authority,
+        "baseline_image": {"declared": declared.baseline_image, "observed": declared.baseline_image},
+        "fields": {field: {"baseline": {"declared": old, "observed": old}, "candidate": {"declared": new, "observed": new}}
+                   for field, (old, new) in declared.fields.items()},
+        "name": declared.name,
+    }
+    block = _admission(output)
+    assert (block["result"], block["reasons"]) == ("PASS", [])
+    assert block["declared_updates"] == [{"authority": declared.authority, "name": declared.name}]
+    strict = _declared_chain(*_good(base, default_entries), declared, name=False)
+    assert strict["comparisons"][1]["comparability"]["failures"] == [
+        f"mismatch:{field}" for field in compare.comparability_fields() if field in declared.fields]
+    assert _admission(strict)["reasons"] == ["comparability:regression"] and set(_admission(strict)) == {
+        "entries", "reasons", "result", "statement"}
+
+
+OTHER_IMAGE = f"ghcr.io/amthorn78/glow-hdengine-v2@sha256:{'e' * 64}"
+OLD_LOCK, NEW_LOCK = STAGE_1.fields[LOCK]
+
+
+@pytest.mark.parametrize(("declared", "old", "new", "failures"), [
+    (STAGE_1, {}, {f"comparability.{LOCK}": OLD_LOCK}, [f"mismatch:{LOCK}"]),
+    (STAGE_1, {f"comparability.{LOCK}": NEW_LOCK}, {}, [f"mismatch:{LOCK}"]),
+    (STAGE_1, {}, {f"comparability.{LOCK}": "d" * 64}, [f"mismatch:{LOCK}"]),
+    (STAGE_1, {f"comparability.{LOCK}": "d" * 64}, {}, [f"mismatch:{LOCK}"]),
+    (STAGE_1, {f"comparability.{LOCK}": None}, {}, [f"missing:{LOCK}"]),
+    (STAGE_1, {}, {f"comparability.{LOCK}": None}, [f"missing:{LOCK}"]),
+    (STAGE_1, {}, {f"comparability.{PYTHON}": "3.14.11"}, [f"mismatch:{PYTHON}"]),
+    (STAGE_1, {}, {"comparability.os.version": "debian 14"}, ["mismatch:os.version"]),
+    (STAGE_1, {f"comparability.{LOCK}": NEW_LOCK, "provenance.code_under_test.image": OTHER_IMAGE},
+     {f"comparability.{LOCK}": OLD_LOCK}, [f"mismatch:{LOCK}", "mismatch:declared_update.baseline_image"]),
+    (STAGE_1, {"provenance.code_under_test.image": OTHER_IMAGE}, {}, ["mismatch:declared_update.baseline_image"]),
+    (STAGE_1, {"provenance.code_under_test.image": None}, {}, ["mismatch:declared_update.baseline_image"]),
+    (BOTH, {}, {f"comparability.{PYTHON}": "3.12.16"}, [f"mismatch:{PYTHON}"]),
+    (BOTH, {}, {f"comparability.{PYTHON}": "3.14.12"}, [f"mismatch:{PYTHON}"]),
+], ids=["not-different-old", "not-different-new", "other-candidate-lock", "other-baseline-lock", "baseline-missing",
+        "candidate-missing", "python-undeclared", "os-too", "reversed", "other-baseline-image", "no-baseline-image",
+        "python-not-different", "other-python"])
+def test_any_other_difference_still_fails_under_a_declaration(
+    base: dict, default_entries: dict, declared: declared_updates.Declaration, old: dict, new: dict, failures: list[str]
+) -> None:
+    output = _declared_chain(*_good(base, default_entries), declared, old=old, new=new)
+    regression = output["comparisons"][1]
+    assert sorted(regression["comparability"]["failures"]) == sorted(failures)
+    assert regression["result"] == "FAIL" == output["overall_result"]
+    block = _admission(output)
+    assert block["result"] == "FAIL" and "comparability:regression" in block["reasons"]
+    assert [declared["name"] for declared in block["declared_updates"]] == [regression["declared_update"]["name"]]
+
+
+def _limit_failures(base: dict, entries: dict) -> dict[str, tuple[dict, dict, dict]]:
+    warm, cold = "narrative_selection_router.default.warm", "narrative_selection_router.default.cold"
+    cases = {f"{kind}-{mode}": _failing_reports(base, entries, key, kind, mode)
+             for mode in compare.MODES for kind, key in (("p50", warm), ("histogram_distance", cold), ("sample_posture", warm))}
+    slow = _samples("warm", WARM_NS)[:-100] + [10 * WARM_NS] * 100  # the slowest 2 percent: p99 only
+    cases["p99-regression"] = (*(_default(base, entries, {warm: _key_entry(warm, slow)}) for _ in range(2)),
+                               _default(base, entries, commit="c" * 40))
+    over = int(stats.ms_to_ns(governance_table.release_budget("narrative_selection_router").p95_ms)) + 5_000_000
+    entry = _key_entry(warm, _samples("warm", over))
+    cases["budget"] = tuple(_default(base, entries, {warm: entry}, commit=c) for c in (None, None, "c" * 40))
+    failed = copy.deepcopy(entries[cold])
+    failed["result"] = "FAIL"
+    del failed["statistics"]
+    cases["correctness"] = (_default(base, entries), _default(base, entries), _default(base, entries, {cold: failed}))
+    cases["absent"] = tuple(_default(base, entries, {cold: None}) for _ in range(3))
+    for name, path, value in (("parity", "parity.result", "FAIL"), ("transport", "transport.result", "FAIL"),
+                              ("rails", "provenance.parent_guard_attempts", 1)):
+        cases[name] = _good(base, entries)
+        _set(cases[name][0], path, value)
+    return cases
+
+
+def test_a_valid_declaration_softens_no_limit(base: dict, default_entries: dict) -> None:
+    """Each failure gives the reasons it gives in a strict comparison of the same measurements."""
+
+    same = declared_updates.Declaration("same", "none", STAGE_1.baseline_image, {})
+    for name, reports in _limit_failures(base, default_entries).items():
+        strict = _admission(_declared_chain(*reports, same, name=False))
+        declared = _admission(_declared_chain(*reports, STAGE_1))
+        assert strict["result"] == declared["result"] == "FAIL", name
+        assert strict["reasons"] == declared["reasons"] != [], name
+
+
+@pytest.mark.parametrize(("path", "value"), [
+    (f"fields.{LOCK}.candidate.observed", "d" * 64),
+    (f"fields.{LOCK}.candidate.declared", "d" * 64),
+    (f"fields.{LOCK}.baseline.observed", NEW_LOCK),
+    (f"fields.{LOCK}.baseline", {"declared": NEW_LOCK, "observed": NEW_LOCK}),
+    (f"fields.{LOCK}.candidate", {"declared": "d" * 64, "observed": "d" * 64}),
+    (f"fields.{LOCK}.baseline", None),
+    ("fields", {}),
+    ("fields", None),
+    # A field that cannot be declared, although its candidate value is the report's own.
+    ("fields.database_fixture_posture", {"baseline": {"declared": "other", "observed": "other"},
+                                         "candidate": {"declared": "none", "observed": "none"}}),
+    ("baseline_image.observed", OTHER_IMAGE),
+    ("baseline_image", None),
+])
+def test_a_declared_block_that_contradicts_itself_is_not_admitted(
+    base: dict, default_entries: dict, path: str, value: object
+) -> None:
+    output = _declared_chain(*_good(base, default_entries), STAGE_1)
+    _set(output["comparisons"][1]["declared_update"], path, value)
+    block = compare.release_performance_admission(output)
+    assert (block["result"], block["reasons"]) == ("FAIL", ["declared_update:regression"])
+
+
+def test_a_declaration_applies_to_regression_only(base: dict, default_entries: dict) -> None:
+    first = _default(base, default_entries)
+    with pytest.raises(ValueError, match="repeatability"):
+        compare.compare("repeatability", first, first, first_sha256="", second_sha256="", declared=STAGE_1)
+    output = _declared_chain(*_good(base, default_entries), STAGE_1)
+    output["comparisons"][0]["declared_update"] = output["comparisons"][1].pop("declared_update")
+    assert compare.release_performance_admission(output)["reasons"] == ["declared_update:repeatability"]
+    refused = _run_compare("repeatability", "--first", "a", "--second", "b", "--out", "c", "--declared-update", STAGE_1.name)
+    assert refused.returncode == 2 and b"unrecognized arguments: --declared-update" in refused.stderr
+
+
+def _document(**changes: object) -> dict:
+    entry = {"authority": "an authority", "baseline_image": OTHER_IMAGE, "name": "one",
+             "fields": {LOCK: {"baseline": "1" * 64, "candidate": "2" * 64}}}
+    entry.update(changes)
+    return {"declarations": [entry], "schema_version": declared_updates.SCHEMA}
+
+
+@pytest.mark.parametrize("document", [
+    _document(fields={"os.version": {"baseline": "debian 13", "candidate": "debian 14"}}),
+    _document(fields={}),
+    _document(fields={LOCK: {"baseline": "1" * 64, "candidate": "1" * 64}}),
+    _document(fields={LOCK: {"baseline": "1" * 64}}),
+    _document(fields={LOCK: {"baseline": "1" * 64, "candidate": "*"}}),
+    _document(fields={PYTHON: {"baseline": "3.12.16", "candidate": "3.14"}}),
+    _document(baseline_image="ghcr.io/amthorn78/glow-hdengine-v2:latest"),
+    _document(authority=""),
+    _document(name="Not A Name"),
+    _document(expires="never"),
+    {**_document(), "schema_version": "other"},
+    {**_document(), "declarations": _document()["declarations"] * 2},
+    ["not", "an", "object"],
+])
+def test_a_broken_declaration_file_is_refused_whole(tmp_path: Path, document: object) -> None:
+    path = tmp_path / "declared_updates.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(BenchRefusal, match="^BENCH_DECLARED_UPDATE_INVALID$"):
+        declared_updates.load("one", path)
+
+
+def test_a_declaration_is_found_by_its_exact_name_only(tmp_path: Path) -> None:
+    path = tmp_path / "declared_updates.json"
+    path.write_text(json.dumps(_document()), encoding="utf-8")
+    assert declared_updates.load("one", path).fields == {LOCK: ("1" * 64, "2" * 64)}
+    with pytest.raises(BenchRefusal, match="^BENCH_DECLARED_UPDATE_UNKNOWN$"):
+        declared_updates.load("on", path)
+    path.write_text('{"declarations":[],"declarations":[],"schema_version":"x"}', encoding="utf-8")
+    for broken in (path, tmp_path / "absent.json"):
+        with pytest.raises(BenchRefusal, match="^BENCH_DECLARED_UPDATE_INVALID$"):
+            declared_updates.load("one", broken)
+
+
+def test_the_command_uses_a_declaration_only_when_it_is_named(base: dict, tmp_path: Path) -> None:
+    entry = _entry("compat_engine_core", "small", "warm", _constant("small", "warm", 10_000_000))
+    old = _write(tmp_path / "old.json", _held(_report(base, entry, commit="c" * 40), STAGE_1, 0))
+    new = _write(tmp_path / "new.json", _held(_report(base, entry), STAGE_1, 1))
+    arguments = ["regression", "--baseline", str(old), "--candidate", str(new), "--out"]
+    strict, named, unknown = (tmp_path / f"{name}.json" for name in ("strict", "named", "unknown"))
+    assert _run_compare(*arguments, str(strict)).returncode == 1
+    assert b"declared_update" not in strict.read_bytes()
+    assert _run_compare(*arguments, str(named), "--declared-update", STAGE_1.name).returncode == 0
+    assert json.loads(named.read_bytes())["comparisons"][0]["declared_update"]["name"] == STAGE_1.name
+    refused = _run_compare(*arguments, str(unknown), "--declared-update", "no-such-update")
+    assert (refused.returncode, refused.stderr) == (5, b"BENCH_DECLARED_UPDATE_UNKNOWN\n") and not unknown.exists()
+
+
+def test_a_strict_comparison_does_not_read_the_declaration_file(
+    base: dict, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(declared_updates, "load", lambda *a, **k: pytest.fail("the file was read"))
+    for key, value in _env().items():
+        monkeypatch.setenv(key, value)
+    entry = _entry("compat_engine_core", "small", "warm", _constant("small", "warm", 10_000_000))
+    path = _write(tmp_path / "a.json", _report(base, entry))
+    assert compare.command("regression", path, path, tmp_path / "out.json", root=ROOT) == 0

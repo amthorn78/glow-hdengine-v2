@@ -20,6 +20,8 @@ Then, as its own line (HDE-EPIC044 WU-PR-14; HDE Build Notes addendum 2.8 R-3),
 ``release_performance_admission``: the comparator's release admission result,
 recomputed from the report by the comparator's own function, with its reasons; a
 stored block that disagrees with the recomputed one is ``FAIL`` as inconsistent.
+When a comparison used a declared update (HDE-CRD-0006 WU-PR-03) the line ends with
+``declared_update=<name>``, so its ``PASS`` is not read as a strict one.
 A report that is not a comparator output states it as not applicable.  This line
 is printed before the last line and does not enter it or the exit status, which
 the six items alone decide.
@@ -116,9 +118,11 @@ def admission_item(value: Mapping[str, Any]) -> tuple[str, str, str]:
         not isinstance(stored, Mapping)
         or stored.get("result") != computed["result"]
         or stored.get("reasons") != computed["reasons"]
+        or stored.get("declared_updates") != computed.get("declared_updates")
     ):
         return ADMISSION_ITEM, FAIL, "release_performance_admission_inconsistent"
-    return ADMISSION_ITEM, computed["result"], ",".join(computed["reasons"])
+    names = [f"declared_update={declared['name']}" for declared in computed.get("declared_updates", [])]
+    return ADMISSION_ITEM, computed["result"], ",".join([*computed["reasons"], *names])
 
 
 def command(path: Path) -> int:

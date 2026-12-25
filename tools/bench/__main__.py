@@ -36,6 +36,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     regression.add_argument("--baseline", required=True, type=Path)
     regression.add_argument("--candidate", required=True, type=Path)
     regression.add_argument("--out", required=True, type=Path)
+    # HDE-CRD-0006 WU-PR-03: regression only, and never chosen from the reports.
+    regression.add_argument("--declared-update", help="a declaration's name in tools/bench/declared_updates.json; default: strict")
     verify = commands.add_parser("verify", help="verify one report against HDE Governance Appendix C.4 (read-only)")
     verify.add_argument("--report", required=True, type=Path)
     vendor = commands.add_parser("vendor-open", help="run the scripted vendor-conformance profile under open rails")
@@ -50,7 +52,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "compare":
         if args.mode == "repeatability":
             return compare.command("repeatability", args.first, args.second, args.out, root=harness.ROOT)
-        return compare.command("regression", args.baseline, args.candidate, args.out, root=harness.ROOT)
+        return compare.command(
+            "regression", args.baseline, args.candidate, args.out, root=harness.ROOT, declared_update=args.declared_update
+        )
     if (args.code_image is None) != (args.code_commit is None):
         parser.error("--code-image and --code-commit are given together or not at all")
     temperatures = ("warm", "cold") if args.temperature == "both" else (args.temperature,)

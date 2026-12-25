@@ -25,6 +25,11 @@ on:
         required: false
         type: string
         default: ''
+      declared_update:
+        description: Name of one declaration in tools/bench/declared_updates.json; empty for the strict comparison
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -73,6 +78,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           CANDIDATE: ${{ inputs.candidate }}
           BASELINE: ${{ inputs.baseline }}
+          DECLARED_UPDATE: ${{ inputs.declared_update }}
         run: python tools/ci/release_bench.py --output "$RUNNER_TEMP/release-bench"
 
       - name: Upload the release bench record
