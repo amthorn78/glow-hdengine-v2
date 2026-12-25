@@ -23,6 +23,7 @@ from tests.support.pr04_fixtures import (
     build_bundle,
     build_pack,
     complete_chart,
+    fixture_chart,
     inject_seams,
 )
 
@@ -313,6 +314,31 @@ def test_legacy_helpers_are_gone_from_the_cli():
 
 def _row(user_id, payload):
     return [(user_id, "hdapi", 2, "a" * 64, payload if isinstance(payload, str) else json.dumps(payload))]
+
+
+@pytest.mark.parametrize("source", ["db", "auto"])
+@pytest.mark.parametrize(("second", "expected"), [
+    ("alice", (0, '{"categories":[],"eligible":false}\n', "")),
+    ("bob", (1, "", "ERR_READER_INVALID_CHART\n")),
+], ids=["identical", "conflicting"])
+def test_same_id_preserves_both_current_rows(monkeypatch, capsys, spies, source, second, expected):
+    db = _install_db(monkeypatch)
+    observations = iter(["alice", second])
+
+    def query(sql, params):
+        db.queries.append((sql, tuple(params)))
+        name = next(observations)
+        chart = fixture_chart(name)
+        chart["person_uid"] = chart["person"]["person_uid"] = f"person-{UUID_A}"
+        fingerprint = ("a" if name == "alice" else "b") * 64
+        return [(UUID_A, "hdapi", 2, fingerprint, json.dumps(chart))]
+
+    monkeypatch.setattr(db, "query", query)
+    monkeypatch.setattr(compute, "compute_core", lambda *a, **kw: pytest.fail("self-pair reached core"))
+    code = cli(["showcompat", "--source", source, "--user-a", UUID_A, "--user-b", UUID_A])
+    captured = capsys.readouterr()
+    assert [params for _, params in db.queries] == [(UUID_A,), (UUID_A,)]
+    assert (code, captured.out, captured.err) == expected
 
 
 UNRESOLVED, INCOMPLETE, UNAVAILABLE = (

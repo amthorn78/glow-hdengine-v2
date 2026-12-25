@@ -524,14 +524,16 @@ def _resolve_db_pair(user_a: str, user_b: str) -> Tuple[ResolvedCompatChart, Res
     """Resolve two stored users.  Like the Reader, read both rows before binding either chart."""
 
     try:
-        rows = {canonical: row for row, canonical in (_fetch_db_bodygraph(user_a), _fetch_db_bodygraph(user_b))}
+        # Even for the same UUID, the current chart can change between reads.
+        row_a, canonical_a = _fetch_db_bodygraph(user_a)
+        row_b, canonical_b = _fetch_db_bodygraph(user_b)
     except CliError as exc:
         if exc.code == "BODYGRAPH_NOT_FOUND":
             raise CliError("ERR_M10_PERSON_UNRESOLVED", exit_code=1) from exc
         raise
     return (
-        _resolve_looked_up_party({"user_id": user_a}, rows.get),
-        _resolve_looked_up_party({"user_id": user_b}, rows.get),
+        _resolve_looked_up_party({"user_id": user_a}, {canonical_a: row_a}.get),
+        _resolve_looked_up_party({"user_id": user_b}, {canonical_b: row_b}.get),
     )
 
 
