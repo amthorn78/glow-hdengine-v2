@@ -1,5 +1,5 @@
 path: audit/qa/hde-epic043/pr-12/v2_integration_evidence.txt
-size_bytes: 20436
-sha256: cd74559ba60d1f0dcc330b45394edc8233c33fddef7c8791c623dcc3adca440e
-mtime_utc: 2026-12-23T22:52:08Z
-produced_at_utc: 2026-12-23T22:55:30Z
+size_bytes: 20446
+sha256: 0c6634540b2057050acd843ca973eb5ca19c881390f71a74259bf42e75a0df08
+mtime_utc: 2026-12-25T16:12:52Z
+produced_at_utc: 2026-12-25T16:12:53Z
