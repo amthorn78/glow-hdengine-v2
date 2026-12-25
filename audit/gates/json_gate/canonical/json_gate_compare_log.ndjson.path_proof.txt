@@ -1,5 +1,5 @@
 path: audit/gates/json_gate/canonical/json_gate_compare_log.ndjson
 size_bytes: 15277
-sha256: 449808c0785e3233a40c36741cd87aa570582f0c2b3118e2a7dd51ae2c82fcab
-mtime_utc: 2026-12-23T22:35:10Z
-produced_at_utc: 2026-12-23T22:35:10Z
+sha256: d42b7563d797f9073cb2e4c8c329aed7520f7d07c4dd7bd6bd1ab4dbb2456241
+mtime_utc: 2026-12-25T16:08:42Z
+produced_at_utc: 2026-12-25T16:08:42Z

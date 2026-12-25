@@ -1,4 +1,4 @@
-returncode: 64
+returncode: 1
 stdout:
 stderr:
-INVALID_VIEWER_PREFS
+ERR_INVALID_VIEWER_PREFS

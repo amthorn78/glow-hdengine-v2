@@ -1,5 +1,5 @@
 path: artifacts/core/purity/purity_report.json
 size_bytes: 2068
-sha256: 2e98fb7fca7fa9037f79a456d1f667867917ea3f4794029caf96f6fd57ef4a4c
-mtime_utc: 2026-12-23T22:38:10Z
-produced_at_utc: 2026-12-23T22:38:12Z
+sha256: 67869245e701ec487cf16c753fbfb68933a03c28b1af87f22f9d3ecdf0d10086
+mtime_utc: 2026-12-25T16:09:09Z
+produced_at_utc: 2026-12-25T16:09:09Z

@@ -1,4 +1,4 @@
-returncode: 64
+returncode: 1
 stdout:
 stderr:
-DB_QUERY_FAILED
+ERR_M10_RESOLVER_UNAVAILABLE

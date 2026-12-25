@@ -5,8 +5,10 @@
     "ok": false,
     "schema": "v1"
   },
+  "body_text": "{\"code\":\"ERR_COMPAT_INVALID_JSON\",\"error\":\"malformed or mixed id/payload: supply either a_id/b_id or a/b objects\",\"ok\":false,\"schema\":\"v1\"}\n",
   "headers": {
     "cache-control": "no-store",
+    "content-length": "140",
     "content-type": "application/json; charset=utf-8"
   },
   "status": 400
