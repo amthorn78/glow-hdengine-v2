@@ -1,0 +1,5 @@
+path: artifacts/bench/bench_report_8e188de7f95f667814a55c91e821bfcdbde2441b901d605e9f72735e8c2a3041.json
+size_bytes: 47645
+sha256: 5cd497415c0f49e2bf3b92a132fbd74cb348a0918951c0777b1172430ca6da94
+mtime_utc: 2026-12-25T09:37:51Z
+produced_at_utc: 2026-12-25T09:38:11Z

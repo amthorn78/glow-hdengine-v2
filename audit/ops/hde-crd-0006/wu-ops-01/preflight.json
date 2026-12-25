@@ -1,0 +1,50 @@
+{
+  "checked_at_utc": "2026-12-25T08:34:59Z",
+  "declared_update": {
+    "authority": "HDE Build Notes, \"Release performance admission in HDE-CRD-0006: the two planned promotions may differ from their baseline only in the dependency lock and, for the second, the Python version, with exact values declared before the run\"",
+    "baseline_image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+    "fields": {
+      "dependency_lock_sha256": {
+        "baseline": "ae7ade4935059428acb244b315e696a66174034a71fa1ff1b2bf6b9855e9ec0b",
+        "candidate": "1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27"
+      }
+    },
+    "name": "hde-crd-0006-stage-1"
+  },
+  "dispatch_head": "ffdca5b8cf80673834c27ac91a8cd8eb391d1c07",
+  "images": {
+    "baseline": {
+      "dependency_lock_sha256": "ae7ade4935059428acb244b315e696a66174034a71fa1ff1b2bf6b9855e9ec0b",
+      "digest": "sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+      "expectations_sha256": "23bae3dcfbf29e215ebbec5e0af2bc5be8be403b0c3fbc5b078f6e7f621078f4",
+      "reference": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+      "release_id": "d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400",
+      "source_commit": "a5e85b5e1b716940549fb783fb31298d6b0a28d9"
+    },
+    "candidate": {
+      "dependency_lock_sha256": "1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27",
+      "digest": "sha256:85af4995e06f10f8db31b4e4994c4b89c09a0c478b12be835b9731ecff4053ba",
+      "expectations_sha256": "ac7e7662b07f6fcd319022b2694d5d1468a1bd0ae8f6e872296a26f3b1df3ede",
+      "reference": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:85af4995e06f10f8db31b4e4994c4b89c09a0c478b12be835b9731ecff4053ba",
+      "release_id": "8e188de7f95f667814a55c91e821bfcdbde2441b901d605e9f72735e8c2a3041",
+      "source_commit": "ffdca5b8cf80673834c27ac91a8cd8eb391d1c07"
+    }
+  },
+  "known_dispatch_runs": [
+    48751899887,
+    49161285168,
+    50958145692
+  ],
+  "main_checks": {
+    "publish / image": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/51748524628/job/159975758458",
+    "test": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/51748524515/job/159975758024"
+  },
+  "production": {
+    "deployed_digest": "sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+    "read_from": "Railway CLI status for production glow-hdengine-v2, SUCCESS deployment f7e45456-d656-42cb-b4c0-c3afba24f0bf, read 2026-12-25T08:34:29Z UTC (meta.imageDigest)"
+  },
+  "release_bench_runs_not_completed": 0,
+  "result": "PASS",
+  "task": "HDE-CRD-0006-WU-OPS-01-OPS-TASK v1.0",
+  "workflow_state": "active"
+}

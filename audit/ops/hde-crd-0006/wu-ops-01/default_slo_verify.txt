@@ -1,0 +1,8 @@
+SLO_VERIFY:budgets:PASS
+SLO_VERIFY:parity:PASS
+SLO_VERIFY:transport:PASS
+SLO_VERIFY:rails:PASS
+SLO_VERIFY:comparisons:PASS
+SLO_VERIFY:overall:PASS
+SLO_VERIFY:release_performance_admission:PASS:declared_update=hde-crd-0006-stage-1
+SLO_VERIFY:PASS
