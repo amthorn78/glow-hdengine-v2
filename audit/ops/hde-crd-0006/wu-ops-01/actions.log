@@ -1,0 +1,5 @@
+2026-12-25T08:34:59Z S-1 preflight PASS dispatch_head=ffdca5b8cf80673834c27ac91a8cd8eb391d1c07
+2026-12-25T08:35:18Z S-2 dispatch sent once; HTTP 204
+2026-12-25T08:35:36Z S-3 run 51756239670 attempt 1 status in_progress head ffdca5b8cf80673834c27ac91a8cd8eb391d1c07
+2026-12-25T09:37:33Z S-4 collect class=PASS case=ADMITTED admission={"declared_update": "hde-crd-0006-stage-1", "line": "SLO_VERIFY:release_performance_admission:PASS:declared_update=hde-crd-0006-stage-1", "reasons": [], "result": "PASS"}
+2026-12-25T09:37:51Z S-5 stage class=PASS family_files=7

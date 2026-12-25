@@ -1,0 +1,5 @@
+path: artifacts/bench/transport_headers_8e188de7f95f667814a55c91e821bfcdbde2441b901d605e9f72735e8c2a3041/writer_no_store.headers.txt
+size_bytes: 89
+sha256: 7a09f05acf0b30ad8fa7757203153c7581fe8ebf0004e218daec9ab0af881bfa
+mtime_utc: 2026-12-25T09:37:51Z
+produced_at_utc: 2026-12-25T09:38:11Z

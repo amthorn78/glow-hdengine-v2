@@ -1,0 +1,114 @@
+{
+  "a7": {
+    "baseline_a7_capture": "PASS",
+    "candidate_a7_capture": "PASS",
+    "code_under_test_image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:85af4995e06f10f8db31b4e4994c4b89c09a0c478b12be835b9731ecff4053ba"
+  },
+  "admission": {
+    "declared_update": "hde-crd-0006-stage-1",
+    "line": "SLO_VERIFY:release_performance_admission:PASS:declared_update=hde-crd-0006-stage-1",
+    "reasons": [],
+    "result": "PASS"
+  },
+  "captured_at_utc": "2026-12-25T09:37:33Z",
+  "case": "ADMITTED",
+  "change_id": "HDE-CRD-0006",
+  "class": "PASS",
+  "default": {
+    "comparisons": {
+      "regression": "PASS",
+      "repeatability": "PASS"
+    },
+    "failing_checks": [],
+    "overall_result": "PASS",
+    "slo_verify": [
+      "SLO_VERIFY:budgets:PASS",
+      "SLO_VERIFY:parity:PASS",
+      "SLO_VERIFY:transport:PASS",
+      "SLO_VERIFY:rails:PASS",
+      "SLO_VERIFY:comparisons:PASS",
+      "SLO_VERIFY:overall:PASS",
+      "SLO_VERIFY:release_performance_admission:PASS:declared_update=hde-crd-0006-stage-1",
+      "SLO_VERIFY:PASS"
+    ]
+  },
+  "failure": null,
+  "long_recorded_not_an_admission_condition": {
+    "comparisons": {
+      "regression": "PASS",
+      "repeatability": "FAIL"
+    },
+    "failing_checks": [
+      {
+        "entry": "microbench_compat_core_computation.long.warm",
+        "first_band_ns": "250000",
+        "first_p50_ns": 3012303,
+        "limit": "1/20",
+        "measure": "histogram_distance",
+        "mode": "repeatability",
+        "result": "FAIL",
+        "second_band_ns": "250000",
+        "second_p50_ns": 2999181,
+        "value": "507/10000"
+      }
+    ],
+    "slo_verify": [
+      "SLO_VERIFY:budgets:NOT_APPLICABLE:no_budgeted_entry",
+      "SLO_VERIFY:parity:PASS",
+      "SLO_VERIFY:transport:PASS",
+      "SLO_VERIFY:rails:PASS",
+      "SLO_VERIFY:comparisons:FAIL:comparison_failed",
+      "SLO_VERIFY:overall:FAIL:overall_result_failed",
+      "SLO_VERIFY:release_performance_admission:NOT_APPLICABLE:profile_not_default,declared_update=hde-crd-0006-stage-1",
+      "SLO_VERIFY:FAIL"
+    ]
+  },
+  "next_owner": "none: OPS-30, then WU-OPS-02",
+  "rehearsal": false,
+  "router_default_warm": {
+    "baseline": {
+      "p95": 0.246007,
+      "p99": 5.384457
+    },
+    "budget_ms": {
+      "p95": "25",
+      "p99": "75"
+    },
+    "candidate-1": {
+      "p95": 0.024493,
+      "p99": 0.036975
+    },
+    "candidate-2": {
+      "p95": 0.025272,
+      "p99": 0.039227
+    },
+    "p99_repeatability": {
+      "delta_ns": 2252,
+      "first_ns": 36975,
+      "limit_ns": "2000000",
+      "measure": "p99",
+      "result": "PASS",
+      "second_ns": 39227
+    }
+  },
+  "run_manifest_sha256": "7be3c8429e060bdf55c7a1c905ea5011a6d41e65800475c5ebc63036cbf3823c",
+  "runner": {
+    "architecture": "x86_64",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "logical_cpu_allocation": {
+      "affinity": 4,
+      "cgroup_cpu_max": "max 100000"
+    },
+    "memory_allocation": {
+      "cgroup_memory_max": "max",
+      "mem_total_kib": 16365588
+    },
+    "os": {
+      "family": "Linux",
+      "kernel": "7.0.0-1024-azure",
+      "version": "debian 13"
+    }
+  },
+  "task": "HDE-CRD-0006-WU-OPS-01-OPS-TASK v1.0",
+  "unit": "WU-OPS-01"
+}
