@@ -12,4 +12,4 @@ catalog/narratives/templates.json sha256=48fdd0c6bee2bd0871c2e6a382813e32e70a084
 release_manifest_path=catalog/manifest.json
 release_coupling=proven
 release_version=2.0.4
-release_id=1dd98744044c605830a0e0eae20d41d1ae79c14ca92a0f578f80b0d2c0f8ed59
+release_id=3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3
