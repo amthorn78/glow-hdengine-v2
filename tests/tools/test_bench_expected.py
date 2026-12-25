@@ -19,7 +19,7 @@ from tools.bench import corpus, expected
 from tools.bench.corpus import BenchRefusal
 
 ROOT = Path(__file__).resolve().parents[2]
-EPIC_RELEASE_ID = "1dd98744044c605830a0e0eae20d41d1ae79c14ca92a0f578f80b0d2c0f8ed59"
+EPIC_RELEASE_ID = "3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3"
 GATE_PROOF = ROOT / "audit/gates/parity/reader_cli"
 
 
