@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-01/task-v1.1/output_map.json
+size_bytes: 4310
+sha256: 393bebc1bafeb8fe33913366aaa186f0d01d2816617687751cb57d76a508316a
+mtime_utc: 2026-12-26T05:15:33Z
+produced_at_utc: 2026-12-26T05:15:14Z

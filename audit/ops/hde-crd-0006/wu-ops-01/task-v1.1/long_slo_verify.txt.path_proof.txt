@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-01/task-v1.1/long_slo_verify.txt
+size_bytes: 358
+sha256: 517581dd4b83639e2b5771f29882ba56ff9f82719899ed5037c164b5a6a104b9
+mtime_utc: 2026-12-26T05:15:33Z
+produced_at_utc: 2026-12-26T05:15:14Z

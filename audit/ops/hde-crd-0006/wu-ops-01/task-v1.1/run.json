@@ -1,0 +1,50 @@
+{
+  "artifact": {
+    "digest": "sha256:262a30a871b80510e3b1e3760204f8381fed25ec8f6d3fa330e3acdc12300773",
+    "expires_at": "2027-03-26T04:10:53Z",
+    "id": 17893253169,
+    "name": "release-bench-4910c433b0be34b3a4396623c5241a6e31d19680-1",
+    "size_in_bytes": 81983
+  },
+  "job": {
+    "completed_at": "2026-12-26T05:14:13Z",
+    "conclusion": "success",
+    "id": 160444713671,
+    "name": "bench",
+    "started_at": "2026-12-26T04:11:00Z"
+  },
+  "job_log_lines": [
+    "BENCH_COMPARE:repeatability:PASS",
+    "BENCH_COMPARE:regression:PASS",
+    "BENCH_COMPARE:repeatability:FAIL",
+    "BENCH_COMPARE:regression:PASS",
+    "SLO_VERIFY:release_performance_admission:PASS:declared_update=hde-crd-0006-release-2.0.4-stage-1",
+    "SLO_VERIFY:release_performance_admission:NOT_APPLICABLE:profile_not_default,declared_update=hde-crd-0006-release-2.0.4-stage-1",
+    "RELEASE_BENCH_DECLARED_UPDATE:hde-crd-0006-release-2.0.4-stage-1",
+    "RELEASE_BENCH_IMAGE:candidate:dependency_lock_sha256:1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27",
+    "RELEASE_BENCH_IMAGE:candidate:python.version:3.12.16",
+    "RELEASE_BENCH_IMAGE:candidate:installed_set:INSTALLED_SET_OK:exact:17",
+    "RELEASE_BENCH_IMAGE:baseline:dependency_lock_sha256:ae7ade4935059428acb244b315e696a66174034a71fa1ff1b2bf6b9855e9ec0b",
+    "RELEASE_BENCH_IMAGE:baseline:python.version:3.12.16",
+    "RELEASE_BENCH_IMAGE:baseline:installed_set:INSTALLED_SET_OK:exact:17",
+    "RELEASE_BENCH_RESULT:default:repeatability:PASS",
+    "RELEASE_BENCH_RESULT:default:regression:PASS",
+    "RELEASE_BENCH_RESULT:default:verify:PASS",
+    "RELEASE_BENCH_RESULT:long:repeatability:FAIL",
+    "RELEASE_BENCH_RESULT:long:regression:PASS",
+    "RELEASE_BENCH_RESULT:long:verify:FAIL",
+    "RELEASE_BENCH_COMPLETE"
+  ],
+  "run": {
+    "conclusion": "success",
+    "created_at": "2026-12-26T04:10:51Z",
+    "event": "workflow_dispatch",
+    "head_branch": "main",
+    "head_sha": "4910c433b0be34b3a4396623c5241a6e31d19680",
+    "html_url": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/51894913530",
+    "id": 51894913530,
+    "path": ".github/workflows/release-bench.yml",
+    "run_attempt": 1,
+    "updated_at": "2026-12-26T05:14:14Z"
+  }
+}

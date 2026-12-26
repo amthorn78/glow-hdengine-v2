@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-01/task-v1.1/dispatch.json
+size_bytes: 3852
+sha256: 28b80cb031f73c7013aee743698b04503bd38b81269fda8644e54a67a748e4da
+mtime_utc: 2026-12-26T05:15:33Z
+produced_at_utc: 2026-12-26T05:15:14Z

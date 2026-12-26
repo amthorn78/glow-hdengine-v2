@@ -1,0 +1,8 @@
+SLO_VERIFY:budgets:NOT_APPLICABLE:no_budgeted_entry
+SLO_VERIFY:parity:PASS
+SLO_VERIFY:transport:PASS
+SLO_VERIFY:rails:PASS
+SLO_VERIFY:comparisons:FAIL:comparison_failed
+SLO_VERIFY:overall:FAIL:overall_result_failed
+SLO_VERIFY:release_performance_admission:NOT_APPLICABLE:profile_not_default,declared_update=hde-crd-0006-release-2.0.4-stage-1
+SLO_VERIFY:FAIL
