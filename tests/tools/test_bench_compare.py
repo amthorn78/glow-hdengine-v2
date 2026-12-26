@@ -703,6 +703,7 @@ def test_result_words_are_pass_fail_and_not_applicable_for_admission_only(base: 
 
 LOCK, PYTHON = "dependency_lock_sha256", "python.version"
 STAGE_1 = declared_updates.load("hde-crd-0006-release-2.0.4-stage-1")
+STAGE_2 = declared_updates.load("hde-crd-0006-release-2.0.4-stage-2")
 #: Invented values: a later declaration of both fields is data only.
 BOTH = declared_updates.Declaration(
     "both-fields", "an invented authority", f"ghcr.io/amthorn78/glow-hdengine-v2@sha256:{'5' * 64}",
@@ -759,13 +760,23 @@ def test_the_tracked_stage_1_declaration_holds_its_exact_values() -> None:
     )}
 
 
+def test_the_tracked_stage_2_declaration_starts_from_stage_1_and_holds_its_exact_values() -> None:
+    assert STAGE_2.authority == STAGE_1.authority
+    assert STAGE_2.baseline_image == (
+        "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c")
+    assert STAGE_2.fields == {
+        LOCK: (STAGE_1.fields[LOCK][1], "74366c9d9c070007498848c9e5ef2f0be03ad74cf6206a2314259a1e48438a1b"),
+        PYTHON: ("3.12.16", "3.14.11"),
+    }
+
+
 def test_the_retired_stage_1_declaration_is_refused() -> None:
     # Release 2.0.3's declaration held the same values, so only its absence keeps it unusable.
     with pytest.raises(declared_updates.BenchRefusal, match="BENCH_DECLARED_UPDATE_UNKNOWN"):
         declared_updates.load("hde-crd-0006-stage-1")
 
 
-@pytest.mark.parametrize("declared", [STAGE_1, BOTH], ids=lambda d: d.name)
+@pytest.mark.parametrize("declared", [STAGE_1, STAGE_2, BOTH], ids=lambda d: d.name)
 def test_exactly_the_declared_update_passes_and_the_output_shows_its_basis(
     base: dict, default_entries: dict, declared: declared_updates.Declaration
 ) -> None:

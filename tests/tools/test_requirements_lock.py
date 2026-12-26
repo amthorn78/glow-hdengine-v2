@@ -14,6 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from packaging.utils import canonicalize_name
 
 _BYTECODE = sys.dont_write_bytecode
@@ -59,8 +60,9 @@ def test_check_command_reports_ok_on_the_repository() -> None:
     assert completed.stdout.strip() == f"LOCK_CHECK_OK:{len(pins)}"
 
 
-def test_the_lock_names_python_312_and_its_tracked_compile_command() -> None:
+def test_the_lock_names_its_python_minor_and_its_tracked_compile_command() -> None:
     lines = LOCK_TEXT.splitlines()
+    assert tool.INTERPRETER_HEADER.endswith(" with Python 3.14")
     assert tool.INTERPRETER_HEADER in lines
     assert f"#    {tool.COMPILE_COMMAND}" in lines
 
@@ -97,8 +99,17 @@ def test_a_duplicate_pin_is_refused() -> None:
 
 
 def test_a_lock_compiled_with_another_interpreter_is_refused() -> None:
-    edited = LOCK_TEXT.replace("with Python 3.12", "with Python 3.13")
+    edited = LOCK_TEXT.replace("with Python 3.14", "with Python 3.13")
     assert "LOCK_INTERPRETER_HEADER" in tool.check(edited, REQUIREMENTS_TEXT)
+
+
+@pytest.mark.parametrize("command", ["compile", "compile-tools"])
+@pytest.mark.parametrize("other", ["3.14.10", "3.14.12", "3.12.16"])
+def test_compiling_on_another_patch_is_refused(command: str, other: str, monkeypatch, capsys) -> None:
+    monkeypatch.setattr(tool.platform, "python_version", lambda: other)
+    monkeypatch.setattr(tool.subprocess, "run", lambda *a, **k: pytest.fail("pip-compile must not start"))
+    assert tool.main([command]) == 2
+    assert capsys.readouterr().err == f"LOCK_COMPILE_INTERPRETER:cpython-{other}\n"
 
 
 def test_this_environment_holds_every_pin_at_its_version() -> None:

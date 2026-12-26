@@ -295,6 +295,8 @@ _WORKFLOW_CONTROL_PATH_LANES = {
     # the only start definition and that its capture is current.
     "Procfile": {"rails"},
     "validation/service_cmd.txt": {"rails"},
+    # HDE-CRD-0006 WU-PR-05: the dev container's image, which must give the pinned Python.
+    ".devcontainer/devcontainer.json": {"rails"},
     ".devcontainer/scripts/post-create.sh": {"rails"},
 }
 _RAILS_MARKERS = (

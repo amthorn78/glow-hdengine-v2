@@ -77,12 +77,12 @@ jobs:
         shell: bash
         run: python3 ci/checks/check_agents_md_citations.py
 
-      - name: Set up Python 3.12
+      - name: Set up Python 3.14.11
         id: python_setup
         if: ${{ steps.classify.outputs.needs_python == 'true' }}
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.14.11'
 
       - name: Install applicable validation dependencies
         id: dependencies

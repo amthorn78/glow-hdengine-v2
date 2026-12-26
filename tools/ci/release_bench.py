@@ -35,7 +35,9 @@ Inputs come from the environment the workflow sets:
   optionally names one declaration of ``tools/bench/declared_updates.json`` in this
   checkout.  The run then stops before the first measurement unless the baseline is
   the declared image, the candidate was built from the dispatched commit, and both
-  images hold what the declaration states and agree on everything else read.
+  images hold what the declaration states and agree on every other runtime fact.  An
+  installed set is not compared between the images: each only has to equal its own
+  image's lock, so the two package counts may differ.
 
 For each of ``default`` and ``long``: candidate run 1, candidate run 2, the
 baseline run when given, ``compare repeatability``, ``compare regression`` when a

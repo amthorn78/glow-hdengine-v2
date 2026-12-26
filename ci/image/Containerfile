@@ -15,7 +15,7 @@
 # binds 0.0.0.0:$PORT from the environment because no --bind is given. Its capture
 # is artifacts/proofs/start_command_capture.txt, written by
 # tools/ci/start_command_capture.py.
-FROM python:3.12.16-slim-trixie@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217
+FROM python:3.14.11-slim-trixie@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
 ENV LC_ALL=C LANG=C TZ=UTC PYTHONDONTWRITEBYTECODE=1
 RUN groupadd --system --gid 10001 hde \
  && useradd --system --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin hde

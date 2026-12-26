@@ -10,6 +10,21 @@
         }
       },
       "name": "hde-crd-0006-release-2.0.4-stage-1"
+    },
+    {
+      "authority": "HDE Build Notes, \"Release performance admission in HDE-CRD-0006: the two planned promotions may differ from their baseline only in the dependency lock and, for the second, the Python version, with exact values declared before the run\"; and \"HDE-CRD-0006 Specification delta 01 approved · Release 2.0.4 replaces 2.0.3 before promotion and covers nine error cases\"",
+      "baseline_image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+      "fields": {
+        "dependency_lock_sha256": {
+          "baseline": "1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27",
+          "candidate": "74366c9d9c070007498848c9e5ef2f0be03ad74cf6206a2314259a1e48438a1b"
+        },
+        "python.version": {
+          "baseline": "3.12.16",
+          "candidate": "3.14.11"
+        }
+      },
+      "name": "hde-crd-0006-release-2.0.4-stage-2"
     }
   ],
   "schema_version": "hde_bench_declared_updates.v1"

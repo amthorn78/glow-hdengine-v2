@@ -192,11 +192,11 @@ jobs:
             echo "applies=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Set up Python 3.12
+      - name: Set up Python 3.14.11
         if: steps.select.outputs.applies == 'true'
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.14.11'
 
       - name: Install the read-only checks' runtime requirements
         if: steps.select.outputs.applies == 'true'

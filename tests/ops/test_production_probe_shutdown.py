@@ -14,7 +14,9 @@ completes with the status the same request gets uninterrupted; the probe answers
 503 with the stopping body; a new connection opened during the drain is not
 served; the process exits 0; exactly one stopping line per worker; no planted
 value in any stream. Also: two workers write one line each (RK-12); a refused boot
-writes none; the hook module states no start setting (review note N-4).
+writes none; the hook module states no start setting (review note N-4); the
+server's own error pages keep the empty line that ends their headers, which
+Python 3.14 would change (HDE-CRD-0006 WU-PR-05).
 
 Limits: the test's command line and loopback ``--bind``, not the image's start
 definition. SIGTERM reaching Gunicorn under the image's start, and the stopping
@@ -123,7 +125,7 @@ def _open(port: int, data: bytes) -> socket.socket:
     return sock
 
 
-def _read_response(sock: socket.socket) -> tuple[int, bytes]:
+def _read_all(sock: socket.socket) -> bytes:
     chunks = []
     while True:
         chunk = sock.recv(65536)
@@ -131,7 +133,11 @@ def _read_response(sock: socket.socket) -> tuple[int, bytes]:
             break
         chunks.append(chunk)
     sock.close()
-    head, _, body = b"".join(chunks).partition(b"\r\n\r\n")
+    return b"".join(chunks)
+
+
+def _read_response(sock: socket.socket) -> tuple[int, bytes]:
+    head, _, body = _read_all(sock).partition(b"\r\n\r\n")
     return int(head.split(b" ", 2)[1]), body
 
 
@@ -232,6 +238,37 @@ def test_a_refused_boot_writes_no_stopping_line():
     assert "Reason: Worker failed to boot." in output
     assert '"status":"stopping"' not in output
     assert planted not in output
+
+
+def _error_page(status: str, message: str) -> bytes:
+    reason = status.split(" ", 1)[1]
+    page = (
+        f"<html>\n  <head>\n    <title>{reason}</title>\n  </head>\n  <body>\n"
+        f"    <h1><p>{reason}</p></h1>\n    {message}\n  </body>\n</html>\n"
+    )
+    return (
+        f"HTTP/1.1 {status}\r\nConnection: close\r\nContent-Type: text/html\r\n"
+        f"Content-Length: {len(page)}\r\n\r\n{page}"
+    ).encode("latin1")
+
+
+def test_the_servers_own_error_pages_keep_their_exact_bytes():
+    many = "".join(f"X-{i}: v\r\n" for i in range(101))
+    server = _Server(_child_environment())
+    try:
+        port = server.port()
+        answers = [_read_all(_open(port, data)) for data in (
+            f"GET /healthz HTTP/1.1\r\nHost: h\r\n{many}\r\n".encode(),
+            b"GET /healthz HTTP/1.1\r\nHost: h\r\nX<b>: v\r\n\r\n",
+        )]
+        server.terminate()
+        assert server.wait() == 0, server.output()
+    finally:
+        server.kill()
+    assert answers == [
+        _error_page("431 Request Header Fields Too Large", "Error parsing headers: &#x27;limit request headers fields&#x27;"),
+        _error_page("400 Bad Request", "Invalid HTTP header name: &#x27;X&lt;b&gt;&#x27;"),
+    ]
 
 
 def test_the_hook_module_states_no_start_setting():
