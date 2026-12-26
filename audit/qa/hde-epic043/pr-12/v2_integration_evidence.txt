@@ -3,15 +3,15 @@ epic_id: HDE-EPIC043
 task_id: HDE-CONJ010
 subtask_ids: HDE-CONJ010.6
 work_unit_id: WU-PR-12
-run.time_utc: 2026-12-23T22:41:01Z
-run.actor: HDE-CRD-0005 T04 release 2.0.3 (Codex)
+run.time_utc: 2026-12-25T22:53:33Z
+run.actor: HDE-CRD-0006 WU-PR-10 PR-35
 run.python: 3.12.15
-input.catalog/manifest.json.sha256: 8e188de7f95f667814a55c91e821bfcdbde2441b901d605e9f72735e8c2a3041
+input.catalog/manifest.json.sha256: 3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3
 input.catalog/manifest.json.size_bytes: 6943
 input.tools/score_distribution/reference_corpus_v1.json.sha256: 740d1a3acc2557832431ac4fd14f69223ed6c2cb402329619af97e8e66c8a873
 input.tools/score_distribution/reference_corpus_v1.json.size_bytes: 443169
-input.tools/score_distribution/reference_baseline_v1.json.sha256: f354da78468149eb18380aa8315222ca0a393df6dd945c5300b0629f0d4c0528
-input.tools/score_distribution/reference_baseline_v1.json.size_bytes: 1235
+input.tools/score_distribution/reference_baseline_v1.json.sha256: 44ed28513f6e78866ea546de8560fe483b0dd4c9ec065278fb000591e414d325
+input.tools/score_distribution/reference_baseline_v1.json.size_bytes: 1240
 input.tests/fixtures/magic10/v2/goldens.json.sha256: 1f0a529eca6e678774955518f7d73e6e2765203f18f5b993334c9dda9dfac792
 input.tests/fixtures/magic10/v2/goldens.json.size_bytes: 31071
 input.goldens/reader/v1/g01_minimal_ineligible.json.sha256: 93ab201691f61ea5ce9d657bf932b413e5f38f7155593899f1d9074e0262141b
@@ -39,11 +39,11 @@ input.scripts/hdctl.py.size_bytes: 636
 input.tools/evidence/generate_hde_epic043_v2_integration_evidence.py.sha256: 6d496049f0e809a04f8625617127dcdcff40ebe224ae7af3b6a9f9f15087f61f
 input.tools/evidence/generate_hde_epic043_v2_integration_evidence.py.size_bytes: 59393
 tested_inputs.count: 16
-tested_inputs.sha256: c536fb40259fa86c5baf25e55169c4e89ad15c7bcae6f1e20f7b75f7a36a03aa
+tested_inputs.sha256: 7c0019ae94b1389bdd02261d22bf30239a17047d55c140cdf7d6cbb1e94c131f
 tested_state: the inputs above; this record carries no git state, and the PR result maps tested_inputs.sha256 to the tested commit
-release.release_id: 8e188de7f95f667814a55c91e821bfcdbde2441b901d605e9f72735e8c2a3041
+release.release_id: 3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3
 release.manifest_sha256_equals_release_id: true
-release.version: 2.0.3
+release.version: 2.0.4
 release.member_count: 52
 release.config_id: m10-relevance-centers-type-v2.0.0
 release.result_schema: magic10_result.v2
@@ -68,7 +68,7 @@ class.full_matrix.set: corpus
 class.full_matrix.pairs: 20000
 class.full_matrix.results_complete: 20000
 class.full_matrix.result_fields: schema,config_id,release_id,pair_key,signals(20),categories(10: category_id,score,band)
-class.full_matrix.matrix_sha256: 07a6b9c2653097db373f7b997e535ce8cca35a13e228102a6ff03f59d173c4c1
+class.full_matrix.matrix_sha256: a3bfce9adec4b713682bbcdfcf70387346afa2dbccc50b96b97e8717162f0965
 class.full_matrix.band_counts.overall: {"Cool":59379,"Open":70026,"Warm":51360,"Glow":19235}
 class.full_matrix.band_counts.harmony: {"Cool":6127,"Open":6722,"Warm":5332,"Glow":1819}
 class.full_matrix.band_counts.heat: {"Cool":6148,"Open":6667,"Warm":5344,"Glow":1841}
@@ -81,7 +81,7 @@ class.full_matrix.band_counts.creativity: {"Cool":5623,"Open":7742,"Warm":4533,"
 class.full_matrix.band_counts.drive: {"Cool":5735,"Open":7391,"Warm":5051,"Glow":1823}
 class.full_matrix.band_counts.balance: {"Cool":5846,"Open":7269,"Warm":4897,"Glow":1988}
 class.full_matrix.baseline.path: tools/score_distribution/reference_baseline_v1.json
-class.full_matrix.baseline.release_id: 8e188de7f95f667814a55c91e821bfcdbde2441b901d605e9f72735e8c2a3041
+class.full_matrix.baseline.release_id: 3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3
 class.full_matrix.baseline.equal: true
 class.full_matrix.result: PASS
 class.ab_ba_two_run.owning_source: HDE Math Spec §9.5 Prove

@@ -242,8 +242,8 @@ def _capture_outputs() -> dict[Path, bytes]:
         env=env,
         stdin=b"not-json\n",
     )
-    if reject_proc.returncode != 64:
-        raise SystemExit(f"reject_nonjson expected rc=64 got {reject_proc.returncode}")
+    if reject_proc.returncode != 1:
+        raise SystemExit(f"reject_nonjson expected rc=1 got {reject_proc.returncode}")
     if reject_proc.stdout:
         raise SystemExit("reject_nonjson expected empty stdout")
     if not reject_proc.stderr.endswith(b"\n"):

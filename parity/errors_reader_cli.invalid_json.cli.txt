@@ -1,4 +1,4 @@
-returncode: 64
+returncode: 1
 stdout:
 stderr:
-INVALID_JSON
+ERR_COMPAT_INVALID_JSON

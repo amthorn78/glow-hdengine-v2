@@ -1,5 +1,5 @@
 path: parity/errors_reader_cli.vendor_attempt_closed_rails.http.json
-size_bytes: 252
-sha256: 714c087b3fca500f7466fad44f866d85bdcd3490ff26d4668fbdfae78b880896
-mtime_utc: 2025-12-18T23:29:51Z
-produced_at_utc: 2025-11-30T03:58:47Z
+size_bytes: 336
+sha256: e941361e2a45e99a9c591d603f726a2e85e32c5d13185d6d8c76e49e9fe48df2
+mtime_utc: 2026-12-25T16:44:40Z
+produced_at_utc: 2026-12-25T16:44:48Z

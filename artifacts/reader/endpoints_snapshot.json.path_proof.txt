@@ -1,5 +1,5 @@
 path: artifacts/reader/endpoints_snapshot.json
 size_bytes: 170
-sha256: 5e1007a8e14e6dc7d4816771534793b093e2a645f29257b11fb79ddcf3e20674
-mtime_utc: 2026-12-23T22:35:35Z
-produced_at_utc: 2026-12-23T22:38:12Z
+sha256: 0810c712d1305fc45c0da1628bb8f40e304ff1e44adfe10ab4398e648bdfa788
+mtime_utc: 2026-12-25T22:51:11Z
+produced_at_utc: 2026-12-25T22:52:08Z

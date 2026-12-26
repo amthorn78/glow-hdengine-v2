@@ -1,5 +1,5 @@
 path: audit/gates/narratives/hde-crd-0005/pack_identity.txt
 size_bytes: 1045
-sha256: 728b51b485a36a115c721558d5d83c002c6fb3671391a914a8f6b41e5ada8c15
-mtime_utc: 2026-12-23T22:35:12Z
-produced_at_utc: 2026-12-23T22:35:14Z
+sha256: a7f95f2c0af04a378c65a9d9ec456b5efb6e11a62df1484f145aa0d086486d87
+mtime_utc: 2026-12-25T22:50:20Z
+produced_at_utc: 2026-12-25T22:50:30Z

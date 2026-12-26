@@ -18,10 +18,12 @@ from tests.support.pr04_fixtures import (
     GATES_B,
     UUID_A,
     UUID_B,
+    UUID_C,
     FakeCurrentViewDB,
     build_bundle,
     build_pack,
     complete_chart,
+    fixture_chart,
     inject_seams,
 )
 
@@ -107,9 +109,9 @@ def test_showcompat_db_source_miss_is_missing_chart_without_vendor(monkeypatch, 
     _install_db(monkeypatch, {})
     exit_code = cli(["showcompat", "--source", "db", "--user-a", "user-1", "--user-b", "user-2"])
     captured = capsys.readouterr()
-    assert exit_code == 64
+    assert exit_code == 1
     assert captured.out == ""
-    assert captured.err == "BODYGRAPH_NOT_FOUND\n"
+    assert captured.err == "ERR_M10_PERSON_UNRESOLVED\n"
 
 
 def test_showcompat_db_source_invalid_row_gates_refuse_before_evaluation(monkeypatch, capsys, spies):
@@ -122,11 +124,11 @@ def test_showcompat_db_source_invalid_row_gates_refuse_before_evaluation(monkeyp
     captured = capsys.readouterr()
     assert exit_code == 1
     assert captured.out == ""
-    assert captured.err == "ERR_READER_INVALID_CHART\n"
+    assert captured.err == "ERR_M10_BODYGRAPH_INCOMPLETE\n"
     db.charts[key_1]["bodygraph"]["gates"] = []
     exit_code = cli(["showcompat", "--source", "db", "--user-a", "user-1", "--user-b", "user-2"])
     captured = capsys.readouterr()
-    assert exit_code == 1 and captured.err == "ERR_READER_MISSING_PARAM\n"
+    assert exit_code == 1 and captured.err == "ERR_M10_BODYGRAPH_INCOMPLETE\n"
 
 
 def test_showcompat_db_source_type_only_row_is_incomplete(monkeypatch, capsys, spies):
@@ -139,7 +141,7 @@ def test_showcompat_db_source_type_only_row_is_incomplete(monkeypatch, capsys, s
     captured = capsys.readouterr()
     assert exit_code == 1
     assert captured.out == ""
-    assert captured.err == "ERR_READER_MISSING_PARAM\n"
+    assert captured.err == "ERR_M10_BODYGRAPH_INCOMPLETE\n"
 
 
 def test_showcompat_auto_is_db_only_and_never_falls_back_to_vendor(monkeypatch, capsys, spies):
@@ -239,9 +241,9 @@ def test_showcompat_conjunction_surfaces_db_query_failed(monkeypatch, capsys, sp
     _install_db(monkeypatch, {}, fail=AdapterError("db down"))
     exit_code = cli(["showcompat", "--conjunction", "--user-a", "user-1", "--user-b", "user-2"])
     captured = capsys.readouterr()
-    assert exit_code == 64
+    assert exit_code == 1
     assert captured.out == ""
-    assert captured.err == "DB_QUERY_FAILED\n"
+    assert captured.err == "ERR_M10_RESOLVER_UNAVAILABLE\n"
 
 
 def test_showcompat_conjunction_surfaces_invalid_bodygraph_payload(monkeypatch, capsys, spies):
@@ -252,9 +254,9 @@ def test_showcompat_conjunction_surfaces_invalid_bodygraph_payload(monkeypatch, 
     monkeypatch.setattr("engine.cli.main.DBAccess.for_current_env", lambda *a, **k: _DB())
     exit_code = cli(["showcompat", "--conjunction", "--user-a", "user-1", "--user-b", "user-2"])
     captured = capsys.readouterr()
-    assert exit_code == 64
+    assert exit_code == 1
     assert captured.out == ""
-    assert captured.err == "INVALID_BODYGRAPH_PAYLOAD\n"
+    assert captured.err == "ERR_M10_BODYGRAPH_INCOMPLETE\n"
 
 
 def test_showcompat_conjunction_local_first_hit_needs_no_vendor(monkeypatch, capsys, spies):
@@ -304,3 +306,116 @@ def test_showcompat_refuses_without_an_admitted_release(monkeypatch, capsys, tmp
 def test_legacy_helpers_are_gone_from_the_cli():
     for name in ("_derive_uid", "_chart_for", "_canonical_pair", "compat_public", "ts_v0"):
         assert not hasattr(cli_main, name), name
+
+
+# --- HDE-CRD-0006 WU-PR-10 (S20): a stored-chart failure has the production Reader's code (HDE CLI/API/Vendor
+# Ref §4.1.4). The nine cases themselves run as real processes: tests/tools/test_failure_code_proof.py ---------
+
+
+def _row(user_id, payload):
+    return [(user_id, "hdapi", 2, "a" * 64, payload if isinstance(payload, str) else json.dumps(payload))]
+
+
+@pytest.mark.parametrize("source", ["db", "auto"])
+@pytest.mark.parametrize(("second", "expected"), [
+    ("alice", (0, '{"categories":[],"eligible":false}\n', "")),
+    ("bob", (1, "", "ERR_READER_INVALID_CHART\n")),
+], ids=["identical", "conflicting"])
+def test_same_id_preserves_both_current_rows(monkeypatch, capsys, spies, source, second, expected):
+    db = _install_db(monkeypatch)
+    observations = iter(["alice", second])
+
+    def query(sql, params):
+        db.queries.append((sql, tuple(params)))
+        name = next(observations)
+        chart = fixture_chart(name)
+        chart["person_uid"] = chart["person"]["person_uid"] = f"person-{UUID_A}"
+        fingerprint = ("a" if name == "alice" else "b") * 64
+        return [(UUID_A, "hdapi", 2, fingerprint, json.dumps(chart))]
+
+    monkeypatch.setattr(db, "query", query)
+    monkeypatch.setattr(compute, "compute_core", lambda *a, **kw: pytest.fail("self-pair reached core"))
+    code = cli(["showcompat", "--source", source, "--user-a", UUID_A, "--user-b", UUID_A])
+    captured = capsys.readouterr()
+    assert [params for _, params in db.queries] == [(UUID_A,), (UUID_A,)]
+    assert (code, captured.out, captured.err) == expected
+
+
+UNRESOLVED, INCOMPLETE, UNAVAILABLE = (
+    "ERR_M10_PERSON_UNRESOLVED", "ERR_M10_BODYGRAPH_INCOMPLETE", "ERR_M10_RESOLVER_UNAVAILABLE")
+STORED_FAILURES = {
+    "person_missing": (UNRESOLVED, lambda key: []),
+    "gates_empty": (INCOMPLETE, lambda key: _row(key, complete_chart(key, []))),
+    "gates_duplicate": (INCOMPLETE, lambda key: _row(key, complete_chart(key, ["10", "10"]))),
+    "payload_a_list": (INCOMPLETE, lambda key: _row(key, "[1]")),
+    "payload_not_json": (INCOMPLETE, lambda key: _row(key, "{bad")),
+    "fields_missing": (INCOMPLETE, lambda key: _row(key, {"type": "Generator"})),
+    "label_of_someone_else": (INCOMPLETE, lambda key: _row(key, complete_chart(UUID_C, GATES_B))),
+    "row_of_someone_else": (UNAVAILABLE, lambda key: _row(UUID_C, complete_chart(UUID_C, GATES_B))),
+    "two_rows": (UNAVAILABLE, lambda key: _row(key, complete_chart(key, GATES_B)) * 2),
+    "query_failure": (UNAVAILABLE, lambda key: (_ for _ in ()).throw(AdapterError("db down"))),
+}
+
+
+@pytest.fixture
+def carriers(monkeypatch, capsys):
+    """Ask the Reader and the command line about the same rows; both use this ``DBAccess``."""
+
+    from adapter.factory import create_app
+
+    client = create_app().test_client()
+
+    def ask(rows, a, b, *mode):
+        class _Rows:
+            def query(self, sql, params):
+                return rows[params[0]](params[0])
+
+        monkeypatch.setattr("engine.db.adapter.DBAccess.for_current_env", lambda *args, **kwargs: _Rows())
+        reply = client.post("/api/reader?v=1", json={"a_id": a, "b_id": b}).get_json()
+        capsys.readouterr()  # the service's own log line
+        exit_code = cli(["showcompat", *mode, "--user-a", a, "--user-b", b])
+        captured = capsys.readouterr()
+        return reply.get("code"), (exit_code, captured.out, captured.err)
+
+    return ask
+
+
+@pytest.mark.parametrize("mode", [
+    ["--source", "db"], ["--source", "auto"], ["--conjunction"], ["--conjunction", "--source", "db"],
+    ["--conjunction", "--source", "auto"]], ids=" ".join)
+@pytest.mark.parametrize("order", [(UUID_A, UUID_B), (UUID_B, UUID_A)], ids=["ab", "ba"])
+@pytest.mark.parametrize("condition", STORED_FAILURES)
+def test_s20_a_stored_failure_has_the_readers_code(carriers, spies, condition, order, mode):
+    code, rows_for = STORED_FAILURES[condition]
+    rows = {UUID_A: lambda key: _row(key, complete_chart(key, GATES_A)), UUID_B: rows_for}
+    reader_code, result = carriers(rows, *order, *mode)
+    assert reader_code == code
+    if condition == "person_missing" and "--conjunction" in mode:
+        # A miss is no failure yet in conjunction mode: the vendor step or the resolver answers.
+        code = "PROVIDER_REFUSED" if mode == ["--conjunction"] else "ERR_NOT_FOUND"
+    assert result == (1, "", f"{code}\n")
+
+
+@pytest.mark.parametrize("second", STORED_FAILURES)
+@pytest.mark.parametrize("first", STORED_FAILURES)
+def test_s20_two_different_stored_failures_have_the_readers_code(carriers, spies, first, second):
+    # The Reader reads both rows before it binds a chart, so which failure it reports depends on that order.
+    rows = {UUID_A: STORED_FAILURES[first][1], UUID_B: STORED_FAILURES[second][1]}
+    reader_code, result = carriers(rows, UUID_A, UUID_B, "--source", "db")
+    assert result == (1, "", f"{reader_code}\n")
+
+
+@pytest.mark.parametrize(("gates", "code"), [([], "ERR_READER_MISSING_PARAM"), (["10", "10"], "ERR_READER_INVALID_CHART")])
+def test_s20_a_directly_supplied_chart_keeps_its_code_beside_a_stored_one(monkeypatch, capsys, tmp_path, spies, gates, code):
+    _install_db(monkeypatch, {UUID_A: complete_chart(UUID_A, GATES_A)})
+    pair = tmp_path / "pair.json"
+    pair.write_text(json.dumps({"left": {"user_id": UUID_A}, "right": complete_chart(UUID_B, gates)}), encoding="utf-8")
+    assert cli(["showcompat", "--conjunction", "--pair-file", str(pair)]) == 1
+    captured = capsys.readouterr()
+    assert (captured.out, captured.err) == ("", f"{code}\n")
+
+
+def test_s20_the_database_test_switch_has_the_outage_code(monkeypatch, capsys, spies):
+    monkeypatch.setenv("HDE_FORCE_DB_UNAVAILABLE", "1")
+    assert cli(["showcompat", "--source", "db", "--user-a", UUID_A, "--user-b", UUID_B]) == 1
+    assert capsys.readouterr().err == "ERR_M10_RESOLVER_UNAVAILABLE\n"

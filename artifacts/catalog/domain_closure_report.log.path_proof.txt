@@ -1,5 +1,5 @@
 path: artifacts/catalog/domain_closure_report.log
 size_bytes: 2493
-sha256: 774949c83a818e1c41a34cc763adc4d72239536ffcadba3e2087dfcad047d4b6
-mtime_utc: 2026-12-23T22:35:22Z
-produced_at_utc: 2026-12-23T22:35:24Z
+sha256: e6eb0633881e5ca02ade74aa44c2747076f3e9e29911c9bfb4981d2738b55402
+mtime_utc: 2026-12-25T22:50:43Z
+produced_at_utc: 2026-12-25T22:50:47Z

@@ -414,11 +414,12 @@ _LOCAL_SCHEMAS = frozenset({
     "schemas/magic10_compat_result_v1.schema.json", *_CONSUMER_SCHEMAS,
 })
 
-# The Magic-10 v2 release, cut by HDE-EPIC043 WU-PR-10 (HDE-DIST008.2) with the
-# Product Owner's version and timestamp.  The active loader accepts this exact
-# sorted union only; catalog/manifest.json itself is never a member.
-ADMITTED_RELEASE_VERSION = "2.0.3"
-ADMITTED_RELEASE_BUILT_AT_UTC = "2026-12-23T22:34:52Z"
+# The admitted release: the version and build time of its cut (2.0.4, HDE-CRD-0006
+# WU-PR-10), and the roster of the Magic-10 v2 cut (HDE-EPIC043 WU-PR-10).  The
+# active loader accepts this exact sorted union only; catalog/manifest.json itself
+# is never a member.
+ADMITTED_RELEASE_VERSION = "2.0.4"
+ADMITTED_RELEASE_BUILT_AT_UTC = "2026-12-25T22:50:05Z"
 ADMITTED_RELEASE_ROSTER = tuple(sorted({
     "adapter/http_reader.py",
     "adapter/schemas/error_v1.schema.json",

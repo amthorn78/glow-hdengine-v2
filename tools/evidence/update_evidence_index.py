@@ -4748,7 +4748,18 @@ def _render_human_index(entries: Iterable[Mapping[str, object]]) -> bytes:
     return (json.dumps(normalized, separators=(",", ":"), sort_keys=True) + "\n").encode("utf-8")
 
 
+# HDE Schemas and Artifacts §8.6.3.6 fixes the role of the D1 error families, so an
+# earlier row's role is never carried over for them.
+_D1_ERROR_ROLES = {
+    "ERRORS_READER_CLI_PARITY_V1": "log",
+    "ERROR_SCHEMA_CHECK_V1": "log",
+    "ERROR_TOKEN_MAP_V1": "snapshot",
+}
+
+
 def _role_for(entry: Mapping[str, str], roles: Mapping[tuple[str, str], str]) -> str:
+    if entry["artifact_key"] in _D1_ERROR_ROLES:
+        return _D1_ERROR_ROLES[entry["artifact_key"]]
     declared_role = entry.get("role")
     if isinstance(declared_role, str) and declared_role:
         return declared_role

@@ -11,5 +11,5 @@ catalog/narratives/suppression_map.json sha256=ca3d163bab055381827226140568f3bef
 catalog/narratives/templates.json sha256=48fdd0c6bee2bd0871c2e6a382813e32e70a08419d7603a272406d6fa2327996 size=62582
 release_manifest_path=catalog/manifest.json
 release_coupling=proven
-release_version=2.0.3
-release_id=8e188de7f95f667814a55c91e821bfcdbde2441b901d605e9f72735e8c2a3041
+release_version=2.0.4
+release_id=3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3

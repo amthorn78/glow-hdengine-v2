@@ -370,10 +370,16 @@ _NARRATIVE_TEST_OWNERS = (
 _PROMOTED_MEMBER_PATH_LANES = {
     "errors/token_map/token_map.json": frozenset({"compat", "product", "release"}),
     "tools/errors/generate_error_artifacts.py": frozenset({"compat", "release"}),
+    # HDE-CRD-0006 WU-PR-10 (S20): the nine-case failure-code proof the captures come from.
+    "tools/errors/failure_code_proof.py": frozenset({"compat", "release"}),
 }
 _PROMOTED_MEMBER_OWNER_PATHS = {
     "errors/token_map/token_map.json": ("tests/cli/test_errors_parity.py",),
     "tools/errors/generate_error_artifacts.py": ("tests/cli/test_errors_parity.py",),
+    "tools/errors/failure_code_proof.py": (
+        "tests/cli/test_errors_parity.py",
+        "tests/tools/test_failure_code_proof.py",
+    ),
 }
 _NARRATIVE_MOUNT_PREFIX = "narratives/"
 _NARRATIVE_MOUNT_LANES = frozenset({"compat", "product"})
@@ -703,6 +709,8 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/bodygraph/test_bg_resolve_v2_mapped_cache.py",
         "tests/bodygraph/test_resolver_vendor.py",
         "tests/bodygraph/test_bg_resolve_route_policy.py",
+        # HDE-CRD-0006 WU-PR-10 (S20): the failure codes shared with the web service.
+        "tests/tools/test_failure_code_proof.py",
     ),
     "engine/bodygraph/projection.py": (
         "tests/bodygraph/test_projection_gate_ingress.py",
@@ -718,6 +726,8 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/bodygraph/test_bg_resolve_v2_mapped_cache.py",
         "tests/bodygraph/test_resolve_compat_chart.py",
         "tests/bodygraph/test_v2_mapped_cache.py",
+        # HDE-CRD-0006 WU-PR-10 (S20): the failure codes shared with the web service.
+        "tests/tools/test_failure_code_proof.py",
     ),
     "engine/bodygraph/ingest.py": (
         "tests/bodygraph/test_ingest.py",
@@ -754,6 +764,9 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/m10_v2/test_family_surface.py",
         # HDE-EPIC043 WU-PR-09: the switch (HDE-CONJ010.4, HDE-CONJ010.5).
         "tests/m10_v2/test_switch.py",
+        # HDE-CRD-0006 WU-PR-10 (S20): the failure codes shared with the web service.
+        "tests/cli/test_errors_parity.py",
+        "tests/tools/test_failure_code_proof.py",
     ),
     "engine/http/compat_handler.py": (
         "tests/http/test_compat_endpoint_contract.py",
@@ -764,6 +777,8 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/m10_v2/test_family_surface.py",
         # HDE-EPIC043 WU-PR-09: the switch (HDE-CONJ010.4, HDE-CONJ010.5).
         "tests/m10_v2/test_switch.py",
+        # HDE-CRD-0006 WU-PR-10 (S20): the failure codes shared with the web service.
+        "tests/tools/test_failure_code_proof.py",
     ),
     "presenter/reader_v1/emitter.py": (
         "tests/reader_v1/test_goldens.py",
@@ -776,6 +791,8 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/http/test_reader_post_v1.py",
         # HDE-EPIC043 WU-PR-04: the v2 proof family (HDE-DIST008.1).
         "tests/m10_v2/test_family_surface.py",
+        # HDE-CRD-0006 WU-PR-10 (S20): the failure codes shared with the web service.
+        "tests/tools/test_failure_code_proof.py",
     ),
     "engine/__init__.py": ("tests/runtime/test_identity.py",),
     "engine/constants.py": ("tests/mech/test_constants.py",),
