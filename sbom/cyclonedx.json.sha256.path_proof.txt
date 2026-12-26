@@ -1,5 +1,5 @@
 path: sbom/cyclonedx.json.sha256
 size_bytes: 86
-sha256: 4c73fcf73971ea5d68539e8e1db76cef7a831c2fa3f2c1fbce62ee549bd144d3
-mtime_utc: 2026-12-26T13:02:19Z
-produced_at_utc: 2026-12-26T13:02:45Z
+sha256: ab81768c81a5f6121848a75dfee0a3b1cb4ee3afbb437bbca8c7cef55ec7dcd8
+mtime_utc: 2026-12-26T19:10:19Z
+produced_at_utc: 2026-12-26T19:10:48Z

@@ -435,12 +435,47 @@ def test_devcontainer_installs_the_runtime_set_from_the_lock() -> None:
     assert "requirements.txt" not in text
 
 
+def test_every_live_python_pin_names_the_images_exact_patch() -> None:
+    """HDE-CRD-0006 WU-PR-05: the image, the workflows, the lock tool and the dev container move together."""
+
+    patch = re.search(r"^FROM python:(3\.\d+\.\d+)-", _CONTAINERFILE.read_text(encoding="utf-8"), re.M)[1]
+    pins = {
+        "tools/ci/requirements_lock.py": re.findall(r'^PYTHON = "([^"]+)"$', (ROOT / "tools/ci/requirements_lock.py").read_text(encoding="utf-8"), re.M),
+        ".devcontainer/scripts/post-create.sh": re.findall(r'^REQUIRED_PYTHON="([^"]+)"$', (ROOT / ".devcontainer/scripts/post-create.sh").read_text(encoding="utf-8"), re.M),
+    }
+    for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        text = path.read_text(encoding="utf-8")
+        if "actions/setup-python@" in text:
+            pins[path.name] = re.findall(r"name: Set up Python (\S+)$", text, re.M) + re.findall(r"python-version: '([^']+)'$", text, re.M)
+    assert {name for name in pins if name.endswith(".yml")} == {"ci.yml", "epic-closeout-validation.yml", "image-build.yml", "release-bench.yml"}
+    assert {name: set(found) for name, found in pins.items()} == {name: {patch} for name in pins}
+    assert all(len(found) == (2 if name.endswith(".yml") else 1) for name, found in pins.items())
+    # Without a lane, CI refuses every pull request that touches the path, so the pin could not move.
+    for path in ("ci/image/Containerfile", ".devcontainer/devcontainer.json", ".devcontainer/scripts/post-create.sh"):
+        assert classifier._lanes_for_path(path) == {"rails"}
+
+
+@pytest.mark.parametrize("other", ["3.14.10", "3.12.16"])
+def test_devcontainer_setup_stops_on_another_python_before_it_installs(tmp_path: Path, other: str) -> None:
+    calls = tmp_path / "calls"
+    python = tmp_path / "python3"
+    python.write_text(f'#!/bin/sh\necho "$1" >>"{calls}"\necho {other}\n', encoding="utf-8")
+    python.chmod(0o755)
+    completed = subprocess.run(
+        ["bash", str(ROOT / ".devcontainer/scripts/post-create.sh")], cwd=tmp_path, capture_output=True, text=True,
+        env={"PATH": os.environ["PATH"], "PYTHON": str(python), "VENV_DIR": str(tmp_path / "venv")},
+    )
+    assert completed.returncode == 1 and completed.stdout == ""
+    assert f"is Python {other}, and this repository needs exactly 3." in completed.stderr
+    assert calls.read_text(encoding="utf-8") == "-c\n" and not (tmp_path / "venv").exists()
+
+
 def test_image_definition_is_pinned_locked_non_root_and_exec_form() -> None:
     text = _CONTAINERFILE.read_text(encoding="utf-8")
     instructions = [line for line in text.splitlines() if line and not line.startswith(("#", " "))]
     froms = [line for line in instructions if line.startswith("FROM ")]
     assert len(froms) == 1
-    assert re.fullmatch(r"FROM python:3\.12\.\d+-slim-[a-z]+@sha256:[0-9a-f]{64}", froms[0])
+    assert re.fullmatch(r"FROM python:3\.14\.\d+-slim-trixie@sha256:[0-9a-f]{64}", froms[0])
     assert "python -m venv --without-pip /opt/venv" in text
     assert f"install --no-cache-dir {_LOCK_INSTALL.replace('requirements.lock', '/app/requirements.lock')}" in text
     assert "requirements.txt" not in text

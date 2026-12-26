@@ -1,6 +1,6 @@
 {
   "name": "Glow HD Engine Codespace",
-  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "image": "mcr.microsoft.com/devcontainers/python:dev-3.14-trixie@sha256:0c0b4f2ad9ba4162c76fb6282e236034c4aae7bfd2f1aa476c24b8a3647ce69a",
   "remoteEnv": {
     "LC_ALL": "C",
     "LANG": "C",

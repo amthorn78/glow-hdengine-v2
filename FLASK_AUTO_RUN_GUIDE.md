@@ -106,7 +106,7 @@ The server will start on `http://127.0.0.1:5000` by default.
 **Purpose**: Isolates Python dependencies and ensures reproducible environments.
 
 **Contains**:
-- Python 3.11.14 interpreter
+- Python 3.14.11 interpreter
 - Flask 3.1.2 and dependencies
 - The runtime set from `requirements.lock`
 - Pip and setuptools

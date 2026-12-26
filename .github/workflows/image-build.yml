@@ -51,10 +51,10 @@ jobs:
             exit 1
           fi
 
-      - name: Set up Python 3.12
+      - name: Set up Python 3.14.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.14.11'
 
       - name: Install the runtime set from the lock with hashes required
         run: |
