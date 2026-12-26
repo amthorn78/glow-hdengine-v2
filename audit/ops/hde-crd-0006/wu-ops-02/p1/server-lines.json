@@ -1,0 +1,23 @@
+{
+  "deployment_id": "5f254721-9b44-4cb3-bc98-6c5f05e76b88",
+  "recorded_at_utc": "2026-12-26T08:46:41Z",
+  "replaced_deployment_id": "f7e45456-d656-42cb-b4c0-c3afba24f0bf",
+  "replaced_stop": {
+    "errors": [],
+    "master_shut_down": 1,
+    "signal": 1,
+    "workers_exited": 2
+  },
+  "replaced_stop_clean": true,
+  "result": "PASS",
+  "start": {
+    "errors": [],
+    "gthread": 1,
+    "listeners": 1,
+    "listening": 1,
+    "starting": 1,
+    "starting_as_locked": 1,
+    "workers_booted": 2,
+    "workers_exited": 0
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "committed_at_utc": "2026-12-26T08:43:21Z",
+  "deployment": {
+    "created_at": "2026-12-26T08:43:22.459Z",
+    "id": "5f254721-9b44-4cb3-bc98-6c5f05e76b88",
+    "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+    "snapshot_id": "58ee4c8d-fa02-42e4-8c3d-26854126d757",
+    "status": "SUCCESS"
+  },
+  "health_lines": [
+    {
+      "text": "[1/1] Healthcheck succeeded!",
+      "timestamp": "2026-12-26 08:43:28.138"
+    },
+    {
+      "text": "====================\nStarting Healthcheck\n====================",
+      "timestamp": "2026-12-26 08:43:27.528"
+    }
+  ],
+  "image_digest": "sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+  "observed_at_utc": "2026-12-26T08:43:53Z",
+  "reason": null,
+  "role": "candidate",
+  "service": {
+    "domains": {
+      "glow-hdengine-v2-production.up.railway.app": {
+        "port": 8080
+      }
+    },
+    "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+    "other_networking": [],
+    "repo": null,
+    "settings": {
+      "drainingSeconds": 30,
+      "healthcheckPath": "/readyz",
+      "healthcheckTimeout": 300
+    },
+    "staged": null,
+    "start_command": null,
+    "variable_names": [
+      "ALLOW_NETWORK",
+      "APP_ENV",
+      "DATABASE_URL",
+      "GEO_API_KEY",
+      "HD_API_BASE_URL",
+      "HD_API_KEY",
+      "LANG",
+      "LC_ALL",
+      "SAFE_MODE",
+      "TZ"
+    ]
+  },
+  "state": "HEALTHY"
+}

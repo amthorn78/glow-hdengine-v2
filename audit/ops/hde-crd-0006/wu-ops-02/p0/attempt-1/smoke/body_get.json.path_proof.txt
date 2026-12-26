@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-02/p0/attempt-1/smoke/body_get.json
+size_bytes: 380
+sha256: d01115928b7c1df81125199865619ff9bc3a47297be1d69821e4fe1a03251cc4
+mtime_utc: 2026-12-26T08:47:22Z
+produced_at_utc: 2026-12-26T08:46:50Z

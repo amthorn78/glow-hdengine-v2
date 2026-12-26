@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-02/p1/attempt-1/smoke/reader_refusal_get.txt
+size_bytes: 247
+sha256: a6528b03b05878c9208269edbf6ba9c6f2b70171b667005dda1972fe481ce1b6
+mtime_utc: 2026-12-26T08:47:22Z
+produced_at_utc: 2026-12-26T08:46:50Z

@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-02/s0/attempt-1/smoke/db_posture_spot_check.json
+size_bytes: 1987
+sha256: faf026c771abd5b98b8bb56d5c7fe0765d00cacd4f93ff97c38f14ef59532cde
+mtime_utc: 2026-12-26T08:47:22Z
+produced_at_utc: 2026-12-26T08:46:50Z

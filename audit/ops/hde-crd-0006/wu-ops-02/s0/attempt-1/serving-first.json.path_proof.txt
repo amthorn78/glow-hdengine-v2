@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-02/s0/attempt-1/serving-first.json
+size_bytes: 1079
+sha256: c0859bc53880d73e7848d13631518c178491c26929e443b00686da057eec6d6b
+mtime_utc: 2026-12-26T08:47:22Z
+produced_at_utc: 2026-12-26T08:46:50Z

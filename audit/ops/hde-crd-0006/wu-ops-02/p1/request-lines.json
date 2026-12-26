@@ -1,0 +1,66 @@
+{
+  "deployment_id": "5f254721-9b44-4cb3-bc98-6c5f05e76b88",
+  "keys_outside_the_allowlist": [],
+  "level_of_ordinary_lines": [
+    "info"
+  ],
+  "recorded_at_utc": "2026-12-26T08:46:41Z",
+  "result": "PASS",
+  "rows": [
+    {
+      "count": 3,
+      "level": "info",
+      "route": "/_other",
+      "status": 200
+    },
+    {
+      "count": 1,
+      "level": "info",
+      "route": "/_other",
+      "status": 403
+    },
+    {
+      "count": 6,
+      "level": "info",
+      "route": "/api/reader",
+      "status": 200
+    },
+    {
+      "count": 1,
+      "level": "info",
+      "route": "/api/reader",
+      "status": 400
+    },
+    {
+      "count": 2,
+      "level": "info",
+      "route": "/api/reader",
+      "status": 404
+    },
+    {
+      "count": 1,
+      "level": "info",
+      "route": "/api/reader",
+      "status": 422
+    },
+    {
+      "count": 2,
+      "level": "info",
+      "route": "/healthz",
+      "status": 200
+    },
+    {
+      "count": 5,
+      "level": "info",
+      "route": "/internal/version",
+      "status": 200
+    },
+    {
+      "count": 4,
+      "level": "info",
+      "route": "/readyz",
+      "status": 200
+    }
+  ],
+  "server_errors": 0
+}
