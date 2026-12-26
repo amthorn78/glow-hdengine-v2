@@ -1,0 +1,149 @@
+{
+  "candidate": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+  "cases": [
+    {
+      "captures": 8,
+      "case": 1,
+      "cli_code": "ERR_M10_PERSON_UNRESOLVED",
+      "http_code": "ERR_M10_PERSON_UNRESOLVED",
+      "http_status": 404,
+      "name": "person_missing",
+      "proved_as": "equal codes"
+    },
+    {
+      "captures": 8,
+      "case": 2,
+      "cli_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+      "http_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+      "http_status": 503,
+      "name": "gates_empty",
+      "proved_as": "equal codes"
+    },
+    {
+      "captures": 8,
+      "case": 3,
+      "cli_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+      "http_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+      "http_status": 503,
+      "name": "gates_duplicate",
+      "proved_as": "equal codes"
+    },
+    {
+      "captures": 8,
+      "case": 4,
+      "cli_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+      "http_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+      "http_status": 503,
+      "name": "payload_unreadable",
+      "proved_as": "equal codes"
+    },
+    {
+      "captures": 8,
+      "case": 5,
+      "cli_code": "ERR_M10_RESOLVER_UNAVAILABLE",
+      "http_code": "ERR_M10_RESOLVER_UNAVAILABLE",
+      "http_status": 503,
+      "name": "db_connect_failure",
+      "proved_as": "equal codes"
+    },
+    {
+      "captures": 4,
+      "case": 6,
+      "cli_code": "ERR_COMPAT_INVALID_JSON",
+      "http_code": "ERR_COMPAT_INVALID_JSON",
+      "http_status": 400,
+      "name": "invalid_json",
+      "proved_as": "equal codes"
+    },
+    {
+      "captures": 4,
+      "case": 7,
+      "cli_code": "ERR_INVALID_VIEWER_PREFS",
+      "http_code": "ERR_INVALID_VIEWER_PREFS",
+      "http_status": 400,
+      "name": "invalid_viewer_prefs",
+      "proved_as": "equal codes"
+    },
+    {
+      "captures": 8,
+      "case": 8,
+      "cli_code": "ERR_M10_RESOLVER_UNAVAILABLE",
+      "http_code": "ERR_M10_RESOLVER_UNAVAILABLE",
+      "http_status": 503,
+      "name": "db_unavailable",
+      "proved_as": "equal codes"
+    },
+    {
+      "captures": 4,
+      "case": 9,
+      "cli_code": "PROVIDER_REFUSED",
+      "http_code": "ERR_WRITER_RAILS_CLOSED",
+      "http_status": 503,
+      "name": "vendor_attempt_closed_rails",
+      "proved_as": "two separate refusals"
+    }
+  ],
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--read-only",
+    "--tmpfs",
+    "/tmp",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--platform",
+    "linux/amd64",
+    "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+    "/opt/venv/bin/python",
+    "-m",
+    "tools.errors.failure_code_proof",
+    "run",
+    "--image",
+    "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c"
+  ],
+  "container_engine": "29.1.3 linux/amd64",
+  "control_other_image_refused": true,
+  "differences": [],
+  "finished_at_utc": "2026-12-26T04:10:29Z",
+  "image_facts": {
+    "baseline": {
+      "dependency_lock_sha256": "ae7ade4935059428acb244b315e696a66174034a71fa1ff1b2bf6b9855e9ec0b",
+      "installed_set": "INSTALLED_SET_OK:exact:17",
+      "python.version": "3.12.16",
+      "release_id": "d1eebe6d77e70588161a3a95082d246665614ef4c7cd2715264ddcf879417400"
+    },
+    "candidate": {
+      "dependency_lock_sha256": "1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27",
+      "installed_set": "INSTALLED_SET_OK:exact:17",
+      "python.version": "3.12.16",
+      "release_id": "3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3"
+    }
+  },
+  "result": "PASS",
+  "runs": [
+    {
+      "exit": 0,
+      "finished_at_utc": "2026-12-26T03:51:49Z",
+      "record_sha256": "96b2dd849db456c7d29f4299a2ab968b787b5097fa2fe3e09b015fd2fb04a631",
+      "run": 1,
+      "started_at_utc": "2026-12-26T03:33:09Z",
+      "verdict": "FAILURE_CODE_PROOF:PASS:2.0.4:3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+      "verify_exit": 0
+    },
+    {
+      "exit": 0,
+      "finished_at_utc": "2026-12-26T04:09:57Z",
+      "record_sha256": "96b2dd849db456c7d29f4299a2ab968b787b5097fa2fe3e09b015fd2fb04a631",
+      "run": 2,
+      "started_at_utc": "2026-12-26T03:51:49Z",
+      "verdict": "FAILURE_CODE_PROOF:PASS:2.0.4:3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+      "verify_exit": 0
+    }
+  ],
+  "task": "HDE-CRD-0006-WU-OPS-01-OPS-TASK v1.1"
+}

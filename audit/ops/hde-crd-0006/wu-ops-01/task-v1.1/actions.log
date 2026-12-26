@@ -1,0 +1,6 @@
+2026-12-26T03:19:45Z S-1 preflight PASS dispatch_head=4910c433b0be34b3a4396623c5241a6e31d19680
+2026-12-26T04:10:29Z S-2 prove PASS records=96b2dd849db456c7d29f4299a2ab968b787b5097fa2fe3e09b015fd2fb04a631,96b2dd849db456c7d29f4299a2ab968b787b5097fa2fe3e09b015fd2fb04a631 differences=0
+2026-12-26T04:10:52Z S-3 dispatch sent once; HTTP 204
+2026-12-26T04:10:52Z S-4 run 51894913530 attempt 1 status queued head 4910c433b0be34b3a4396623c5241a6e31d19680
+2026-12-26T05:15:14Z S-5 collect class=PASS case=ADMITTED admission={"declared_update": "hde-crd-0006-release-2.0.4-stage-1", "line": "SLO_VERIFY:release_performance_admission:PASS:declared_update=hde-crd-0006-release-2.0.4-stage-1", "reasons": [], "result": "PASS"}
+2026-12-26T05:15:33Z S-6 stage class=PASS family_files=7
