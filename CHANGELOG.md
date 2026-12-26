@@ -14,6 +14,7 @@ Unreleased — HDE-CRD-0006: releases 2.0.3 and 2.0.4 and their operator guidanc
 - The stored failure captures under `parity/` hold the exact bytes of both sides. The database scenario now records the Reader's real outage instead of a writer refusal, and the captures' evidence role is `log` (S20; WU-PR-10).
 - `docs/INDEX.md` names the release on `main` and the release last recorded in production separately. The release runbook states the standing A7 rule for staging, production and rollback, in place of a decision by each change, and says that only the digest check tells two images of one release apart (S02; WU-PR-01).
 - The production web server is Gunicorn `23.0.0`; it was `21.2.0`. It fixes CVE-2024-1135 and CVE-2024-6827. The start command is unchanged. The server now refuses more malformed requests itself, with a plain HTML answer, and ignores request headers whose name contains an underscore (S01; WU-PR-02).
+- The web framework is Flask `3.1.3`; it was `2.3.3`. It fixes CVE-2026-27205, which concerns login sessions; the engine uses none. No response changes (S11; WU-PR-04).
 - A loaded narrative pack computes its category set once instead of on every route. Every route result is unchanged (S03; WU-PR-02).
 
 ### Operations
