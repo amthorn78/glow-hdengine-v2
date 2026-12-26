@@ -72,8 +72,8 @@ def test_a_pin_without_hashes_is_refused() -> None:
 
 
 def test_a_pin_outside_a_requirement_range_is_refused() -> None:
-    edited = LOCK_TEXT.replace("flask==2.3.3 \\", "flask==3.0.0 \\")
-    assert "LOCK_REQUIREMENT_UNSATISFIED:Flask>=2.3,<3.0" in tool.check(edited, REQUIREMENTS_TEXT)
+    edited = LOCK_TEXT.replace("flask==3.1.3 \\", "flask==3.0.0 \\")
+    assert "LOCK_REQUIREMENT_UNSATISFIED:Flask>=3.1.3,<3.2" in tool.check(edited, REQUIREMENTS_TEXT)
 
 
 def test_a_dropped_extra_is_refused() -> None:
