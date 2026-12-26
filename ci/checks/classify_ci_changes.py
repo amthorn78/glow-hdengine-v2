@@ -64,6 +64,7 @@ _FULL_VALIDATION_SUPPLEMENTAL_TESTS = (
     "tests/cli/test_bg_resolve.py",
     "tests/cli/test_cli_file_inputs.py",
     "tests/cli/test_cli_install_help.py",
+    "tests/cli/test_cli_plain_text_on_a_terminal.py",
     "tests/cli/test_dev_sampler_cli.py",
     "tests/cli/test_showcompat_sources.py",
     "tests/compliance/test_cli_admin_gate_sidecar_perms_and_stdout_hash_invariance.py",
@@ -752,6 +753,12 @@ _PRODUCT_TEST_OWNER_PATHS = {
     "engine/emit_public.py": ("tests/runtime/test_emit_public_legacy_helper.py",),
     "engine/config/__init__.py": (
         "tests/config/test_typed_bundles.py",
+        "tests/cli/test_cli_install_help.py",
+    ),
+    # HDE-CRD-0006 WU-PR-05: keeps the help and usage texts free of colour codes.
+    "engine/cli/__init__.py": (
+        "tests/cli/test_cli_plain_text_on_a_terminal.py",
+        "tests/cli/test_cli_usage_and_errors.py",
         "tests/cli/test_cli_install_help.py",
     ),
     "engine/cli/main.py": (
