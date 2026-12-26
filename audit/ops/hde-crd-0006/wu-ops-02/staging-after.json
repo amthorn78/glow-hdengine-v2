@@ -1,0 +1,95 @@
+{
+  "active": {
+    "created_at": "2026-12-26T08:41:21.909Z",
+    "id": "8730044e-bc1d-4bb9-9b7b-31b4881d4dd9",
+    "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+    "snapshot_id": "c70738f8-b5ee-4823-af44-453abefc708b",
+    "status": "SUCCESS"
+  },
+  "deployments": [
+    {
+      "created_at": "2026-12-26T08:41:21.909Z",
+      "id": "8730044e-bc1d-4bb9-9b7b-31b4881d4dd9",
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+      "snapshot_id": "c70738f8-b5ee-4823-af44-453abefc708b",
+      "status": "SUCCESS"
+    },
+    {
+      "created_at": "2026-12-22T08:48:56.423Z",
+      "id": "ee382367-09e1-40d1-8a66-c881a37f14e5",
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+      "snapshot_id": "4adc31de-4fd1-4484-933e-9422a59df3fb",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-14T13:18:32.426Z",
+      "id": "5120c89f-b9be-44ff-8e56-fc23867c1bb7",
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e",
+      "snapshot_id": "bb0675a1-abab-4974-8f78-320f7b4f9aeb",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-14T11:40:57.256Z",
+      "id": "9f5ccda2-319e-4689-8b0d-074bb6d76255",
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:d64bdd8dbf9850128f2a3db35cbf27964cdc5aab7ab5422c803b440adbe490ad",
+      "snapshot_id": "6c7fcc03-eea4-401b-ad41-3213ec870c64",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-11T19:56:31.641Z",
+      "id": "4b8be19e-f65a-4330-a7f0-c8b87ffb5153",
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:1a265a2cf59c5fa39acafadf34d43a39e9dc5f07a8c9d0eabee664406a249fc6",
+      "snapshot_id": "18ce55ab-3d3f-4855-9bb1-2f9afd2cf969",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-11T07:22:45.402Z",
+      "id": "54918b7d-dcb4-4a0c-8746-6f7629da7f7b",
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+      "snapshot_id": "c198fe5a-e5b3-4b13-8853-5675e03462ea",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-09T04:07:18.559Z",
+      "id": "b3a68f15-6da1-48f0-8bf6-9684d0e21a57",
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+      "snapshot_id": "c198fe5a-e5b3-4b13-8853-5675e03462ea",
+      "status": "REMOVED"
+    },
+    {
+      "created_at": "2026-12-09T00:16:27.274Z",
+      "id": "c6e4618a-d3c3-4eab-8c88-d53765ca9f68",
+      "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:cb09f428b5ff4cff2839838395c0f0f58b5420058c52e747a35682af3a7f5c2a",
+      "snapshot_id": "0ff6cce1-250e-46dc-a0c2-1417e0b20efc",
+      "status": "REMOVED"
+    }
+  ],
+  "image_digest": "sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+  "observed_at_utc": "2026-12-26T08:46:48Z",
+  "role": "candidate",
+  "service": {
+    "domains": {},
+    "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+    "other_networking": [],
+    "repo": null,
+    "settings": {
+      "drainingSeconds": 30,
+      "healthcheckPath": "/readyz",
+      "healthcheckTimeout": 300
+    },
+    "staged": null,
+    "start_command": null,
+    "variable_names": [
+      "ALLOW_NETWORK",
+      "APP_ENV",
+      "DATABASE_URL",
+      "GEO_API_KEY",
+      "HD_API_BASE_URL",
+      "HD_API_KEY",
+      "LANG",
+      "LC_ALL",
+      "SAFE_MODE",
+      "TZ"
+    ]
+  }
+}

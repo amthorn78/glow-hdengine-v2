@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-02/p0/attempt-1/serving-last.json
+size_bytes: 1105
+sha256: 5cf6107beb419e18017ab0dfb6d68d7c88275971fbcfcb5adc999e9be1e305b8
+mtime_utc: 2026-12-26T08:47:22Z
+produced_at_utc: 2026-12-26T08:46:50Z

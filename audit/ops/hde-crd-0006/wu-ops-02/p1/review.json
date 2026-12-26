@@ -1,0 +1,25 @@
+{
+  "active_before": "f7e45456-d656-42cb-b4c0-c3afba24f0bf",
+  "because": null,
+  "change": {
+    "from": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7",
+    "path": "services.62e7b993-6d30-48b4-9059-c1884b16e90b.source.image",
+    "to": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c"
+  },
+  "existing_deployments": [
+    "26c9acad-e2e9-44c5-82dd-a94e51bea5aa",
+    "4f5c1e64-0eae-4bef-b44e-a22678b665e2",
+    "582942a3-dc23-46a2-9dad-e197ad426a97",
+    "5a2c3315-18f7-4f2c-b044-b958d83f0852",
+    "72300631-b0fd-4c15-8689-ff6640f93958",
+    "b399c037-b0cc-471b-97e7-d2fe92bd5627",
+    "c3554f8e-40e2-450c-bfad-384c5d2986ff",
+    "c79eb9f9-4700-462b-93aa-3823e35e6174",
+    "e198af1e-298c-4863-8f94-9db88442e491",
+    "f7e45456-d656-42cb-b4c0-c3afba24f0bf"
+  ],
+  "owner_decision": null,
+  "patch_id": "0892a338-c18b-4e1f-a06b-48d9fd4aee9b",
+  "result": "PASS",
+  "reviewed_at_utc": "2026-12-26T08:43:18Z"
+}

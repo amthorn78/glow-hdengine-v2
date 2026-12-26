@@ -1,0 +1,9 @@
+Request: GET /internal/version
+Status: 200
+Cache-Control: no-store
+Content-Length: 380
+Content-Type: application/json; charset=utf-8
+ETag: <absent>
+Body-Length: 380 bytes
+Body-SHA256: 554ee30a115196cb8070ef7ebe5afc7f880fb42c4ed399a9e81ff49dc52147cb
+Result: PASS

@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-02/s0/attempt-1/verify.json
+size_bytes: 3108
+sha256: 2f5f5d44faa72b40ed7371a4bdc2ae6458d10bbdb6c8d206b83f8217803df73c
+mtime_utc: 2026-12-26T08:47:22Z
+produced_at_utc: 2026-12-26T08:46:50Z

@@ -1,0 +1,44 @@
+{
+  "after_snapshots": {
+    "production": true,
+    "staging": true
+  },
+  "captured_at_utc": "2026-12-26T08:46:50Z",
+  "checks_before_the_change": {
+    "p0": true,
+    "s0": true
+  },
+  "class": "PASS",
+  "governance_5_2_5": "decided at OPS-30, after the evidence is merged and its checks have passed",
+  "points": {
+    "p1": {
+      "a4": "PASS",
+      "activation": "HEALTHY",
+      "attempts": 1,
+      "deployment": "5f254721-9b44-4cb3-bc98-6c5f05e76b88",
+      "digest": "sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+      "release_id": "3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+      "replaced_stop_clean": true,
+      "request_lines": "PASS",
+      "server_lines": "PASS",
+      "verify": "PASS"
+    },
+    "s1": {
+      "a4": "PASS",
+      "activation": "HEALTHY",
+      "attempts": 1,
+      "deployment": "8730044e-bc1d-4bb9-9b7b-31b4881d4dd9",
+      "digest": "sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+      "release_id": "3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+      "replaced_stop_clean": true,
+      "request_lines": "PASS",
+      "server_lines": "PASS",
+      "verify": "PASS"
+    }
+  },
+  "promotion": "PROMOTED",
+  "rehearsal": false,
+  "returns": {},
+  "task": "HDE-CRD-0006-WU-OPS-02-OPS-TASK v1.1",
+  "unit": "WU-OPS-02"
+}

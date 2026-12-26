@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-02/s1/attempt-1/smoke/headers_get.txt
+size_bytes: 262
+sha256: d241816837bf5e024eba6bcaa2bb9b768aa84020bf7c7b57e5a6f3a1c4350ccc
+mtime_utc: 2026-12-26T08:47:22Z
+produced_at_utc: 2026-12-26T08:46:50Z
