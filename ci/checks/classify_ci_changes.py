@@ -1327,6 +1327,8 @@ _CI_TOOL_TEST_OWNERS = {
     "tools/ci/release_bench.py": ("tests/tools/test_release_bench.py",),
     # HDE-EPIC044 WU-PR-10: the single start definition and its capture.
     "tools/ci/start_command_capture.py": ("tests/tools/test_start_command_capture.py",),
+    # HDE-CRD-0006 WU-PR-11: the bytecode check the image workflow runs inside the image.
+    "tools/ci/image_bytecode.py": ("tests/tools/test_image_bytecode.py",),
 }
 # HDE-CRD-0003 S16 (WU-PR-03): the score-distribution utility, its reference corpus and its
 # frozen baseline. Not a release member and it writes nothing. Every file under the prefix,
