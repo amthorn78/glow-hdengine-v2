@@ -512,6 +512,24 @@ python tools/ops/image_shutdown_proof.py --expected                # prints the 
 - Owner tests: `tests/tools/test_start_command_capture.py` (exactly one start definition, planted second declarations of every form, records, the capture and its refusals), `tests/tools/test_image_shutdown_proof.py` (the rendering, the FAIL path of every assertion, the refusals before any container starts), and in `tests/evidence/test_rails_ci_workflow_integration.py` the `CMD` pin, the workflow steps, the start check and the absence of any install from `requirements.txt` in workflows, image definitions, the devcontainer and the root and top-level `docs/` documents.
 - Limits: a start stated in another form (a Python launcher, a make target) is not found. Through Docker's userland proxy a new connection after SIGTERM is accepted and reset rather than refused, so "refused" is read as "not served". A worker that has not finished booting when SIGTERM arrives writes no stopping line; the proof waits for every worker and settles 3 s, and a lower count fails. The platform's start-command override, healthcheck path and draining time are Ops settings (HDE-EPIC044 WU-OPS-02). WU-OPS-02's first production switch emptied the start-command override, so production runs the image's own start definition, with `/readyz`, a 300 s timeout and 30 s draining (`activation.staged_review` in `audit/ops/hde-epic044/wu-ops-02/attempt-3/v2/deployment.json`; `settings` in `audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/v6/deployment.json`).
 
+## Bytecode in the runtime image (HDE-CRD-0006 WU-PR-11)
+
+Every Python process needs its modules in compiled form, called bytecode. The image's service user may not write into the image, so it can't save any. The build therefore writes it. Without it an image starts and answers normally, but every worker, command and restart compiles its source again.
+
+- The rule: every source module that an image's processes load has valid bytecode in the image, readable for every user. Valid means made by the image's own interpreter, compared with its source at import, and matching that source.
+- The build: `pip` compiles the installed packages. The last `RUN` line of `ci/image/Containerfile` compiles the standard library and the code directories `adapter`, `catalog`, `ci`, `engine`, `presenter`, `scripts` and `tools`, and stops the build if one file does not compile. Other tracked Python files stay without bytecode. `PYTHONDONTWRITEBYTECODE=1` stays set: it only stops saving at run time.
+- The check, `tools/ci/image_bytecode.py`: `.github/workflows/image-build.yml` runs it inside the image it built, on every pull request and every push to `main`, before publication, as the image's own user, with a read-only root filesystem and no network. It starts the service with its workers (probes, Reader v1 and v2), the command line and the four governed bench surfaces, records every source file each process really loads, and judges the bytecode of each. The service has no database there, so its connection holds two tracked charts, in memory.
+
+```bash
+docker run --rm --read-only --tmpfs /tmp --network none <image> /opt/venv/bin/python -m tools.ci.image_bytecode
+```
+
+- Output: one `IMAGE_BYTECODE:LOADED:<process>:processes=<n>:modules=<n>` line per process, one `IMAGE_BYTECODE:<fault>:<source file>` line per fault, and a verdict. Faults: `MISSING`, `STALE`, `OTHER_INTERPRETER`, `UNCHECKED` (the form Python never compares with its source), `UNREADABLE`. Exit status: 0 `:PASS:<modules>`; 1 `:FAIL:<faults>`; 2 `:REFUSED:<process>:<reason>`, when a process did not do its work.
+- After a refusal: a file in a new code directory needs that directory in the `RUN` line. Do not add bytecode files to the repository, and do not exempt a file.
+- The image that failed: `sha256:043707fbfa4ce5fa985f78be42a03d45115f3bdaa1fd45b760faf1e7b815b2c6`, the first image on CPython `3.14.11`, lacked bytecode for the standard library and the application. It was measured, missed seven cold-start limits, was not admitted and is never promoted. Its reports stay in `audit/ops/hde-crd-0006/wu-ops-03/`.
+- Limits: the check measures no time and repairs nothing. It judges what these processes load, not every file in the image. The release bench mounts its own `tools/bench/` over the image's, so those few files are compiled at every bench start, in every image.
+- Owner tests: `tests/tools/test_image_bytecode.py`, and the image definition and workflow tests in `tests/evidence/test_rails_ci_workflow_integration.py`.
+
 ## Promotion and rollback by digest and the drill checks (HDE-EPIC044 WU-PR-11)
 
 `docs/runbooks/build_verify_release_rollback.md` is the release procedure by image digest (HDE Governance §5.2; HDE Build Checklist Subtasks HDE-COAG003.10 and HDE-COAG003.4):

@@ -5,8 +5,15 @@
 # Dockerfile and not at the repository root, so the platform's repository build
 # never reads it. Dependencies are installed at build from the hashed lock alone
 # into a virtual environment without pip; nothing installs at start. The
-# application runs from source at /app as uid 10001 and writes nothing under /app
-# or /opt/venv.
+# application runs at /app as uid 10001 and writes nothing under /app or /opt/venv.
+#
+# The image holds valid bytecode for all Python code its processes load, because
+# that user cannot save any: without it, every new process compiles its source
+# again (HDE-CRD-0006 WU-PR-11). pip compiles the packages; the last RUN compiles
+# the standard library and the application's code directories, and fails if one
+# file does not compile. Python still compares each file with its source at import.
+# PYTHONDONTWRITEBYTECODE stops saving at run time, not this step. Before
+# publication, tools/ci/image_bytecode.py refuses an image that lacks any of it.
 #
 # The CMD below is the service's one start definition (HDE-EPIC044 WU-PR-10): exec
 # form, no shell, no install step, so Gunicorn's master is process 1 and receives
@@ -22,6 +29,8 @@ RUN groupadd --system --gid 10001 hde \
 COPY . /app
 RUN python -m venv --without-pip /opt/venv \
  && python -m pip --disable-pip-version-check --no-input --python /opt/venv/bin/python install --no-cache-dir --require-hashes --only-binary=:all: -r /app/requirements.lock
+RUN /opt/venv/bin/python -m compileall -q "$(/opt/venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("stdlib"))')" \
+ /app/adapter /app/catalog /app/ci /app/engine /app/presenter /app/scripts /app/tools
 WORKDIR /app
 USER 10001:10001
 CMD ["/opt/venv/bin/python", "-m", "gunicorn", "adapter.factory:create_app()", "--config", "python:adapter.probe_hooks", "--workers", "2", "--threads", "4", "--timeout", "30"]

@@ -490,6 +490,14 @@ def test_image_definition_is_pinned_locked_non_root_and_exec_form() -> None:
         "--workers", "2", "--threads", "4", "--timeout", "30",
     ]
     assert "# syntax=" not in text
+    # HDE-CRD-0006 WU-PR-11: the bytecode is written once the packages are there and while the
+    # build may still write; the form Python never compares with its source is not used.
+    compiling = [line for line in instructions if "compileall" in line]
+    assert len(compiling) == 1 and compiling[0].startswith("RUN /opt/venv/bin/python -m compileall -q ")
+    assert "||" not in compiling[0] and "unchecked" not in text
+    order = [text.index("/app/requirements.lock\n"), text.index(compiling[0]), text.index("\nUSER 10001:10001\n")]
+    assert order == sorted(order)
+    assert "ENV LC_ALL=C LANG=C TZ=UTC PYTHONDONTWRITEBYTECODE=1" in instructions
 
 
 def test_image_workflow_triggers_permissions_and_concurrency() -> None:
@@ -565,6 +573,8 @@ def test_image_build_workflow_builds_once_verifies_then_publishes() -> None:
         "Verify the process is not root and the image starts with a read-only root filesystem and a temporary directory",
         # HDE-EPIC044 WU-PR-10: the SIGTERM proof on the image precedes publication.
         "Verify SIGTERM on the image started by its own definition",
+        # HDE-CRD-0006 WU-PR-11: the bytecode check on the image precedes publication.
+        "Verify every module the image's processes load has valid bytecode",
         "Rehearse the digest-preserving copy",
         "Write the release metadata record",
     )
@@ -641,6 +651,23 @@ def test_image_build_workflow_proves_sigterm_on_the_image_before_publication() -
     assert "retention-days: 90" in upload and "if-no-files-found: error" in upload
     for step in (proof, upload):
         assert "inputs.publish" not in step and "continue-on-error" not in step
+
+
+def test_image_build_workflow_checks_the_bytecode_inside_the_image_before_publication() -> None:
+    text = _without_comment_lines(_IMAGE_BUILD_WORKFLOW.read_text(encoding="utf-8"))
+    names = re.findall(r"(?m)^      - name: (.+)$", text)
+    step = {step.split("\n", 1)[0]: step for step in text.split("\n      - name: ")[1:]}[
+        "Verify every module the image's processes load has valid bytecode"]
+    order = ["Build the image once", "Verify every module the image's processes load has valid bytecode",
+             "Rehearse the digest-preserving copy", "Publish the verified image"]
+    assert [names.index(name) for name in order] == sorted(names.index(name) for name in order)
+    assert "        if: ${{ steps.published.outputs.state != 'published' }}\n" in step
+    # As the image's own user, unable to write and without a network; tee may not hide a refusal.
+    assert 'docker run --rm --read-only --tmpfs /tmp --network none "$IMAGE" \\\n' in step
+    assert "/opt/venv/bin/python -m tools.ci.image_bytecode \\\n" in step
+    assert "          set -euo pipefail\n" in step
+    for forbidden in ("--user", "inputs.publish", "continue-on-error", "|| "):
+        assert forbidden not in step
 
 
 def test_the_image_definition_is_the_only_start_definition_and_its_capture_is_current() -> None:

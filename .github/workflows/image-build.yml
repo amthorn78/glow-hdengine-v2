@@ -269,6 +269,19 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+      # HDE-CRD-0006 WU-PR-11: an image without valid bytecode starts and answers normally,
+      # only slower, so no step above notices. This one starts the service, the command line
+      # and the four governed bench surfaces inside the image, as its own user, and refuses
+      # it if one module they load would be compiled from source.
+      - name: Verify every module the image's processes load has valid bytecode
+        if: ${{ steps.published.outputs.state != 'published' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --read-only --tmpfs /tmp --network none "$IMAGE" \
+            /opt/venv/bin/python -m tools.ci.image_bytecode \
+            | tee "$RUNNER_TEMP/image-record/verification/bytecode.txt"
+
       - name: Rehearse the digest-preserving copy
         if: ${{ steps.published.outputs.state != 'published' }}
         shell: bash
