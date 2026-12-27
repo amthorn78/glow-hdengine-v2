@@ -1,0 +1,81 @@
+{
+  "delegation_ref": "codex://threads/01a2b50f-05e6-76b3-986b-8383a52037a1",
+  "http_status": 204,
+  "method": "POST",
+  "operator": "Codex",
+  "proof_sha256": "8b541b9de4915054d88b90caa1a4aa2ffa9d8682f669f0e808b83eb90c63b367",
+  "request": {
+    "inputs": {
+      "baseline": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+      "candidate": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:043707fbfa4ce5fa985f78be42a03d45115f3bdaa1fd45b760faf1e7b815b2c6",
+      "declared_update": "hde-crd-0006-release-2.0.4-stage-2"
+    },
+    "ref": "main"
+  },
+  "run": {
+    "created_at": "2026-12-27T03:41:19Z",
+    "event": "workflow_dispatch",
+    "head_branch": "main",
+    "head_sha": "ad30f2995e282901e35d61853445cea8a2fe4ece",
+    "html_url": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/52052034465",
+    "id": 52052034465,
+    "run_attempt": 1
+  },
+  "stop_check": {
+    "checked_at_utc": "2026-12-27T03:41:18Z",
+    "declared_update": {
+      "authority": "HDE Build Notes, \"Release performance admission in HDE-CRD-0006: the two planned promotions may differ from their baseline only in the dependency lock and, for the second, the Python version, with exact values declared before the run\"; and \"HDE-CRD-0006 Specification delta 01 approved · Release 2.0.4 replaces 2.0.3 before promotion and covers nine error cases\"",
+      "baseline_image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+      "fields": {
+        "dependency_lock_sha256": {
+          "baseline": "1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27",
+          "candidate": "74366c9d9c070007498848c9e5ef2f0be03ad74cf6206a2314259a1e48438a1b"
+        },
+        "python.version": {
+          "baseline": "3.12.16",
+          "candidate": "3.14.11"
+        }
+      },
+      "name": "hde-crd-0006-release-2.0.4-stage-2"
+    },
+    "dispatch_head": "ad30f2995e282901e35d61853445cea8a2fe4ece",
+    "images": {
+      "baseline": {
+        "dependency_lock_sha256": "1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27",
+        "digest": "sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+        "expectations_sha256": "0557bd2f72c58cd3de09c4f5813fb769ce2aace7f2078be2e79bcc02fa355798",
+        "python.version": "3.12.16",
+        "reference": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+        "release_id": "3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+        "source_commit": "4910c433b0be34b3a4396623c5241a6e31d19680"
+      },
+      "candidate": {
+        "dependency_lock_sha256": "74366c9d9c070007498848c9e5ef2f0be03ad74cf6206a2314259a1e48438a1b",
+        "digest": "sha256:043707fbfa4ce5fa985f78be42a03d45115f3bdaa1fd45b760faf1e7b815b2c6",
+        "expectations_sha256": "0557bd2f72c58cd3de09c4f5813fb769ce2aace7f2078be2e79bcc02fa355798",
+        "python.version": "3.14.11",
+        "reference": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:043707fbfa4ce5fa985f78be42a03d45115f3bdaa1fd45b760faf1e7b815b2c6",
+        "release_id": "3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+        "source_commit": "ad30f2995e282901e35d61853445cea8a2fe4ece"
+      }
+    },
+    "known_dispatch_runs": [
+      48751899887,
+      49161285168,
+      50958145692,
+      51756239670,
+      51894913530
+    ],
+    "main_checks": {
+      "publish / image": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/52023391135/job/160852728334",
+      "test": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/52023391247/job/160852728096"
+    },
+    "release_bench_runs_not_completed": 0,
+    "result": "PASS",
+    "task": "HDE-CRD-0006-WU-OPS-03-OPS-TASK v1.0",
+    "workflow_state": "active"
+  },
+  "t0_utc": "2026-12-27T03:41:18Z",
+  "target": "repos/amthorn78/glow-hdengine-v2/actions/workflows/release-bench.yml/dispatches",
+  "task": "HDE-CRD-0006-WU-OPS-03-OPS-TASK v1.0"
+}

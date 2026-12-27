@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-03/task-v1.0/default_slo_verify.txt
+size_bytes: 687
+sha256: 23cc3603b313c4ca6d1d075efc5f07dba7a75af3fa1c9d94e3940e606659a4f0
+mtime_utc: 2026-12-27T04:47:08Z
+produced_at_utc: 2026-12-27T04:47:01Z
