@@ -1,0 +1,592 @@
+{
+  "a7": {
+    "baseline_a7_capture": "PASS",
+    "candidate_a7_capture": "PASS",
+    "code_under_test_image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:043707fbfa4ce5fa985f78be42a03d45115f3bdaa1fd45b760faf1e7b815b2c6"
+  },
+  "admission": {
+    "declared_update": "hde-crd-0006-release-2.0.4-stage-2",
+    "line": "SLO_VERIFY:release_performance_admission:FAIL:bound:p50:regression:compat_engine_core.default.cold,bound:p50:regression:narrative_selection_router.default.cold,bound:p50:regression:presenter_emission.default.cold,bound:p50:regression:reader_dev_harness.default.cold,bound:p95:regression:narrative_selection_router.default.cold,bound:p95:regression:reader_dev_harness.default.cold,bound:p99:regression:reader_dev_harness.default.cold,declared_update=hde-crd-0006-release-2.0.4-stage-2",
+    "reasons": [
+      "bound:p50:regression:compat_engine_core.default.cold",
+      "bound:p50:regression:narrative_selection_router.default.cold",
+      "bound:p50:regression:presenter_emission.default.cold",
+      "bound:p50:regression:reader_dev_harness.default.cold",
+      "bound:p95:regression:narrative_selection_router.default.cold",
+      "bound:p95:regression:reader_dev_harness.default.cold",
+      "bound:p99:regression:reader_dev_harness.default.cold"
+    ],
+    "result": "FAIL"
+  },
+  "captured_at_utc": "2026-12-27T04:47:01Z",
+  "case": "ANY_OTHER_MISS",
+  "change_id": "HDE-CRD-0006",
+  "class": "FAIL_BEHAVIOR",
+  "default": {
+    "comparability_failures": {
+      "regression": [],
+      "repeatability": []
+    },
+    "comparisons": {
+      "regression": "FAIL",
+      "repeatability": "FAIL"
+    },
+    "failing_checks": [
+      {
+        "delta_ns": 612848,
+        "entry": "microbench_compat_core_computation.default.warm",
+        "first_ns": 3635167,
+        "limit_ns": "250000",
+        "measure": "p50",
+        "mode": "repeatability",
+        "result": "FAIL",
+        "second_ns": 3022319
+      },
+      {
+        "baseline_ns": 904718258,
+        "candidate_ns": 1003883947,
+        "delta_ns": 99165689,
+        "entry": "compat_engine_core.default.cold",
+        "limit_ns": "90471825.8",
+        "measure": "p50",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 246196169,
+        "candidate_ns": 286282427,
+        "delta_ns": 40086258,
+        "entry": "presenter_emission.default.cold",
+        "limit_ns": "24619616.9",
+        "measure": "p50",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 1112822607,
+        "candidate_ns": 1366452816,
+        "delta_ns": 253630209,
+        "entry": "reader_dev_harness.default.cold",
+        "limit_ns": "111282260.7",
+        "measure": "p50",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 1124055938,
+        "candidate_ns": 1377033046,
+        "delta_ns": 252977108,
+        "entry": "reader_dev_harness.default.cold",
+        "limit_ns": "168608390.7",
+        "measure": "p95",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 1146639150,
+        "candidate_ns": 1389520574,
+        "delta_ns": 242881424,
+        "entry": "reader_dev_harness.default.cold",
+        "limit_ns": "229327830",
+        "measure": "p99",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 267741999,
+        "candidate_ns": 310378170,
+        "delta_ns": 42636171,
+        "entry": "narrative_selection_router.default.cold",
+        "limit_ns": "26774199.9",
+        "measure": "p50",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 270591158,
+        "candidate_ns": 314791293,
+        "delta_ns": 44200135,
+        "entry": "narrative_selection_router.default.cold",
+        "limit_ns": "40588673.7",
+        "measure": "p95",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 882155711,
+        "candidate_ns": 986970100,
+        "delta_ns": 104814389,
+        "entry": "microbench_compat_core_computation.default.cold",
+        "limit_ns": "88215571.1",
+        "measure": "p50",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 262293188,
+        "candidate_ns": 311107734,
+        "delta_ns": 48814546,
+        "entry": "microbench_narrative_key_lookup.default.cold",
+        "limit_ns": "26229318.8",
+        "measure": "p50",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 267072691,
+        "candidate_ns": 314813611,
+        "delta_ns": 47740920,
+        "entry": "microbench_narrative_key_lookup.default.cold",
+        "limit_ns": "40060903.65",
+        "measure": "p95",
+        "mode": "regression",
+        "result": "FAIL"
+      }
+    ],
+    "governed_ms": {
+      "baseline": {
+        "compat_engine_core.cold": {
+          "p50": 904.718258,
+          "p95": 920.716776,
+          "p99": 926.30757
+        },
+        "compat_engine_core.warm": {
+          "p50": 30.637432,
+          "p95": 42.420745,
+          "p99": 48.093739
+        },
+        "narrative_selection_router.cold": {
+          "p50": 267.741999,
+          "p95": 270.591158,
+          "p99": 271.323114
+        },
+        "narrative_selection_router.warm": {
+          "p50": 0.018845,
+          "p95": 0.031916,
+          "p99": 0.044237
+        },
+        "presenter_emission.cold": {
+          "p50": 246.196169,
+          "p95": 252.895754,
+          "p99": 253.872542
+        },
+        "presenter_emission.warm": {
+          "p50": 0.037294,
+          "p95": 0.046984,
+          "p99": 0.056977
+        },
+        "reader_dev_harness.cold": {
+          "p50": 1112.822607,
+          "p95": 1124.055938,
+          "p99": 1146.63915
+        },
+        "reader_dev_harness.warm": {
+          "p50": 35.448434,
+          "p95": 48.111628,
+          "p99": 55.091766
+        }
+      },
+      "candidate-1": {
+        "compat_engine_core.cold": {
+          "p50": 1003.883947,
+          "p95": 1022.381139,
+          "p99": 1054.286822
+        },
+        "compat_engine_core.warm": {
+          "p50": 27.368499,
+          "p95": 37.137912,
+          "p99": 42.303242
+        },
+        "narrative_selection_router.cold": {
+          "p50": 310.37817,
+          "p95": 314.791293,
+          "p99": 316.157414
+        },
+        "narrative_selection_router.warm": {
+          "p50": 0.01852,
+          "p95": 0.023477,
+          "p99": 0.040084
+        },
+        "presenter_emission.cold": {
+          "p50": 286.282427,
+          "p95": 290.08305,
+          "p99": 292.668899
+        },
+        "presenter_emission.warm": {
+          "p50": 0.038444,
+          "p95": 0.049045,
+          "p99": 0.062486
+        },
+        "reader_dev_harness.cold": {
+          "p50": 1366.452816,
+          "p95": 1377.033046,
+          "p99": 1389.520574
+        },
+        "reader_dev_harness.warm": {
+          "p50": 32.654105,
+          "p95": 43.738012,
+          "p99": 49.443303
+        }
+      },
+      "candidate-2": {
+        "compat_engine_core.cold": {
+          "p50": 1004.818473,
+          "p95": 1018.541958,
+          "p99": 1021.224597
+        },
+        "compat_engine_core.warm": {
+          "p50": 27.1894,
+          "p95": 37.589644,
+          "p99": 42.817543
+        },
+        "narrative_selection_router.cold": {
+          "p50": 306.657697,
+          "p95": 309.631765,
+          "p99": 311.595181
+        },
+        "narrative_selection_router.warm": {
+          "p50": 0.018485,
+          "p95": 0.023411,
+          "p99": 0.039349
+        },
+        "presenter_emission.cold": {
+          "p50": 288.329157,
+          "p95": 291.134799,
+          "p99": 291.875174
+        },
+        "presenter_emission.warm": {
+          "p50": 0.038941,
+          "p95": 0.053492,
+          "p99": 0.07282
+        },
+        "reader_dev_harness.cold": {
+          "p50": 1361.118787,
+          "p95": 1379.029779,
+          "p99": 1382.438907
+        },
+        "reader_dev_harness.warm": {
+          "p50": 32.684342,
+          "p95": 43.84611,
+          "p99": 49.461229
+        }
+      }
+    },
+    "overall_result": "FAIL",
+    "slo_verify": [
+      "SLO_VERIFY:budgets:PASS",
+      "SLO_VERIFY:parity:PASS",
+      "SLO_VERIFY:transport:PASS",
+      "SLO_VERIFY:rails:PASS",
+      "SLO_VERIFY:comparisons:FAIL:comparison_failed",
+      "SLO_VERIFY:overall:FAIL:overall_result_failed",
+      "SLO_VERIFY:release_performance_admission:FAIL:bound:p50:regression:compat_engine_core.default.cold,bound:p50:regression:narrative_selection_router.default.cold,bound:p50:regression:presenter_emission.default.cold,bound:p50:regression:reader_dev_harness.default.cold,bound:p95:regression:narrative_selection_router.default.cold,bound:p95:regression:reader_dev_harness.default.cold,bound:p99:regression:reader_dev_harness.default.cold,declared_update=hde-crd-0006-release-2.0.4-stage-2",
+      "SLO_VERIFY:FAIL"
+    ]
+  },
+  "error_code_proof": {
+    "candidate": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:043707fbfa4ce5fa985f78be42a03d45115f3bdaa1fd45b760faf1e7b815b2c6",
+    "cases": [
+      {
+        "captures": 8,
+        "case": 1,
+        "cli_code": "ERR_M10_PERSON_UNRESOLVED",
+        "http_code": "ERR_M10_PERSON_UNRESOLVED",
+        "http_status": 404,
+        "name": "person_missing",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 8,
+        "case": 2,
+        "cli_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+        "http_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+        "http_status": 503,
+        "name": "gates_empty",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 8,
+        "case": 3,
+        "cli_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+        "http_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+        "http_status": 503,
+        "name": "gates_duplicate",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 8,
+        "case": 4,
+        "cli_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+        "http_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+        "http_status": 503,
+        "name": "payload_unreadable",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 8,
+        "case": 5,
+        "cli_code": "ERR_M10_RESOLVER_UNAVAILABLE",
+        "http_code": "ERR_M10_RESOLVER_UNAVAILABLE",
+        "http_status": 503,
+        "name": "db_connect_failure",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 4,
+        "case": 6,
+        "cli_code": "ERR_COMPAT_INVALID_JSON",
+        "http_code": "ERR_COMPAT_INVALID_JSON",
+        "http_status": 400,
+        "name": "invalid_json",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 4,
+        "case": 7,
+        "cli_code": "ERR_INVALID_VIEWER_PREFS",
+        "http_code": "ERR_INVALID_VIEWER_PREFS",
+        "http_status": 400,
+        "name": "invalid_viewer_prefs",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 8,
+        "case": 8,
+        "cli_code": "ERR_M10_RESOLVER_UNAVAILABLE",
+        "http_code": "ERR_M10_RESOLVER_UNAVAILABLE",
+        "http_status": 503,
+        "name": "db_unavailable",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 4,
+        "case": 9,
+        "cli_code": "PROVIDER_REFUSED",
+        "http_code": "ERR_WRITER_RAILS_CLOSED",
+        "http_status": 503,
+        "name": "vendor_attempt_closed_rails",
+        "proved_as": "two separate refusals"
+      }
+    ],
+    "result": "PASS",
+    "runs": [
+      {
+        "exit": 0,
+        "finished_at_utc": "2026-12-27T03:20:24Z",
+        "record_sha256": "f8a36298a8e9bf6fe974f05b35130838c3824272540d27380cfc3853687ec185",
+        "run": 1,
+        "started_at_utc": "2026-12-27T02:59:43Z",
+        "verdict": "FAILURE_CODE_PROOF:PASS:2.0.4:3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+        "verify_exit": 0
+      },
+      {
+        "exit": 0,
+        "finished_at_utc": "2026-12-27T03:40:40Z",
+        "record_sha256": "f8a36298a8e9bf6fe974f05b35130838c3824272540d27380cfc3853687ec185",
+        "run": 2,
+        "started_at_utc": "2026-12-27T03:20:24Z",
+        "verdict": "FAILURE_CODE_PROOF:PASS:2.0.4:3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+        "verify_exit": 0
+      }
+    ]
+  },
+  "failure": null,
+  "long_recorded_not_an_admission_condition": {
+    "comparisons": {
+      "regression": "FAIL",
+      "repeatability": "FAIL"
+    },
+    "failing_checks": [
+      {
+        "delta_ns": 5905780,
+        "entry": "microbench_compat_core_computation.long.warm",
+        "first_ns": 6188667,
+        "limit_ns": "309433.35",
+        "measure": "p50",
+        "mode": "repeatability",
+        "result": "FAIL",
+        "second_ns": 12094447
+      },
+      {
+        "entry": "microbench_compat_core_computation.long.warm",
+        "first_band_ns": "309433.35",
+        "first_p50_ns": 6188667,
+        "limit": "1/20",
+        "measure": "histogram_distance",
+        "mode": "repeatability",
+        "result": "FAIL",
+        "second_band_ns": "604722.35",
+        "second_p50_ns": 12094447,
+        "value": "2763/20000"
+      },
+      {
+        "baseline_ns": 885502327,
+        "candidate_ns": 1006382199,
+        "delta_ns": 120879872,
+        "entry": "compat_engine_core.long.cold",
+        "limit_ns": "88550232.7",
+        "measure": "p50",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 240101896,
+        "candidate_ns": 287971220,
+        "delta_ns": 47869324,
+        "entry": "presenter_emission.long.cold",
+        "limit_ns": "24010189.6",
+        "measure": "p50",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 246728896,
+        "candidate_ns": 293103674,
+        "delta_ns": 46374778,
+        "entry": "presenter_emission.long.cold",
+        "limit_ns": "37009334.4",
+        "measure": "p95",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 1091771093,
+        "candidate_ns": 1363036690,
+        "delta_ns": 271265597,
+        "entry": "reader_dev_harness.long.cold",
+        "limit_ns": "109177109.3",
+        "measure": "p50",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 1120707970,
+        "candidate_ns": 1382376378,
+        "delta_ns": 261668408,
+        "entry": "reader_dev_harness.long.cold",
+        "limit_ns": "168106195.5",
+        "measure": "p95",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 1125414867,
+        "candidate_ns": 1389136464,
+        "delta_ns": 263721597,
+        "entry": "reader_dev_harness.long.cold",
+        "limit_ns": "225082973.4",
+        "measure": "p99",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 264819194,
+        "candidate_ns": 307388194,
+        "delta_ns": 42569000,
+        "entry": "narrative_selection_router.long.cold",
+        "limit_ns": "26481919.4",
+        "measure": "p50",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 270433739,
+        "candidate_ns": 312766767,
+        "delta_ns": 42333028,
+        "entry": "narrative_selection_router.long.cold",
+        "limit_ns": "40565060.85",
+        "measure": "p95",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 887361968,
+        "candidate_ns": 985185709,
+        "delta_ns": 97823741,
+        "entry": "microbench_compat_core_computation.long.cold",
+        "limit_ns": "88736196.8",
+        "measure": "p50",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 266531726,
+        "candidate_ns": 309031325,
+        "delta_ns": 42499599,
+        "entry": "microbench_narrative_key_lookup.long.cold",
+        "limit_ns": "26653172.6",
+        "measure": "p50",
+        "mode": "regression",
+        "result": "FAIL"
+      },
+      {
+        "baseline_ns": 269367078,
+        "candidate_ns": 313554022,
+        "delta_ns": 44186944,
+        "entry": "microbench_narrative_key_lookup.long.cold",
+        "limit_ns": "40405061.7",
+        "measure": "p95",
+        "mode": "regression",
+        "result": "FAIL"
+      }
+    ],
+    "slo_verify": [
+      "SLO_VERIFY:budgets:NOT_APPLICABLE:no_budgeted_entry",
+      "SLO_VERIFY:parity:PASS",
+      "SLO_VERIFY:transport:PASS",
+      "SLO_VERIFY:rails:PASS",
+      "SLO_VERIFY:comparisons:FAIL:comparison_failed",
+      "SLO_VERIFY:overall:FAIL:overall_result_failed",
+      "SLO_VERIFY:release_performance_admission:NOT_APPLICABLE:profile_not_default,declared_update=hde-crd-0006-release-2.0.4-stage-2",
+      "SLO_VERIFY:FAIL"
+    ]
+  },
+  "next_owner": "the creator IA, diagnosis (task section 6.3); promotion held; no exception",
+  "rehearsal": false,
+  "router_default_warm": {
+    "baseline": {
+      "p95": 0.031916,
+      "p99": 0.044237
+    },
+    "budget_ms": {
+      "p95": "25",
+      "p99": "75"
+    },
+    "candidate-1": {
+      "p95": 0.023477,
+      "p99": 0.040084
+    },
+    "candidate-2": {
+      "p95": 0.023411,
+      "p99": 0.039349
+    },
+    "p99_repeatability": {
+      "delta_ns": 735,
+      "first_ns": 40084,
+      "limit_ns": "2000000",
+      "measure": "p99",
+      "result": "PASS",
+      "second_ns": 39349
+    }
+  },
+  "run_manifest_sha256": "a6529ba30dbb9090d7ba5017cfd686ed2e0e7298207bdd1f54f1cb193b96f0fc",
+  "runner": {
+    "architecture": "x86_64",
+    "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "logical_cpu_allocation": {
+      "affinity": 4,
+      "cgroup_cpu_max": "max 100000"
+    },
+    "memory_allocation": {
+      "cgroup_memory_max": "max",
+      "mem_total_kib": 16365584
+    },
+    "os": {
+      "family": "Linux",
+      "kernel": "7.0.0-1024-azure",
+      "version": "debian 13"
+    }
+  },
+  "task": "HDE-CRD-0006-WU-OPS-03-OPS-TASK v1.0",
+  "unit": "WU-OPS-03"
+}

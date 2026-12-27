@@ -1,0 +1,50 @@
+{
+  "artifact": {
+    "digest": "sha256:3adc8bfa36e1b93247c59013e7c6c6a89d44df499313ec5c72385b1e640c1a2e",
+    "expires_at": "2027-03-27T03:41:21Z",
+    "id": 17955446196,
+    "name": "release-bench-ad30f2995e282901e35d61853445cea8a2fe4ece-1",
+    "size_in_bytes": 82327
+  },
+  "job": {
+    "completed_at": "2026-12-27T04:43:22Z",
+    "conclusion": "success",
+    "id": 160945120805,
+    "name": "bench",
+    "started_at": "2026-12-27T03:41:29Z"
+  },
+  "job_log_lines": [
+    "BENCH_COMPARE:repeatability:FAIL",
+    "BENCH_COMPARE:regression:FAIL",
+    "BENCH_COMPARE:repeatability:FAIL",
+    "BENCH_COMPARE:regression:FAIL",
+    "SLO_VERIFY:release_performance_admission:FAIL:bound:p50:regression:compat_engine_core.default.cold,bound:p50:regression:narrative_selection_router.default.cold,bound:p50:regression:presenter_emission.default.cold,bound:p50:regression:reader_dev_harness.default.cold,bound:p95:regression:narrative_selection_router.default.cold,bound:p95:regression:reader_dev_harness.default.cold,bound:p99:regression:reader_dev_harness.default.cold,declared_update=hde-crd-0006-release-2.0.4-stage-2",
+    "SLO_VERIFY:release_performance_admission:NOT_APPLICABLE:profile_not_default,declared_update=hde-crd-0006-release-2.0.4-stage-2",
+    "RELEASE_BENCH_DECLARED_UPDATE:hde-crd-0006-release-2.0.4-stage-2",
+    "RELEASE_BENCH_IMAGE:candidate:dependency_lock_sha256:74366c9d9c070007498848c9e5ef2f0be03ad74cf6206a2314259a1e48438a1b",
+    "RELEASE_BENCH_IMAGE:candidate:python.version:3.14.11",
+    "RELEASE_BENCH_IMAGE:candidate:installed_set:INSTALLED_SET_OK:exact:16",
+    "RELEASE_BENCH_IMAGE:baseline:dependency_lock_sha256:1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27",
+    "RELEASE_BENCH_IMAGE:baseline:python.version:3.12.16",
+    "RELEASE_BENCH_IMAGE:baseline:installed_set:INSTALLED_SET_OK:exact:17",
+    "RELEASE_BENCH_RESULT:default:repeatability:FAIL",
+    "RELEASE_BENCH_RESULT:default:regression:FAIL",
+    "RELEASE_BENCH_RESULT:default:verify:FAIL",
+    "RELEASE_BENCH_RESULT:long:repeatability:FAIL",
+    "RELEASE_BENCH_RESULT:long:regression:FAIL",
+    "RELEASE_BENCH_RESULT:long:verify:FAIL",
+    "RELEASE_BENCH_COMPLETE"
+  ],
+  "run": {
+    "conclusion": "success",
+    "created_at": "2026-12-27T03:41:19Z",
+    "event": "workflow_dispatch",
+    "head_branch": "main",
+    "head_sha": "ad30f2995e282901e35d61853445cea8a2fe4ece",
+    "html_url": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/52052034465",
+    "id": 52052034465,
+    "path": ".github/workflows/release-bench.yml",
+    "run_attempt": 1,
+    "updated_at": "2026-12-27T04:43:22Z"
+  }
+}
