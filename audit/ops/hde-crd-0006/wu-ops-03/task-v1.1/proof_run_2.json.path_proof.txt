@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/proof_run_2.json
+size_bytes: 35944
+sha256: b4ef06bced74795fb356370b497cf4466984dbd5912bc0393315d37de3074a4b
+mtime_utc: 2026-12-27T16:46:14Z
+produced_at_utc: 2026-12-27T15:52:17Z

@@ -1,0 +1,365 @@
+{
+  "a7": {
+    "baseline_a7_capture": "PASS",
+    "candidate_a7_capture": "PASS",
+    "code_under_test_image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7"
+  },
+  "admission": {
+    "declared_update": "hde-crd-0006-release-2.0.4-stage-2-bytecode",
+    "line": "SLO_VERIFY:release_performance_admission:FAIL:bound:p99:repeatability:compat_engine_core.default.cold,declared_update=hde-crd-0006-release-2.0.4-stage-2-bytecode",
+    "reasons": [
+      "bound:p99:repeatability:compat_engine_core.default.cold"
+    ],
+    "result": "FAIL"
+  },
+  "captured_at_utc": "2026-12-27T16:45:54Z",
+  "case": "SAME_IMAGE_TIMING_ONLY",
+  "change_id": "HDE-CRD-0006",
+  "class": "FAIL_BEHAVIOR",
+  "default": {
+    "comparability_failures": {
+      "regression": [],
+      "repeatability": []
+    },
+    "comparisons": {
+      "regression": "PASS",
+      "repeatability": "FAIL"
+    },
+    "failing_checks": [
+      {
+        "delta_ns": 172234343,
+        "entry": "compat_engine_core.default.cold",
+        "first_ns": 799349872,
+        "limit_ns": "125423105.8",
+        "measure": "p99",
+        "mode": "repeatability",
+        "result": "FAIL",
+        "second_ns": 627115529
+      },
+      {
+        "entry": "microbench_compat_core_computation.default.warm",
+        "first_band_ns": "250000",
+        "first_p50_ns": 3079390,
+        "limit": "1/20",
+        "measure": "histogram_distance",
+        "mode": "repeatability",
+        "result": "FAIL",
+        "second_band_ns": "250000",
+        "second_p50_ns": 3097324,
+        "value": "313/5000"
+      }
+    ],
+    "governed_ms": {
+      "baseline": {
+        "compat_engine_core.cold": {
+          "p50": 947.518173,
+          "p95": 955.976426,
+          "p99": 992.257355
+        },
+        "compat_engine_core.warm": {
+          "p50": 32.884226,
+          "p95": 47.941559,
+          "p99": 55.03658
+        },
+        "narrative_selection_router.cold": {
+          "p50": 264.324453,
+          "p95": 267.191697,
+          "p99": 270.77287
+        },
+        "narrative_selection_router.warm": {
+          "p50": 0.020398,
+          "p95": 0.030247,
+          "p99": 0.046336
+        },
+        "presenter_emission.cold": {
+          "p50": 243.536051,
+          "p95": 246.329988,
+          "p99": 248.59391
+        },
+        "presenter_emission.warm": {
+          "p50": 0.03728,
+          "p95": 0.047109,
+          "p99": 0.064982
+        },
+        "reader_dev_harness.cold": {
+          "p50": 1156.661729,
+          "p95": 1176.958427,
+          "p99": 1188.312185
+        },
+        "reader_dev_harness.warm": {
+          "p50": 38.499452,
+          "p95": 52.99894,
+          "p99": 60.362397
+        }
+      },
+      "candidate-1": {
+        "compat_engine_core.cold": {
+          "p50": 595.46333,
+          "p95": 605.724048,
+          "p99": 799.349872
+        },
+        "compat_engine_core.warm": {
+          "p50": 29.097589,
+          "p95": 40.687165,
+          "p99": 46.485267
+        },
+        "narrative_selection_router.cold": {
+          "p50": 85.303819,
+          "p95": 86.630795,
+          "p99": 87.378856
+        },
+        "narrative_selection_router.warm": {
+          "p50": 0.019737,
+          "p95": 0.024355,
+          "p99": 0.041438
+        },
+        "presenter_emission.cold": {
+          "p50": 66.670548,
+          "p95": 67.549085,
+          "p99": 67.962589
+        },
+        "presenter_emission.warm": {
+          "p50": 0.038302,
+          "p95": 0.047599,
+          "p99": 0.066093
+        },
+        "reader_dev_harness.cold": {
+          "p50": 726.723563,
+          "p95": 735.908216,
+          "p99": 739.866493
+        },
+        "reader_dev_harness.warm": {
+          "p50": 34.438772,
+          "p95": 45.919699,
+          "p99": 51.83596
+        }
+      },
+      "candidate-2": {
+        "compat_engine_core.cold": {
+          "p50": 598.702754,
+          "p95": 610.940947,
+          "p99": 627.115529
+        },
+        "compat_engine_core.warm": {
+          "p50": 29.40682,
+          "p95": 41.582453,
+          "p99": 46.885039
+        },
+        "narrative_selection_router.cold": {
+          "p50": 84.597553,
+          "p95": 86.157645,
+          "p99": 87.719494
+        },
+        "narrative_selection_router.warm": {
+          "p50": 0.019727,
+          "p95": 0.025749,
+          "p99": 0.041528
+        },
+        "presenter_emission.cold": {
+          "p50": 67.407065,
+          "p95": 68.105584,
+          "p99": 68.425683
+        },
+        "presenter_emission.warm": {
+          "p50": 0.043311,
+          "p95": 0.064541,
+          "p99": 0.078037
+        },
+        "reader_dev_harness.cold": {
+          "p50": 719.427051,
+          "p95": 741.913416,
+          "p99": 747.315208
+        },
+        "reader_dev_harness.warm": {
+          "p50": 34.445253,
+          "p95": 44.932143,
+          "p99": 49.922163
+        }
+      }
+    },
+    "overall_result": "FAIL",
+    "slo_verify": [
+      "SLO_VERIFY:budgets:PASS",
+      "SLO_VERIFY:parity:PASS",
+      "SLO_VERIFY:transport:PASS",
+      "SLO_VERIFY:rails:PASS",
+      "SLO_VERIFY:comparisons:FAIL:comparison_failed",
+      "SLO_VERIFY:overall:FAIL:overall_result_failed",
+      "SLO_VERIFY:release_performance_admission:FAIL:bound:p99:repeatability:compat_engine_core.default.cold,declared_update=hde-crd-0006-release-2.0.4-stage-2-bytecode",
+      "SLO_VERIFY:FAIL"
+    ]
+  },
+  "error_code_proof": {
+    "candidate": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7",
+    "cases": [
+      {
+        "captures": 8,
+        "case": 1,
+        "cli_code": "ERR_M10_PERSON_UNRESOLVED",
+        "http_code": "ERR_M10_PERSON_UNRESOLVED",
+        "http_status": 404,
+        "name": "person_missing",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 8,
+        "case": 2,
+        "cli_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+        "http_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+        "http_status": 503,
+        "name": "gates_empty",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 8,
+        "case": 3,
+        "cli_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+        "http_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+        "http_status": 503,
+        "name": "gates_duplicate",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 8,
+        "case": 4,
+        "cli_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+        "http_code": "ERR_M10_BODYGRAPH_INCOMPLETE",
+        "http_status": 503,
+        "name": "payload_unreadable",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 8,
+        "case": 5,
+        "cli_code": "ERR_M10_RESOLVER_UNAVAILABLE",
+        "http_code": "ERR_M10_RESOLVER_UNAVAILABLE",
+        "http_status": 503,
+        "name": "db_connect_failure",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 4,
+        "case": 6,
+        "cli_code": "ERR_COMPAT_INVALID_JSON",
+        "http_code": "ERR_COMPAT_INVALID_JSON",
+        "http_status": 400,
+        "name": "invalid_json",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 4,
+        "case": 7,
+        "cli_code": "ERR_INVALID_VIEWER_PREFS",
+        "http_code": "ERR_INVALID_VIEWER_PREFS",
+        "http_status": 400,
+        "name": "invalid_viewer_prefs",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 8,
+        "case": 8,
+        "cli_code": "ERR_M10_RESOLVER_UNAVAILABLE",
+        "http_code": "ERR_M10_RESOLVER_UNAVAILABLE",
+        "http_status": 503,
+        "name": "db_unavailable",
+        "proved_as": "equal codes"
+      },
+      {
+        "captures": 4,
+        "case": 9,
+        "cli_code": "PROVIDER_REFUSED",
+        "http_code": "ERR_WRITER_RAILS_CLOSED",
+        "http_status": 503,
+        "name": "vendor_attempt_closed_rails",
+        "proved_as": "two separate refusals"
+      }
+    ],
+    "result": "PASS",
+    "runs": [
+      {
+        "exit": 0,
+        "finished_at_utc": "2026-12-27T15:42:49Z",
+        "record_sha256": "b4ef06bced74795fb356370b497cf4466984dbd5912bc0393315d37de3074a4b",
+        "run": 1,
+        "started_at_utc": "2026-12-27T15:32:44Z",
+        "verdict": "FAILURE_CODE_PROOF:PASS:2.0.4:3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+        "verify_exit": 0
+      },
+      {
+        "exit": 0,
+        "finished_at_utc": "2026-12-27T15:52:17Z",
+        "record_sha256": "b4ef06bced74795fb356370b497cf4466984dbd5912bc0393315d37de3074a4b",
+        "run": 2,
+        "started_at_utc": "2026-12-27T15:42:49Z",
+        "verdict": "FAILURE_CODE_PROOF:PASS:2.0.4:3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+        "verify_exit": 0
+      }
+    ]
+  },
+  "failure": null,
+  "long_recorded_not_an_admission_condition": {
+    "comparisons": {
+      "regression": "PASS",
+      "repeatability": "PASS"
+    },
+    "failing_checks": [],
+    "slo_verify": [
+      "SLO_VERIFY:budgets:NOT_APPLICABLE:no_budgeted_entry",
+      "SLO_VERIFY:parity:PASS",
+      "SLO_VERIFY:transport:PASS",
+      "SLO_VERIFY:rails:PASS",
+      "SLO_VERIFY:comparisons:PASS",
+      "SLO_VERIFY:overall:PASS",
+      "SLO_VERIFY:release_performance_admission:NOT_APPLICABLE:profile_not_default,declared_update=hde-crd-0006-release-2.0.4-stage-2-bytecode",
+      "SLO_VERIFY:PASS"
+    ]
+  },
+  "next_owner": "the creator IA, diagnosis (task section 6.3); promotion held; no exception",
+  "rehearsal": false,
+  "router_default_warm": {
+    "baseline": {
+      "p95": 0.030247,
+      "p99": 0.046336
+    },
+    "budget_ms": {
+      "p95": "25",
+      "p99": "75"
+    },
+    "candidate-1": {
+      "p95": 0.024355,
+      "p99": 0.041438
+    },
+    "candidate-2": {
+      "p95": 0.025749,
+      "p99": 0.041528
+    },
+    "p99_repeatability": {
+      "delta_ns": 90,
+      "first_ns": 41438,
+      "limit_ns": "2000000",
+      "measure": "p99",
+      "result": "PASS",
+      "second_ns": 41528
+    }
+  },
+  "run_manifest_sha256": "8413cb0239828c7779da467e560805f88aa79cfd5fcedbe7c756269d801f8627",
+  "runner": {
+    "architecture": "x86_64",
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "logical_cpu_allocation": {
+      "affinity": 4,
+      "cgroup_cpu_max": "max 100000"
+    },
+    "memory_allocation": {
+      "cgroup_memory_max": "max",
+      "mem_total_kib": 16366600
+    },
+    "os": {
+      "family": "Linux",
+      "kernel": "7.0.0-1024-azure",
+      "version": "debian 13"
+    }
+  },
+  "task": "HDE-CRD-0006-WU-OPS-03-OPS-TASK v1.1",
+  "unit": "WU-OPS-03"
+}

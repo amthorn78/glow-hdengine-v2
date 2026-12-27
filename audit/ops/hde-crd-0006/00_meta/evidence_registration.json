@@ -750,6 +750,116 @@
       "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_0.run_manifest_json",
       "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.0/run_manifest.json",
       "produced_at_utc": "2026-12-27T04:47:01Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.bench.b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7.attempt_01.bench_report_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/bench_report_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.json",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.bench.b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7.attempt_01.parity_identity_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3_log",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/parity_identity_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.log",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.bench.b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7.attempt_01.transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.error_no_store_headers_txt",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/error_no_store.headers.txt",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.bench.b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7.attempt_01.transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.reader_cond_304_headers_txt",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/reader_cond_304.headers.txt",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.bench.b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7.attempt_01.transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.reader_get_200_headers_txt",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/reader_get_200.headers.txt",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.bench.b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7.attempt_01.transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.reader_head_200_headers_txt",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/reader_head_200.headers.txt",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.bench.b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7.attempt_01.transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.writer_no_store_headers_txt",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/writer_no_store.headers.txt",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.actions_log",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/actions.log",
+      "produced_at_utc": "2026-12-27T16:46:13Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.checksums_sha256",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/checksums.sha256",
+      "produced_at_utc": "2026-12-27T16:46:13Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.default_slo_verify_txt",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/default_slo_verify.txt",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.dispatch_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/dispatch.json",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.long_slo_verify_txt",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/long_slo_verify.txt",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.output_map_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/output_map.json",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.preflight_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/preflight.json",
+      "produced_at_utc": "2026-12-27T15:25:22Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.proof_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/proof.json",
+      "produced_at_utc": "2026-12-27T15:52:35Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.proof_run_1_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/proof_run_1.json",
+      "produced_at_utc": "2026-12-27T15:42:49Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.proof_run_1_txt",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/proof_run_1.txt",
+      "produced_at_utc": "2026-12-27T15:42:49Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.proof_run_2_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/proof_run_2.json",
+      "produced_at_utc": "2026-12-27T15:52:17Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.proof_run_2_txt",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/proof_run_2.txt",
+      "produced_at_utc": "2026-12-27T15:52:17Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.result_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/result.json",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.run_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/run.json",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.run_manifest_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/run_manifest.json",
+      "produced_at_utc": "2026-12-27T16:45:54Z"
     }
   ],
   "schema_version": "evidence_registration.v1"

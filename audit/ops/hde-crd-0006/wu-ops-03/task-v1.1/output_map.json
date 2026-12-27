@@ -1,0 +1,82 @@
+{
+  "artifact": {
+    "digest": "sha256:092aa430d5401789052ca5b50980f54fc3c41ee0112d9c579c52939f837cb139",
+    "expires_at": "2027-03-27T15:52:54Z",
+    "id": 17986994287,
+    "name": "release-bench-a7557992261c0e3f1e25b3f05ed4f91c9854ddf7-1",
+    "size_in_bytes": 81805
+  },
+  "entries": [
+    {
+      "committed_path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/bench_report_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.json",
+      "mapping": "byte copy",
+      "sha256": "5707f6fb1eeb926b8df3e2e9558ee6da330e3c2afec3fb5b7cc2cdbb75618dbe",
+      "size_bytes": 48394,
+      "source_path": "default/regression.json"
+    },
+    {
+      "committed_path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/parity_identity_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.log",
+      "mapping": "byte copy",
+      "sha256": "177e293b036ef0b715bfb47db1c09737ff03a05a957f528ff26fbf81f2e151dc",
+      "size_bytes": 3518,
+      "source_path": "default/candidate-1/parity_identity_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.log"
+    },
+    {
+      "committed_path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/reader_get_200.headers.txt",
+      "mapping": "byte copy",
+      "sha256": "ded6b35aabb829573f36fc174fc65e692f58775e1e5ab67f6a6c7a42fb91238f",
+      "size_bytes": 227,
+      "source_path": "default/candidate-1/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/reader_get_200.headers.txt"
+    },
+    {
+      "committed_path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/reader_head_200.headers.txt",
+      "mapping": "byte copy",
+      "sha256": "ded6b35aabb829573f36fc174fc65e692f58775e1e5ab67f6a6c7a42fb91238f",
+      "size_bytes": 227,
+      "source_path": "default/candidate-1/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/reader_head_200.headers.txt"
+    },
+    {
+      "committed_path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/reader_cond_304.headers.txt",
+      "mapping": "byte copy",
+      "sha256": "5e18d01ebc3318dca37b4eb432918259880e9801207e5c34d5cce4220d269c93",
+      "size_bytes": 161,
+      "source_path": "default/candidate-1/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/reader_cond_304.headers.txt"
+    },
+    {
+      "committed_path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/writer_no_store.headers.txt",
+      "mapping": "byte copy",
+      "sha256": "7a09f05acf0b30ad8fa7757203153c7581fe8ebf0004e218daec9ab0af881bfa",
+      "size_bytes": 89,
+      "source_path": "default/candidate-1/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/writer_no_store.headers.txt"
+    },
+    {
+      "committed_path": "audit/ops/hde-crd-0006/wu-ops-03/bench/b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7/attempt-01/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/error_no_store.headers.txt",
+      "mapping": "byte copy",
+      "sha256": "980f41cd129a2d9464e051a820b60c46343a8bca443d38c6ab908a1b89e1e093",
+      "size_bytes": 90,
+      "source_path": "default/candidate-1/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/error_no_store.headers.txt"
+    },
+    {
+      "committed_path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/default_slo_verify.txt",
+      "mapping": "byte copy",
+      "sha256": "6d9b0287d0ea4d45979d656cc36198e17fa8f17f0a5567471b6bd432959b0e16",
+      "size_bytes": 365,
+      "source_path": "default/slo_verify.txt"
+    },
+    {
+      "committed_path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/long_slo_verify.txt",
+      "mapping": "byte copy",
+      "sha256": "5b0303137bfdb1ded8066cc110b47c8d492cc1607cbb0113c4b48c42e7541d50",
+      "size_bytes": 327,
+      "source_path": "long/slo_verify.txt"
+    },
+    {
+      "committed_path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/run_manifest.json",
+      "mapping": "byte copy",
+      "sha256": "8413cb0239828c7779da467e560805f88aa79cfd5fcedbe7c756269d801f8627",
+      "size_bytes": 25751,
+      "source_path": "run_manifest.json"
+    }
+  ],
+  "note": "Every other output stays in the run's artifact until it expires; run_manifest.json lists each with its SHA-256."
+}
