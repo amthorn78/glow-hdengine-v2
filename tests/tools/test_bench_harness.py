@@ -345,6 +345,10 @@ def test_every_bench_file_is_classified_with_its_owner_tests() -> None:
         owners = classifier._bench_tool_owner_targets(ROOT, path)
         assert "tests/tools/test_bench_harness.py" in owners
         assert owners == tuple(classifier._BENCH_TOOL_TEST_OWNERS[path])
+    # HDE-CRD-0006: gone with the rule they served. Their deletion, or their return, still finds an owner.
+    for path in classifier._REMOVED_BENCH_TOOL_TEST_OWNERS:
+        assert not (ROOT / path).exists()
+        assert "tests/tools/test_bench_harness.py" in classifier._bench_tool_owner_targets(ROOT, path)
     with pytest.raises(ValueError, match="CI_BENCH_TOOL_OWNER_TEST_MISSING:tools/bench/notes.txt"):
         classifier._bench_tool_owner_targets(ROOT, "tools/bench/notes.txt")
     vocabulary = "engine/ops/metrics_vocabulary.py"

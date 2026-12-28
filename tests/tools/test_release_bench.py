@@ -1,4 +1,4 @@
-"""HDE-EPIC044 WU-PR-05: the release bench driver (``tools/ci/release_bench.py``).
+"""The release check (``tools/ci/release_bench.py``).
 
 Docker is injected: these tests start no container.  The runner below answers the
 driver's commands the way the engine, the registry and the harness answer them on
@@ -16,7 +16,7 @@ from typing import Sequence
 
 import pytest
 
-from tools.bench import cold_start_record, declared_updates
+from tools.bench import governance_table, surfaces
 from tools.ci import release_bench as rb
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,9 +35,6 @@ PR_ENV = {"EVENT_NAME": "pull_request", "HEAD_SHA": HEAD, "BASE_SHA": BASE}
 #: What each image itself holds, as the driver's two reads answer (HDE-CRD-0006 WU-PR-03).
 FACTS = {"dependency_lock_sha256": "2" * 64, "installed_set": "INSTALLED_SET_OK:exact:17", "python.version": "3.12.16"}
 BASELINE_FACTS = {**FACTS, "dependency_lock_sha256": "1" * 64, "installed_set": "INSTALLED_SET_OK:exact:16"}
-UNREADABLE = dict.fromkeys(FACTS)
-DECLARED = "an-update"
-DECLARED_ENV = {**DISPATCH_ENV, "DECLARED_UPDATE": DECLARED}
 CLOSED = {"ALLOW_NETWORK": "0", "LANG": "C", "LC_ALL": "C", "SAFE_MODE": "1", "TZ": "UTC"}
 
 
@@ -50,22 +47,28 @@ def _inspect(digest: str, commit: str, release_id: str = RELEASE_ID) -> str:
     return json.dumps([{"RepoDigests": [f"{rb.REPOSITORY}@{digest}"], "Config": {"Labels": labels}}])
 
 
+def _report(profile: str, release_id: str, commit: str, factor: float) -> str:
+    """What the harness writes for one series: every governed surface with its median."""
+
+    entries = [{"cache_temperature": t, "profile": profile, "result": "PASS", "surface": cls.name,
+                "statistics": {"percentiles": {"p50": {"ns": int(factor * (900_000_000 if t == "cold" else 30_000_000))}}}}
+               for cls in surfaces.UNIT_CLASSES if cls.kind == "governed_surface" for t in ("warm", "cold")]
+    return json.dumps({"comparability": {"release_id": release_id, "source": {"commit": commit}}, "entries": entries})
+
+
 class FakeDocker:
     """Answers the driver's commands as the hosted runner would."""
 
-    def __init__(self, *, compare_result: str = "PASS", pull_fails: bool = False, inspect_commit: str | None = None,
-                 run_exit: int = 0, baseline_release_id: str = RELEASE_ID, copy_fails: tuple[str, str] | None = None,
-                 facts: dict | None = None, baseline_facts: dict | None = None,
-                 records: dict[str, str | None] | None = None) -> None:
+    def __init__(self, *, factor: float = 1.0, verify: int = 0, proof: tuple[int, int] = (0, 0), pull_fails: bool = False,
+                 inspect_commit: str | None = None, run_exit: int = 0, baseline_release_id: str = RELEASE_ID,
+                 copy_fails: tuple[str, str] | None = None, facts: dict | None = None, wrong: str = "") -> None:
         self.calls: list[list[str]] = []
-        self.compare_result = compare_result
-        self.pull_fails = pull_fails
-        self.inspect_commit = inspect_commit
-        self.run_exit = run_exit
+        self.wrong = wrong  # whose rounds hold a wrong answer: the harness writes the report and exits 1
+        self.factor = factor  # how much longer than production the candidate takes
+        self.verify, self.proof, self.run_exit = verify, proof, run_exit
+        self.pull_fails, self.inspect_commit, self.copy_fails = pull_fails, inspect_commit, copy_fails
         self.baseline_release_id = baseline_release_id
-        self.copy_fails = copy_fails  # (the docker command that fails, the digest of the image it fails for)
-        self.records = records or {}  # what a series that was asked to record writes instead; None: nothing
-        self.facts = {DIGEST: {**FACTS, **(facts or {})}, BASELINE_DIGEST: {**BASELINE_FACTS, **(baseline_facts or {})}}
+        self.facts = {DIGEST: {**FACTS, **(facts or {})}, BASELINE_DIGEST: BASELINE_FACTS}
 
     def __call__(self, argv: Sequence[str], capture: bool) -> tuple[int, str]:
         argv = list(argv)
@@ -84,361 +87,159 @@ class FakeDocker:
             digest = argv[-1].split("@", 1)[1]
             return (1, "") if self.copy_fails == ("create", digest) else (0, f"container-of-{digest}\n")
         if argv[:2] == ["docker", "cp"]:
-            container, _, source = argv[2].rpartition(":")
-            assert source == "/app/tools/bench/expected_results.json"
-            digest = container.removeprefix("container-of-")
+            digest = argv[2].rpartition(":")[0].removeprefix("container-of-")
             if self.copy_fails == ("cp", digest):
                 return 1, ""
             Path(argv[3]).write_bytes(BASELINE_EXPECTATIONS if digest == BASELINE_DIGEST else EXPECTATIONS)
             return 0, ""
         if argv[:2] == ["docker", "rm"]:
             return 0, ""
-        assert argv[:2] == ["docker", "run"]
+        assert argv[:2] == ["docker", "run"] and argv[argv.index("--network") + 1] == "none"
+        digest = next(a for a in argv if a.startswith(rb.REPOSITORY + "@")).split("@", 1)[1]
+        if "tools.errors.failure_code_proof" in argv:
+            assert capture and "--read-only" in argv and digest == DIGEST
+            return (self.proof[0], '{"captures":[]}\n') if "run" == argv[-3] else (self.proof[1], "")
         if "tools.bench" not in argv:
-            return self._read(argv, capture)
-        out_dir = Path(next(a.split(":")[0] for a in argv if a.endswith(":" + rb.CONTAINER_OUT)))
+            return self._read(argv, digest)
         command = argv[argv.index("tools.bench") + 1:]
-        image = next(a for a in argv if a.startswith(rb.REPOSITORY + "@"))
-        commit, release_id = (BASELINE_COMMIT, self.baseline_release_id) if BASELINE_DIGEST in image else (self.inspect_commit or BASE, RELEASE_ID)
-        if command[0] == "run":
-            target = out_dir / command[command.index("--out") + 1].removeprefix(rb.CONTAINER_OUT + "/")
-            target.write_text(json.dumps({"comparability": {"release_id": release_id, "source": {"commit": commit, "tree": "image"}}}))
-            for series in _recorded([argv]):
-                record = self.records.get(series, json.dumps({"starts": [{"outcome": "sample"}] * 300}))
-                if record is not None:
-                    (target.parent / rb.COLD_START_RECORD).write_text(record)
-            return self.run_exit, ""
-        if command[0] == "compare":
-            target = out_dir / command[command.index("--out") + 1].removeprefix(rb.CONTAINER_OUT + "/")
-            target.write_text(json.dumps({"comparisons": [{"result": self.compare_result}]}))
-            return (0 if self.compare_result == "PASS" else 1), ""
-        assert command[0] == "verify"
-        return (0, "SLO_VERIFY:PASS\n") if self.compare_result == "PASS" else (1, "SLO_VERIFY:FAIL\n")
+        if command[0] == "verify":
+            return self.verify, "SLO_VERIFY:release_performance_admission:NOT_APPLICABLE:no_comparison\nSLO_VERIFY:PASS\n"
+        out_dir = Path(next(a.split(":")[0] for a in argv if a.endswith(":" + rb.CONTAINER_OUT)))
+        target = out_dir / command[command.index("--out") + 1].removeprefix(rb.CONTAINER_OUT + "/")
+        commit, release_id = (BASELINE_COMMIT, self.baseline_release_id) if digest == BASELINE_DIGEST else (BASE, RELEASE_ID)
+        slow = self.factor if "candidate" in target.as_posix() else 1.0
+        if self.run_exit in (0, 1):
+            target.write_text(_report(command[command.index("--profile") + 1], release_id, commit, slow))
+        return (1 if self.wrong and target.parent.name == self.wrong else self.run_exit), ""
 
-    def _read(self, argv: list[str], capture: bool) -> tuple[int, str]:
-        assert capture and argv[:5] == ["docker", "run", "--rm", "--network", "none"] and argv[6] == rb.CONTAINER_PYTHON
-        facts = self.facts[argv[5].split("@", 1)[1]]
+    def _read(self, argv: list[str], digest: str) -> tuple[int, str]:
+        facts = self.facts[digest]
         if argv[7:] == ["/app/tools/ci/requirements_lock.py", "installed", "--mode", "exact"]:
             return (1, "") if facts["installed_set"] is None else (0, facts["installed_set"] + "\n")
         assert argv[7:] == ["-I", "-c", rb.RUNTIME_PROBE]
-        runtime = {name: facts[name] for name in rb.RUNTIME_FACTS}
-        return (1, "") if None in runtime.values() else (0, json.dumps(runtime) + "\n")
+        return 0, json.dumps({name: facts[name] for name in rb.RUNTIME_FACTS}) + "\n"
 
-    def bench_calls(self) -> list[list[str]]:
-        return [call for call in self.calls if "tools.bench" in call]
+    def series(self) -> list[tuple[str, str]]:
+        """(series, image digest) of every measured series, in order."""
 
-
-def _recorded(calls: list[list[str]]) -> list[str]:
-    """The series named by the recording switch, one for each command that has it."""
-
-    return [argument.removeprefix(rb.COLD_START_VARIABLE + "=") for call in calls for argument in call
-            if argument.startswith(rb.COLD_START_VARIABLE)]
+        return [(call[call.index("--out") + 1].split("/", 2)[2].rsplit("/", 1)[0],
+                 next(a for a in call if a.startswith(rb.REPOSITORY + "@")).split("@", 1)[1])
+                for call in self.calls if "tools.bench" in call and "run" in call[call.index("tools.bench"):]]
 
 
 def _main(tmp_path: Path, env: dict[str, str], docker: FakeDocker) -> tuple[int, dict]:
     code = rb.main(["--output", str(tmp_path / "out")], env=env, runner=docker)
-    manifest = json.loads((tmp_path / "out" / "run_manifest.json").read_text(encoding="utf-8"))
-    return code, manifest
+    return code, json.loads((tmp_path / "out" / "run_manifest.json").read_text(encoding="utf-8"))
 
 
-def test_a_pull_request_measures_the_base_image_twice_per_profile_and_completes(tmp_path: Path, capsys) -> None:
+def test_a_sound_image_passes_and_the_last_line_says_so(tmp_path: Path, capsys) -> None:
+    code, manifest = _main(tmp_path, DISPATCH_ENV, FakeDocker(baseline_release_id=BASELINE_RELEASE_ID))
+    assert (code, manifest["result"], manifest["failure"]) == (0, "PASS", None)
+    assert {name: check["result"] for name, check in manifest["checks"].items()} == dict.fromkeys(
+        ("error_codes", "installed", "limits", "speed"), "PASS")
+    assert [image["role"] for image in manifest["images"]] == ["candidate", "baseline"] and manifest["rails"] == CLOSED
+    assert capsys.readouterr().out.splitlines()[-1] == "RELEASE_CHECK:PASS"
+
+
+def test_production_and_candidate_alternate_and_each_uses_its_own_expectations(tmp_path: Path) -> None:
+    docker = FakeDocker(baseline_release_id=BASELINE_RELEASE_ID)
+    _main(tmp_path, DISPATCH_ENV, docker)
+    expected = [("limits", DIGEST)]
+    for number in range(1, governance_table.RELEASE_ROUNDS + 1):
+        pair = [(f"round-{number}/production", BASELINE_DIGEST), (f"round-{number}/candidate", DIGEST)]
+        expected += pair if number % 2 else pair[::-1]
+    assert docker.series() == expected
+    for call in (c for c in docker.calls if "tools.bench" in c):
+        assert "--read-only" in call, "a writable image hides slow starts (found by running it as root)"
+        mounts = [call[i + 1] for i, a in enumerate(call) if a == "-v"]
+        assert mounts[:2] == [f"{ROOT / 'tools/bench'}:/app/tools/bench:ro", f"{ROOT / 'fixtures/charts'}:/app/fixtures/charts:ro"]
+        own = BASELINE_EXPECTATIONS if any(BASELINE_DIGEST in a for a in call) else EXPECTATIONS
+        assert Path(mounts[3].removesuffix(":/app/tools/bench/expected_results.json:ro")).read_bytes() == own
+        assert [call[i + 1] for i, a in enumerate(call) if a == "-e"] == [f"{k}={v}" for k, v in CLOSED.items()]
+
+
+@pytest.mark.parametrize(("docker", "failed"), [
+    (FakeDocker(factor=1.2), "speed"),
+    (FakeDocker(verify=1), "limits"),
+    (FakeDocker(proof=(1, 1)), "error_codes"),
+    (FakeDocker(proof=(0, 1)), "error_codes"),
+    (FakeDocker(facts={"installed_set": None}), "installed"),
+    (FakeDocker(factor=1.2, verify=1), "limits"),
+    (FakeDocker(proof=(1, 1), verify=1), "error_codes,limits"),
+    (FakeDocker(wrong="candidate"), "speed"),
+])
+def test_a_faulty_image_fails_and_the_last_line_names_what_failed(tmp_path: Path, docker: FakeDocker, failed: str, capsys) -> None:
+    code, manifest = _main(tmp_path, DISPATCH_ENV, docker)
+    assert (code, manifest["result"], manifest["failure"]) == (3, "FAIL", None)
+    assert capsys.readouterr().out.splitlines()[-1] == f"RELEASE_CHECK:FAIL:{failed}"
+
+
+def test_a_broken_image_is_never_called_not_judged_and_its_speed_is_not_measured(tmp_path: Path) -> None:
+    """Otherwise the advice to run the check again would send an operator round in circles."""
+
+    docker = FakeDocker(verify=1)
+    code, manifest = _main(tmp_path, DISPATCH_ENV, docker)
+    assert code == 3 and [name for name, _ in docker.series()] == ["limits"] and "speed" not in manifest["checks"]
+
+
+def test_another_python_and_other_packages_are_said_and_fail_nothing(tmp_path: Path, capsys) -> None:
+    code, _ = _main(tmp_path, DISPATCH_ENV, FakeDocker(facts={"python.version": "3.14.11"}))
+    out = capsys.readouterr().out
+    assert code == 0 and "RELEASE_CHECK_CHANGED:python.version:3.12.16->3.14.11\n" in out
+    assert f"RELEASE_CHECK_CHANGED:dependency_lock_sha256:{'1' * 64}->{'2' * 64}\n" in out
+
+
+def test_any_published_image_can_be_checked_whatever_main_holds(tmp_path: Path) -> None:
+    code, manifest = _main(tmp_path, DISPATCH_ENV, FakeDocker())
+    assert code == 0 and HEAD not in {image["source_commit"] for image in manifest["images"]}
+
+
+def test_a_change_to_the_check_runs_it_on_an_unchanged_version(tmp_path: Path) -> None:
     docker = FakeDocker()
     code, manifest = _main(tmp_path, PR_ENV, docker)
-    assert code == 0 and manifest["failure"] is None and manifest["mode"] == "repeatability"
-    assert manifest["images"] == [{"digest": DIGEST, "reference": f"{rb.REPOSITORY}@{DIGEST}", "release_id": RELEASE_ID,
-                                   "role": "candidate", "source_commit": BASE}]
-    kinds = [step["kind"] for step in manifest["steps"]]
-    per_profile = ["run:candidate-1", "run:candidate-2", "compare:repeatability", "verify"]
-    reads = ["read:runtime:candidate", "read:installed:candidate"]
-    assert kinds == ["head", "engine", "pull", "inspect", *reads, *per_profile, *per_profile]
-    assert manifest["image_facts"] == {"candidate": FACTS} and manifest["declared_update"] is None
-    assert manifest["results"] == {p: {"repeatability": "PASS", "verify": "PASS"} for p in rb.PROFILES}
-    assert manifest["rails"] == CLOSED
+    assert code == 0 and {image["digest"] for image in manifest["images"]} == {DIGEST}
     assert docker.calls[2] == ["docker", "pull", f"{rb.REPOSITORY}:{BASE}"]
-    out = capsys.readouterr().out
-    assert "RELEASE_BENCH_COMPLETE" in out and "RELEASE_BENCH_DECLARED_UPDATE" not in out
-    for name, value in FACTS.items():
-        assert f"RELEASE_BENCH_IMAGE:candidate:{name}:{value}\n" in out
 
 
-def test_each_run_has_no_network_and_the_checkouts_harness_and_corpus_read_only(tmp_path: Path) -> None:
-    docker = FakeDocker()
-    _main(tmp_path, PR_ENV, docker)
-    run = docker.bench_calls()[0]
-    assert run[:10] == ["docker", "run", "--rm", "--init", "--network", "none", "--user", run[7], "--tmpfs", "/tmp"]
-    assert [run[i + 1] for i, a in enumerate(run) if a == "-e"] == [f"{k}={v}" for k, v in CLOSED.items()]
-    mounts = [run[i + 1] for i, a in enumerate(run) if a == "-v"]
-    assert mounts[:2] == [f"{ROOT / 'tools/bench'}:/app/tools/bench:ro", f"{ROOT / 'fixtures/charts'}:/app/fixtures/charts:ro"]
-    assert mounts[2] == f"{tmp_path / 'out' / 'default'}:/out"
-    image = f"{rb.REPOSITORY}@{DIGEST}"
-    assert run[run.index(image):] == [image, "/opt/venv/bin/python", "-m", "tools.bench", "run", "--profile", "default",
-                                      "--out", "/out/candidate-1/bench_report.json", "--code-image", image, "--code-commit", BASE]
-
-
-def test_a_comparator_fail_is_recorded_and_the_run_still_completes(tmp_path: Path, capsys) -> None:
-    code, manifest = _main(tmp_path, PR_ENV, FakeDocker(compare_result="FAIL"))
-    assert code == 0 and manifest["failure"] is None
-    assert manifest["results"]["default"] == {"repeatability": "FAIL", "verify": "FAIL"}
-    out = capsys.readouterr().out
-    assert "RELEASE_BENCH_RESULT:default:repeatability:FAIL" in out and "RELEASE_BENCH_COMPLETE" in out
-
-
-def test_a_dispatch_with_a_baseline_runs_regression_on_the_repeatability_output(tmp_path: Path) -> None:
-    env = {"EVENT_NAME": "workflow_dispatch", "HEAD_SHA": HEAD, "CANDIDATE": f"{rb.REPOSITORY}@{DIGEST}",
-           "BASELINE": f"{rb.REPOSITORY}@{BASELINE_DIGEST}"}
-    docker = FakeDocker()
-    code, manifest = _main(tmp_path, env, docker)
-    assert code == 0 and manifest["mode"] == "regression"
-    assert [image["role"] for image in manifest["images"]] == ["candidate", "baseline"]
-    regression = next(call for call in docker.calls if "regression" in call)
-    tail = regression[regression.index("regression"):]
-    assert tail == ["regression", "--baseline", "/out/baseline/bench_report.json", "--candidate", "/out/repeatability.json",
-                    "--out", "/out/regression.json"]
-    assert manifest["results"]["long"] == {"regression": "PASS", "repeatability": "PASS", "verify": "PASS"}
-
-
-@pytest.mark.parametrize(
-    "env",
-    [
-        {"EVENT_NAME": "push", "HEAD_SHA": HEAD},
-        {"EVENT_NAME": "pull_request", "HEAD_SHA": HEAD, "BASE_SHA": "main"},
-        {"EVENT_NAME": "workflow_dispatch", "HEAD_SHA": HEAD, "CANDIDATE": f"{rb.REPOSITORY}:latest"},
-        {"EVENT_NAME": "workflow_dispatch", "HEAD_SHA": HEAD, "CANDIDATE": f"ghcr.io/other/image@{DIGEST}"},
-    ],
-)
+@pytest.mark.parametrize("env", [
+    {"EVENT_NAME": "push", "HEAD_SHA": HEAD},
+    {**PR_ENV, "BASE_SHA": "main"},
+    {**DISPATCH_ENV, "HEAD_SHA": "main"},
+    {**DISPATCH_ENV, "CANDIDATE": f"{rb.REPOSITORY}:latest"},
+    {**DISPATCH_ENV, "CANDIDATE": f"ghcr.io/other/image@{DIGEST}"},
+    {**DISPATCH_ENV, "BASELINE": ""},
+])
 def test_invalid_inputs_are_refused_before_anything_runs(tmp_path: Path, env: dict[str, str], capsys) -> None:
     docker = FakeDocker()
     assert rb.main(["--output", str(tmp_path / "out")], env=env, runner=docker) == 2
     assert docker.calls == [] and capsys.readouterr().err.strip() == "RELEASE_BENCH_INPUT_INVALID"
 
 
-def test_an_unpublished_base_image_is_a_missing_precondition(tmp_path: Path, capsys) -> None:
-    code, manifest = _main(tmp_path, PR_ENV, FakeDocker(pull_fails=True))
-    assert code == 1 and manifest["failure"] == f"RELEASE_BENCH_PRECONDITION_MISSING:image_not_published:{BASE}"
-    assert not any(step["kind"].startswith("run:") for step in manifest["steps"])
+@pytest.mark.parametrize(("env", "docker", "failure"), [
+    (PR_ENV, FakeDocker(pull_fails=True), f"RELEASE_BENCH_PRECONDITION_MISSING:image_not_published:{BASE}"),
+    (DISPATCH_ENV, FakeDocker(pull_fails=True), "RELEASE_BENCH_IMAGE_UNAVAILABLE:candidate"),
+    (PR_ENV, FakeDocker(inspect_commit=BASELINE_COMMIT), "RELEASE_BENCH_IMAGE_LABEL_MISMATCH:candidate"),
+    ({**PR_ENV, "HEAD_SHA": "f" * 40}, FakeDocker(), "RELEASE_BENCH_HEAD_MISMATCH"),
+    (DISPATCH_ENV, FakeDocker(run_exit=5), "RELEASE_BENCH_RUN_INCOMPLETE:limits:5"),
+    (DISPATCH_ENV, FakeDocker(verify=5), "RELEASE_BENCH_RUN_INCOMPLETE:verify:5"),
+    (DISPATCH_ENV, FakeDocker(proof=(2, 0)), "RELEASE_BENCH_RUN_INCOMPLETE:error_codes:2"),
+    (DISPATCH_ENV, FakeDocker(proof=(0, 2)), "RELEASE_BENCH_RUN_INCOMPLETE:error_codes:2"),
+    (DISPATCH_ENV, FakeDocker(copy_fails=("create", DIGEST)), "RELEASE_BENCH_EXPECTATIONS_UNAVAILABLE:candidate"),
+    (DISPATCH_ENV, FakeDocker(copy_fails=("cp", BASELINE_DIGEST)), "RELEASE_BENCH_EXPECTATIONS_UNAVAILABLE:baseline"),
+])
+def test_a_check_that_cannot_finish_judges_nothing(tmp_path: Path, env: dict, docker: FakeDocker, failure: str, capsys) -> None:
+    code, manifest = _main(tmp_path, env, docker)
+    assert (code, manifest["result"], manifest["failure"]) == (1, None, failure)
+    assert capsys.readouterr().out.splitlines()[-1] == f"RELEASE_CHECK:NOT_JUDGED:{failure}"
 
 
-def test_an_image_whose_labels_disagree_with_the_base_commit_is_refused(tmp_path: Path) -> None:
-    code, manifest = _main(tmp_path, PR_ENV, FakeDocker(inspect_commit=BASELINE_COMMIT))
-    assert code == 1 and manifest["failure"] == "RELEASE_BENCH_IMAGE_LABEL_MISMATCH:candidate"
-
-
-def test_a_run_that_ends_without_a_report_is_incomplete(tmp_path: Path) -> None:
-    code, manifest = _main(tmp_path, PR_ENV, FakeDocker(run_exit=5))
-    assert code == 1 and manifest["failure"] == "RELEASE_BENCH_RUN_INCOMPLETE:default:run:candidate-1:5"
-
-
-def test_a_head_other_than_the_event_head_is_refused(tmp_path: Path) -> None:
-    code, manifest = _main(tmp_path, {**PR_ENV, "HEAD_SHA": "f" * 40}, FakeDocker())
-    assert code == 1 and manifest["failure"] == "RELEASE_BENCH_HEAD_MISMATCH"
-
-
-def _expectations_mounts(docker: FakeDocker) -> list[tuple[str, bytes]]:
-    """(image digest, bytes mounted read-only at the harness's expectations path) of every bench container."""
-
-    seen = []
-    for call in docker.bench_calls():
-        mounts = [call[i + 1] for i, a in enumerate(call) if a == "-v"]
-        assert mounts[:2] == [f"{ROOT / 'tools/bench'}:/app/tools/bench:ro", f"{ROOT / 'fixtures/charts'}:/app/fixtures/charts:ro"]
-        sources = [m.removesuffix(":/app/tools/bench/expected_results.json:ro") for m in mounts[3:]]
-        assert len(sources) == 1 and sources[0] != mounts[3], "one read-only expectations mount"
-        image = next(a for a in call if a.startswith(rb.REPOSITORY + "@"))
-        seen.append((image.split("@", 1)[1], Path(sources[0]).read_bytes()))
-    return seen
-
-
-def test_images_of_different_releases_are_each_checked_against_their_own_expectations(tmp_path: Path) -> None:
-    docker = FakeDocker(baseline_release_id=BASELINE_RELEASE_ID)
-    code, manifest = _main(tmp_path, DISPATCH_ENV, docker)
-    assert code == 0 and manifest["failure"] is None and manifest["mode"] == "regression"
-    assert [image["release_id"] for image in manifest["images"]] == [RELEASE_ID, BASELINE_RELEASE_ID]
-    candidate, baseline = (DIGEST, EXPECTATIONS), (BASELINE_DIGEST, BASELINE_EXPECTATIONS)
-    # Per profile: two candidate runs, the baseline run, then compare, compare and verify in the candidate's image.
-    assert _expectations_mounts(docker) == [candidate, candidate, baseline, candidate, candidate, candidate] * 2
-    recorded = {"baseline": hashlib.sha256(BASELINE_EXPECTATIONS).hexdigest(), "candidate": hashlib.sha256(EXPECTATIONS).hexdigest()}
-    assert manifest["expectations_sha256"] == recorded
-    outputs = {entry["path"]: entry["sha256"] for entry in manifest["outputs"]}
-    assert {role: outputs[f"expectations/{role}.json"] for role in recorded} == recorded
-
-
-def test_a_pull_request_checks_the_base_image_against_its_own_expectations(tmp_path: Path) -> None:
-    docker = FakeDocker()
-    code, manifest = _main(tmp_path, PR_ENV, docker)
-    assert code == 0 and _expectations_mounts(docker) == [(DIGEST, EXPECTATIONS)] * 8
-    assert manifest["expectations_sha256"] == {"candidate": hashlib.sha256(EXPECTATIONS).hexdigest()}
-
-
-@pytest.mark.parametrize("command", ["create", "cp"])
-@pytest.mark.parametrize(("role", "digest"), [("candidate", DIGEST), ("baseline", BASELINE_DIGEST)])
-def test_unreadable_expectations_end_the_run_before_any_measurement(tmp_path: Path, capsys, command: str, role: str, digest: str) -> None:
-    docker = FakeDocker(copy_fails=(command, digest))
-    code, manifest = _main(tmp_path, DISPATCH_ENV, docker)
-    assert code == 1 and manifest["failure"] == f"RELEASE_BENCH_EXPECTATIONS_UNAVAILABLE:{role}"
-    assert capsys.readouterr().err.strip() == f"RELEASE_BENCH_EXPECTATIONS_UNAVAILABLE:{role}"
-    assert role not in manifest["expectations_sha256"]
-    assert not any(call[:2] == ["docker", "run"] for call in docker.calls)
-    created = [c for c in docker.calls if c[:2] == ["docker", "create"]]
-    removed = [c for c in docker.calls if c[:2] == ["docker", "rm"]]
-    assert len(removed) == len(created) - (command == "create")
-
-
-def test_the_rails_come_from_the_validated_job_definition() -> None:
+def test_the_governed_surfaces_and_the_rails_have_one_home(tmp_path: Path) -> None:
+    assert rb.GOVERNED == tuple(cls.name for cls in surfaces.UNIT_CLASSES if cls.kind == "governed_surface")
     assert rb.job_rails(ROOT) == CLOSED
 
 
-# --- Declared updates and what each image holds (HDE-CRD-0006 WU-PR-03) ---------
-
-
-@pytest.fixture()
-def declared_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """An invented declaration of the lock, from the baseline image's value to the candidate's."""
-
-    path = tmp_path / "declared_updates.json"
-    fields = {"dependency_lock_sha256": {"baseline": BASELINE_FACTS["dependency_lock_sha256"],
-                                         "candidate": FACTS["dependency_lock_sha256"]}}
-    path.write_text(json.dumps({"schema_version": declared_updates.SCHEMA, "declarations": [
-        {"authority": "invented", "baseline_image": DISPATCH_ENV["BASELINE"], "fields": fields, "name": DECLARED}]}))
-    load = declared_updates.load
-    monkeypatch.setattr(declared_updates, "load", lambda name: load(name, path))
-    return path
-
-
-def test_a_declared_dispatch_checks_both_images_first_and_names_the_declaration(
-    tmp_path: Path, declared_file: Path, capsys
-) -> None:
-    docker = FakeDocker(inspect_commit=HEAD)
-    code, manifest = _main(tmp_path, DECLARED_ENV, docker)
-    assert code == 0 and manifest["failure"] is None and manifest["declared_update"] == DECLARED
-    assert manifest["image_facts"] == {"baseline": BASELINE_FACTS, "candidate": FACTS}
-    kinds = [step["kind"] for step in manifest["steps"]]
-    first_run = kinds.index("run:candidate-1")
-    assert [k for k in kinds if k.startswith("read:")] == [k for k in kinds[:first_run] if k.startswith("read:")] == [
-        "read:runtime:candidate", "read:installed:candidate", "read:runtime:baseline", "read:installed:baseline"]
-    named = [call for call in docker.calls if "--declared-update" in call]
-    assert len(named) == 2 and all(call[-2:] == ["--declared-update", DECLARED] and "regression" in call for call in named)
-    assert f"RELEASE_BENCH_DECLARED_UPDATE:{DECLARED}\n" in capsys.readouterr().out
-
-
-@pytest.mark.parametrize(("facts", "baseline_facts", "failure"), [
-    ({"dependency_lock_sha256": "3" * 64}, {}, "candidate:dependency_lock_sha256"),
-    ({}, {"dependency_lock_sha256": "3" * 64}, "baseline:dependency_lock_sha256"),
-    ({"python.version": "3.14.11"}, {}, "candidate:python.version"),
-    ({}, {"python.version": "3.12.15"}, "candidate:python.version"),
-    ({"installed_set": None}, {}, "candidate:installed_set"),
-    ({}, {"installed_set": None}, "baseline:installed_set"),
-    (UNREADABLE, {}, "candidate:dependency_lock_sha256"),
-    ({}, UNREADABLE, "baseline:dependency_lock_sha256"),
-])
-def test_an_image_that_disagrees_with_the_declaration_stops_the_run_before_measuring(
-    tmp_path: Path, declared_file: Path, facts: dict, baseline_facts: dict, failure: str
-) -> None:
-    docker = FakeDocker(inspect_commit=HEAD, facts=facts, baseline_facts=baseline_facts)
-    code, manifest = _main(tmp_path, DECLARED_ENV, docker)
-    assert code == 1 and manifest["failure"] == f"RELEASE_BENCH_DECLARED_UPDATE_MISMATCH:{failure}"
-    assert docker.bench_calls() == [] and manifest["results"] == {}
-    assert set(manifest["image_facts"]) == {"baseline", "candidate"}
-
-
-def test_a_declared_candidate_must_be_the_dispatched_commits_image(tmp_path: Path, declared_file: Path) -> None:
-    docker = FakeDocker()  # an image of BASE, not of HEAD
-    code, manifest = _main(tmp_path, DECLARED_ENV, docker)
-    assert code == 1 and manifest["failure"] == "RELEASE_BENCH_IMAGE_LABEL_MISMATCH:candidate"
-    assert docker.bench_calls() == []
-
-
-@pytest.mark.parametrize(("change", "failure"), [
-    ({"DECLARED_UPDATE": "no-such-update"}, "BENCH_DECLARED_UPDATE_UNKNOWN"),
-    ({"BASELINE": f"{rb.REPOSITORY}@{DIGEST}", "CANDIDATE": DISPATCH_ENV["BASELINE"]},
-     "RELEASE_BENCH_DECLARED_UPDATE_MISMATCH:baseline:image"),
-    ({"BASELINE": f"{rb.REPOSITORY}@sha256:{'e' * 64}"}, "RELEASE_BENCH_DECLARED_UPDATE_MISMATCH:baseline:image"),
-    (None, "BENCH_DECLARED_UPDATE_INVALID"),
-], ids=["unknown-name", "reversed", "another-baseline", "broken-file"])
-def test_a_declaration_that_cannot_apply_stops_the_run_before_any_pull(
-    tmp_path: Path, declared_file: Path, change: dict | None, failure: str
-) -> None:
-    if change is None:
-        declared_file.write_text("{}")
-    docker = FakeDocker(inspect_commit=HEAD)
-    code, manifest = _main(tmp_path, {**DECLARED_ENV, **(change or {})}, docker)
-    assert code == 2 and manifest["failure"] == failure
-    assert not any(call[0] == "docker" for call in docker.calls)
-
-
-@pytest.mark.parametrize("change", [{"BASELINE": ""}, {"DECLARED_UPDATE": "Not A Name"}])
-def test_a_declaration_without_a_baseline_or_with_a_malformed_name_is_an_invalid_input(
-    tmp_path: Path, change: dict, capsys
-) -> None:
-    docker = FakeDocker()
-    assert rb.main(["--output", str(tmp_path / "out")], env={**DECLARED_ENV, **change}, runner=docker) == 2
-    assert docker.calls == [] and capsys.readouterr().err.strip() == "RELEASE_BENCH_INPUT_INVALID"
-    assert rb.DECLARED_NAME.pattern == declared_updates.NAME.pattern
-
-
-def test_without_a_declaration_the_reads_are_recorded_and_decide_nothing(tmp_path: Path, capsys) -> None:
-    docker = FakeDocker(baseline_facts=UNREADABLE)
-    code, manifest = _main(tmp_path, DISPATCH_ENV, docker)
-    assert code == 0 and manifest["failure"] is None and manifest["declared_update"] is None
-    assert manifest["image_facts"] == {"baseline": UNREADABLE, "candidate": FACTS}
-    assert not any("--declared-update" in call for call in docker.calls)
-    assert "RELEASE_BENCH_IMAGE:baseline:python.version:UNREADABLE\n" in capsys.readouterr().out
-
-
-def test_a_pull_request_never_uses_a_declaration(tmp_path: Path) -> None:
-    docker = FakeDocker()
-    code, manifest = _main(tmp_path, {**PR_ENV, "BASELINE": DISPATCH_ENV["BASELINE"], "DECLARED_UPDATE": DECLARED}, docker)
-    assert code == 0 and manifest["mode"] == "repeatability" and manifest["declared_update"] is None
-    assert not any("--declared-update" in call for call in docker.calls)
-
-
-# --- The record of cold starts (HDE-CRD-0006 WU-PR-12) --------------------------
-
-
-def test_a_named_dispatch_asks_exactly_its_six_measured_runs_to_record(tmp_path: Path, declared_file: Path, capsys) -> None:
-    docker = FakeDocker(inspect_commit=HEAD)
-    code, manifest = _main(tmp_path, DECLARED_ENV, docker)
-    assert code == 0 and manifest["failure"] is None
-    measured = [call for call in docker.bench_calls() if call[call.index("tools.bench") + 1] == "run"]
-    assert _recorded(docker.calls) == _recorded(measured) == ["candidate-1", "candidate-2", "baseline"] * 2
-    for call, series in zip(measured, _recorded(measured)):
-        assert [call[i + 1] for i, a in enumerate(call) if a == "-e"] == [
-            *(f"{k}={v}" for k, v in CLOSED.items()), f"{rb.COLD_START_VARIABLE}={series}"]
-        assert f"/out/{series}/bench_report.json" in call  # a report keeps its command line, which stays as it was
-    listed = [output["path"] for output in manifest["outputs"] if output["path"].endswith(rb.COLD_START_RECORD)]
-    assert listed == sorted(f"{profile}/{series}/cold_starts.json" for profile in rb.PROFILES for series in rb.SERIES)
-    out = capsys.readouterr().out
-    for profile in rb.PROFILES:
-        for series in rb.SERIES:
-            assert f"RELEASE_BENCH_COLD_STARTS:{profile}:{series}:300/300\n" in out
-    assert (rb.SERIES, rb.COLD_START_VARIABLE, rb.COLD_START_RECORD) == (
-        cold_start_record.SERIES, cold_start_record.SERIES_VARIABLE, cold_start_record.FILE_NAME)
-
-
-@pytest.mark.parametrize("env", [PR_ENV, DISPATCH_ENV], ids=["pull-request", "strict-dispatch"])
-def test_no_other_mode_records(tmp_path: Path, env: dict[str, str], capsys) -> None:
-    docker = FakeDocker()
-    code, manifest = _main(tmp_path, env, docker)
-    assert code == 0 and _recorded(docker.calls) == []
-    assert not any(output["path"].endswith(rb.COLD_START_RECORD) for output in manifest["outputs"])
-    assert "COLD_STARTS" not in capsys.readouterr().out
-
-
-def test_a_missing_or_broken_record_is_said_and_fails_nothing(tmp_path: Path, declared_file: Path, capsys) -> None:
-    partial = json.dumps({"starts": [{"outcome": "sample"}] * 7 + [{"outcome": "missing"}] * 293})
-    docker = FakeDocker(inspect_commit=HEAD, records={"candidate-1": None, "candidate-2": '{"starts": [', "baseline": partial})
-    code, manifest = _main(tmp_path, DECLARED_ENV, docker)
-    assert code == 0 and manifest["failure"] is None
-    assert manifest["results"] == {p: {"regression": "PASS", "repeatability": "PASS", "verify": "PASS"} for p in rb.PROFILES}
-    out = capsys.readouterr().out
-    assert "RELEASE_BENCH_COMPLETE\n" in out
-    for series, state in (("candidate-1", "NO_RECORD"), ("candidate-2", "NO_RECORD"), ("baseline", "7/300")):
-        assert f"RELEASE_BENCH_COLD_STARTS:long:{series}:{state}\n" in out
-
-
-def test_a_run_that_ends_early_keeps_its_own_failure_and_names_the_missing_records(
-    tmp_path: Path, declared_file: Path, capsys
-) -> None:
-    code, manifest = _main(tmp_path, DECLARED_ENV, FakeDocker(inspect_commit=HEAD, run_exit=5))
-    assert code == 1 and manifest["failure"] == "RELEASE_BENCH_RUN_INCOMPLETE:default:run:candidate-1:5"
-    out = capsys.readouterr().out
-    assert "RELEASE_BENCH_COLD_STARTS:default:candidate-1:300/300\n" in out
-    assert out.count(":NO_RECORD\n") == 5
+def test_the_manifest_lists_every_output_with_its_digest(tmp_path: Path) -> None:
+    _, manifest = _main(tmp_path, DISPATCH_ENV, FakeDocker())
+    for entry in manifest["outputs"]:
+        assert hashlib.sha256((tmp_path / "out" / entry["path"]).read_bytes()).hexdigest() == entry["sha256"]
+    assert len(manifest["outputs"]) == 2 + 1 + 1 + 2 * governance_table.RELEASE_ROUNDS

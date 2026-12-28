@@ -13,8 +13,7 @@
   strings, so a value exactly at its limit is decided the same way on every host.
 
 Statistics are computed only for an entry that passed (the harness decides
-that); raw samples never enter a report (a named release run keeps its cold ones beside
-it: ``tools/bench/cold_start_record.py``).  Standard library and the vocabulary only.
+that); raw samples are never written.  Standard library and the vocabulary only.
 """
 
 from __future__ import annotations
