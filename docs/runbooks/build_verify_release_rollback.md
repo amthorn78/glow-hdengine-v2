@@ -46,7 +46,10 @@ Operators select and roll back by the image digest, then verify `release_id` ins
 * The record has five fields: the image reference with its digest, the source commit, the packaged manifest's SHA-256, `release_id`, and the lock's SHA-256.
 * Nothing rebuilds an image for staging, promotion or rollback. The image a step selects is the published image, by digest.
 * **Bytecode.** The build writes Python's compiled form, bytecode, for all code the image's processes load, because the service user cannot save it. An image without it starts and answers normally, but every new process compiles its source again. So `tools/ci/image_bytecode.py` checks it inside the image before publication, and a refusal stops the job. `README.md`, "Bytecode in the runtime image (HDE-CRD-0006 WU-PR-11)", says what to do then.
-* **Never promote** `sha256:043707fbfa4ce5fa985f78be42a03d45115f3bdaa1fd45b760faf1e7b815b2c6`, the first image of release `2.0.4` on CPython `3.14.11`. It has no bytecode of its own code. It was measured, missed seven cold-start limits and was not admitted (`audit/ops/hde-crd-0006/wu-ops-03/`). Later images of this release have the same `release_id`; only the digest tells them apart.
+* **Never promote** the first two measured images of release `2.0.4` on CPython `3.14.11`. Neither was admitted (`audit/ops/hde-crd-0006/wu-ops-03/`).
+  * `sha256:043707fbfa4ce5fa985f78be42a03d45115f3bdaa1fd45b760faf1e7b815b2c6` has no bytecode of its own code and missed seven cold-start limits.
+  * `sha256:b99f4555110cadf9de014d69fae5c1c6432d4a9fd5fcd7117be2df9c007affb7` missed one check: the cold-start p99 of the engine core differed too much between its own two runs.
+  * Later images of this release have the same `release_id`. Only the digest tells them apart.
 * The record artifact expires after 90 days. Store the record of every image you verify, promote or keep as last-known-good as Ops evidence before it expires.
 * **Retention.** A promotion does not begin unless the candidate and the last-known-good images are retained and addressable (HDE Governance §5.2.4). An anonymous read of an image manifest by digest succeeded for the image WU-OPS-01 deployed (P-2 in `audit/ops/hde-epic044/wu-ops-01/platform-facts.json`). The registry's own retention settings for the package are **unknown here**.
 

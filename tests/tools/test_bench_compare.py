@@ -703,7 +703,7 @@ def test_result_words_are_pass_fail_and_not_applicable_for_admission_only(base: 
 
 LOCK, PYTHON = "dependency_lock_sha256", "python.version"
 STAGE_1 = declared_updates.load("hde-crd-0006-release-2.0.4-stage-1")
-STAGE_2 = declared_updates.load("hde-crd-0006-release-2.0.4-stage-2-bytecode")
+STAGE_2 = declared_updates.load("hde-crd-0006-release-2.0.4-stage-2-cold-starts")
 #: Invented values: a later declaration of both fields is data only.
 BOTH = declared_updates.Declaration(
     "both-fields", "an invented authority", f"ghcr.io/amthorn78/glow-hdengine-v2@sha256:{'5' * 64}",
@@ -762,8 +762,9 @@ def test_the_tracked_stage_1_declaration_holds_its_exact_values() -> None:
 
 def test_the_tracked_stage_2_declaration_starts_from_stage_1_and_holds_its_exact_values() -> None:
     first, second = STAGE_1.authority.split("; and ")
-    assert STAGE_2.authority.startswith(f"{first}; {second}; and ")
-    assert "WU-PR-11 puts valid bytecode into stage 2's image" in STAGE_2.authority
+    assert STAGE_2.authority == (  # exactly these three titles of HDE Build Notes, the third being this unit's own entry
+        f'{first}; {second}; and "HDE-CRD-0006 Implementation Plan delta 03 approved · WU-PR-12 lets the release bench '
+        'record every cold start, and WU-OPS-03 measures its image once"')
     assert STAGE_2.baseline_image == (
         "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c")
     assert STAGE_2.fields == {
@@ -772,10 +773,11 @@ def test_the_tracked_stage_2_declaration_starts_from_stage_1_and_holds_its_exact
     }
 
 
-@pytest.mark.parametrize("used", ["hde-crd-0006-stage-1", "hde-crd-0006-release-2.0.4-stage-2"])
+@pytest.mark.parametrize("used", [
+    "hde-crd-0006-stage-1", "hde-crd-0006-release-2.0.4-stage-2", "hde-crd-0006-release-2.0.4-stage-2-bytecode"])
 def test_a_used_declaration_is_refused(used: str) -> None:
-    # Release 2.0.3's declaration and that of the first stage 2 image, which was measured and not
-    # admitted, held the same values as their successors, so only their absence keeps them unusable.
+    # Release 2.0.3's declaration and those of the first two stage 2 images, which were measured and
+    # not admitted, held the same values as their successors, so only their absence keeps them unusable.
     with pytest.raises(declared_updates.BenchRefusal, match="BENCH_DECLARED_UPDATE_UNKNOWN"):
         declared_updates.load(used)
 
