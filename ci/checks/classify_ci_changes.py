@@ -1354,33 +1354,36 @@ _BENCH_TOOL_LANES = frozenset({"product"})
 _BENCH_HARNESS_TEST = "tests/tools/test_bench_harness.py"
 _BENCH_COMPARE_TEST = "tests/tools/test_bench_compare.py"
 _BENCH_PARITY_TEST = "tests/tools/test_bench_parity.py"
-_BENCH_COLD_START_TEST = "tests/tools/test_bench_cold_starts.py"
 _BENCH_TOOL_TEST_OWNERS = {
     "tools/bench/__init__.py": (_BENCH_HARNESS_TEST,),
-    "tools/bench/__main__.py": (_BENCH_HARNESS_TEST, _BENCH_COMPARE_TEST, _BENCH_COLD_START_TEST),
+    "tools/bench/__main__.py": (_BENCH_HARNESS_TEST, _BENCH_COMPARE_TEST),
     "tools/bench/child.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST),
-    # HDE-CRD-0006 WU-PR-12: the record of a named release run's cold starts and its reader.
-    "tools/bench/cold_start_reader.py": (_BENCH_COLD_START_TEST, _BENCH_HARNESS_TEST),
-    "tools/bench/cold_start_record.py": (_BENCH_COLD_START_TEST, "tests/tools/test_release_bench.py", _BENCH_HARNESS_TEST),
     "tools/bench/compare.py": (_BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/corpus.py": ("tests/tools/test_bench_corpus.py", _BENCH_HARNESS_TEST),
-    # HDE-CRD-0006 WU-PR-03: the declared updates of a regression comparison and their reader.
-    "tools/bench/declared_updates.json": (_BENCH_COMPARE_TEST, "tests/tools/test_release_bench.py", _BENCH_HARNESS_TEST),
-    "tools/bench/declared_updates.py": (_BENCH_COMPARE_TEST, "tests/tools/test_release_bench.py", _BENCH_HARNESS_TEST),
     "tools/bench/expected.py": ("tests/tools/test_bench_expected.py", _BENCH_HARNESS_TEST),
     "tools/bench/expected_results.json": ("tests/tools/test_bench_expected.py", _BENCH_HARNESS_TEST),
     "tools/bench/fixture_manifest.json": ("tests/tools/test_bench_corpus.py", _BENCH_HARNESS_TEST),
     "tools/bench/governance_table.py": ("tests/tools/test_bench_governance_table.py", _BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/guard.py": (_BENCH_HARNESS_TEST,),
-    "tools/bench/harness.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST, _BENCH_COLD_START_TEST),
+    "tools/bench/harness.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST),
     "tools/bench/parity.py": (_BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/process_guard/sitecustomize.py": (_BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
+    "tools/bench/release_speed.py": ("tests/tools/test_release_speed.py", "tests/tools/test_release_bench.py", _BENCH_HARNESS_TEST),
     "tools/bench/report.py": ("tests/tools/test_bench_report.py", _BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
     # HDE-EPIC044 WU-PR-05: the slo_verify job's command and the vendor-open profile.
     "tools/bench/slo_verify.py": ("tests/tools/test_bench_slo_verify.py", _BENCH_HARNESS_TEST),
     "tools/bench/vendor_profile.py": ("tests/tools/test_bench_vendor_profile.py", _BENCH_HARNESS_TEST),
     "tools/bench/stats.py": ("tests/tools/test_bench_stats.py", _BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/surfaces.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST),
+}
+# HDE-CRD-0006: removed when the release check replaced release performance admission. The map
+# above lists exactly the files that exist; deleting or restoring one of these runs the test that
+# asserts them absent and the tests of what used them.
+_REMOVED_BENCH_TOOL_TEST_OWNERS = {
+    "tools/bench/cold_start_reader.py": (_BENCH_HARNESS_TEST,),
+    "tools/bench/cold_start_record.py": (_BENCH_HARNESS_TEST,),
+    "tools/bench/declared_updates.json": (_BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
+    "tools/bench/declared_updates.py": (_BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
 }
 # HDE-CRD-0003 S17: the owner tests of the PF tool inputs. The prefix is a full-validation
 # path, so these run with every full validation; registering them keeps them in it.
@@ -2027,7 +2030,7 @@ def _bench_tool_owner_targets(repo_root: Path, path: str) -> tuple[str, ...]:
     """
     if not path.startswith(_BENCH_TOOL_PREFIX):
         return ()
-    targets = _BENCH_TOOL_TEST_OWNERS.get(path)
+    targets = _BENCH_TOOL_TEST_OWNERS.get(path) or _REMOVED_BENCH_TOOL_TEST_OWNERS.get(path)
     if targets is None:
         raise ValueError(f"CI_BENCH_TOOL_OWNER_TEST_MISSING:{path}")
     return _validated_owner_targets(

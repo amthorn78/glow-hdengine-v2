@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.bench import compare, declared_updates, governance_table, harness, report, surfaces
+from tools.bench import compare, governance_table, harness, report, surfaces
 
 ROOT = Path(__file__).resolve().parents[2]
 CLOSED = {"LC_ALL": "C", "LANG": "C", "TZ": "UTC", "SAFE_MODE": "1", "ALLOW_NETWORK": "0"}
@@ -210,27 +210,16 @@ def test_an_edited_admission_block_is_inconsistent_without_changing_the_exit_sta
     assert completed.stdout.splitlines()[-1] == "SLO_VERIFY:FAIL" and completed.returncode == 1
 
 
-def test_the_admission_line_names_a_declared_update_and_refuses_a_contradicting_block(default_chain: dict, tmp_path: Path) -> None:
+def test_the_admission_line_names_a_stored_declared_update_and_refuses_a_contradicting_block(tmp_path: Path) -> None:
     """HDE-CRD-0006 WU-PR-03: a declared ``PASS`` never reads as a strict one, and a block must support itself."""
 
-    lock = "dependency_lock_sha256"
-    candidate = copy.deepcopy(default_chain)
-    candidate["comparisons"].pop()
-    baseline = copy.deepcopy(candidate)
-    declared = declared_updates.Declaration(
-        "a-lock-update", "an authority", "an image", {lock: ("1" * 64, candidate["comparability"][lock])})
-    baseline["comparability"][lock] = "1" * 64
-    baseline["provenance"]["code_under_test"] = {"image": "an image"}
-    output = compare.comparison_report(
-        "regression", baseline, candidate, first_sha256="3" * 64, second_sha256="4" * 64, declared=declared)
-    completed = _verify(tmp_path, output)
-    assert completed.stdout.splitlines()[-2:] == [
-        "SLO_VERIFY:release_performance_admission:PASS:declared_update=a-lock-update", "SLO_VERIFY:PASS"]
-    unnamed = copy.deepcopy(output)
+    stored = json.loads((ROOT / (
+        "artifacts/bench/bench_report_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.json")).read_bytes())
+    line = "SLO_VERIFY:release_performance_admission:"
+    assert _verify(tmp_path, stored).stdout.splitlines()[-2] == f"{line}PASS:declared_update=hde-crd-0006-release-2.0.4-stage-1"
+    unnamed = copy.deepcopy(stored)
     del unnamed[compare.ADMISSION_FIELD]["declared_updates"]
-    contradicting = copy.deepcopy(output)
-    contradicting["comparisons"][-1]["declared_update"]["fields"][lock]["baseline"]["observed"] = "2" * 64
+    contradicting = copy.deepcopy(stored)
+    contradicting["comparisons"][-1]["declared_update"]["fields"]["dependency_lock_sha256"]["baseline"]["observed"] = "2" * 64
     for value in (unnamed, contradicting):
-        completed = _verify(tmp_path, value)
-        assert completed.stdout.splitlines()[-2] == (
-            "SLO_VERIFY:release_performance_admission:FAIL:release_performance_admission_inconsistent")
+        assert _verify(tmp_path, value).stdout.splitlines()[-2] == f"{line}FAIL:release_performance_admission_inconsistent"

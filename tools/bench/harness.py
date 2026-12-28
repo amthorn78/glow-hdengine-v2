@@ -32,7 +32,6 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from tools.bench import corpus, expected, governance_table, guard, parity, report, stats, surfaces
-from tools.bench.cold_start_record import Recorder
 from tools.bench.corpus import BenchRefusal
 from tools.bench.governance_table import RunShape
 
@@ -60,11 +59,7 @@ GOVERNED_MATH_GOLDENS = {
 
 @dataclass
 class EntryResult:
-    """One unit at one profile and temperature.
-
-    ``samples_ns`` never enters the report.  In a named release run a cold start's sample
-    also goes into the record beside it (``tools/bench/cold_start_record.py``).
-    """
+    """One unit at one profile and temperature.  ``samples_ns`` stays in memory."""
 
     unit: str
     kind: str
@@ -397,8 +392,7 @@ def absorb_cold(entry: EntryResult, outcome: ColdOutcome, *, process_index: int,
 
 
 def run_entry(
-    unit: str, shape: RunShape, *, root: Path, env: Mapping[str, str], manifest_sha256: str, release_id: str,
-    recorder: Recorder | None = None,
+    unit: str, shape: RunShape, *, root: Path, env: Mapping[str, str], manifest_sha256: str, release_id: str
 ) -> EntryResult:
     cls = surfaces.unit_class(unit)
     entry = EntryResult(unit=unit, kind=cls.kind, check_name=cls.check_name, shape=shape, extra_checks=cls.extra_checks)
@@ -408,15 +402,8 @@ def run_entry(
             returncode, stdout, over_bound = run_warm_replica(argv, cwd=root, env=env, bound_ms=replica_bound_ms(shape))
             absorb_warm(entry, returncode, stdout, over_bound, process_index=index, env=env)
         else:
-            if recorder is not None:
-                recorder.before_start()
             outcome = supervise_cold(argv, cwd=root, env=env, timeout_ms=shape.timeout_ms)
-            if recorder is not None:
-                recorder.after_start()
-            taken = len(entry.samples_ns)
             absorb_cold(entry, outcome, process_index=index, env=env)
-            if recorder is not None:
-                recorder.settle(unit, index, entry.samples_ns[taken:], entry.failure)
         if entry.failure is not None:
             break
     else:
@@ -658,16 +645,12 @@ def _require_pins() -> None:
 def run(
     *, profile: str, temperatures: Sequence[str], units: Sequence[str], out: Path, root: Path = ROOT,
     command: Sequence[str] = (), code_image: str | None = None, code_commit: str | None = None,
-    recorder: Recorder | None = None,
 ) -> int:
     """Run the selected rows; write the report; 0 PASS, 1 FAIL, 5 refusal.
 
     ``code_image`` and ``code_commit`` (HDE-EPIC044 WU-PR-05) identify the image
     whose tree is ``root`` when the release bench workflow runs the harness inside
     it; the image holds no ``.git``, so its source identity comes from them.
-
-    ``recorder`` (HDE-CRD-0006 WU-PR-12) watches each cold start of a named release
-    run; the caller writes its record.  It changes no output and no exit status.
     """
 
     guard.install()
@@ -701,7 +684,7 @@ def run(
     for unit in units:
         for temperature in temperatures:
             entry = run_entry(unit, governance_table.run_shape(profile, temperature), root=root, env=env,
-                              manifest_sha256=manifest.sha256, release_id=release_id, recorder=recorder)
+                              manifest_sha256=manifest.sha256, release_id=release_id)
             apply_entry_checks(entry, record)
             results.append(entry)
     parent_attempts = guard.attempts()
@@ -718,12 +701,10 @@ def run(
     )
     snapshots = {} if record.get("failure") else dict(record.get("snapshots") or {})
     try:
-        written = report.write_run_outputs(rep, out, root=root, snapshots=snapshots)
+        report.write_run_outputs(rep, out, root=root, snapshots=snapshots)
     except BenchRefusal as refusal:
         print(refusal.code, file=sys.stderr)
         return EXIT_REFUSAL
-    if recorder is not None:
-        recorder.report_sha256 = corpus.sha256_bytes(written)
     return EXIT_PASS if rep["overall_result"] == "PASS" else EXIT_FAIL
 
 

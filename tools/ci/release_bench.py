@@ -1,60 +1,35 @@
 #!/usr/bin/env python3
-"""The release bench driver (HDE-EPIC044 WU-PR-05; HDE-DIST004.3).
+"""The release check: can this published image replace the one in production?
 
-The one job of ``.github/workflows/release-bench.yml`` runs this driver and
-nothing else.  It is the release comparator of HDE Governance §6.1.3: both reports
-of each comparison come from this one job, on one runner, with no intentionally
-concurrent workload.
+The one job of ``.github/workflows/release-bench.yml`` runs this and nothing else, on
+GitHub's own machine.  **It runs once per change, at the end, before the change's one
+promotion.**  No work unit needs it, it holds up no merge, and it needs nothing on
+anyone's computer.  Any published image can be checked, whatever ``main`` holds by then.
 
-* The harness and the corpus come from this checkout: ``tools/bench/`` and
-  ``fixtures/charts/`` are mounted read-only over the image's own copies.
-* The bench expectations come from each image: its own
-  ``tools/bench/expected_results.json`` is copied out once and mounted read-only
-  over the checkout's in every container of that image, so images of different
-  releases can be compared (HDE-CRD-0005 WU-PR-15).  The harness still refuses
-  expectations that do not belong to the image's admitted release.
-* The code under test comes from each published image, run by digest: its tree
-  at ``/app`` (the harness's root, because the harness file is mounted there),
-  its interpreter and its installed set.  ``--code-image``/``--code-commit``
-  give the run the image's identity, which its tree cannot supply through git.
-* Before the first measurement the driver reads from each image itself the SHA-256
-  of its ``requirements.lock``, its interpreter's version and whether its installed
-  set equals its lock (HDE-CRD-0006 WU-PR-03).  Every mode records and prints them.
-* Every container runs with ``--network none``; the harness's guard still counts
-  attempts.  The rails are read from the validated ``bench_math_transport`` job
-  definition, the one home of those values.
+It answers four questions about the exact image, and gives one line,
+``RELEASE_CHECK:PASS`` or ``RELEASE_CHECK:FAIL:<what failed>``:
 
-Inputs come from the environment the workflow sets:
+1. ``error_codes``: the nine failure cases, run and verified inside the image.
+2. ``limits``: one ``default`` series passes ``python -m tools.bench verify``: the
+   absolute limits of HDE Governance §6.2, correctness, parity, transport (A7), rails.
+3. ``speed``: the image is not slower than production's (``tools/bench/release_speed.py``):
+   production and candidate alternate for five short rounds.
+4. ``installed``: each image's installed set equals its own lock.
 
-* ``pull_request``: the candidate is the published image of the pull request's
-  base commit (``BASE_SHA``); repeatability only.  An unpublished image is a
-  missing precondition, reported and never emulated or rebuilt.
-* ``workflow_dispatch``: ``CANDIDATE`` and, optionally, ``BASELINE``, each
-  ``ghcr.io/amthorn78/glow-hdengine-v2@sha256:<64 hex>``; with a baseline the
-  regression comparison runs on the repeatability output.  ``DECLARED_UPDATE``
-  optionally names one declaration of ``tools/bench/declared_updates.json`` in this
-  checkout.  The run then stops before the first measurement unless the baseline is
-  the declared image, the candidate was built from the dispatched commit, and both
-  images hold what the declaration states and agree on every other runtime fact.  An
-  installed set is not compared between the images: each only has to equal its own
-  image's lock, so the two package counts may differ.
+A fault in 1, 2 or 4 ends the check with ``FAIL``, and speed is not measured.  What changed
+between the two images, packages and Python included, is recorded and fails nothing.
 
-For each of ``default`` and ``long``: candidate run 1, candidate run 2, the
-baseline run when given, ``compare repeatability``, ``compare regression`` when a
-baseline is given, then ``verify`` on the last output.  Everything is written
-under ``--output`` with ``run_manifest.json``, which holds the SHA-256 of each
-image's expectations by role.
+* The harness and the corpus come from this checkout, mounted read-only.  The code under
+  test, its interpreter, its installed set and its bench expectations come from each
+  image, run by digest with ``--network none``.
+* ``workflow_dispatch`` takes ``CANDIDATE`` and ``BASELINE`` (production's image), each
+  ``ghcr.io/amthorn78/glow-hdengine-v2@sha256:<64 hex>``.
+* A ``pull_request`` that changes this check runs it on the published image of its base
+  commit against itself.  That version is not slower than itself, so anything but
+  ``PASS`` is a fault of the check.
 
-Only a dispatch that names a declared update records its cold starts (HDE-CRD-0006
-WU-PR-12): each measured run gets its series' name in the environment of its container
-and writes ``cold_starts.json`` beside its report.  One line per series says how many of
-its planned starts have a time.  A missing or broken record fails nothing here;
-``python -m tools.bench cold-starts --run <output>`` checks the records.
-
-Exit 0 when every run, comparison and verification completed, whatever the
-comparisons found: a comparator FAIL is a recorded measurement, not a failure of
-this job.  Non-zero only when the run could not complete (one value-free token on
-stderr): 2 for invalid inputs, 1 otherwise.  Standard library only.
+Exit 0: checked, ``PASS``; 3: checked, ``FAIL``; 1: the check could not complete and says
+nothing about the image, so run it again; 2: invalid inputs.  Standard library only.
 """
 
 from __future__ import annotations
@@ -68,18 +43,15 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
-from itertools import product
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = "hde_release_bench_run.v1"
+SCHEMA = "hde_release_check.v1"
 REPOSITORY = "ghcr.io/amthorn78/glow-hdengine-v2"
 REFERENCE = re.compile(re.escape(REPOSITORY) + r"@sha256:[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 RELEASE_ID = re.compile(r"[0-9a-f]{64}")
-PROFILES = ("default", "long")
-DECLARED_NAME = re.compile(r"[a-z0-9][a-z0-9.-]{0,63}")
 RAILS_DEFINITION = "ci/jobs/bench_math_transport.yml"
 VERIFY_DEFINITION = "ci/jobs/slo_verify.yml"
 HARNESS_MOUNTS = (("tools/bench", "/app/tools/bench"), ("fixtures/charts", "/app/fixtures/charts"))
@@ -98,13 +70,13 @@ LABEL_REVISION = "org.opencontainers.image.revision"
 LABEL_SOURCE = "hde.release.source_commit"
 LABEL_RELEASE_ID = "hde.release.release_id"
 REPORT_NAME = "bench_report.json"
-#: The three measured runs of a profile, and the names of ``tools/bench/cold_start_record.py``.
-SERIES = ("candidate-1", "candidate-2", "baseline")
-COLD_START_VARIABLE = "HDE_BENCH_COLD_START_SERIES"
-COLD_START_RECORD = "cold_starts.json"
+GOVERNED = ("compat_engine_core", "presenter_emission", "reader_dev_harness", "narrative_selection_router")
+LIMITS_PROFILE = "default"
+ERROR_CODE_PROOF = ("-m", "tools.errors.failure_code_proof")
 EXIT_COMPLETE = 0
 EXIT_INCOMPLETE = 1
 EXIT_INPUT = 2
+EXIT_CHECK_FAILED = 3
 
 #: (argv, capture) -> (returncode, stdout).  Injected by tests; nothing here starts a
 #: container except through it.
@@ -123,13 +95,8 @@ class Inputs:
     event: str
     head_sha: str
     candidate: str  # a tag reference on a pull request, a digest reference on dispatch
-    baseline: str | None
-    expected_candidate_commit: str | None
-    declared_update: str | None = None
-
-    @property
-    def mode(self) -> str:
-        return "regression" if self.baseline else "repeatability"
+    baseline: str
+    expected_commit: str | None  # a pull request's base commit, which both references name
 
 
 @dataclass(frozen=True)
@@ -147,7 +114,7 @@ class Record:
     images: list[Image] = field(default_factory=list)
     expectations: dict[str, str] = field(default_factory=dict)
     facts: dict[str, dict[str, str | None]] = field(default_factory=dict)
-    results: dict[str, dict[str, str]] = field(default_factory=dict)
+    checks: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 def default_runner(argv: Sequence[str], capture: bool) -> tuple[int, str]:
@@ -164,42 +131,18 @@ def parse_inputs(env: Mapping[str, str]) -> Inputs:
         base = env.get("BASE_SHA", "")
         if not COMMIT.fullmatch(base):
             raise ReleaseBenchError("RELEASE_BENCH_INPUT_INVALID", EXIT_INPUT)
-        return Inputs(event, head, f"{REPOSITORY}:{base}", None, base)
+        return Inputs(event, head, f"{REPOSITORY}:{base}", f"{REPOSITORY}:{base}", base)
     if event == "workflow_dispatch":
-        candidate = env.get("CANDIDATE", "")
-        baseline = env.get("BASELINE", "") or None
-        if not REFERENCE.fullmatch(candidate) or (baseline is not None and not REFERENCE.fullmatch(baseline)):
+        candidate, baseline = env.get("CANDIDATE", ""), env.get("BASELINE", "")
+        if not REFERENCE.fullmatch(candidate) or not REFERENCE.fullmatch(baseline):
             raise ReleaseBenchError("RELEASE_BENCH_INPUT_INVALID", EXIT_INPUT)
-        declared = env.get("DECLARED_UPDATE", "") or None
-        if declared is None:
-            return Inputs(event, head, candidate, baseline, None)
-        if baseline is None or not DECLARED_NAME.fullmatch(declared):
-            raise ReleaseBenchError("RELEASE_BENCH_INPUT_INVALID", EXIT_INPUT)
-        # The candidate is the image of the reviewed commit that carries the declaration.
-        return Inputs(event, head, candidate, baseline, head, declared)
+        return Inputs(event, head, candidate, baseline, None)
     raise ReleaseBenchError("RELEASE_BENCH_INPUT_INVALID", EXIT_INPUT)
 
 
 def _import_from(root: Path) -> None:
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
-
-
-def load_declaration(inputs: Inputs, root: Path = ROOT) -> Any:
-    """The named declaration of this checkout, or ``None`` when the dispatch names none."""
-
-    if inputs.declared_update is None:
-        return None
-    _import_from(root)
-    from tools.bench import declared_updates
-
-    try:
-        declared = declared_updates.load(inputs.declared_update)
-    except declared_updates.BenchRefusal as refusal:
-        raise ReleaseBenchError(refusal.code, EXIT_INPUT) from None
-    if declared.baseline_image != inputs.baseline:
-        raise ReleaseBenchError("RELEASE_BENCH_DECLARED_UPDATE_MISMATCH:baseline:image", EXIT_INPUT)
-    return declared
 
 
 def job_rails(root: Path = ROOT) -> dict[str, str]:
@@ -235,16 +178,16 @@ def image_identity(inspected: Mapping[str, Any], role: str, expected_commit: str
 
 def container_argv(
     image: Image, *, rails: Mapping[str, str], checkout: Path, expectations: Path, out_dir: Path, uid: int, gid: int,
-    command: Sequence[str], recorded_series: str | None = None
+    command: Sequence[str]
 ) -> list[str]:
     """One bench command inside ``image``: no network; the checkout's harness and corpus and the image's own
-    expectations read-only.  ``recorded_series`` turns on the record of cold starts."""
+    expectations read-only."""
 
-    argv = ["docker", "run", "--rm", "--init", "--network", "none", "--user", f"{uid}:{gid}", "--tmpfs", "/tmp"]
+    # Read-only, as in production.  Without it a user who may write into the image saves
+    # compiled files at the first start, and every later start hides a slow one.
+    argv = ["docker", "run", "--rm", "--init", "--network", "none", "--read-only", "--user", f"{uid}:{gid}", "--tmpfs", "/tmp"]
     for key, value in rails.items():
         argv += ["-e", f"{key}={value}"]
-    if recorded_series is not None:
-        argv += ["-e", f"{COLD_START_VARIABLE}={recorded_series}"]
     for source, target in HARNESS_MOUNTS:
         argv += ["-v", f"{checkout / source}:{target}:ro"]
     argv += ["-v", f"{out_dir}:{CONTAINER_OUT}", "-v", f"{expectations}:{CONTAINER_EXPECTATIONS}:ro"]
@@ -252,11 +195,12 @@ def container_argv(
     return argv
 
 
-def run_command(profile: str, role: str, image: Image) -> list[str]:
-    return [
-        "run", "--profile", profile, "--out", f"{CONTAINER_OUT}/{role}/{REPORT_NAME}",
-        "--code-image", image.reference, "--code-commit", image.source_commit,
-    ]
+def run_command(profile: str, name: str, image: Image) -> list[str]:
+    """One series: the whole harness for the limits, only the governed surfaces for a round."""
+
+    units = [] if profile == LIMITS_PROFILE else [x for unit in GOVERNED for x in ("--unit", unit)]
+    return ["run", "--profile", profile, *units, "--out", f"{CONTAINER_OUT}/{name}/{REPORT_NAME}",
+            "--code-image", image.reference, "--code-commit", image.source_commit]
 
 
 def _load(path: Path) -> dict[str, Any] | None:
@@ -286,7 +230,6 @@ class Driver:
         self.gid = os.getgid() if gid is None else gid
         self.record = Record()
         self.rails: dict[str, str] = {}
-        self.declared: Any = None
 
     def _step(self, kind: str, argv: Sequence[str], *, capture: bool = False) -> tuple[int, str]:
         started = time.monotonic()
@@ -309,7 +252,7 @@ class Driver:
     def pull(self, role: str, reference: str, expected_commit: str | None) -> Image:
         code, _ = self._step("pull", ["docker", "pull", reference])
         if code != 0:
-            if self.inputs.event == "pull_request" and role == "candidate":
+            if self.inputs.event == "pull_request":
                 raise ReleaseBenchError(f"RELEASE_BENCH_PRECONDITION_MISSING:image_not_published:{expected_commit}")
             raise ReleaseBenchError(f"RELEASE_BENCH_IMAGE_UNAVAILABLE:{role}")
         code, out = self._step("inspect", ["docker", "image", "inspect", reference], capture=True)
@@ -350,111 +293,94 @@ class Driver:
         code, out = self._step(f"read:installed:{image.role}", [*run, *INSTALLED_COMMAND], capture=True)
         self.record.facts[image.role] = {**facts, "installed_set": out.strip() if code == 0 else None}
 
-    def check_declared(self) -> None:
-        """Under a named declaration each image holds the values it states, and the two agree on the rest.
+    def series(self, name: str, image: Image, profile: str) -> tuple[dict[str, Any], bool]:
+        """Measure one series: this image's report, and whether every answer in it was right and in time."""
 
-        An installed set only has to equal its own image's lock, which its read checked.
-        """
-
-        if self.declared is None:
-            return
-        for side, role in enumerate(("baseline", "candidate")):
-            for name, value in self.record.facts[role].items():
-                expected = value
-                if name in self.declared.fields:
-                    expected = self.declared.fields[name][side]
-                elif name in RUNTIME_FACTS:
-                    expected = self.record.facts["baseline"][name]
-                if value is None or value != expected:
-                    raise ReleaseBenchError(f"RELEASE_BENCH_DECLARED_UPDATE_MISMATCH:{role}:{name}")
-
-    def bench(self, kind: str, image: Image, profile: str, command: Sequence[str], expect: Path,
-              recorded_series: str | None = None) -> dict[str, Any]:
-        out_dir = self.output / profile
-        argv = container_argv(image, rails=self.rails, checkout=self.root, expectations=self.expectations_path(image),
-                              out_dir=out_dir, uid=self.uid, gid=self.gid, command=command, recorded_series=recorded_series)
-        code, _ = self._step(kind, argv)
-        value = _load(expect)
+        (self.output / name).mkdir(parents=True, exist_ok=False)
+        code, _ = self._step(f"series:{name}", container_argv(
+            image, rails=self.rails, checkout=self.root, expectations=self.expectations_path(image), out_dir=self.output,
+            uid=self.uid, gid=self.gid, command=run_command(profile, name, image)))
+        value = _load(self.output / name / REPORT_NAME)
         if code not in (0, 1) or value is None:
-            raise ReleaseBenchError(f"RELEASE_BENCH_RUN_INCOMPLETE:{profile}:{kind}:{code}")
-        return value
-
-    def measure(self, profile: str, role: str, image: Image) -> None:
-        (self.output / profile / role).mkdir(parents=True, exist_ok=False)
-        value = self.bench(f"run:{role}", image, profile, run_command(profile, role, image),
-                           self.output / profile / role / REPORT_NAME, role if self.declared is not None else None)
+            raise ReleaseBenchError(f"RELEASE_BENCH_RUN_INCOMPLETE:{name}:{code}")
         comparability = value.get("comparability") or {}
         if (comparability.get("release_id") != image.release_id
                 or (comparability.get("source") or {}).get("commit") != image.source_commit):
-            raise ReleaseBenchError(f"RELEASE_BENCH_IDENTITY_MISMATCH:{profile}:{role}")
+            raise ReleaseBenchError(f"RELEASE_BENCH_IDENTITY_MISMATCH:{name}")
+        return value, code == 0
 
-    def compare(self, profile: str, candidate: Image, baseline: Image | None) -> None:
-        results: dict[str, str] = {}
-        rep = self.bench("compare:repeatability", candidate, profile, [
-            "compare", "repeatability",
-            "--first", f"{CONTAINER_OUT}/candidate-1/{REPORT_NAME}",
-            "--second", f"{CONTAINER_OUT}/candidate-2/{REPORT_NAME}",
-            "--out", f"{CONTAINER_OUT}/repeatability.json",
-        ], self.output / profile / "repeatability.json")
-        results["repeatability"] = str((rep.get("comparisons") or [{}])[-1].get("result"))
-        last = "repeatability.json"
-        if baseline is not None:
-            reg = self.bench("compare:regression", candidate, profile, [
-                "compare", "regression",
-                "--baseline", f"{CONTAINER_OUT}/baseline/{REPORT_NAME}",
-                "--candidate", f"{CONTAINER_OUT}/repeatability.json",
-                "--out", f"{CONTAINER_OUT}/regression.json",
-                *(["--declared-update", self.declared.name] if self.declared is not None else []),
-            ], self.output / profile / "regression.json")
-            results["regression"] = str((reg.get("comparisons") or [{}])[-1].get("result"))
-            last = "regression.json"
-        argv = container_argv(candidate, rails=self.rails, checkout=self.root,
-                              expectations=self.expectations_path(candidate), out_dir=self.output / profile,
-                              uid=self.uid, gid=self.gid, command=["verify", "--report", f"{CONTAINER_OUT}/{last}"])
-        code, out = self._step("verify", argv, capture=True)
+    def check_installed(self) -> None:
+        wrong = [role for role, facts in self.record.facts.items() if facts["installed_set"] is None]
+        self.record.checks["installed"] = {"failed": wrong, "result": "FAIL" if wrong else "PASS"}
+
+    def check_error_codes(self, image: Image) -> None:
+        """The nine failure cases in the image itself, then the tool's own check of the record."""
+
+        out = self.output / "error_codes"
+        out.mkdir()
+        run = ["docker", "run", "--rm", "--network", "none", "--read-only", "--tmpfs", "/tmp", "--cap-drop", "ALL",
+               "--security-opt", "no-new-privileges", "-e", "SAFE_MODE=1", "-e", "ALLOW_NETWORK=0"]
+        code, record = self._step("error_codes:run", [*run, image.reference, CONTAINER_PYTHON, *ERROR_CODE_PROOF, "run",
+                                                      "--image", image.reference], capture=True)
+        (out / "record.json").write_text(record, encoding="utf-8")
+        if code not in (0, 1) or not record:
+            raise ReleaseBenchError(f"RELEASE_BENCH_RUN_INCOMPLETE:error_codes:{code}")
+        checked, _ = self._step("error_codes:verify", [
+            *run, "-v", f"{out}:/record:ro", image.reference, CONTAINER_PYTHON, *ERROR_CODE_PROOF, "verify",
+            "/record/record.json", "--image", image.reference], capture=True)
+        if checked not in (0, 1):
+            raise ReleaseBenchError(f"RELEASE_BENCH_RUN_INCOMPLETE:error_codes:{checked}")
+        self.record.checks["error_codes"] = {"result": "PASS" if (code, checked) == (0, 0) else "FAIL"}
+
+    def check_limits(self, image: Image) -> None:
+        self.series("limits", image, LIMITS_PROFILE)
+        code, out = self._step("verify", container_argv(
+            image, rails=self.rails, checkout=self.root, expectations=self.expectations_path(image), out_dir=self.output,
+            uid=self.uid, gid=self.gid, command=["verify", "--report", f"{CONTAINER_OUT}/limits/{REPORT_NAME}"]), capture=True)
         if code not in (0, 1) or not out.strip():
-            raise ReleaseBenchError(f"RELEASE_BENCH_RUN_INCOMPLETE:{profile}:verify:{code}")
-        (self.output / profile / "slo_verify.txt").write_text(out, encoding="utf-8")
-        sys.stdout.write(out)
-        results["verify"] = "PASS" if code == 0 else "FAIL"
-        self.record.results[profile] = results
+            raise ReleaseBenchError(f"RELEASE_BENCH_RUN_INCOMPLETE:verify:{code}")
+        lines = [line for line in out.splitlines() if not line.startswith("SLO_VERIFY:release_performance_admission:")]
+        self.record.checks["limits"] = {"lines": lines, "result": "PASS" if code == 0 else "FAIL"}
+
+    def check_speed(self, candidate: Image, baseline: Image) -> None:
+        """Alternate the two images, first one first and then the other, and judge each round on its own."""
+
+        _import_from(self.root)
+        from tools.bench import governance_table, release_speed
+
+        rounds = []
+        for number in range(1, governance_table.RELEASE_ROUNDS + 1):
+            pair = [("production", baseline), ("candidate", candidate)]
+            measured = {}
+            for name, image in pair if number % 2 else pair[::-1]:
+                measured[name], sound = self.series(f"round-{number}/{name}", image, governance_table.RELEASE_ROUND_PROFILE)
+                if not sound and name == "candidate":  # a wrong answer or a timeout is the image's fault, not the run's
+                    self.record.checks["speed"] = {"failed_series": f"round-{number}/{name}", "result": "FAIL"}
+                    return
+            rounds.append((measured["production"], measured["candidate"]))
+        try:
+            self.record.checks["speed"] = release_speed.judge(rounds)
+        except release_speed.RoundsInvalid as error:
+            raise ReleaseBenchError(f"RELEASE_BENCH_RUN_INCOMPLETE:speed:{error}") from None
 
     def execute(self) -> None:
         self.check_head()
-        self.declared = load_declaration(self.inputs, self.root)
         self.rails = job_rails(self.root)
         self.check_engine()
-        candidate = self.pull("candidate", self.inputs.candidate, self.inputs.expected_candidate_commit)
-        self.record.images.append(candidate)
-        self.read_expectations(candidate)
-        baseline = None
-        if self.inputs.baseline:
-            baseline = self.pull("baseline", self.inputs.baseline, None)
-            self.record.images.append(baseline)
-            self.read_expectations(baseline)
-        for image in self.record.images:
+        for role, reference in (("candidate", self.inputs.candidate), ("baseline", self.inputs.baseline)):
+            image = self.pull(role, reference, self.inputs.expected_commit)
+            self.record.images.append(image)
+            self.read_expectations(image)
             self.read_facts(image)
-        self.check_declared()
-        for profile in PROFILES:
-            self.measure(profile, "candidate-1", candidate)
-            self.measure(profile, "candidate-2", candidate)
-            if baseline is not None:
-                self.measure(profile, "baseline", baseline)
-            self.compare(profile, candidate, baseline)
+        candidate, baseline = self.record.images
+        self.check_installed()
+        self.check_error_codes(candidate)
+        self.check_limits(candidate)
+        if not self.failed():  # a broken image has its answer; how fast it is does not matter
+            self.check_speed(candidate, baseline)
 
-    def cold_start_lines(self) -> list[str]:
-        """What each series of a named run recorded: starts with a time, of the planned ones.  It decides nothing."""
-
-        lines = []
-        for profile, series in product(PROFILES, SERIES) if self.declared is not None else ():
-            record = _load(self.output / profile / series / COLD_START_RECORD)
-            try:
-                starts = record["starts"]
-                state = f"{sum(start['outcome'] == 'sample' for start in starts)}/{len(starts)}"
-            except (KeyError, TypeError):
-                state = "NO_RECORD"
-            lines.append(f"RELEASE_BENCH_COLD_STARTS:{profile}:{series}:{state}")
-        return lines
+    def failed(self) -> list[str]:
+        return sorted(name for name, check in self.record.checks.items() if check["result"] != "PASS")
 
     def manifest(self, failure: str | None) -> dict[str, Any]:
         outputs = []
@@ -463,17 +389,16 @@ class Driver:
                 outputs.append({"path": path.relative_to(self.output).as_posix(), "sha256": _sha256(path),
                                 "size_bytes": path.stat().st_size})
         return {
-            "declared_update": self.inputs.declared_update,
+            "checks": self.record.checks,
             "event": self.inputs.event,
             "expectations_sha256": self.record.expectations,
             "failure": failure,
             "head_commit": self.inputs.head_sha,
             "image_facts": self.record.facts,
             "images": [image.__dict__ for image in self.record.images],
-            "mode": self.inputs.mode,
             "outputs": outputs,
             "rails": self.rails,
-            "results": self.record.results,
+            "result": None if failure else "FAIL" if self.failed() else "PASS",
             "run": {"attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""), "id": os.environ.get("GITHUB_RUN_ID", "")},
             "schema_version": SCHEMA,
             "steps": self.record.steps,
@@ -481,14 +406,17 @@ class Driver:
 
 
 def _summary(manifest: Mapping[str, Any]) -> list[str]:
-    lines = []
-    if manifest["declared_update"] is not None:
-        lines.append(f"RELEASE_BENCH_DECLARED_UPDATE:{manifest['declared_update']}")
-    for role, facts in manifest["image_facts"].items():
-        lines.extend(f"RELEASE_BENCH_IMAGE:{role}:{name}:{value or 'UNREADABLE'}" for name, value in facts.items())
-    for profile, results in manifest["results"].items():
-        for name, result in results.items():
-            lines.append(f"RELEASE_BENCH_RESULT:{profile}:{name}:{result}")
+    lines = [f"RELEASE_CHECK_IMAGE:{image['role']}:{image['reference']}" for image in manifest["images"]]
+    facts = manifest["image_facts"]
+    if len(facts) == 2:
+        for name in RUNTIME_FACTS:
+            old, new = facts["baseline"][name], facts["candidate"][name]
+            lines.append(f"RELEASE_CHECK_CHANGED:{name}:" + ("no" if old == new else f"{old}->{new}"))
+    for check in (manifest["checks"].get("speed") or {}).get("checks", []):
+        changes = ",".join(row["change_percent"] for row in check["rounds"])
+        lines.append(f"RELEASE_CHECK_SPEED:{check['surface']}.{check['temperature']}:{check['result']}:percent={changes}")
+    for name, check in sorted(manifest["checks"].items()):
+        lines.append(f"RELEASE_CHECK_PART:{name}:{check['result']}")
     return lines
 
 
@@ -512,14 +440,20 @@ def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = N
         print(error.code, file=sys.stderr)
     manifest = driver.manifest(failure)
     (args.output / "run_manifest.json").write_bytes(_canonical(manifest))
-    lines = _summary(manifest) + driver.cold_start_lines()
-    lines.append("RELEASE_BENCH_COMPLETE" if failure is None else f"RELEASE_BENCH_INCOMPLETE:{failure}")
+    lines = _summary(manifest)
+    if failure is not None:
+        lines.append(f"RELEASE_CHECK:NOT_JUDGED:{failure}")
+    elif manifest["result"] == "PASS":
+        lines.append("RELEASE_CHECK:PASS")
+    else:
+        code = EXIT_CHECK_FAILED
+        lines.append(f"RELEASE_CHECK:FAIL:{','.join(driver.failed())}")
     for line in lines:
         print(line)
     summary = env.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as handle:
-            handle.write("### Release bench\n\n" + "\n".join(f"- `{line}`" for line in lines) + "\n")
+            handle.write("### Release check\n\n" + "\n".join(f"- `{line}`" for line in lines) + "\n")
     return code
 
 

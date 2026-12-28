@@ -3792,12 +3792,10 @@ def test_ci_runs_the_bench_group_in_its_own_gated_lane() -> None:
 
 def test_the_release_bench_workflow_is_one_isolated_job() -> None:
     text = (ROOT / ".github/workflows/release-bench.yml").read_text(encoding="utf-8")
-    assert "on:\n  pull_request:\n    paths:\n      - '.github/workflows/release-bench.yml'\n      - 'tools/ci/release_bench.py'\n  workflow_dispatch:\n" in text
-    assert "      candidate:\n" in text and "      baseline:\n" in text and "required: true" in text
-    # HDE-CRD-0006 WU-PR-03: one optional input, empty by default, so a run is strict unless its dispatch names one.
-    declared = text[text.index("      declared_update:\n"):text.index("\npermissions:")]
-    assert declared.endswith("        required: false\n        type: string\n        default: ''\n")
-    assert text.count("inputs.") == 3 and "          DECLARED_UPDATE: ${{ inputs.declared_update }}\n" in text
+    assert "on:\n  pull_request:\n    paths:\n      - '.github/workflows/release-bench.yml'\n      - 'tools/ci/release_bench.py'\n      - 'tools/bench/release_speed.py'\n  workflow_dispatch:\n" in text
+    # Two required inputs and no third: a package or Python update needs no declaration.
+    assert "      candidate:\n" in text and "      baseline:\n" in text and text.count("required: true") == 2
+    assert text.count("inputs.") == 2 and "required: false" not in text
     assert "permissions:\n  contents: read\n\n" in text and "packages:" not in text
     assert text.count("\n    runs-on: ubuntu-latest") == 1 and "needs:" not in text
     assert "matrix" not in text and "services:" not in text and "uses: ./" not in text

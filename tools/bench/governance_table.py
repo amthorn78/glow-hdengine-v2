@@ -165,3 +165,21 @@ def release_budget(unit: str) -> ReleaseBudget | None:
         if budget.unit == unit:
             return budget
     return None
+
+
+@dataclass(frozen=True)
+class SlowdownBound:
+    """What counts as slower in one round: over ``percent`` **and** over ``floor_ms``, both on the median."""
+
+    percent: str
+    floor_ms: str
+
+
+#: The release check's comparison with production (HDE Build Notes, "One release check per change").
+#: Odd, so "more than half" is never a tie.  One round is one ``small`` series of each image.
+RELEASE_ROUNDS = 5
+RELEASE_ROUND_PROFILE = "small"
+RELEASE_SLOWDOWN: dict[str, SlowdownBound] = {
+    "warm": SlowdownBound("10", "0.25"),
+    "cold": SlowdownBound("10", "5"),
+}
