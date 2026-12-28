@@ -3,7 +3,8 @@
 HDE-EPIC044 WU-PR-03 (HDE Governance §6.1.2 "Required comparability fields";
 HDE Build Notes addendum 2.2 R-3) and WU-PR-04 (§6.1.2 to §6.1.4, §6.2,
 Appendix C.5).  The writer refuses a report with a missing field and writes
-nothing, not even a partial file.  It writes no raw samples.
+nothing, not even a partial file.  The report holds no raw sample; in a named release
+run ``tools/bench/cold_start_record.py`` writes the cold ones into a file beside it.
 
 WU-PR-04 extends the report, schema ``hde_bench_report.v2``: per passing entry
 the percentiles, cumulative histogram and counters; per ``default`` warm

@@ -1354,10 +1354,14 @@ _BENCH_TOOL_LANES = frozenset({"product"})
 _BENCH_HARNESS_TEST = "tests/tools/test_bench_harness.py"
 _BENCH_COMPARE_TEST = "tests/tools/test_bench_compare.py"
 _BENCH_PARITY_TEST = "tests/tools/test_bench_parity.py"
+_BENCH_COLD_START_TEST = "tests/tools/test_bench_cold_starts.py"
 _BENCH_TOOL_TEST_OWNERS = {
     "tools/bench/__init__.py": (_BENCH_HARNESS_TEST,),
-    "tools/bench/__main__.py": (_BENCH_HARNESS_TEST, _BENCH_COMPARE_TEST),
+    "tools/bench/__main__.py": (_BENCH_HARNESS_TEST, _BENCH_COMPARE_TEST, _BENCH_COLD_START_TEST),
     "tools/bench/child.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST),
+    # HDE-CRD-0006 WU-PR-12: the record of a named release run's cold starts and its reader.
+    "tools/bench/cold_start_reader.py": (_BENCH_COLD_START_TEST, _BENCH_HARNESS_TEST),
+    "tools/bench/cold_start_record.py": (_BENCH_COLD_START_TEST, "tests/tools/test_release_bench.py", _BENCH_HARNESS_TEST),
     "tools/bench/compare.py": (_BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/corpus.py": ("tests/tools/test_bench_corpus.py", _BENCH_HARNESS_TEST),
     # HDE-CRD-0006 WU-PR-03: the declared updates of a regression comparison and their reader.
@@ -1368,7 +1372,7 @@ _BENCH_TOOL_TEST_OWNERS = {
     "tools/bench/fixture_manifest.json": ("tests/tools/test_bench_corpus.py", _BENCH_HARNESS_TEST),
     "tools/bench/governance_table.py": ("tests/tools/test_bench_governance_table.py", _BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/guard.py": (_BENCH_HARNESS_TEST,),
-    "tools/bench/harness.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST),
+    "tools/bench/harness.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST, _BENCH_COLD_START_TEST),
     "tools/bench/parity.py": (_BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/process_guard/sitecustomize.py": (_BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/report.py": ("tests/tools/test_bench_report.py", _BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),

@@ -16,7 +16,7 @@ from typing import Sequence
 
 import pytest
 
-from tools.bench import declared_updates
+from tools.bench import cold_start_record, declared_updates
 from tools.ci import release_bench as rb
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,7 +55,8 @@ class FakeDocker:
 
     def __init__(self, *, compare_result: str = "PASS", pull_fails: bool = False, inspect_commit: str | None = None,
                  run_exit: int = 0, baseline_release_id: str = RELEASE_ID, copy_fails: tuple[str, str] | None = None,
-                 facts: dict | None = None, baseline_facts: dict | None = None) -> None:
+                 facts: dict | None = None, baseline_facts: dict | None = None,
+                 records: dict[str, str | None] | None = None) -> None:
         self.calls: list[list[str]] = []
         self.compare_result = compare_result
         self.pull_fails = pull_fails
@@ -63,6 +64,7 @@ class FakeDocker:
         self.run_exit = run_exit
         self.baseline_release_id = baseline_release_id
         self.copy_fails = copy_fails  # (the docker command that fails, the digest of the image it fails for)
+        self.records = records or {}  # what a series that was asked to record writes instead; None: nothing
         self.facts = {DIGEST: {**FACTS, **(facts or {})}, BASELINE_DIGEST: {**BASELINE_FACTS, **(baseline_facts or {})}}
 
     def __call__(self, argv: Sequence[str], capture: bool) -> tuple[int, str]:
@@ -101,6 +103,10 @@ class FakeDocker:
         if command[0] == "run":
             target = out_dir / command[command.index("--out") + 1].removeprefix(rb.CONTAINER_OUT + "/")
             target.write_text(json.dumps({"comparability": {"release_id": release_id, "source": {"commit": commit, "tree": "image"}}}))
+            for series in _recorded([argv]):
+                record = self.records.get(series, json.dumps({"starts": [{"outcome": "sample"}] * 300}))
+                if record is not None:
+                    (target.parent / rb.COLD_START_RECORD).write_text(record)
             return self.run_exit, ""
         if command[0] == "compare":
             target = out_dir / command[command.index("--out") + 1].removeprefix(rb.CONTAINER_OUT + "/")
@@ -120,6 +126,13 @@ class FakeDocker:
 
     def bench_calls(self) -> list[list[str]]:
         return [call for call in self.calls if "tools.bench" in call]
+
+
+def _recorded(calls: list[list[str]]) -> list[str]:
+    """The series named by the recording switch, one for each command that has it."""
+
+    return [argument.removeprefix(rb.COLD_START_VARIABLE + "=") for call in calls for argument in call
+            if argument.startswith(rb.COLD_START_VARIABLE)]
 
 
 def _main(tmp_path: Path, env: dict[str, str], docker: FakeDocker) -> tuple[int, dict]:
@@ -375,3 +388,57 @@ def test_a_pull_request_never_uses_a_declaration(tmp_path: Path) -> None:
     code, manifest = _main(tmp_path, {**PR_ENV, "BASELINE": DISPATCH_ENV["BASELINE"], "DECLARED_UPDATE": DECLARED}, docker)
     assert code == 0 and manifest["mode"] == "repeatability" and manifest["declared_update"] is None
     assert not any("--declared-update" in call for call in docker.calls)
+
+
+# --- The record of cold starts (HDE-CRD-0006 WU-PR-12) --------------------------
+
+
+def test_a_named_dispatch_asks_exactly_its_six_measured_runs_to_record(tmp_path: Path, declared_file: Path, capsys) -> None:
+    docker = FakeDocker(inspect_commit=HEAD)
+    code, manifest = _main(tmp_path, DECLARED_ENV, docker)
+    assert code == 0 and manifest["failure"] is None
+    measured = [call for call in docker.bench_calls() if call[call.index("tools.bench") + 1] == "run"]
+    assert _recorded(docker.calls) == _recorded(measured) == ["candidate-1", "candidate-2", "baseline"] * 2
+    for call, series in zip(measured, _recorded(measured)):
+        assert [call[i + 1] for i, a in enumerate(call) if a == "-e"] == [
+            *(f"{k}={v}" for k, v in CLOSED.items()), f"{rb.COLD_START_VARIABLE}={series}"]
+        assert f"/out/{series}/bench_report.json" in call  # a report keeps its command line, which stays as it was
+    listed = [output["path"] for output in manifest["outputs"] if output["path"].endswith(rb.COLD_START_RECORD)]
+    assert listed == sorted(f"{profile}/{series}/cold_starts.json" for profile in rb.PROFILES for series in rb.SERIES)
+    out = capsys.readouterr().out
+    for profile in rb.PROFILES:
+        for series in rb.SERIES:
+            assert f"RELEASE_BENCH_COLD_STARTS:{profile}:{series}:300/300\n" in out
+    assert (rb.SERIES, rb.COLD_START_VARIABLE, rb.COLD_START_RECORD) == (
+        cold_start_record.SERIES, cold_start_record.SERIES_VARIABLE, cold_start_record.FILE_NAME)
+
+
+@pytest.mark.parametrize("env", [PR_ENV, DISPATCH_ENV], ids=["pull-request", "strict-dispatch"])
+def test_no_other_mode_records(tmp_path: Path, env: dict[str, str], capsys) -> None:
+    docker = FakeDocker()
+    code, manifest = _main(tmp_path, env, docker)
+    assert code == 0 and _recorded(docker.calls) == []
+    assert not any(output["path"].endswith(rb.COLD_START_RECORD) for output in manifest["outputs"])
+    assert "COLD_STARTS" not in capsys.readouterr().out
+
+
+def test_a_missing_or_broken_record_is_said_and_fails_nothing(tmp_path: Path, declared_file: Path, capsys) -> None:
+    partial = json.dumps({"starts": [{"outcome": "sample"}] * 7 + [{"outcome": "missing"}] * 293})
+    docker = FakeDocker(inspect_commit=HEAD, records={"candidate-1": None, "candidate-2": '{"starts": [', "baseline": partial})
+    code, manifest = _main(tmp_path, DECLARED_ENV, docker)
+    assert code == 0 and manifest["failure"] is None
+    assert manifest["results"] == {p: {"regression": "PASS", "repeatability": "PASS", "verify": "PASS"} for p in rb.PROFILES}
+    out = capsys.readouterr().out
+    assert "RELEASE_BENCH_COMPLETE\n" in out
+    for series, state in (("candidate-1", "NO_RECORD"), ("candidate-2", "NO_RECORD"), ("baseline", "7/300")):
+        assert f"RELEASE_BENCH_COLD_STARTS:long:{series}:{state}\n" in out
+
+
+def test_a_run_that_ends_early_keeps_its_own_failure_and_names_the_missing_records(
+    tmp_path: Path, declared_file: Path, capsys
+) -> None:
+    code, manifest = _main(tmp_path, DECLARED_ENV, FakeDocker(inspect_commit=HEAD, run_exit=5))
+    assert code == 1 and manifest["failure"] == "RELEASE_BENCH_RUN_INCOMPLETE:default:run:candidate-1:5"
+    out = capsys.readouterr().out
+    assert "RELEASE_BENCH_COLD_STARTS:default:candidate-1:300/300\n" in out
+    assert out.count(":NO_RECORD\n") == 5

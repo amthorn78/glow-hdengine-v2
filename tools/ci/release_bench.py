@@ -45,6 +45,12 @@ baseline is given, then ``verify`` on the last output.  Everything is written
 under ``--output`` with ``run_manifest.json``, which holds the SHA-256 of each
 image's expectations by role.
 
+Only a dispatch that names a declared update records its cold starts (HDE-CRD-0006
+WU-PR-12): each measured run gets its series' name in the environment of its container
+and writes ``cold_starts.json`` beside its report.  One line per series says how many of
+its planned starts have a time.  A missing or broken record fails nothing here;
+``python -m tools.bench cold-starts --run <output>`` checks the records.
+
 Exit 0 when every run, comparison and verification completed, whatever the
 comparisons found: a comparator FAIL is a recorded measurement, not a failure of
 this job.  Non-zero only when the run could not complete (one value-free token on
@@ -62,6 +68,7 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
+from itertools import product
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
@@ -91,6 +98,10 @@ LABEL_REVISION = "org.opencontainers.image.revision"
 LABEL_SOURCE = "hde.release.source_commit"
 LABEL_RELEASE_ID = "hde.release.release_id"
 REPORT_NAME = "bench_report.json"
+#: The three measured runs of a profile, and the names of ``tools/bench/cold_start_record.py``.
+SERIES = ("candidate-1", "candidate-2", "baseline")
+COLD_START_VARIABLE = "HDE_BENCH_COLD_START_SERIES"
+COLD_START_RECORD = "cold_starts.json"
 EXIT_COMPLETE = 0
 EXIT_INCOMPLETE = 1
 EXIT_INPUT = 2
@@ -224,14 +235,16 @@ def image_identity(inspected: Mapping[str, Any], role: str, expected_commit: str
 
 def container_argv(
     image: Image, *, rails: Mapping[str, str], checkout: Path, expectations: Path, out_dir: Path, uid: int, gid: int,
-    command: Sequence[str]
+    command: Sequence[str], recorded_series: str | None = None
 ) -> list[str]:
     """One bench command inside ``image``: no network; the checkout's harness and corpus and the image's own
-    expectations read-only."""
+    expectations read-only.  ``recorded_series`` turns on the record of cold starts."""
 
     argv = ["docker", "run", "--rm", "--init", "--network", "none", "--user", f"{uid}:{gid}", "--tmpfs", "/tmp"]
     for key, value in rails.items():
         argv += ["-e", f"{key}={value}"]
+    if recorded_series is not None:
+        argv += ["-e", f"{COLD_START_VARIABLE}={recorded_series}"]
     for source, target in HARNESS_MOUNTS:
         argv += ["-v", f"{checkout / source}:{target}:ro"]
     argv += ["-v", f"{out_dir}:{CONTAINER_OUT}", "-v", f"{expectations}:{CONTAINER_EXPECTATIONS}:ro"]
@@ -355,10 +368,11 @@ class Driver:
                 if value is None or value != expected:
                     raise ReleaseBenchError(f"RELEASE_BENCH_DECLARED_UPDATE_MISMATCH:{role}:{name}")
 
-    def bench(self, kind: str, image: Image, profile: str, command: Sequence[str], expect: Path) -> dict[str, Any]:
+    def bench(self, kind: str, image: Image, profile: str, command: Sequence[str], expect: Path,
+              recorded_series: str | None = None) -> dict[str, Any]:
         out_dir = self.output / profile
         argv = container_argv(image, rails=self.rails, checkout=self.root, expectations=self.expectations_path(image),
-                              out_dir=out_dir, uid=self.uid, gid=self.gid, command=command)
+                              out_dir=out_dir, uid=self.uid, gid=self.gid, command=command, recorded_series=recorded_series)
         code, _ = self._step(kind, argv)
         value = _load(expect)
         if code not in (0, 1) or value is None:
@@ -368,7 +382,7 @@ class Driver:
     def measure(self, profile: str, role: str, image: Image) -> None:
         (self.output / profile / role).mkdir(parents=True, exist_ok=False)
         value = self.bench(f"run:{role}", image, profile, run_command(profile, role, image),
-                           self.output / profile / role / REPORT_NAME)
+                           self.output / profile / role / REPORT_NAME, role if self.declared is not None else None)
         comparability = value.get("comparability") or {}
         if (comparability.get("release_id") != image.release_id
                 or (comparability.get("source") or {}).get("commit") != image.source_commit):
@@ -428,6 +442,20 @@ class Driver:
                 self.measure(profile, "baseline", baseline)
             self.compare(profile, candidate, baseline)
 
+    def cold_start_lines(self) -> list[str]:
+        """What each series of a named run recorded: starts with a time, of the planned ones.  It decides nothing."""
+
+        lines = []
+        for profile, series in product(PROFILES, SERIES) if self.declared is not None else ():
+            record = _load(self.output / profile / series / COLD_START_RECORD)
+            try:
+                starts = record["starts"]
+                state = f"{sum(start['outcome'] == 'sample' for start in starts)}/{len(starts)}"
+            except (KeyError, TypeError):
+                state = "NO_RECORD"
+            lines.append(f"RELEASE_BENCH_COLD_STARTS:{profile}:{series}:{state}")
+        return lines
+
     def manifest(self, failure: str | None) -> dict[str, Any]:
         outputs = []
         if self.output.exists():
@@ -484,7 +512,8 @@ def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = N
         print(error.code, file=sys.stderr)
     manifest = driver.manifest(failure)
     (args.output / "run_manifest.json").write_bytes(_canonical(manifest))
-    lines = _summary(manifest) + (["RELEASE_BENCH_COMPLETE"] if failure is None else [f"RELEASE_BENCH_INCOMPLETE:{failure}"])
+    lines = _summary(manifest) + driver.cold_start_lines()
+    lines.append("RELEASE_BENCH_COMPLETE" if failure is None else f"RELEASE_BENCH_INCOMPLETE:{failure}")
     for line in lines:
         print(line)
     summary = env.get("GITHUB_STEP_SUMMARY")
