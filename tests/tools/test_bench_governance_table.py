@@ -201,3 +201,13 @@ def test_release_comparator_rows_are_default_warm_and_cold() -> None:
     assert governance_table.release_comparator_shapes() == tuple(
         governance_table.run_shape(row.profile, row.temperature) for row in rows
     )
+
+
+def test_release_check_alternates_default_rounds():
+    from tools.bench import release_speed
+
+    assert [role for _, _, role in release_speed.ORDER] == ["baseline", "candidate", "candidate", "baseline"] * 2 + [
+        "baseline", "candidate"]
+    assert governance_table.SLOW_FLOOR_NS == {"warm": 250_000, "cold": 5_000_000}
+    assert governance_table.SLOW_RATIO == (11, 10)
+    assert governance_table.SLOW_ROUNDS == 3

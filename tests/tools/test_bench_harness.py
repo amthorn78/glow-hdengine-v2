@@ -451,3 +451,35 @@ def test_business_case_measure_small_profile_for_every_unit(tmp_path: Path) -> N
     assert value["parity"]["network_guard"]["attempts"] == 0
     for name in value["outputs"].values():
         assert (tmp_path / name.rstrip("/")).exists()
+
+
+def test_release_trace_rejects_coercion_and_uses_parent_span():
+    import platform
+
+    env = harness.child_environment()
+    base = dict(event="record", unit="compat_engine_core", warmup_done=100, collected=1000, process_index=0,
+                samples_ns=[1] * 1000, failed=0, timeouts=0, failure=None, guard_attempts=0, temperature="warm",
+                python=dict(implementation=platform.python_implementation(), version=platform.python_version()),
+                locale={k: env[k] for k in ("LANG", "LC_ALL", "TZ")},
+                rails={k: env[k] for k in ("SAFE_MODE", "ALLOW_NETWORK", "APP_ENV")})
+
+    def traced(temp):
+        return harness.EntryResult(unit=base["unit"], kind="governed_surface", check_name="test",
+                                   shape=governance_table.run_shape("default", temp), trace=[{"index": 0}])
+
+    for value in (True, 1.5, -1, "1"):
+        for fields in (dict(samples_ns=[value] + [1] * 999), dict(process_index=value), dict(failed=value),
+                       dict(warmup_done=value), dict(timeouts=value), dict(collected=value), dict(guard_attempts=value)):
+            entry = traced("warm")
+            harness.absorb_warm(entry, 0, json.dumps(dict(base, **fields)).encode(), False, process_index=0, env=env)
+            assert entry.failure["code"] == "BENCH_CHILD_RECORD_INVALID"
+            assert entry.samples_ns == []
+    cold = dict(base, temperature="cold", collected=1, warmup_done=0, samples_ns=[])
+    body = b'{"event":"first_invocation_complete"}\n' + json.dumps(cold).encode() + b"\n"
+    entry = traced("cold")
+    harness.absorb_cold(entry, harness.ColdOutcome(12_345, False, 0, body), process_index=0, env=env)
+    assert entry.samples_ns == [12_345] and entry.trace[0]["discarded"] == 0
+    for invalid in (True, -1, 10.25):
+        entry = traced("cold")
+        harness.absorb_cold(entry, harness.ColdOutcome(invalid, False, 0, body), process_index=0, env=env)
+        assert not entry.samples_ns and entry.failure["code"] == "BENCH_CHILD_RECORD_INVALID"

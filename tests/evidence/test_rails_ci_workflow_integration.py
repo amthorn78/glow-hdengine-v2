@@ -2269,7 +2269,8 @@ def test_the_retired_manifest_path_proof_registers_the_owner_that_asserts_it_abs
     retired = "catalog/manifest.json.path_proof.txt"
     owner = "tests/evidence/test_evidence_index_missing_state.py"
     assert not (ROOT / retired).exists()
-    assert classifier._RETIRED_PATH_TEST_OWNERS == {retired: (owner,)}
+    assert classifier._RETIRED_PATH_TEST_OWNERS[retired] == (owner,)
+    assert set(classifier._RETIRED_PATH_TEST_OWNERS) == {retired, *classifier._RETIRED_BENCH}
     assert owner in classifier._registered_owner_test_paths()
     assert classifier._fixed_lane_covers_test_target(retired, owner)
     assert owner in _ci_lane_test_tokens()
@@ -3792,19 +3793,21 @@ def test_ci_runs_the_bench_group_in_its_own_gated_lane() -> None:
 
 def test_the_release_bench_workflow_is_one_isolated_job() -> None:
     text = (ROOT / ".github/workflows/release-bench.yml").read_text(encoding="utf-8")
-    assert "on:\n  pull_request:\n    paths:\n      - '.github/workflows/release-bench.yml'\n      - 'tools/ci/release_bench.py'\n  workflow_dispatch:\n" in text
-    assert "      candidate:\n" in text and "      baseline:\n" in text and "required: true" in text
-    # HDE-CRD-0006 WU-PR-03: one optional input, empty by default, so a run is strict unless its dispatch names one.
-    declared = text[text.index("      declared_update:\n"):text.index("\npermissions:")]
-    assert declared.endswith("        required: false\n        type: string\n        default: ''\n")
-    assert text.count("inputs.") == 3 and "          DECLARED_UPDATE: ${{ inputs.declared_update }}\n" in text
+    from tools.bench.release_record import CHECK_PATHS
+    paths = text.split("    paths:\n")[1].split("  workflow_dispatch:")[0]
+    assert paths.splitlines() == [f"      - '{p}'" for p in (*CHECK_PATHS[:2], "tools/bench/**", "fixtures/charts/**", *CHECK_PATHS[4:])]
+    assert "      candidate:\n" in text and "      baseline:\n" in text
+    assert text.count("inputs.") == text.count("required: true") == text.count("type: string") == 2
+    assert "declared_update" not in text and "timeout-minutes: 120" in text
+    assert "github.event_name == 'pull_request'" in text and "github.run_id" in text
+    assert "always()" in text and "retention-days: 90" in text and "if-no-files-found: error" in text
     assert "permissions:\n  contents: read\n\n" in text and "packages:" not in text
     assert text.count("\n    runs-on: ubuntu-latest") == 1 and "needs:" not in text
     assert "matrix" not in text and "services:" not in text and "uses: ./" not in text
     assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in text
     assert "persist-credentials: false" in text
-    assert 'echo "TOOLING_BLOCKED:container_engine_unavailable"' in text
-    assert 'run: python tools/ci/release_bench.py --output "$RUNNER_TEMP/release-bench"' in text
+    assert 'run: python tools/ci/release_bench.py --output "$RUNNER_TEMP/release-bench-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"' in text
+    assert "steps.check.outputs.record" in text
     assert "secrets." not in text and "auth login" not in text and "docker login" not in text
     assert "actions/upload-artifact@v4" in text
     for unchanged in ("image.yml", "image-build.yml", "epic-closeout-validation.yml"):
@@ -3835,3 +3838,38 @@ def test_the_release_bench_workflow_is_one_isolated_job() -> None:
 )
 def test_the_bench_lane_is_selected_by_what_can_move_a_measured_surface(path: str, selects: bool) -> None:
     assert ("bench" in (classifier._lanes_for_path(path) or set())) is selects
+
+
+def test_release_check_selection_for_current_and_retired_inputs(tmp_path):
+    from fnmatch import fnmatchcase
+    workflow = (ROOT / ".github/workflows/release-bench.yml").read_text()
+    paths = workflow.split("    paths:\n")[1].split("  workflow_dispatch:")[0].splitlines()
+    patterns = [path.split("'")[1] for path in paths]
+
+    def triggered(*files):
+        return any(fnmatchcase(path, pattern) for path in files for pattern in patterns)
+
+    selected = (".github/workflows/release-bench.yml", "tools/ci/release_bench.py", "tools/bench/release_record.py",
+                "tools/bench/process_guard/sitecustomize.py", "fixtures/charts/alice.json", "ci/jobs/slo_verify.yml",
+                "ci/jobs/bench_math_transport.yml", "ci/checks/run_rails_job_definitions.py")
+    others = ("tests/tools/test_release_record.py", "README.md", "ci/checks/classify_ci_changes.py",
+              "docs/evidence/INDEX.json", "ci/jobs/bench_vendor_open.yml")
+    assert not triggered(*others)
+    for path in selected:
+        assert triggered(path) and triggered(*others, path)
+    assert classifier._RETIRED_BENCH == {
+        "tools/bench/declared_updates.py", "tools/bench/declared_updates.json", "tools/bench/cold_start_record.py",
+        "tools/bench/cold_start_reader.py", "tests/tools/test_bench_cold_starts.py",
+    }
+    for path in classifier._RETIRED_BENCH:
+        assert triggered(path) == path.startswith("tools/")
+        assert set(classifier.changed_test_targets(ROOT, [path])) == {
+            "tests/tools/test_release_bench.py", "tests/tools/test_release_record.py", "tests/tools/test_bench_compare.py",
+        }
+        with pytest.raises(ValueError, match="CI_RETIRED_PATH_OWNER_TEST_INVALID"):
+            classifier.changed_test_targets(tmp_path, (path,))
+    for name in ("release_speed", "release_record"):
+        path = f"tools/bench/{name}.py"
+        assert f"tests/tools/test_{name}.py" in classifier.changed_test_targets(ROOT, [path])
+        with pytest.raises(ValueError, match="CI_BENCH_TOOL_OWNER_TEST_INVALID"):
+            classifier.changed_test_targets(tmp_path, [path])

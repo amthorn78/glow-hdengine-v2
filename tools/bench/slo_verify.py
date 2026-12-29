@@ -39,7 +39,7 @@ import sys
 from pathlib import Path
 from typing import Any, Mapping
 
-from tools.bench import compare, governance_table, guard, report
+from tools.bench import compare, governance_table, guard, release_record as rr, report
 from tools.bench.corpus import BenchRefusal
 
 EXIT_PASS = 0
@@ -125,7 +125,24 @@ def admission_item(value: Mapping[str, Any]) -> tuple[str, str, str]:
     return ADMISSION_ITEM, computed["result"], ",".join([*computed["reasons"], *names])
 
 
-def command(path: Path) -> int:
+def archived(path, stored_as, observed_hash):
+    """Join the expected repository path to both indexed identities and its proof."""
+    root = rr.ROOT
+    actual = path.resolve()
+    if stored_as is None:
+        if not actual.is_relative_to(root):
+            return
+        stored_as = actual.relative_to(root)
+        if not str(stored_as).startswith(("artifacts/bench/", "audit/qa/", "audit/ops/")):
+            return
+    rr.regular(path)
+    name = stored_as.as_posix()
+    rr.require((root / stored_as).resolve().relative_to(root).as_posix() == name
+               and stored_as.name.startswith("bench_report"), "archive")
+    rr.indexed(path, name, observed_hash)
+
+
+def command(path: Path, *, stored_as: Path | None = None, binding: Path | None = None) -> int:
     """Verify one report; print one line per item and the result."""
 
     from engine.runtime.determinism_env import DeterminismEnvError, ensure_determinism_env
@@ -137,8 +154,11 @@ def command(path: Path) -> int:
         except DeterminismEnvError:
             raise BenchRefusal("BENCH_ENV_PINS_MISMATCH") from None
         try:
-            value, _sha = compare.load(path)
-        except BenchRefusal:
+            if binding is not None:
+                return rr.verify(binding, run=path.parent, requested=path)
+            value, observed = compare.load(path)
+            archived(path, stored_as, observed)
+        except (BenchRefusal, OSError, TypeError, KeyError, ValueError, IndexError):
             raise BenchRefusal("BENCH_VERIFY_INPUT_INVALID") from None
     except BenchRefusal as refusal:
         print(refusal.code, file=sys.stderr)

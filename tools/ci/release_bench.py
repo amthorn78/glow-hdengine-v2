@@ -1,527 +1,620 @@
-#!/usr/bin/env python3
-"""The release bench driver (HDE-EPIC044 WU-PR-05; HDE-DIST004.3).
+"""Run the single S21 release check. Only the two digest inputs select images.
 
-The one job of ``.github/workflows/release-bench.yml`` runs this driver and
-nothing else.  It is the release comparator of HDE Governance §6.1.3: both reports
-of each comparison come from this one job, on one runner, with no intentionally
-concurrent workload.
-
-* The harness and the corpus come from this checkout: ``tools/bench/`` and
-  ``fixtures/charts/`` are mounted read-only over the image's own copies.
-* The bench expectations come from each image: its own
-  ``tools/bench/expected_results.json`` is copied out once and mounted read-only
-  over the checkout's in every container of that image, so images of different
-  releases can be compared (HDE-CRD-0005 WU-PR-15).  The harness still refuses
-  expectations that do not belong to the image's admitted release.
-* The code under test comes from each published image, run by digest: its tree
-  at ``/app`` (the harness's root, because the harness file is mounted there),
-  its interpreter and its installed set.  ``--code-image``/``--code-commit``
-  give the run the image's identity, which its tree cannot supply through git.
-* Before the first measurement the driver reads from each image itself the SHA-256
-  of its ``requirements.lock``, its interpreter's version and whether its installed
-  set equals its lock (HDE-CRD-0006 WU-PR-03).  Every mode records and prints them.
-* Every container runs with ``--network none``; the harness's guard still counts
-  attempts.  The rails are read from the validated ``bench_math_transport`` job
-  definition, the one home of those values.
-
-Inputs come from the environment the workflow sets:
-
-* ``pull_request``: the candidate is the published image of the pull request's
-  base commit (``BASE_SHA``); repeatability only.  An unpublished image is a
-  missing precondition, reported and never emulated or rebuilt.
-* ``workflow_dispatch``: ``CANDIDATE`` and, optionally, ``BASELINE``, each
-  ``ghcr.io/amthorn78/glow-hdengine-v2@sha256:<64 hex>``; with a baseline the
-  regression comparison runs on the repeatability output.  ``DECLARED_UPDATE``
-  optionally names one declaration of ``tools/bench/declared_updates.json`` in this
-  checkout.  The run then stops before the first measurement unless the baseline is
-  the declared image, the candidate was built from the dispatched commit, and both
-  images hold what the declaration states and agree on every other runtime fact.  An
-  installed set is not compared between the images: each only has to equal its own
-  image's lock, so the two package counts may differ.
-
-For each of ``default`` and ``long``: candidate run 1, candidate run 2, the
-baseline run when given, ``compare repeatability``, ``compare regression`` when a
-baseline is given, then ``verify`` on the last output.  Everything is written
-under ``--output`` with ``run_manifest.json``, which holds the SHA-256 of each
-image's expectations by role.
-
-Only a dispatch that names a declared update records its cold starts (HDE-CRD-0006
-WU-PR-12): each measured run gets its series' name in the environment of its container
-and writes ``cold_starts.json`` beside its report.  One line per series says how many of
-its planned starts have a time.  A missing or broken record fails nothing here;
-``python -m tools.bench cold-starts --run <output>`` checks the records.
-
-Exit 0 when every run, comparison and verification completed, whatever the
-comparisons found: a comparator FAIL is a recorded measurement, not a failure of
-this job.  Non-zero only when the run could not complete (one value-free token on
-stderr): 2 for invalid inputs, 1 otherwise.  Standard library only.
+The runner uses the standard library. Installed code and the tracked harness
+meet inside the isolated image. No report or previous output supplies commands.
 """
-
 from __future__ import annotations
 
 import argparse
-import hashlib
+import base64
+import datetime
 import json
 import os
+import platform
 import re
+import signal
+import struct
 import subprocess
 import sys
+import tempfile
 import time
-from dataclasses import dataclass, field
-from itertools import product
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = "hde_release_bench_run.v1"
-REPOSITORY = "ghcr.io/amthorn78/glow-hdengine-v2"
-REFERENCE = re.compile(re.escape(REPOSITORY) + r"@sha256:[0-9a-f]{64}")
-COMMIT = re.compile(r"[0-9a-f]{40}")
-RELEASE_ID = re.compile(r"[0-9a-f]{64}")
-PROFILES = ("default", "long")
-DECLARED_NAME = re.compile(r"[a-z0-9][a-z0-9.-]{0,63}")
-RAILS_DEFINITION = "ci/jobs/bench_math_transport.yml"
-VERIFY_DEFINITION = "ci/jobs/slo_verify.yml"
-HARNESS_MOUNTS = (("tools/bench", "/app/tools/bench"), ("fixtures/charts", "/app/fixtures/charts"))
-CONTAINER_EXPECTATIONS = "/app/tools/bench/expected_results.json"
-CONTAINER_PYTHON = "/opt/venv/bin/python"
-CONTAINER_OUT = "/out"
-#: Read inside an image by its own interpreter (``-I``: nothing of the working directory or the environment).
-RUNTIME_PROBE = (
-    "import hashlib, json, platform; print(json.dumps({"
-    "'dependency_lock_sha256': hashlib.sha256(open('/app/requirements.lock', 'rb').read()).hexdigest(), "
-    "'python.version': platform.python_version()}))"
-)
-RUNTIME_FACTS = ("dependency_lock_sha256", "python.version")
-INSTALLED_COMMAND = ("/app/tools/ci/requirements_lock.py", "installed", "--mode", "exact")
-LABEL_REVISION = "org.opencontainers.image.revision"
-LABEL_SOURCE = "hde.release.source_commit"
-LABEL_RELEASE_ID = "hde.release.release_id"
-REPORT_NAME = "bench_report.json"
-#: The three measured runs of a profile, and the names of ``tools/bench/cold_start_record.py``.
-SERIES = ("candidate-1", "candidate-2", "baseline")
-COLD_START_VARIABLE = "HDE_BENCH_COLD_START_SERIES"
-COLD_START_RECORD = "cold_starts.json"
-EXIT_COMPLETE = 0
-EXIT_INCOMPLETE = 1
-EXIT_INPUT = 2
+sys.path.insert(0, str(ROOT))
+from tools.bench import release_record as rr, release_speed as speed  # noqa: E402
 
-#: (argv, capture) -> (returncode, stdout).  Injected by tests; nothing here starts a
-#: container except through it.
-Runner = Callable[[Sequence[str], bool], tuple[int, str]]
-
-
-class ReleaseBenchError(Exception):
-    def __init__(self, code: str, exit_code: int = EXIT_INCOMPLETE) -> None:
-        super().__init__(code)
-        self.code = code
-        self.exit_code = exit_code
-
-
-@dataclass(frozen=True)
-class Inputs:
-    event: str
-    head_sha: str
-    candidate: str  # a tag reference on a pull request, a digest reference on dispatch
-    baseline: str | None
-    expected_candidate_commit: str | None
-    declared_update: str | None = None
-
-    @property
-    def mode(self) -> str:
-        return "regression" if self.baseline else "repeatability"
+PROBE = """\
+import base64,hashlib,json,os,platform,sys
+from pathlib import Path
+def raw(name):
+    f=Path(name)
+    if not f.resolve().is_relative_to('/app') or f.is_symlink():
+        raise ValueError('member')
+    return f.read_bytes()
+def sha(name):
+    return hashlib.sha256(raw(name)).hexdigest()
+def encode(name):
+    return base64.b64encode(raw(name)).decode()
+m=json.loads(raw('catalog/manifest.json'))
+rows=[]
+for item in m['files']:
+    name=item['path']
+    data=raw(name)
+    rows.append(dict(path=name,size=len(data),sha256=hashlib.sha256(data).hexdigest()))
+print(json.dumps(dict(manifest=encode('catalog/manifest.json'),lock=encode('requirements.lock'),
+    expectations=encode('tools/bench/expected_results.json'),version=m['version'],members=rows,
+    effective=[os.geteuid(),os.getegid()],machine=platform.machine(),executable=sys.executable,
+    python=dict(implementation=platform.python_implementation(),version=platform.python_version()),
+    workdir=os.getcwd(),proof_inputs={p:sha(p) for p in sys.argv[1:-1]},
+    goldens=dict(sha256=sha(sys.argv[-1]),count=len(json.loads(raw(sys.argv[-1]))['cases'])))))
+"""
+SLOTS = """\
+from tools.errors import failure_code_proof as p
+import hashlib,json
+slots=[p.expected(*slot) for slot in p._slots()]
+print(json.dumps([hashlib.sha256((json.dumps(r,sort_keys=True,separators=(',',':'))+'\\n').encode()).hexdigest()
+                  for r in slots]))
+"""
+MOUNT = """\
+import hashlib,json,os,sys
+from pathlib import Path
+root=Path('/app')
+folder=Path('/out')/sys.argv[1]
+if (os.getuid(),os.getgid())!=(10001,10001) or list(Path('/out').iterdir()):
+    sys.exit(1)
+folder.mkdir(parents=True)
+(folder/'probe.new').write_bytes(b'ready')
+(folder/'probe.new').rename(folder/'probe')
+hashes={}
+for name in ('tools/bench','fixtures/charts'):
+    for path in (root/name).rglob('*'):
+        if path.is_file():
+            hashes[str(path.relative_to(root))]=hashlib.sha256(path.read_bytes()).hexdigest()
+hashes['descriptor']=hashlib.sha256(Path('/run-input.json').read_bytes()).hexdigest()
+print(json.dumps(hashes))
+"""
 
 
-@dataclass(frozen=True)
-class Image:
-    role: str
-    reference: str
-    digest: str
-    source_commit: str
-    release_id: str
+def utc():
+    return datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-@dataclass
-class Record:
-    steps: list[dict[str, Any]] = field(default_factory=list)
-    images: list[Image] = field(default_factory=list)
-    expectations: dict[str, str] = field(default_factory=dict)
-    facts: dict[str, dict[str, str | None]] = field(default_factory=dict)
-    results: dict[str, dict[str, str]] = field(default_factory=dict)
-
-
-def default_runner(argv: Sequence[str], capture: bool) -> tuple[int, str]:
-    completed = subprocess.run(list(argv), text=True, stdout=subprocess.PIPE if capture else None)
-    return completed.returncode, completed.stdout or ""
-
-
-def parse_inputs(env: Mapping[str, str]) -> Inputs:
-    event = env.get("EVENT_NAME", "")
-    head = env.get("HEAD_SHA", "")
-    if not COMMIT.fullmatch(head):
-        raise ReleaseBenchError("RELEASE_BENCH_INPUT_INVALID", EXIT_INPUT)
+def parse_inputs(env):
+    event, head = env["EVENT_NAME"], env["HEAD_SHA"]
+    rr.require(rr.COMMIT.fullmatch(head) and "DECLARED_UPDATE" not in env, "inputs")
+    for key in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"):
+        rr.require(re.fullmatch("[1-9][0-9]*", env[key]), "run")
+    base = env.get("BASE_SHA")
+    candidate, baseline = env.get("CANDIDATE"), env.get("BASELINE")
     if event == "pull_request":
-        base = env.get("BASE_SHA", "")
-        if not COMMIT.fullmatch(base):
-            raise ReleaseBenchError("RELEASE_BENCH_INPUT_INVALID", EXIT_INPUT)
-        return Inputs(event, head, f"{REPOSITORY}:{base}", None, base)
-    if event == "workflow_dispatch":
-        candidate = env.get("CANDIDATE", "")
-        baseline = env.get("BASELINE", "") or None
-        if not REFERENCE.fullmatch(candidate) or (baseline is not None and not REFERENCE.fullmatch(baseline)):
-            raise ReleaseBenchError("RELEASE_BENCH_INPUT_INVALID", EXIT_INPUT)
-        declared = env.get("DECLARED_UPDATE", "") or None
-        if declared is None:
-            return Inputs(event, head, candidate, baseline, None)
-        if baseline is None or not DECLARED_NAME.fullmatch(declared):
-            raise ReleaseBenchError("RELEASE_BENCH_INPUT_INVALID", EXIT_INPUT)
-        # The candidate is the image of the reviewed commit that carries the declaration.
-        return Inputs(event, head, candidate, baseline, head, declared)
-    raise ReleaseBenchError("RELEASE_BENCH_INPUT_INVALID", EXIT_INPUT)
+        rr.require(rr.COMMIT.fullmatch(base or "") and not candidate and not baseline, "base")
+        candidate = baseline = rr.REPOSITORY + ":" + base
+    else:
+        rr.require(event == "workflow_dispatch" and not base and rr.REFERENCE.fullmatch(candidate or "")
+                   and rr.REFERENCE.fullmatch(baseline or ""), "dispatch")
+    return dict(event=event, base_commit=base or None, check_commit=head, run_id=int(env["GITHUB_RUN_ID"]),
+                run_attempt=int(env["GITHUB_RUN_ATTEMPT"]), purpose=rr.purpose(candidate, baseline)), {
+                    "candidate": candidate, "baseline": baseline}
 
 
-def _import_from(root: Path) -> None:
-    if str(root) not in sys.path:
-        sys.path.insert(0, str(root))
-
-
-def load_declaration(inputs: Inputs, root: Path = ROOT) -> Any:
-    """The named declaration of this checkout, or ``None`` when the dispatch names none."""
-
-    if inputs.declared_update is None:
-        return None
-    _import_from(root)
-    from tools.bench import declared_updates
-
-    try:
-        declared = declared_updates.load(inputs.declared_update)
-    except declared_updates.BenchRefusal as refusal:
-        raise ReleaseBenchError(refusal.code, EXIT_INPUT) from None
-    if declared.baseline_image != inputs.baseline:
-        raise ReleaseBenchError("RELEASE_BENCH_DECLARED_UPDATE_MISMATCH:baseline:image", EXIT_INPUT)
-    return declared
-
-
-def job_rails(root: Path = ROOT) -> dict[str, str]:
-    """The container's rails: the validated ``bench_math_transport`` definition's own."""
-
-    _import_from(root)
+def job_rails(root=ROOT):
     from ci.checks import run_rails_job_definitions as runner
 
+    for name in ("bench_math_transport", "slo_verify"):
+        rr.same(runner.validate(root / f"ci/jobs/{name}.yml")["rails"], rr.RAILS, "rails")
+    return rr.RAILS.copy()
+
+
+def install(path, data):
+    """Atomically publish without replacing another writer's file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        tmp.write(data)
     try:
-        rails = runner.validate(root / RAILS_DEFINITION)["rails"]
-        runner.validate(root / VERIFY_DEFINITION)
-    except Exception:
-        raise ReleaseBenchError("RELEASE_BENCH_JOB_DEFINITION_INVALID") from None
-    return {str(key): str(value) for key, value in sorted(rails.items())}
+        os.chmod(tmp.name, 0o644)
+        os.link(tmp.name, path)
+    finally:
+        os.unlink(tmp.name)
 
 
-def image_identity(inspected: Mapping[str, Any], role: str, expected_commit: str | None) -> Image:
-    """The image's digest reference and identity, from its digest-addressed configuration."""
-
-    labels = ((inspected.get("Config") or {}).get("Labels")) or {}
-    digests = [d for d in inspected.get("RepoDigests") or [] if isinstance(d, str) and REFERENCE.fullmatch(d)]
-    revision, source, release_id = labels.get(LABEL_REVISION), labels.get(LABEL_SOURCE), labels.get(LABEL_RELEASE_ID)
-    if (
-        len(set(digests)) != 1
-        or not isinstance(revision, str) or not COMMIT.fullmatch(revision) or revision != source
-        or (expected_commit is not None and revision != expected_commit)
-        or not isinstance(release_id, str) or not RELEASE_ID.fullmatch(release_id)
-    ):
-        raise ReleaseBenchError(f"RELEASE_BENCH_IMAGE_LABEL_MISMATCH:{role}")
-    reference = digests[0]
-    return Image(role, reference, reference.split("@", 1)[1], revision, release_id)
-
-
-def container_argv(
-    image: Image, *, rails: Mapping[str, str], checkout: Path, expectations: Path, out_dir: Path, uid: int, gid: int,
-    command: Sequence[str], recorded_series: str | None = None
-) -> list[str]:
-    """One bench command inside ``image``: no network; the checkout's harness and corpus and the image's own
-    expectations read-only.  ``recorded_series`` turns on the record of cold starts."""
-
-    argv = ["docker", "run", "--rm", "--init", "--network", "none", "--user", f"{uid}:{gid}", "--tmpfs", "/tmp"]
-    for key, value in rails.items():
-        argv += ["-e", f"{key}={value}"]
-    if recorded_series is not None:
-        argv += ["-e", f"{COLD_START_VARIABLE}={recorded_series}"]
-    for source, target in HARNESS_MOUNTS:
-        argv += ["-v", f"{checkout / source}:{target}:ro"]
-    argv += ["-v", f"{out_dir}:{CONTAINER_OUT}", "-v", f"{expectations}:{CONTAINER_EXPECTATIONS}:ro"]
-    argv += [image.reference, CONTAINER_PYTHON, "-m", "tools.bench", *command]
-    return argv
+def export(check, dest):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT)
+    rr.require(git("rev-parse", "HEAD").decode().strip() == check, "head")
+    files = rr.check_files()
+    tree = git("ls-tree", "-rz", check, "--", *rr.CHECK_PATHS)
+    tracked = {}
+    for line in tree.split(b"\0")[:-1]:
+        meta, name = line.decode().split("\t")
+        mode, kind, oid = meta.split()
+        rr.require(kind == "blob" and mode in ("100644", "100755"), "export")
+        data = git("cat-file", "blob", oid)
+        tracked[name] = dict(sha256=rr.digest(data), size=len(data))
+        if name.startswith(("tools/bench/", "fixtures/charts/")):
+            install(dest / name, data)
+    rr.same(files, tracked, "checkout")
+    return files
 
 
-def run_command(profile: str, role: str, image: Image) -> list[str]:
-    return [
-        "run", "--profile", profile, "--out", f"{CONTAINER_OUT}/{role}/{REPORT_NAME}",
-        "--code-image", image.reference, "--code-commit", image.source_commit,
-    ]
+def grant_access(leaf, *, read_only=False):
+    # Linux POSIX ACL xattr v2. Only the named UID has service access to
+    # this one bind root. The host owner can read the service's descendants.
+    def acl(uid, permissions):
+        entries = [(1, 7, -1), (2, permissions, uid), (4, 0, -1), (16, permissions, -1), (32, 0, -1)]
+        return struct.pack("<I", 2) + b"".join(struct.pack("<HHi", *e) for e in entries)
+    os.setxattr(leaf, "system.posix_acl_access", acl(10001, 5 if read_only else 7))
+    if read_only:
+        return
+    os.setxattr(leaf, "system.posix_acl_default", acl(os.getuid(), 7))
 
 
-def _load(path: Path) -> dict[str, Any] | None:
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    return value if isinstance(value, dict) else None
+def default_runner(argv, timeout):
+    return subprocess.run(argv, capture_output=True, timeout=timeout)
 
 
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def new_step(kind, role, part, number):
+    return dict(kind=kind, role=role, part=part, number=number, external=None, fault=None, refusals=[],
+                state=None, container=None, create=None, start=None, attach=None, wait=None, inspect=None,
+                cleanup=None, daemon=None, command_sha256=None, verdict=None)
 
 
-def _canonical(value: Any) -> bytes:
-    return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+def container_argv(image, command, mounts):
+    rr.require(rr.REFERENCE.fullmatch(image), "reference")
+    args = ["create", "--init", "--network", "none", "--read-only", "--cap-drop", "ALL", "--tmpfs", "/tmp"]
+    for key, value in rr.RAILS.items():
+        args += ["-e", f"{key}={value}"]
+    for destination, path in mounts.items():
+        rr.require(path.is_absolute() and "," not in str(path), "mount")
+        access = "" if destination == "/out" else ",readonly"
+        args += ["--mount", f"type=bind,src={path},dst={destination}{access}"]
+    return [*args, image, *command]
+
+
+def observe(raw, timeout, kill):
+    return dict(status=raw["Status"], running=raw["Running"], exit_code=raw["ExitCode"], oom=raw["OOMKilled"],
+                error="runtime" if raw["Error"] else None, started_at=raw["StartedAt"], finished_at=raw["FinishedAt"],
+                started=bool(raw["StartedAt"] and not raw["StartedAt"].startswith("0001-")), timeout=timeout, kill=kill)
+
+
+class Stopped(Exception):
+    """A classified ending. Finalize the record."""
 
 
 class Driver:
-    def __init__(self, inputs: Inputs, output: Path, *, runner: Runner = default_runner, root: Path = ROOT,
-                 uid: int | None = None, gid: int | None = None) -> None:
-        self.inputs = inputs
-        self.output = output
-        self.run = runner
-        self.root = root
-        self.uid = os.getuid() if uid is None else uid
-        self.gid = os.getgid() if gid is None else gid
-        self.record = Record()
-        self.rails: dict[str, str] = {}
-        self.declared: Any = None
+    def __init__(self, context, references, output, scratch, runner=default_runner):
+        self.output, self.scratch, self.runner = output, scratch, runner
+        self.references = references
+        self.start = time.monotonic_ns()
+        self.run = dict(**context, started_at_utc=utc(), schema_version=rr.RUN_SCHEMA, steps=[], images={},
+                        expected_counts=rr.EXPECTED, check_files={}, rails=rr.RAILS, copies=[],
+                        environment=dict(machine=platform.machine(), os=platform.system(), kernel=platform.release(),
+                                         affinity=len(os.sched_getaffinity(0)), order=speed.ORDER, timeout_minutes=120))
+        self.rows = []
+        self.export = scratch / "check"
+        self.failed = None
+        self.step = None
 
-    def _step(self, kind: str, argv: Sequence[str], *, capture: bool = False) -> tuple[int, str]:
-        started = time.monotonic()
-        code, out = self.run(argv, capture)
-        self.record.steps.append(
-            {"argv": list(argv), "exit": code, "kind": kind, "wall_seconds": round(time.monotonic() - started, 3)}
-        )
-        return code, out
+    def docker(self, *args, timeout=60):
+        return self.runner(["docker", *args], timeout)
 
-    def check_head(self) -> None:
-        code, out = self._step("head", ["git", "-C", str(self.root), "rev-parse", "HEAD"], capture=True)
-        if code != 0 or out.strip() != self.inputs.head_sha:
-            raise ReleaseBenchError("RELEASE_BENCH_HEAD_MISMATCH")
+    def begin(self, kind, role, part="limits", number=0):
+        self.step = new_step(kind, role, part, number)
+        self.run["steps"].append(self.step)
+        return self.step
 
-    def check_engine(self) -> None:
-        code, _ = self._step("engine", ["docker", "info"], capture=True)
-        if code != 0:
-            raise ReleaseBenchError("TOOLING_BLOCKED:container_engine_unavailable")
+    def conclude(self, *, fault=None, external=None, keep=False):
+        s = self.step
+        s["fault"], s["external"] = fault, external
+        part, reason = rr.ending(s)
+        s["verdict"] = "FAIL" if part else "NOT_JUDGED" if reason else "PASS"
+        if part:
+            self.failed = self.failed or part
+            print(f"RELEASE_FAILURE step={s['kind']} role={s['role']} part={part} cause={fault or 'program'}", flush=True)
+        if (reason or part) and not keep:
+            raise Stopped
 
-    def pull(self, role: str, reference: str, expected_commit: str | None) -> Image:
-        code, _ = self._step("pull", ["docker", "pull", reference])
-        if code != 0:
-            if self.inputs.event == "pull_request" and role == "candidate":
-                raise ReleaseBenchError(f"RELEASE_BENCH_PRECONDITION_MISSING:image_not_published:{expected_commit}")
-            raise ReleaseBenchError(f"RELEASE_BENCH_IMAGE_UNAVAILABLE:{role}")
-        code, out = self._step("inspect", ["docker", "image", "inspect", reference], capture=True)
+    def interruption(self, reason):
+        if self.step and self.step["verdict"] is None:
+            try:
+                self.conclude(external=reason)
+            except Stopped:
+                return
+        self.begin("interruption", "check")
+        self.conclude(external=reason, keep=True)
+
+    def container(self, image, command, mounts=None, *, timeout=300):
+        s = self.step
+        s["command_sha256"] = rr.digest(rr.canonical(command))
+        created = self.docker(*container_argv(image, command, mounts or {}))
+        s["create"] = created.returncode
+        cid = created.stdout.decode().strip()
+        if created.returncode or not rr.SHA.fullmatch(cid):
+            self.conclude(external="mount" if mounts else "docker")
+        s["container"] = cid
+        timeout_hit, kill, result = False, None, None
         try:
-            inspected = json.loads(out)[0] if code == 0 else None
-        except (ValueError, IndexError):
-            inspected = None
-        if not isinstance(inspected, dict):
-            raise ReleaseBenchError(f"RELEASE_BENCH_IMAGE_UNAVAILABLE:{role}")
-        image = image_identity(inspected, role, expected_commit)
-        if "@" in reference and reference != image.reference:
-            raise ReleaseBenchError(f"RELEASE_BENCH_IMAGE_LABEL_MISMATCH:{role}")
-        return image
+            try:
+                result = self.docker("start", "-a", cid, timeout=timeout)
+                s["attach"] = result.returncode
+            except subprocess.TimeoutExpired:
+                timeout_hit, kill = True, "deadline"
+                self.docker("kill", cid)
+            except KeyboardInterrupt:
+                kill = "runner"
+                self.docker("kill", cid)
+            # Never block on 'wait' for a container that did not start.
+            inspected = self.docker("inspect", "--format", "{{json .State}}", cid)
+            s["inspect"] = inspected.returncode
+            if inspected.returncode:
+                self.conclude(external="unattributed")
+            state = observe(json.loads(inspected.stdout), timeout_hit, kill)
+            s.update(state=state, start=state["started"], daemon=True)
+            if not state["started"]:
+                self.conclude(external="never_started")
+            if state["running"] and not kill:
+                kill = "attach"
+                self.docker("kill", cid)
+            waited = self.docker("wait", cid, timeout=30)
+            if waited.returncode == 0:
+                s["wait"] = int(waited.stdout)
+            inspected = self.docker("inspect", "--format", "{{json .State}}", cid)
+            s["inspect"] = inspected.returncode
+            if not inspected.returncode:
+                state = observe(json.loads(inspected.stdout), timeout_hit, kill)
+                s["state"] = state
+            if kill in ("runner", "attach"):
+                self.conclude(external="runner" if kill == "runner" else "unattributed")
+            if inspected.returncode or state["running"] or s["wait"] != state["exit_code"]:
+                self.conclude(external="unattributed")
+            if timeout_hit or state["oom"]:
+                self.conclude(fault="program")
+            if not state["exit_code"] and s["attach"]:
+                self.conclude(external="unattributed")
+            return result
+        finally:
+            try:
+                s["cleanup"] = self.docker("rm", "-f", cid).returncode
+            except (OSError, subprocess.SubprocessError):
+                s["cleanup"] = -1
 
-    def expectations_path(self, image: Image) -> Path:
-        return self.output / "expectations" / f"{image.role}.json"
+    def call(self, kind, command, *, part="limits", number=0, mounts=None, timeout=300):
+        self.begin(kind, self.role, part, number)
+        return self.container(self.identity["image"], [rr.PYTHON, *command], mounts, timeout=timeout)
 
-    def read_expectations(self, image: Image) -> None:
-        """Copy the image's own bench expectations out of a container that is created and never started."""
-
-        target = self.expectations_path(image)
-        target.parent.mkdir(exist_ok=True)
-        code, out = self.run(["docker", "create", "--network", "none", image.reference], True)
-        container = out.strip()
-        if code == 0 and container:
-            code, _ = self.run(["docker", "cp", f"{container}:{CONTAINER_EXPECTATIONS}", str(target)], True)
-            self.run(["docker", "rm", container], True)
-        if code != 0 or not target.is_file():
-            raise ReleaseBenchError(f"RELEASE_BENCH_EXPECTATIONS_UNAVAILABLE:{image.role}")
-        self.record.expectations[image.role] = _sha256(target)
-
-    def read_facts(self, image: Image) -> None:
-        """Record what the image itself holds; a fact is ``None`` when its read fails."""
-
-        run = ["docker", "run", "--rm", "--network", "none", image.reference, CONTAINER_PYTHON]
-        code, out = self._step(f"read:runtime:{image.role}", [*run, "-I", "-c", RUNTIME_PROBE], capture=True)
-        facts = json.loads(out) if code == 0 else dict.fromkeys(RUNTIME_FACTS)
-        code, out = self._step(f"read:installed:{image.role}", [*run, *INSTALLED_COMMAND], capture=True)
-        self.record.facts[image.role] = {**facts, "installed_set": out.strip() if code == 0 else None}
-
-    def check_declared(self) -> None:
-        """Under a named declaration each image holds the values it states, and the two agree on the rest.
-
-        An installed set only has to equal its own image's lock, which its read checked.
-        """
-
-        if self.declared is None:
-            return
-        for side, role in enumerate(("baseline", "candidate")):
-            for name, value in self.record.facts[role].items():
-                expected = value
-                if name in self.declared.fields:
-                    expected = self.declared.fields[name][side]
-                elif name in RUNTIME_FACTS:
-                    expected = self.record.facts["baseline"][name]
-                if value is None or value != expected:
-                    raise ReleaseBenchError(f"RELEASE_BENCH_DECLARED_UPDATE_MISMATCH:{role}:{name}")
-
-    def bench(self, kind: str, image: Image, profile: str, command: Sequence[str], expect: Path,
-              recorded_series: str | None = None) -> dict[str, Any]:
-        out_dir = self.output / profile
-        argv = container_argv(image, rails=self.rails, checkout=self.root, expectations=self.expectations_path(image),
-                              out_dir=out_dir, uid=self.uid, gid=self.gid, command=command, recorded_series=recorded_series)
-        code, _ = self._step(kind, argv)
-        value = _load(expect)
-        if code not in (0, 1) or value is None:
-            raise ReleaseBenchError(f"RELEASE_BENCH_RUN_INCOMPLETE:{profile}:{kind}:{code}")
+    def check(self, result, operation=None):
+        if result.returncode or self.step["state"]["exit_code"]:
+            self.conclude(fault="program")
+        try:
+            value = operation(result.stdout) if operation else None
+        except (ValueError, IndexError, KeyError, TypeError, AttributeError):
+            self.conclude(fault="contradiction" if result.stdout else "missing_result")
+        self.conclude()
         return value
 
-    def measure(self, profile: str, role: str, image: Image) -> None:
-        (self.output / profile / role).mkdir(parents=True, exist_ok=False)
-        value = self.bench(f"run:{role}", image, profile, run_command(profile, role, image),
-                           self.output / profile / role / REPORT_NAME, role if self.declared is not None else None)
-        comparability = value.get("comparability") or {}
-        if (comparability.get("release_id") != image.release_id
-                or (comparability.get("source") or {}).get("commit") != image.source_commit):
-            raise ReleaseBenchError(f"RELEASE_BENCH_IDENTITY_MISMATCH:{profile}:{role}")
+    def pull(self, role):
+        s = self.begin("pull", role)
+        requested = self.references[role]
+        base = self.run["base_commit"]
+        ref = self.run["images"]["candidate"]["image"] if base and role == "baseline" else requested
+        s["command_sha256"] = rr.digest(rr.canonical(["pull", ref]))
+        if self.docker("pull", ref, timeout=600).returncode:
+            self.conclude(external="registry")
+        inspected = self.docker("image", "inspect", ref)
+        if inspected.returncode:
+            self.conclude(external="docker")
+        s["daemon"] = True
+        try:
+            info, = json.loads(inspected.stdout)
+            resolved, = [x for x in info["RepoDigests"] if rr.REFERENCE.fullmatch(x)]
+            rr.require(ref == resolved or ref == f"{rr.REPOSITORY}:{base}", "digest")
+            labels = info["Config"]["Labels"]
+            commit = labels["org.opencontainers.image.revision"]
+            selected = {key: labels[key] for key in ("org.opencontainers.image.source", "org.opencontainers.image.revision",
+                        "hde.release.source_commit", "hde.release.lock_sha256", "hde.release.packaged_manifest_sha256",
+                        "hde.release.release_id")}
+            rr.require(info["Os"] == "linux" and info["Architecture"] == "amd64"
+                       and info["Config"]["User"] == "10001:10001" and info["Config"]["WorkingDir"] == "/app"
+                       and not info["Config"].get("Entrypoint") and rr.COMMIT.fullmatch(commit)
+                       and (not base or commit == base), "config")
+        except (ValueError, KeyError, TypeError, AttributeError):
+            self.conclude(fault="contradiction")
+        self.conclude()
+        return dict(image=resolved, requested=requested, source_commit=commit, labels=selected,
+                    os=info["Os"], architecture=info["Architecture"], user=info["Config"]["User"])
 
-    def compare(self, profile: str, candidate: Image, baseline: Image | None) -> None:
-        results: dict[str, str] = {}
-        rep = self.bench("compare:repeatability", candidate, profile, [
-            "compare", "repeatability",
-            "--first", f"{CONTAINER_OUT}/candidate-1/{REPORT_NAME}",
-            "--second", f"{CONTAINER_OUT}/candidate-2/{REPORT_NAME}",
-            "--out", f"{CONTAINER_OUT}/repeatability.json",
-        ], self.output / profile / "repeatability.json")
-        results["repeatability"] = str((rep.get("comparisons") or [{}])[-1].get("result"))
-        last = "repeatability.json"
-        if baseline is not None:
-            reg = self.bench("compare:regression", candidate, profile, [
-                "compare", "regression",
-                "--baseline", f"{CONTAINER_OUT}/baseline/{REPORT_NAME}",
-                "--candidate", f"{CONTAINER_OUT}/repeatability.json",
-                "--out", f"{CONTAINER_OUT}/regression.json",
-                *(["--declared-update", self.declared.name] if self.declared is not None else []),
-            ], self.output / profile / "regression.json")
-            results["regression"] = str((reg.get("comparisons") or [{}])[-1].get("result"))
-            last = "regression.json"
-        argv = container_argv(candidate, rails=self.rails, checkout=self.root,
-                              expectations=self.expectations_path(candidate), out_dir=self.output / profile,
-                              uid=self.uid, gid=self.gid, command=["verify", "--report", f"{CONTAINER_OUT}/{last}"])
-        code, out = self._step("verify", argv, capture=True)
-        if code not in (0, 1) or not out.strip():
-            raise ReleaseBenchError(f"RELEASE_BENCH_RUN_INCOMPLETE:{profile}:verify:{code}")
-        (self.output / profile / "slo_verify.txt").write_text(out, encoding="utf-8")
-        sys.stdout.write(out)
-        results["verify"] = "PASS" if code == 0 else "FAIL"
-        self.record.results[profile] = results
 
-    def execute(self) -> None:
-        self.check_head()
-        self.declared = load_declaration(self.inputs, self.root)
-        self.rails = job_rails(self.root)
-        self.check_engine()
-        candidate = self.pull("candidate", self.inputs.candidate, self.inputs.expected_candidate_commit)
-        self.record.images.append(candidate)
-        self.read_expectations(candidate)
-        baseline = None
-        if self.inputs.baseline:
-            baseline = self.pull("baseline", self.inputs.baseline, None)
-            self.record.images.append(baseline)
-            self.read_expectations(baseline)
-        for image in self.record.images:
-            self.read_facts(image)
-        self.check_declared()
-        for profile in PROFILES:
-            self.measure(profile, "candidate-1", candidate)
-            self.measure(profile, "candidate-2", candidate)
-            if baseline is not None:
-                self.measure(profile, "baseline", baseline)
-            self.compare(profile, candidate, baseline)
+    def bind(self, role):
+        self.role = role
+        image = self.identity = self.pull(role)
+        self.run["images"][role] = image
+        folder = self.output / "images" / role
+        probe = self.call("identity", ["tools/ci/release_image.py", "probe", "--identity"])
+        def parse_probe(raw):
+            value = json.loads(raw, object_pairs_hook=rr.unique)
+            rr.keys(value, "release_id lock_sha256 packaged_manifest_sha256")
+            rr.require(all(rr.SHA.fullmatch(x) for x in value.values()), "probe")
+            return value
+        image["probe"] = self.check(probe, parse_probe)
 
-    def cold_start_lines(self) -> list[str]:
-        """What each series of a named run recorded: starts with a time, of the planned ones.  It decides nothing."""
+        def unpack(raw):
+            facts = json.loads(raw, object_pairs_hook=rr.unique)
+            for key, name in (("manifest", "manifest.json"), ("lock", "requirements.lock"),
+                              ("expectations", "expected_results.json")):
+                install(folder / name, base64.b64decode(facts.pop(key), validate=True))
+            image.update(facts)
+            image["expectations_sha256"] = rr.fingerprint(folder / "expected_results.json")["sha256"]
+            rr.verify_labels(image, self.run["base_commit"])
+            rr.require(image["probe"]["release_id"] == rr.fingerprint(folder / "manifest.json")["sha256"], "release")
+        self.check(self.call("manifest", ["-c", PROBE, *rr.PROOF_INPUTS, rr.GOLDENS]), unpack)
+        self.check(self.call("sanity", ["scripts/release_id_recompute.py", "--check-manifest-only"]))
 
-        lines = []
-        for profile, series in product(PROFILES, SERIES) if self.declared is not None else ():
-            record = _load(self.output / profile / series / COLD_START_RECORD)
+        def parse_inventory(raw):
+            value = json.loads(raw, object_pairs_hook=rr.unique)
+            rr.keys(value, "distributions prefix base_prefix")
+            rr.require(isinstance(value["distributions"], list) and value["prefix"] == "/opt/venv"
+                       and value["base_prefix"] != value["prefix"], "inventory")
+            return value
+        inventory = self.check(self.call("inventory", ["tools/ci/release_image.py", "probe", "--installed"],
+                                         part="installed"), parse_inventory)
+        result = self.call("installed", ["tools/ci/requirements_lock.py", "installed", "--mode", "exact"], part="installed")
+        expected = f"INSTALLED_SET_OK:exact:{len(inventory['distributions'])}\n".encode()
+        ok = result.stdout == expected and result.returncode == 0
+        install(folder / "installed.json", rr.canonical(dict(**inventory, result="PASS" if ok else "FAIL")))
+        self.check(result, lambda _: rr.require(ok, "inventory"))
+
+        def golden(raw):
+            data = json.loads(raw, object_pairs_hook=rr.unique)
+            g = image["goldens"]
+            rr.require(data["ok"] is True and data["mismatches"] == [] and data["goldens_sha256"] == g["sha256"]
+                       and data["candidate_release_id"] == image["probe"]["release_id"]
+                       and len(data["cases"]) == g["count"] and all(c["outcome"] == "match" for c in data["cases"]),
+                       "goldens")
+            g.update(result="PASS", config_id=data["config_id"])
+            rr.verify_image(folder, image, self.run["base_commit"])
+        self.check(self.call("goldens", ["tools/config/generate_config_artifacts.py", "--compare-goldens", "/app"]), golden)
+        install(folder / "identity.json", rr.canonical(image))
+
+    def proofs(self):
+        self.role = "candidate"
+        self.identity = self.run["images"][self.role]
+        folder = self.output / "failure_codes"
+        slots = self.check(self.call("expectations", ["-c", SLOTS], part="failure_codes"), json.loads)
+        expected = dict(inputs=self.identity["proof_inputs"], slots=slots)
+        install(folder / "expected.json", rr.canonical(expected))
+        command = ["-m", "tools.errors.failure_code_proof"]
+        image = ["--image", self.identity["image"]]
+        for n in (1, 2):
+            dest = folder / f"{n:02}"
+            record = dest / "record.json"
+            result = self.call("proof", [*command, "run", *image], part="failure_codes", number=n)
+            if result.stdout:
+                try:
+                    parsed = json.loads(result.stdout, object_pairs_hook=rr.unique)
+                    rr.keys(parsed, "schema subject captures")
+                    rr.require(rr.canonical(parsed) == result.stdout, "record")
+                except (TypeError, ValueError):
+                    self.conclude(fault="contradiction")
+                install(record, result.stdout)
+            if result.stderr.startswith((b"case-", b"FAILURE_CODE_PROOF:", b"DIFFERENCE:")):
+                install(dest / "run_verdict.txt", result.stderr)
+            if not record.exists():
+                self.conclude(fault="missing_result")
+            self.conclude(fault="program" if result.returncode else None, keep=True)
+            check = self.call("verify", [*command, "verify", "/record.json", *image],
+                              part="failure_codes", number=n, mounts={"/record.json": record})
+            if check.stdout.startswith((b"case-", b"FAILURE_CODE_PROOF:", b"DIFFERENCE:")):
+                install(dest / "verify_verdict.txt", check.stdout)
+
+            def compare(verdict):
+                info = self.identity
+                line = f"FAILURE_CODE_PROOF:PASS:{info['version']}:{info['probe']['release_id']}\n".encode()
+                rr.require(verdict.endswith(line) and len(verdict.splitlines()) == 31
+                           and verdict == result.stderr and len(slots) == 60, "proof")
+                rr.same(rr.proof_hashes(parsed, info["proof_inputs"]), expected, "matrix")
+                rr.same(parsed["subject"], dict(executable=rr.PYTHON, image=info["image"], version=info["version"],
+                        python=info["python"]["version"], release_id=info["probe"]["release_id"]), "subject")
+                rr.require(parsed["schema"] == "failure_code_proof.v1"
+                           and result.stdout == (folder / "01/record.json").read_bytes(), "repeat")
+            self.check(check, compare)
+            if self.failed:
+                raise Stopped
+
+    def mounts(self, d, leaf):
+        rr.require(not leaf.exists(), "occupied")
+        leaf.mkdir(mode=0o700)
+        grant_access(leaf)
+        name = rr.series_dir(d["round"], d["role"])
+        descriptor = self.scratch / name / "descriptor"
+        install(descriptor, rr.canonical(d))
+        inputs = {"/app/" + p: self.export / p for p in ("tools/bench", "fixtures/charts")}
+        inputs["/app/tools/bench/expected_results.json"] = self.output / "images" / self.role / "expected_results.json"
+        inputs["/run-input.json"] = descriptor
+        inputs["/out"] = leaf
+        result = self.call("mount", ["-c", MOUNT, name], number=d["round"], mounts=inputs)
+        folder = leaf / name
+        wanted = {k: v["sha256"] for k, v in self.run["check_files"].items()
+                  if k.startswith(("tools/bench/", "fixtures/charts/"))}
+        wanted["tools/bench/expected_results.json"] = self.identity["expectations_sha256"]
+        wanted["descriptor"] = rr.fingerprint(descriptor)["sha256"]
+        try:
+            rr.same(json.loads(result.stdout), wanted, "mount")
+            probe = folder / "probe"
+            rr.regular(probe)
+            rr.require(probe.read_bytes() == b"ready", "probe")
+            probe.unlink()
+            rr.require(not list(folder.iterdir()), "dirty")
+        except (ValueError, TypeError, OSError):
+            self.conclude(external="mount")
+        self.check(result)
+        return inputs
+
+    def measure(self, slot):
+        n, position, role = slot
+        self.role, self.identity = role, self.run["images"][role]
+        name = rr.series_dir(n, role)
+        d = rr.descriptor(self.run, slot)
+        leaf = self.scratch / f"out-{n}-{position}"
+        mounts = self.mounts(d, leaf)
+        image = rr.subject(self.identity)
+        args = ["-m", "tools.bench", *rr.bench_args(name, image)]
+        result = self.call("bench", args, mounts=mounts, number=n, timeout=3600)
+        for line in result.stderr.decode(errors="replace").splitlines():
+            if line.startswith("BENCH_"):
+                self.step["refusals"].append(rr.bounded_code(line))
+        release = self.identity["probe"]["release_id"]
+        names = ["bench_report.json", "times.json", *rr.companions(release)]
+        present = []
+        for item in names:
+            path = leaf / name / item
+            if path.exists():
+                rr.regular(path)
+                present.append(item)
+        missing = names != present
+        if missing and self.step["state"]["exit_code"] == 1 and re.search(
+                rb"^(?:PermissionError: \[Errno 13\] Permission denied|OSError: \[Errno 30\] Read-only file system): '/out/",
+                result.stderr, re.MULTILINE):
+            self.conclude(external="write")
+        if "bench_report.json" in present:
             try:
-                starts = record["starts"]
-                state = f"{sum(start['outcome'] == 'sample' for start in starts)}/{len(starts)}"
-            except (KeyError, TypeError):
-                state = "NO_RECORD"
-            lines.append(f"RELEASE_BENCH_COLD_STARTS:{profile}:{series}:{state}")
-        return lines
+                native = rr.read(leaf / name / "bench_report.json")
+                problems = [native["parity"]["failure"], *(entry["correctness"]["failure"] for entry in native["entries"])]
+                for problem in problems:
+                    if problem:
+                        code = problem["code"]
+                        self.step["refusals"].append(rr.bounded_code(code))
+            except (TypeError, ValueError, KeyError):
+                self.conclude(fault="contradiction")
+        fault = "missing_result" if missing else "program" if self.step["state"]["exit_code"] else None
+        self.conclude(fault=fault, keep=True)
+        for item in present:
+            install(self.output / name / item, (leaf / name / item).read_bytes())
+        part, cause = rr.ending(self.step)
+        if missing or cause or (part and len(self.rows) < len(speed.ORDER) - 1):
+            raise Stopped
+        context = self.scratch / name / "context"
+        install(context, rr.canonical(dict(descriptor=d, identity=self.identity)))
+        del mounts["/out"]
+        mounts.update({"/evidence": leaf, "/run-input.json": context})
+        judge = self.call("judge", ["-m", "tools.bench.release_record"], mounts=mounts, number=n)
+        if judge.returncode:
+            self.conclude(fault="contradiction")
+        try:
+            row = json.loads(judge.stdout, object_pairs_hook=rr.unique)
+            rr.same(row["files"], {f"{name}/{k}": rr.fingerprint(self.output / name / k) for k in names}, "copy")
+            delta = set().union(*(rr.differences(other, row) for other in self.rows))
+            if delta and delta <= rr.HOST_FIELDS:
+                self.conclude(external="host")
+            rr.require(not delta and (part or row["result"] == "PASS"), "facts")
+        except (KeyError, TypeError, ValueError):
+            self.conclude(fault="contradiction")
+        self.rows.append(row)
+        self.conclude()
 
-    def manifest(self, failure: str | None) -> dict[str, Any]:
-        outputs = []
-        if self.output.exists():
-            for path in sorted(p for p in self.output.rglob("*") if p.is_file() and p.name != "run_manifest.json"):
-                outputs.append({"path": path.relative_to(self.output).as_posix(), "sha256": _sha256(path),
-                                "size_bytes": path.stat().st_size})
-        return {
-            "declared_update": self.inputs.declared_update,
-            "event": self.inputs.event,
-            "expectations_sha256": self.record.expectations,
-            "failure": failure,
-            "head_commit": self.inputs.head_sha,
-            "image_facts": self.record.facts,
-            "images": [image.__dict__ for image in self.record.images],
-            "mode": self.inputs.mode,
-            "outputs": outputs,
-            "rails": self.rails,
-            "results": self.record.results,
-            "run": {"attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""), "id": os.environ.get("GITHUB_RUN_ID", "")},
-            "schema_version": SCHEMA,
-            "steps": self.record.steps,
-        }
+    def execute(self):
+        self.run["check_files"] = export(self.run["check_commit"], self.export)
+        self.run["rails"] = job_rails()
+        rr.require(all(os.environ.get(k) == v for k, v in rr.RAILS.items()), "pins")
+        if (platform.system(), platform.machine()) != ("Linux", "x86_64") or self.docker("info").returncode:
+            self.interruption("docker")
+            return
+        for role in ("candidate", "baseline"):
+            self.bind(role)
+        self.proofs()
+        for slot in speed.ORDER:
+            self.measure(slot)
+
+    def recheck(self):
+        # Reuse the complete offline verifier inside the candidate, with
+        # read-only inputs. The manifest has not yet been published.
+        context = self.scratch / "final.json"
+        install(context, rr.canonical(dict(draft=self.run)))
+        grant_access(self.output, read_only=True)
+        mounts = {"/app/" + p: self.export / p for p in ("tools/bench", "fixtures/charts")}
+        mounts.update({"/run-input.json": context, "/evidence": self.output})
+        validation = new_step("replay", "check", None, 0)
+        self.step = validation
+        result = self.container(self.run["images"]["candidate"]["image"], [rr.PYTHON, "-m", "tools.bench.release_record"], mounts)
+        self.check(result, lambda raw: rr.same(json.loads(raw), [self.run[k] for k in ("answer", "part", "reason")],
+                                               "replay"))
+        rr.validate_step(validation)
+        rr.require(validation["cleanup"] == 0, "cleanup")
+        self.run["steps"].append(validation)
+
+    def finish(self):
+        run = self.run
+        if any(s["cleanup"] for s in run["steps"]):
+            self.interruption("docker")
+        run.update(finished_at_utc=utc(), duration_ns=time.monotonic_ns() - self.start, actual_counts=rr.counts(self.output))
+        decision, report = rr.summary(run, self.rows)
+        run.update(decision)
+        if run["answer"] == "FAIL" and not self.failed:
+            self.failed = run["part"]
+            print(f"RELEASE_FAILURE step=answer role=candidate part={self.failed} cause=vote", flush=True)
+        if report is not None:
+            image = run["images"]["candidate"]
+            release = image["probe"]["release_id"]
+            for name in rr.companions(release):
+                install(self.output / name, (self.output / rr.series_dir(1, "candidate") / name).read_bytes())
+            run["copies"] = rr.copies(self.output, image)
+            install(self.output / f"bench_report_{release}.json", rr.canonical(report))
+        run["files"], run["missing"] = rr.inventory(self.output, run["images"], run["part"] or run["reason"])
+        if report is not None:
+            rr.require(not run["missing"], "files")
+        for step in run["steps"]:
+            rr.validate_step(step)
+        if report is not None:
+            self.recheck()
+        data = rr.canonical(run)
+        install(self.output / "run_manifest.json", data)
+        rr.same(rr.read(self.output / "run_manifest.json"), run, "readback")
+        print(f"RELEASE_MANIFEST size={len(data)} sha256={rr.digest(data)}", flush=True)
+        return run["answer"], run["part"], run["reason"], rr.digest(data)
 
 
-def _summary(manifest: Mapping[str, Any]) -> list[str]:
-    lines = []
-    if manifest["declared_update"] is not None:
-        lines.append(f"RELEASE_BENCH_DECLARED_UPDATE:{manifest['declared_update']}")
-    for role, facts in manifest["image_facts"].items():
-        lines.extend(f"RELEASE_BENCH_IMAGE:{role}:{name}:{value or 'UNREADABLE'}" for name, value in facts.items())
-    for profile, results in manifest["results"].items():
-        for name, result in results.items():
-            lines.append(f"RELEASE_BENCH_RESULT:{profile}:{name}:{result}")
-    return lines
-
-
-def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = None, runner: Runner = default_runner) -> int:
-    parser = argparse.ArgumentParser(prog="python tools/ci/release_bench.py")
-    parser.add_argument("--output", required=True, type=Path)
-    args = parser.parse_args(argv)
+def main(argv=None, *, env=None, runner=default_runner):
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--output", type=Path, required=True)
+    output = parser.parse_args(argv).output.absolute()
+    context, driver, sha = {}, None, "missing"
     env = os.environ if env is None else env
+    answer, part, reason = "NOT_JUDGED", None, "check"
     try:
-        inputs = parse_inputs(env)
-    except ReleaseBenchError as error:
-        print(error.code, file=sys.stderr)
-        return error.exit_code
-    args.output.mkdir(parents=True, exist_ok=True)
-    driver = Driver(inputs, args.output, runner=runner)
-    failure, code = None, EXIT_COMPLETE
-    try:
-        driver.execute()
-    except ReleaseBenchError as error:
-        failure, code = error.code, error.exit_code
-        print(error.code, file=sys.stderr)
-    manifest = driver.manifest(failure)
-    (args.output / "run_manifest.json").write_bytes(_canonical(manifest))
-    lines = _summary(manifest) + driver.cold_start_lines()
-    lines.append("RELEASE_BENCH_COMPLETE" if failure is None else f"RELEASE_BENCH_INCOMPLETE:{failure}")
-    for line in lines:
-        print(line)
-    summary = env.get("GITHUB_STEP_SUMMARY")
-    if summary:
-        with open(summary, "a", encoding="utf-8") as handle:
-            handle.write("### Release bench\n\n" + "\n".join(f"- `{line}`" for line in lines) + "\n")
-    return code
+        context, references = parse_inputs(env)
+        rr.require(output == output.resolve() and not output.is_relative_to(ROOT), "destination")
+        output.mkdir(mode=0o700)
+        # Publish the upload location only after reserving a new root.
+        if env.get("GITHUB_OUTPUT"):
+            with open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+                print(f"record={output}", file=out)
+        with tempfile.TemporaryDirectory(dir=output.parent) as scratch:
+            driver = Driver(context, references, output, Path(scratch), runner)
+            try:
+                driver.execute()
+            except Stopped:
+                pass
+            except KeyboardInterrupt:
+                driver.interruption("runner")
+            except (OSError, subprocess.SubprocessError):
+                driver.interruption("unattributed")
+            except Exception as exc:
+                print(f"RELEASE_DRIVER {type(exc).__name__}", flush=True)
+                driver.interruption("check")
+            answer, part, reason, sha = driver.finish()
+    except (Exception, KeyboardInterrupt) as exc:
+        print(f"RELEASE_RECORD {type(exc).__name__}", flush=True)
+        if driver and driver.failed:
+            answer, part, reason = "FAIL", driver.failed, None
+        else:
+            answer, part, reason = "NOT_JUDGED", None, "write" if driver else "check"
+    line = rr.answer_line(context.get("purpose", "unknown"), answer, part, reason)
+    print(f"{line} run={context.get('run_id', 'missing')} attempt={context.get('run_attempt', 'missing')} "
+          f"manifest_sha256={sha}", flush=True)
+    return rr.EXIT[answer]
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    def cancel(*_):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, cancel)
+    sys.exit(main())
