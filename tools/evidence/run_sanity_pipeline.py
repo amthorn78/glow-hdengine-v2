@@ -6,9 +6,11 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
@@ -184,6 +186,8 @@ def default_steps() -> list[SanityStep]:
             _py("tools/config/generate_bundles.py", "--check"),
             _py("tools/evidence/generate_env_matrix_snapshot.py", "--check"),
             _py("scripts/release_id_recompute.py", "--check-manifest-only"),
+            ("__validate_narrative_evidence__",),
+            _py("tools/evidence/generate_narrative_registry_diff.py", "--check-current-evidence"),
         )),
         SanityStep(STAGE_NAMES[2], (_py("tools/evidence/run_canonical_json_gate.py", "--check-only"),)),
         SanityStep(STAGE_NAMES[3], (("__validate_reader_cli_determinism__",), _py("tools/evidence/generate_open_rails_abba_proof.py", "--live", "--check"))),
@@ -300,7 +304,28 @@ def validate_current_mapped_cache() -> None:
         raise ValueError("current mapped-cache behavior failed")
 
 
+def validate_current_narrative_evidence() -> None:
+    """Write and check the narrative evidence in an isolated copy and compare it with the tracked bytes."""
+
+    # Imported here: the bench's parity process imports this module and must not load the generator.
+    from tools.evidence import generate_narrative_registry_diff as narrative
+
+    with tempfile.TemporaryDirectory(prefix="hde-narrative-evidence-") as directory:
+        copy = Path(directory)
+        shutil.copytree(ROOT / "catalog/narratives", copy / "catalog/narratives")
+        shutil.copyfile(ROOT / narrative.RELEASE_MANIFEST_REL, copy / narrative.RELEASE_MANIFEST_REL)
+        narrative.write_current_evidence(repo_root=copy)
+        try:
+            narrative.write_current_evidence(check=True, repo_root=copy)
+        except SystemExit as exc:  # the check's refusal; the pipeline must still write its log
+            raise ValueError(str(exc)) from exc
+        for rel in (narrative.CURRENT_REGISTRY_DIFF_REL, narrative.CURRENT_PACK_IDENTITY_REL):
+            if (ROOT / rel).read_bytes() != (copy / rel).read_bytes():
+                raise ValueError(f"tracked narrative evidence is stale: {rel}")
+
+
 _VALIDATORS = {
+    ("__validate_narrative_evidence__",): (validate_current_narrative_evidence, "narrative_evidence_validation_failed"),
     ("__validate_direct_selection__",): (validate_direct_selection_contract, "direct_selection_contract_validation_failed"),
     ("__validate_reader_cli_determinism__",): (validate_current_reader_cli_determinism, "reader_cli_determinism_validation_failed"),
     ("__validate_a7_transport__",): (validate_current_a7_transport, "a7_transport_validation_failed"),

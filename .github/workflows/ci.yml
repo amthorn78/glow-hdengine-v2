@@ -73,6 +73,10 @@ jobs:
             --github-output "$GITHUB_OUTPUT" \
             --changed-tests-output "$RUNNER_TEMP/ci-changed-test-targets.txt"
 
+      - name: Refuse a test file that no lasting job runs
+        shell: bash
+        run: python3 tools/ci/prepush_check.py sweep --no-run
+
       - name: Check AGENTS.md cites no project documents
         shell: bash
         run: python3 ci/checks/check_agents_md_citations.py
@@ -121,6 +125,7 @@ jobs:
           test -f "$changed_test_manifest"
           mapfile -t changed_test_targets < "$changed_test_manifest"
           (( ${#changed_test_targets[@]} > 0 ))
+          printf 'CI_CHANGED_TEST_TARGET:%s\n' "${changed_test_targets[@]}"
           git worktree add --detach "$changed_test_source" "$(git rev-parse HEAD)"
           (
             cd "$changed_test_source"
@@ -227,7 +232,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # The committed narrative evidence is checked as it is, before the Index (HDE Mechanics Guide).
+          python tools/evidence/generate_narrative_registry_diff.py --check-current-evidence
           python tools/evidence/update_evidence_index.py --check
+          python tools/evidence/generate_evidence_index_snapshot.py --check
           python tools/evidence/orientation_demo.py --check
           python tools/evidence/refresh_step_logs_manifest.py --check
           ci/checks/check_evidence_index_hash.sh

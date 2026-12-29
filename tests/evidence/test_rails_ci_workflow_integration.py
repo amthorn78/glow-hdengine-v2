@@ -13,6 +13,7 @@ import pytest
 
 from ci.checks import classify_ci_changes as classifier
 from ci.checks import run_rails_job_definitions as runner
+from tools.ci import prepush_check as prepush
 from tools.evidence import build_release_attestation as attestation
 from tools.evidence import generate_rails_gate_evidence as producer
 from tools.evidence import regenerate_identity_closure as release_closure
@@ -1065,7 +1066,7 @@ def test_closeout_validation_path_filter_admits_exactly_the_paths_its_selection_
         (["artifacts/runs/closed-run.json"], {"evidence"}, "selected_lanes"),
         (["artifacts/db_bridge/health.json"], {"evidence"}, "selected_lanes"),
         (["audit/qa/hde-epic039/00_meta/doc_deltas.md"], {"evidence"}, "selected_lanes"),
-        (["catalog/manifest.json"], {"release", "bench"}, "selected_lanes"),
+        (["catalog/manifest.json"], {"evidence", "release", "bench"}, "selected_lanes"),
         (["engine/narratives/router.py"], {"product", "release", "bench"}, "selected_lanes"),
         (["engine/db/adapter.py"], {"product", "db", "release", "bench"}, "selected_lanes"),
         (["adapter/http_reader.py"], {"product", "compat", "db", "release", "bench"}, "selected_lanes"),
@@ -2273,7 +2274,7 @@ def test_the_retired_manifest_path_proof_registers_the_owner_that_asserts_it_abs
     assert set(classifier._RETIRED_PATH_TEST_OWNERS) == {retired, *classifier._RETIRED_BENCH}
     assert owner in classifier._registered_owner_test_paths()
     assert classifier._fixed_lane_covers_test_target(retired, owner)
-    assert owner in _ci_lane_test_tokens()
+    assert owner in prepush.compute_coverage(ROOT)["pytest_command_tokens"]
     assert classifier.changed_test_targets(ROOT, (retired,)) == ()
     with pytest.raises(ValueError, match="CI_RETIRED_PATH_OWNER_TEST_INVALID"):
         classifier.changed_test_targets(tmp_path, (retired,))
@@ -2547,7 +2548,7 @@ def test_manifest_only_git_change_selects_release_owners(tmp_path: Path) -> None
     result = classifier.classify_git_change(
         repo, base, head, event_name="push"
     )
-    assert {lane for lane in classifier.LANES if result.flags[lane]} == {"release", "bench"}
+    assert {lane for lane in classifier.LANES if result.flags[lane]} == {"evidence", "release", "bench"}
     assert result.test_targets == ()
     assert {
         lane
@@ -3581,34 +3582,63 @@ def test_workflow_path_filter_skips_exactly_the_classifier_no_lane_documentation
     assert dry_run.flags["needs_python"] is False
 
 
-def _ci_lane_test_tokens() -> set[str]:
-    text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-    return set(re.findall(r"tests/[A-Za-z0-9_./-]+", text))
-
-
-def _reached(path: str, roots: set[str]) -> bool:
-    return any(path == root or path.startswith(f"{root.rstrip('/')}/") for root in roots)
-
-
 def test_every_tracked_test_module_is_reached_by_a_lane_or_full_validation_target() -> None:
-    tracked = [
-        path
-        for path in subprocess.run(
-            ["git", "ls-files", "-z", "--", "tests"],
-            cwd=ROOT,
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout.split("\0")
-        if path and PurePosixPath(path).name.startswith("test_") and path.endswith(".py")
-    ]
-    assert tracked
-    roots = (
-        _ci_lane_test_tokens()
-        | set(classifier._full_validation_test_targets())
-        | set(classifier._CLOSE_STAGE_TESTS)
-    )
-    assert [path for path in tracked if not _reached(path, roots)] == []
+    # One inventory (HDE-CRD-0006 S06): the rule that ci.yml applies to every change.
+    coverage = prepush.compute_coverage(ROOT)
+    assert coverage["tracked"] and coverage["uncovered"] == [] and coverage["no_credit"] == []
+
+
+NARRATIVE_INPUTS = (
+    "catalog/manifest.json",
+    *(f"catalog/narratives/{name}.json{suffix}"
+      for name in ("manifest", "keys", "palettes", "suppression_map", "templates") for suffix in ("", ".sha256")),
+    "engine/compat/categories.py", "engine/narratives/constants.py", "engine/narratives/lints.py",
+    "engine/runtime/determinism_env.py",
+    "tools/evidence/generate_narrative_registry_diff.py",
+    "tools/pf_tool_inputs/documents/PF18.md", "tools/pf_tool_inputs/resolver.py",
+    *(f"audit/gates/narratives/hde-crd-0005/{name}{suffix}"
+      for name in ("registry.diff.json", "pack_identity.txt") for suffix in ("", ".path_proof.txt")),
+    "tools/evidence/run_sanity_pipeline.py", "tools/evidence/regenerate_identity_closure.py", ".github/workflows/ci.yml",
+)
+SNAPSHOT_INPUTS = (
+    "docs/evidence/INDEX.json", "artifacts/evidence_index.jsonl", "tools/evidence/generate_evidence_index_snapshot.py",
+    "audit/gates/evidence_index_snapshot/evidence_index_snapshot.json",
+    "audit/gates/evidence_index_snapshot/evidence_index_snapshot.json.path_proof.txt", ".github/workflows/ci.yml",
+)
+
+
+@pytest.mark.parametrize("path", sorted({*NARRATIVE_INPUTS, *SNAPSHOT_INPUTS}))
+def test_each_input_of_the_two_evidence_checks_selects_the_lane_that_runs_them(path: str) -> None:
+    # HDE-CRD-0006 S07, S13. No governed path is given: the lane must not depend on the Human Index.
+    assert (ROOT / path).is_file()
+    assert classifier.classify_paths((path,), governed_paths=()).flags["evidence"]
+
+
+def test_an_edit_to_the_snapshot_generator_selects_its_owner_test() -> None:
+    generator = "tools/evidence/generate_evidence_index_snapshot.py"
+    assert classifier.changed_test_targets(ROOT, (generator,)) == ("tests/evidence/test_evidence_index_snapshot.py",)
+
+
+def test_a_path_outside_the_two_evidence_checks_selects_no_evidence_lane() -> None:
+    for path in ("engine/narratives/router.py", "README.md"):
+        assert not classifier.classify_paths((path,), governed_paths=()).flags["evidence"]
+
+
+def test_the_evidence_lane_checks_narratives_then_the_index_then_the_snapshot_and_repairs_nothing() -> None:
+    steps = {step.get("id"): step for step in prepush.parse_jobs(
+        (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))["test"].steps}
+    lane = [line.strip() for line in steps["evidence_lane"]["run"].splitlines()]
+    order = [lane.index(f"python tools/evidence/{command}") for command in (
+        "generate_narrative_registry_diff.py --check-current-evidence", "update_evidence_index.py --check",
+        "generate_evidence_index_snapshot.py --check")]
+    assert order == sorted(order)
+    assert not [line for line in lane if "--write" in line]
+
+
+def test_the_reach_rule_runs_for_every_change() -> None:
+    steps = prepush.parse_jobs((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))["test"].steps
+    rule = [step for step in steps if "prepush_check.py sweep" in str(step.get("run", ""))]
+    assert len(rule) == 1 and "if" not in rule[0] and rule[0]["run"] == "python3 tools/ci/prepush_check.py sweep --no-run"
 
 
 _PF_TOOL_INPUT_OWNER_TEST = "tests/tools/test_pf_tool_inputs.py"

@@ -38,6 +38,16 @@ REQUIRED_KEY_FIELDS = ("band", "category", "category_slug", "key", "perspective"
 IDENTITY_PERSPECTIVES = ("a_to_b", "b_to_a", "shared")
 IDENTITY_SLOTS = (1, 2, 3)
 PF18_SOURCE_SHA256 = "8274227ddf0d49deff07708230cd28ae8f99ec2173b7417ffbc21d2cf3812baa"
+# The last released pack whose bytes differ from the current one: release 2.0.2 (HDE-CRD-0006
+# WU-PR-06, F-02). A copy change moves the pack it replaces here, with the source pin above.
+PRIOR_PACK_RELEASE = "2.0.2"
+PRIOR_PACK_SHA256 = "fde21b0ebd8b709c59be549f4a8dd8532890183caa5ceea95b95b6ac4e13f40c"
+PRIOR_PACK_FILES: Mapping[str, str] = {
+    "catalog/narratives/keys.json": "0d833517a9cb4f8b1546e8e042d153861f074566b3b59eb9546ee34de74cadae",
+    "catalog/narratives/palettes.json": "71e464a053fea60b48f7735662247a2256a6daf8eee8ed3532a098fac8c766ce",
+    "catalog/narratives/suppression_map.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "catalog/narratives/templates.json": "f2f82dfdff5dafc78d025990980f47ed42b9f0717218562258d8458b0c6f3892",
+}
 PF18_SOURCE_OCCURRENCES = 360
 PF18_UNIQUE_CANDIDATES = 360
 PF18_DUPLICATE_OCCURRENCES = 0
@@ -606,8 +616,7 @@ def _release_coupling(
     manifest and the four members exactly once each with these exact bytes;
     then release_id is recomputed as the SHA-256 of its canonical bytes. A root
     manifest that is not canonical, or that lists a narrative path other than
-    once, is refused. One that lists them with other bytes (a release cut
-    before this pack) records release_coupling=not_proven and no release_id.
+    once, or with other bytes (a release cut before this pack), is refused.
     """
 
     release_path = repo_root / RELEASE_MANIFEST_REL
@@ -636,15 +645,30 @@ def _release_coupling(
     if missing:
         raise RegistryDiffError(f"release manifest omits narrative paths: {','.join(missing)}")
     mismatched = sorted(path for path in expected if bound[path] != expected[path])
-    lines = [f"release_manifest_path={RELEASE_MANIFEST_REL}"]
     if mismatched:
-        lines.append("release_coupling=not_proven")
-        lines.append(f"release_coupling_unbound={','.join(mismatched)}")
-        return lines
-    lines.append("release_coupling=proven")
-    lines.append(f"release_version={version}")
-    lines.append(f"release_id={_sha256(raw)}")
-    return lines
+        raise RegistryDiffError(f"release_coupling=not_proven: release manifest binds other bytes: {','.join(mismatched)}")
+    return [
+        f"release_manifest_path={RELEASE_MANIFEST_REL}",
+        "release_coupling=proven",
+        f"release_version={version}",
+        f"release_id={_sha256(raw)}",
+    ]
+
+
+def _prior_pack_diff(pack_sha: str, members: list[dict[str, Any]]) -> dict[str, Any]:
+    """This pack against the last released pack with other bytes, by file and digest (HDE Narratives Guide §4.5)."""
+
+    if pack_sha == PRIOR_PACK_SHA256:
+        raise RegistryDiffError("the prior pack is the current pack; name the last released pack with other bytes")
+    current = {entry["path"]: entry["sha256"] for entry in members}
+    shared = set(current) & set(PRIOR_PACK_FILES)
+    return {
+        "added": sorted(set(current) - shared),
+        "baseline": {"pack_sha": PRIOR_PACK_SHA256, "release_version": PRIOR_PACK_RELEASE},
+        "changed": sorted(path for path in shared if current[path] != PRIOR_PACK_FILES[path]),
+        "removed": sorted(set(PRIOR_PACK_FILES) - shared),
+        "status": "prior_baseline_compared_current_manifest_verified",
+    }
 
 
 def build_current_evidence(
@@ -683,13 +707,7 @@ def build_current_evidence(
 
     diff_payload = {
         "crd_id": CURRENT_EVIDENCE_CRD_ID,
-        "diff": {
-            "added": [],
-            "baseline": None,
-            "changed": [],
-            "removed": [],
-            "status": "no_prior_baseline_current_manifest_verified",
-        },
+        "diff": _prior_pack_diff(pack_sha, members),
         "identity": {
             "manifest_canonical_sha256": pack_sha,
             "manifest_canonical_size": len(first),

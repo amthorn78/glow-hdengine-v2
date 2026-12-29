@@ -350,15 +350,17 @@ def test_isolated_write_boundary_allows_only_declared_outputs():
 
 
 def test_declared_output_roster_is_exact_owned_and_stable():
-    assert len(closure.DECLARED_PRODUCER_OUTPUTS) == 97
-    assert len(set(closure.DECLARED_PRODUCER_OUTPUTS)) == 97
-    assert len(closure.ATTESTATION_PRIMARY_OUTPUTS) == 97
-    assert len(closure.ATTESTATION_PATH_PROOF_TARGETS) == 88
-    assert len(closure.ATTESTATION_GENERATED_OUTPUTS) == 185
+    assert len(closure.DECLARED_PRODUCER_OUTPUTS) == 99
+    assert len(set(closure.DECLARED_PRODUCER_OUTPUTS)) == 99
+    assert len(closure.ATTESTATION_PRIMARY_OUTPUTS) == 99
+    assert len(closure.ATTESTATION_PATH_PROOF_TARGETS) == 90
+    assert len(closure.ATTESTATION_GENERATED_OUTPUTS) == 189
     assert closure.ATTESTATION_GENERATED_OUTPUTS == tuple(
         sorted(set(closure.ATTESTATION_GENERATED_OUTPUTS))
     )
     assert all(step.outputs for step in closure.CLOSURE_STEPS)
+    names = [step.name for step in closure.CLOSURE_STEPS]
+    assert names.index("narrative_evidence") < names.index("evidence_index")
     assert set(closure.ATTESTATION_PATH_PROOF_TARGETS).isdisjoint(
         closure.RELEASE_RECOMPUTE_OUTPUTS
     )
