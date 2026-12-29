@@ -32,7 +32,6 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from tools.bench import corpus, expected, governance_table, guard, parity, report, stats, surfaces
-from tools.bench.cold_start_record import Recorder
 from tools.bench.corpus import BenchRefusal
 from tools.bench.governance_table import RunShape
 
@@ -62,8 +61,7 @@ GOVERNED_MATH_GOLDENS = {
 class EntryResult:
     """One unit at one profile and temperature.
 
-    ``samples_ns`` never enters the report.  In a named release run a cold start's sample
-    also goes into the record beside it (``tools/bench/cold_start_record.py``).
+    The parent alone keeps release samples, outside the v2 report.
     """
 
     unit: str
@@ -78,6 +76,7 @@ class EntryResult:
     completed: bool = False
     failure: dict[str, Any] | None = None
     samples_ns: list[int] = field(default_factory=list)
+    trace: list[dict] | None = None
     extra_checks: tuple[str, ...] = ()
     observations: dict[str, set[str]] = field(default_factory=dict)
     parity_checks: dict[str, str] = field(default_factory=dict)
@@ -320,6 +319,26 @@ def absorb_record(entry: EntryResult, record: Mapping[str, Any], *, process_inde
     """Fold one child record into its entry and check the child's identity echo."""
 
     entry.processes += 1
+    if entry.trace is not None:
+        shape = entry.shape
+        row = entry.trace[-1]
+        for key in ("warmup_done", "collected", "failed", "timeouts", "guard_attempts", "process_index"):
+            if type(record.get(key)) is not int or record[key] < 0:
+                entry.fail("BENCH_CHILD_RECORD_INVALID", process_index=process_index)
+                return
+        if ("failure" not in record or (record["failure"] is not None and not isinstance(record["failure"], Mapping))
+                or record["warmup_done"] > shape.warmup_per_process or record["collected"] > shape.measured_per_process):
+            entry.fail("BENCH_CHILD_RECORD_INVALID", process_index=process_index)
+            return
+        row["discarded"] = record["warmup_done"]
+        samples = record.get("samples_ns")
+        count = record["collected"] if shape.temperature == "warm" else 0
+        if (not isinstance(samples, list) or len(samples) != count
+                or any(type(value) is not int or value < 0 for value in samples)
+                or (not record.get("failure") and (record["warmup_done"] != shape.warmup_per_process
+                    or record["collected"] != shape.measured_per_process))):
+            entry.fail("BENCH_CHILD_RECORD_INVALID", process_index=process_index)
+            return
     attempts = int(record.get("guard_attempts", 0))
     entry.guard_attempts += attempts
     import platform
@@ -367,6 +386,8 @@ def absorb_warm(
         return
     record = records[0]
     absorb_record(entry, record, process_index=process_index, env=env)
+    if entry.trace is not None and entry.failure and entry.failure["code"] == "BENCH_CHILD_RECORD_INVALID":
+        return
     entry.samples_ns.extend(int(value) for value in record.get("samples_ns") or [])
     entry.collected += int(record.get("collected", 0))
 
@@ -390,33 +411,38 @@ def absorb_cold(entry: EntryResult, outcome: ColdOutcome, *, process_index: int,
         entry.processes += 1
         entry.fail(f"BENCH_CHILD_FAILED:{outcome.returncode}", process_index=process_index)
         return
+    if entry.trace is not None and (type(outcome.elapsed_ns) is not int or outcome.elapsed_ns < 0):
+        entry.fail("BENCH_CHILD_RECORD_INVALID", process_index=process_index)
+        return
     absorb_record(entry, body[0], process_index=process_index, env=env)
-    if int(body[0].get("collected", 0)) == 1 and entry.failure is None:
+    if entry.failure is None and int(body[0].get("collected", 0)) == 1:
         entry.collected += 1
         entry.samples_ns.append(outcome.elapsed_ns)
 
 
 def run_entry(
     unit: str, shape: RunShape, *, root: Path, env: Mapping[str, str], manifest_sha256: str, release_id: str,
-    recorder: Recorder | None = None,
+    trace: bool = False,
 ) -> EntryResult:
     cls = surfaces.unit_class(unit)
     entry = EntryResult(unit=unit, kind=cls.kind, check_name=cls.check_name, shape=shape, extra_checks=cls.extra_checks)
+    if trace:
+        entry.trace = []
     for index in range(shape.processes):
+        taken = len(entry.samples_ns)
+        if entry.trace is not None:
+            entry.trace.append({"index": index, "discarded": None})
         argv = child_argv(unit, shape, index, manifest_sha256=manifest_sha256, release_id=release_id)
         if shape.temperature == "warm":
             returncode, stdout, over_bound = run_warm_replica(argv, cwd=root, env=env, bound_ms=replica_bound_ms(shape))
             absorb_warm(entry, returncode, stdout, over_bound, process_index=index, env=env)
         else:
-            if recorder is not None:
-                recorder.before_start()
             outcome = supervise_cold(argv, cwd=root, env=env, timeout_ms=shape.timeout_ms)
-            if recorder is not None:
-                recorder.after_start()
-            taken = len(entry.samples_ns)
             absorb_cold(entry, outcome, process_index=index, env=env)
-            if recorder is not None:
-                recorder.settle(unit, index, entry.samples_ns[taken:], entry.failure)
+        if entry.trace is not None:
+            times = entry.samples_ns[taken:]
+            entry.trace[-1].update(samples_ns=times, collected=len(times),
+                                   outcome=entry.failure["code"] if entry.failure else "PASS")
         if entry.failure is not None:
             break
     else:
@@ -658,7 +684,7 @@ def _require_pins() -> None:
 def run(
     *, profile: str, temperatures: Sequence[str], units: Sequence[str], out: Path, root: Path = ROOT,
     command: Sequence[str] = (), code_image: str | None = None, code_commit: str | None = None,
-    recorder: Recorder | None = None,
+    release: dict | None = None,
 ) -> int:
     """Run the selected rows; write the report; 0 PASS, 1 FAIL, 5 refusal.
 
@@ -666,8 +692,7 @@ def run(
     whose tree is ``root`` when the release bench workflow runs the harness inside
     it; the image holds no ``.git``, so its source identity comes from them.
 
-    ``recorder`` (HDE-CRD-0006 WU-PR-12) watches each cold start of a named release
-    run; the caller writes its record.  It changes no output and no exit status.
+    Release series keep their raw times beside the completed report.
     """
 
     guard.install()
@@ -701,7 +726,7 @@ def run(
     for unit in units:
         for temperature in temperatures:
             entry = run_entry(unit, governance_table.run_shape(profile, temperature), root=root, env=env,
-                              manifest_sha256=manifest.sha256, release_id=release_id, recorder=recorder)
+                              manifest_sha256=manifest.sha256, release_id=release_id, trace=release is not None)
             apply_entry_checks(entry, record)
             results.append(entry)
     parent_attempts = guard.attempts()
@@ -717,13 +742,32 @@ def run(
         code_under_test=code_under_test,
     )
     snapshots = {} if record.get("failure") else dict(record.get("snapshots") or {})
+    return write_outputs(rep, out, root, snapshots, release, results)
+
+
+def write_outputs(rep, out, root, snapshots, release, results):
+    """Preserve measured failures independently of both release file writes."""
+    if release is not None:
+        from tools.bench import release_record
+
+        for code in release_record.failure_codes(rep):
+            print(code, file=sys.stderr, flush=True)
+    written = None
     try:
-        written = report.write_run_outputs(rep, out, root=root, snapshots=snapshots)
+        try:
+            written = report.write_run_outputs(rep, out, root=root, snapshots=snapshots)
+        finally:
+            if release is not None:
+                release_record.write_times(out.parent, release, rep["provenance"]["code_under_test"],
+                                           rep["comparability"]["release_id"], written, results)
     except BenchRefusal as refusal:
         print(refusal.code, file=sys.stderr)
         return EXIT_REFUSAL
-    if recorder is not None:
-        recorder.report_sha256 = corpus.sha256_bytes(written)
+    except OSError:
+        if release is None:
+            raise
+        print("BENCH_OUTPUT_WRITE_FAILED", file=sys.stderr)
+        return EXIT_REFUSAL
     return EXIT_PASS if rep["overall_result"] == "PASS" else EXIT_FAIL
 
 

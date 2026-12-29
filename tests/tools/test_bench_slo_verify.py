@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.bench import compare, declared_updates, governance_table, harness, report, surfaces
+from tools.bench import compare, slo_verify, governance_table, harness, report, surfaces
 
 ROOT = Path(__file__).resolve().parents[2]
 CLOSED = {"LC_ALL": "C", "LANG": "C", "TZ": "UTC", "SAFE_MODE": "1", "ALLOW_NETWORK": "0"}
@@ -210,27 +210,32 @@ def test_an_edited_admission_block_is_inconsistent_without_changing_the_exit_sta
     assert completed.stdout.splitlines()[-1] == "SLO_VERIFY:FAIL" and completed.returncode == 1
 
 
-def test_the_admission_line_names_a_declared_update_and_refuses_a_contradicting_block(default_chain: dict, tmp_path: Path) -> None:
-    """HDE-CRD-0006 WU-PR-03: a declared ``PASS`` never reads as a strict one, and a block must support itself."""
-
-    lock = "dependency_lock_sha256"
-    candidate = copy.deepcopy(default_chain)
-    candidate["comparisons"].pop()
-    baseline = copy.deepcopy(candidate)
-    declared = declared_updates.Declaration(
-        "a-lock-update", "an authority", "an image", {lock: ("1" * 64, candidate["comparability"][lock])})
-    baseline["comparability"][lock] = "1" * 64
-    baseline["provenance"]["code_under_test"] = {"image": "an image"}
-    output = compare.comparison_report(
-        "regression", baseline, candidate, first_sha256="3" * 64, second_sha256="4" * 64, declared=declared)
-    completed = _verify(tmp_path, output)
-    assert completed.stdout.splitlines()[-2:] == [
-        "SLO_VERIFY:release_performance_admission:PASS:declared_update=a-lock-update", "SLO_VERIFY:PASS"]
-    unnamed = copy.deepcopy(output)
+def test_the_historical_embedded_declaration_still_checks_both_sides():
+    value = json.loads(next((ROOT / "artifacts/bench").glob("bench_report_38745383*.json")).read_bytes())
+    assert slo_verify.admission_item(value)[1:] == ("PASS", "declared_update=hde-crd-0006-release-2.0.4-stage-1")
+    unnamed = copy.deepcopy(value)
     del unnamed[compare.ADMISSION_FIELD]["declared_updates"]
-    contradicting = copy.deepcopy(output)
-    contradicting["comparisons"][-1]["declared_update"]["fields"][lock]["baseline"]["observed"] = "2" * 64
-    for value in (unnamed, contradicting):
-        completed = _verify(tmp_path, value)
-        assert completed.stdout.splitlines()[-2] == (
-            "SLO_VERIFY:release_performance_admission:FAIL:release_performance_admission_inconsistent")
+    assert slo_verify.admission_item(unnamed)[1] == "FAIL"
+    fields = value["comparisons"][-1]["declared_update"]["fields"]
+    next(iter(fields.values()))["baseline"]["observed"] = "2" * 64
+    assert slo_verify.admission_item(value)[1] == "FAIL"
+
+
+def test_archived_reports_are_bound_to_the_expected_path_even_for_repeated_ids(tmp_path):
+    names = subprocess.check_output(["git", "ls-files", "*bench_report*.json"], cwd=ROOT, text=True).splitlines()
+    historical = sorted(p for p in names if json.loads((ROOT / p).read_bytes())["schema_version"] == report.REPORT_SCHEMA)
+    assert len(historical) >= 9
+    copy_path = tmp_path / "bench_report.json"
+    for i, name in enumerate(historical):
+        original = (ROOT / name).read_bytes()
+        copy_path.write_bytes(original)
+        opts = ["verify", "--report", str(copy_path), "--stored-as", name]
+        result = _bench(*opts)
+        direct = _bench("verify", "--report", name)
+        assert direct.returncode in (0, 1)
+        assert (direct.returncode, direct.stdout, direct.stderr) == (result.returncode, result.stdout, result.stderr)
+        for data in (original + b" ", (ROOT / historical[i - 1]).read_bytes()):
+            copy_path.write_bytes(data)
+            refused = _bench(*opts)
+            assert refused.returncode == 5 and not refused.stdout
+            assert refused.stderr == "BENCH_VERIFY_INPUT_INVALID\n"

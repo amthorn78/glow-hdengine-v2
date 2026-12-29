@@ -1354,30 +1354,28 @@ _BENCH_TOOL_LANES = frozenset({"product"})
 _BENCH_HARNESS_TEST = "tests/tools/test_bench_harness.py"
 _BENCH_COMPARE_TEST = "tests/tools/test_bench_compare.py"
 _BENCH_PARITY_TEST = "tests/tools/test_bench_parity.py"
-_BENCH_COLD_START_TEST = "tests/tools/test_bench_cold_starts.py"
+_RELEASE_RECORD_TEST = "tests/tools/test_release_record.py"
+_RELEASE_DRIVER_TEST = "tests/tools/test_release_bench.py"
+_RELEASE_SPEED_TEST = "tests/tools/test_release_speed.py"
 _BENCH_TOOL_TEST_OWNERS = {
     "tools/bench/__init__.py": (_BENCH_HARNESS_TEST,),
-    "tools/bench/__main__.py": (_BENCH_HARNESS_TEST, _BENCH_COMPARE_TEST, _BENCH_COLD_START_TEST),
+    "tools/bench/__main__.py": (_BENCH_HARNESS_TEST, _BENCH_COMPARE_TEST, _RELEASE_RECORD_TEST, _RELEASE_DRIVER_TEST),
     "tools/bench/child.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST),
-    # HDE-CRD-0006 WU-PR-12: the record of a named release run's cold starts and its reader.
-    "tools/bench/cold_start_reader.py": (_BENCH_COLD_START_TEST, _BENCH_HARNESS_TEST),
-    "tools/bench/cold_start_record.py": (_BENCH_COLD_START_TEST, "tests/tools/test_release_bench.py", _BENCH_HARNESS_TEST),
-    "tools/bench/compare.py": (_BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
+    "tools/bench/release_record.py": (_BENCH_HARNESS_TEST, _RELEASE_RECORD_TEST, _RELEASE_DRIVER_TEST),
+    "tools/bench/release_speed.py": (_BENCH_HARNESS_TEST, _RELEASE_SPEED_TEST, _RELEASE_RECORD_TEST),
+    "tools/bench/compare.py": (_BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST, _RELEASE_RECORD_TEST, "tests/tools/test_bench_slo_verify.py"),
     "tools/bench/corpus.py": ("tests/tools/test_bench_corpus.py", _BENCH_HARNESS_TEST),
-    # HDE-CRD-0006 WU-PR-03: the declared updates of a regression comparison and their reader.
-    "tools/bench/declared_updates.json": (_BENCH_COMPARE_TEST, "tests/tools/test_release_bench.py", _BENCH_HARNESS_TEST),
-    "tools/bench/declared_updates.py": (_BENCH_COMPARE_TEST, "tests/tools/test_release_bench.py", _BENCH_HARNESS_TEST),
     "tools/bench/expected.py": ("tests/tools/test_bench_expected.py", _BENCH_HARNESS_TEST),
     "tools/bench/expected_results.json": ("tests/tools/test_bench_expected.py", _BENCH_HARNESS_TEST),
     "tools/bench/fixture_manifest.json": ("tests/tools/test_bench_corpus.py", _BENCH_HARNESS_TEST),
-    "tools/bench/governance_table.py": ("tests/tools/test_bench_governance_table.py", _BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
+    "tools/bench/governance_table.py": ("tests/tools/test_bench_governance_table.py", _BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST, _RELEASE_SPEED_TEST),
     "tools/bench/guard.py": (_BENCH_HARNESS_TEST,),
-    "tools/bench/harness.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST, _BENCH_COLD_START_TEST),
+    "tools/bench/harness.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST, _RELEASE_RECORD_TEST, _RELEASE_DRIVER_TEST),
     "tools/bench/parity.py": (_BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/process_guard/sitecustomize.py": (_BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/report.py": ("tests/tools/test_bench_report.py", _BENCH_PARITY_TEST, _BENCH_HARNESS_TEST),
     # HDE-EPIC044 WU-PR-05: the slo_verify job's command and the vendor-open profile.
-    "tools/bench/slo_verify.py": ("tests/tools/test_bench_slo_verify.py", _BENCH_HARNESS_TEST),
+    "tools/bench/slo_verify.py": ("tests/tools/test_bench_slo_verify.py", _BENCH_HARNESS_TEST, _RELEASE_RECORD_TEST),
     "tools/bench/vendor_profile.py": ("tests/tools/test_bench_vendor_profile.py", _BENCH_HARNESS_TEST),
     "tools/bench/stats.py": ("tests/tools/test_bench_stats.py", _BENCH_COMPARE_TEST, _BENCH_HARNESS_TEST),
     "tools/bench/surfaces.py": (_BENCH_HARNESS_TEST, _BENCH_PARITY_TEST),
@@ -1419,7 +1417,12 @@ _RUNBOOK_TEST_OWNERS = ("tests/ops/test_runbook_commands.py",)
 # asserts it absent. Like the runbook owners it is resolved before those skips: the owner
 # runs in its fixed lane when the path's lanes select that lane, and as a changed-test
 # target otherwise; a missing owner fails classification.
+_RETIRED_BENCH = {
+    "tools/bench/declared_updates.json", "tools/bench/declared_updates.py",
+    "tools/bench/cold_start_reader.py", "tools/bench/cold_start_record.py", "tests/tools/test_bench_cold_starts.py",
+}
 _RETIRED_PATH_TEST_OWNERS = {
+    **{path: (_RELEASE_DRIVER_TEST, _RELEASE_RECORD_TEST, _BENCH_COMPARE_TEST) for path in _RETIRED_BENCH},
     "catalog/manifest.json.path_proof.txt": (
         "tests/evidence/test_evidence_index_missing_state.py",
     ),
@@ -2511,6 +2514,8 @@ def changed_test_targets(repo_root: Path, paths: Iterable[str]) -> tuple[str, ..
         # Before the skips below: path proofs and new or deleted documents count too.
         targets.update(_runbook_owner_targets(repo_root, path))
         targets.update(_retired_path_owner_targets(repo_root, path))
+        if path in _RETIRED_BENCH and not (repo_root / path).exists() and not (repo_root / path).is_symlink():
+            continue
         if (
             path.endswith(".path_proof.txt")
             or path.endswith(".REMOVED.md")

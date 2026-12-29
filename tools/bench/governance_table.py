@@ -165,3 +165,10 @@ def release_budget(unit: str) -> ReleaseBudget | None:
         if budget.unit == unit:
             return budget
     return None
+
+# S21 uses paired, unrounded default-series medians. The practical
+# equivalence tables above remain the rules for the offline v2 comparator.
+RELEASE_ROUNDS = 5
+SLOW_ROUNDS = 3
+SLOW_FLOOR_NS = {"warm": 250_000, "cold": 5_000_000}
+SLOW_RATIO = (11, 10)
