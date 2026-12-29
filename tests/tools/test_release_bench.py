@@ -1,7 +1,10 @@
 """S21 process attribution, real workflow inputs and container lifecycle."""
 import json
+import re
+import shutil
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -248,3 +251,172 @@ def test_release_write_loss_keeps_the_measured_outcome(tmp_path, case, expected,
     s["refusals"] = capsys.readouterr().err.splitlines()
     assert rr.ending(s) == expected
     assert all(rr.bounded_code(code) == code for code in s["refusals"])
+
+
+# Three published subjects of one release question. No control pair.
+A, B, C = (rr.PREFIX + digit * 64 for digit in "789")
+SOURCES = {A: "a" * 40, B: "b" * 40, C: "c" * 40}
+
+
+def binding_row(candidate, baseline, sha, env, sources=SOURCES):
+    subjects = {role: dict(image=ref, source_commit=sources[ref])
+                for role, ref in (("candidate", candidate), ("baseline", baseline))}
+    return dict(ordinal=1, event=env["EVENT_NAME"], purpose=rr.purpose(candidate, baseline), manifest_sha256=sha,
+                run_id=int(env["GITHUB_RUN_ID"]), run_attempt=int(env["GITHUB_RUN_ATTEMPT"]),
+                check_commit=env["HEAD_SHA"], interruption=None, **subjects)
+
+
+def offline(tmp_path, capsys, record, row):
+    """The answer of both read-only commands to one binding. They have to agree."""
+    capsys.readouterr()
+    folder = tmp_path / "offline"
+    shutil.rmtree(folder, ignore_errors=True)
+    parent = folder / row["candidate"]["image"].removeprefix(rr.PREFIX)
+    shutil.copytree(record, parent / "attempt-01")
+    binding = folder / "binding"
+    binding.write_bytes(rr.canonical([row]))
+    results = []
+    for source in (dict(run=record), dict(attempts=parent)):
+        code = rr.verify(binding, **source)
+        results.append((code, *capsys.readouterr()))
+    assert results[0] == results[1]
+    return results[0]
+
+
+def runner_with(case):
+    def run(argv, timeout):
+        cmd, ref = argv[1], argv[-1]
+        data, code = b"", 0
+        if cmd == "info":
+            code = int(case == "engine")
+        elif cmd == "pull":
+            code = 125 if case == "registry" else 0
+        elif cmd == "image":
+            labels = {"org.opencontainers.image.source": rr.SOURCE, "org.opencontainers.image.revision": "main"}
+            data = json.dumps([dict(RepoDigests=[ref if "@" in ref else A], Os="linux", Architecture="amd64",
+                                    Config=dict(User="10001:10001", WorkingDir="/app", Labels=labels))]).encode()
+        return subprocess.CompletedProcess(argv, code, data, b"")
+    return run
+
+
+@pytest.fixture
+def hosted(monkeypatch):
+    for key, value in rr.RAILS.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(driver.platform, "machine", lambda: "x86_64")
+    monkeypatch.setattr(driver, "export", lambda check, dest: rr.check_files())
+
+
+@pytest.mark.parametrize("case,code,answer", [
+    ("registry", 2, "NOT_JUDGED:registry"), ("engine", 2, "NOT_JUDGED:docker"), ("labels", 1, "FAIL:limits"),
+])
+def test_early_ending_is_bound_to_both_requested_images(tmp_path, capsys, hosted, case, code, answer):
+    # A run that ends before it has seen an image still knows which two it
+    # was asked for. Its answer must not pass for another pair.
+    env = dict(DISPATCH, CANDIDATE=A, BASELINE=B)
+    record = tmp_path / "record"
+    assert driver.main(["--output", str(record)], env=env, runner=runner_with(case)) == code
+    sha = re.search("manifest_sha256=([a-f0-9]{64})", capsys.readouterr().out).group(1)
+    assert rr.read(record / "run_manifest.json")["images"] == {}
+    assert offline(tmp_path, capsys, record, binding_row(A, B, sha, env)) == (code, f"RELEASE_CHECK release {answer}\n", "")
+    for candidate, baseline in ((B, A), (C, B), (A, C)):
+        got = offline(tmp_path, capsys, record, binding_row(candidate, baseline, sha, env))
+        assert got[:2] == (5, ""), (candidate, baseline, got)
+        assert got[2].startswith("RELEASE_CHECK_INVALID:")
+
+
+def test_early_ending_of_a_pull_request_is_bound_to_its_base(tmp_path, capsys, hosted):
+    record = tmp_path / "record"
+    assert driver.main(["--output", str(record)], env=PR, runner=runner_with("registry")) == 2
+    sha = re.search("manifest_sha256=([a-f0-9]{64})", capsys.readouterr().out).group(1)
+    known = {A: BASE}
+    line = "RELEASE_CHECK unchanged_control NOT_JUDGED:registry\n"
+    assert offline(tmp_path, capsys, record, binding_row(A, A, sha, PR, known)) == (2, line, "")
+    assert rr.read(record / "run_manifest.json")["requested"] == dict.fromkeys(speed.ROLES, f"{rr.REPOSITORY}:{BASE}")
+    assert offline(tmp_path, capsys, record, binding_row(A, A, sha, PR, {A: "c" * 40}))[0] == 5
+    assert offline(tmp_path, capsys, record, binding_row(A, B, sha, dict(PR, EVENT_NAME="workflow_dispatch")))[0] == 5
+
+
+FULL_DISK = """
+import json, os, resource, signal, subprocess, sys
+from pathlib import Path
+from tools.bench import release_record as rr
+from tools.ci import release_bench as driver
+driver.export = lambda check, dest: rr.check_files()
+driver.platform.machine = lambda: "x86_64"
+signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+def run(argv, timeout):
+    # From here on the kernel refuses to write a file past 1,000 bytes.
+    resource.setrlimit(resource.RLIMIT_FSIZE, (1000, resource.getrlimit(resource.RLIMIT_FSIZE)[1]))
+    return subprocess.CompletedProcess(argv, 1, b"", b"")
+sys.exit(driver.main(["--output", sys.argv[1]], env=json.loads(sys.argv[2]), runner=run))
+"""
+
+
+def test_failed_write_leaves_no_fragment_and_a_readable_record(tmp_path, capsys):
+    record = tmp_path / "record"
+    env = dict(DISPATCH, CANDIDATE=A, BASELINE=B)
+    got = subprocess.run([sys.executable, "-c", FULL_DISK, str(record), json.dumps(env)], cwd=rr.ROOT, text=True,
+                         capture_output=True, env={**driver.os.environ, **rr.RAILS, "PYTHONPATH": str(rr.ROOT)})
+    assert got.returncode == 2, got.stderr
+    assert "RELEASE_RECORD OSError" in got.stdout
+    assert got.stdout.splitlines()[-1].endswith("NOT_JUDGED:write run=321 attempt=2 manifest_sha256=missing")
+    assert [p.name for p in record.rglob("*")] == ["dispatch.json"]
+    assert [p.name for p in tmp_path.iterdir()] == ["record"]
+    row = dict(binding_row(A, B, None, env), interruption=dict(step="interruption", reason="write", part=None))
+    code, out, err = offline(tmp_path, capsys, record, row)
+    assert (code, out) == (2, "RELEASE_CHECK release NOT_JUDGED:write\n")
+    assert err == "RELEASE_CHECK_GAP run=321 attempt=2 step=interruption reason=write part=none\n"
+
+
+def test_kept_file_is_never_replaced(tmp_path):
+    record, scratch = tmp_path / "record", tmp_path / "scratch"
+    scratch.mkdir()
+    d = driver.Driver(*driver.parse_inputs(DISPATCH), record, scratch)
+    d.keep(record / "images/one", b"first")
+    with pytest.raises(FileExistsError):
+        d.keep(record / "images/one", b"second")
+    assert (record / "images/one").read_bytes() == b"first" and not list(scratch.iterdir())
+
+
+@pytest.mark.parametrize("role,rc,codes,expected", [
+    ("candidate", 5, ["BENCH_RELEASE_LIMITS_FAILED", "BENCH_OUTPUT_WRITE_FAILED"], ("FAIL", "limits", None)),
+    ("candidate", 137, [], ("FAIL", "limits", None)),
+    ("candidate", 5, ["BENCH_OUTPUT_WRITE_FAILED"], ("NOT_JUDGED", None, "write")),
+    ("baseline", 137, [], ("NOT_JUDGED", None, "production")),
+])
+def test_torn_times_do_not_cost_the_record(tmp_path, monkeypatch, role, rc, codes, expected):
+    # The bench writes times.json in place. A full disk or a kill in the
+    # middle leaves half a file, and the record still has to close.
+    record, scratch = tmp_path / "record", tmp_path / "scratch"
+    record.mkdir()
+    scratch.mkdir()
+    d = driver.Driver(*driver.parse_inputs(DISPATCH), record, scratch)
+    release = "2" * 64
+    d.run["images"] = {side: dict(image=ref, source_commit="a" * 40, probe=dict(release_id=release))
+                       for side, ref in d.references.items()}
+    slot = next(slot for slot in speed.ORDER if slot[2] == role)
+    name = rr.series_dir(slot[0], role)
+
+    def outputs(descriptor, leaf):
+        for item in ("times.json", *rr.companions(release)):
+            driver.install(leaf / name / item, b'{"entries":[{"processes":[')
+        return {}
+
+    def bench(kind, command, *, part="limits", number=0, mounts=None, timeout=300):
+        d.begin(kind, role, part, number).update(
+            command_sha256="d" * 64, container="c" * 64, create=0, start=True, attach=rc, wait=rc, inspect=0, cleanup=0,
+            daemon=True, refusals=list(codes),
+            state=dict(status="exited", started=True, started_at=driver.utc(), finished_at=driver.utc(), running=False,
+                       exit_code=rc, oom=False, error=None, timeout=False, kill=None))
+        return SimpleNamespace(returncode=rc, stdout=b"", stderr=b"")
+
+    monkeypatch.setattr(d, "mounts", outputs)
+    monkeypatch.setattr(d, "call", bench)
+    with pytest.raises(driver.Stopped):
+        d.measure(slot)
+    assert d.finish()[:3] == expected
+    run = rr.read(record / "run_manifest.json")
+    torn = f"{name}/times.json"
+    assert not (record / torn).exists() and torn not in [f["path"] for f in run["files"]]
+    assert dict(path=torn, reason=expected[1] or expected[2]) in run["missing"]

@@ -106,12 +106,17 @@ def job_rails(root=ROOT):
     return rr.RAILS.copy()
 
 
-def install(path, data):
-    """Atomically publish without replacing another writer's file."""
+def install(path, data, staging=None):
+    """Atomically publish without replacing another writer's file.
+
+    A failed write removes its own fragment. ``staging`` keeps the fragment of
+    a killed process out of the destination too. It is on the same file system.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
-        tmp.write(data)
+    tmp = tempfile.NamedTemporaryFile(dir=staging or path.parent, delete=False)
     try:
+        with tmp:
+            tmp.write(data)
         os.chmod(tmp.name, 0o644)
         os.link(tmp.name, path)
     finally:
@@ -186,7 +191,8 @@ class Driver:
         self.output, self.scratch, self.runner = output, scratch, runner
         self.references = references
         self.start = time.monotonic_ns()
-        self.run = dict(**context, started_at_utc=utc(), schema_version=rr.RUN_SCHEMA, steps=[], images={},
+        self.run = dict(**context, requested=dict(references), started_at_utc=utc(), schema_version=rr.RUN_SCHEMA,
+                        steps=[], images={},
                         expected_counts=rr.EXPECTED, check_files={}, rails=rr.RAILS, copies=[],
                         environment=dict(machine=platform.machine(), os=platform.system(), kernel=platform.release(),
                                          affinity=len(os.sched_getaffinity(0)), order=speed.ORDER, timeout_minutes=120))
@@ -194,6 +200,14 @@ class Driver:
         self.export = scratch / "check"
         self.failed = None
         self.step = None
+
+    def keep(self, path, data):
+        """The one way into the record."""
+        install(path, data, self.scratch)
+
+    def begin_record(self):
+        # The first file. It says whose record this is if no manifest follows.
+        self.keep(self.output / "dispatch.json", rr.canonical({key: self.run[key] for key in rr.DISPATCH}))
 
     def docker(self, *args, timeout=60):
         return self.runner(["docker", *args], timeout)
@@ -352,7 +366,7 @@ class Driver:
             facts = json.loads(raw, object_pairs_hook=rr.unique)
             for key, name in (("manifest", "manifest.json"), ("lock", "requirements.lock"),
                               ("expectations", "expected_results.json")):
-                install(folder / name, base64.b64decode(facts.pop(key), validate=True))
+                self.keep(folder / name, base64.b64decode(facts.pop(key), validate=True))
             image.update(facts)
             image["expectations_sha256"] = rr.fingerprint(folder / "expected_results.json")["sha256"]
             rr.verify_labels(image, self.run["base_commit"])
@@ -371,7 +385,7 @@ class Driver:
         result = self.call("installed", ["tools/ci/requirements_lock.py", "installed", "--mode", "exact"], part="installed")
         expected = f"INSTALLED_SET_OK:exact:{len(inventory['distributions'])}\n".encode()
         ok = result.stdout == expected and result.returncode == 0
-        install(folder / "installed.json", rr.canonical(dict(**inventory, result="PASS" if ok else "FAIL")))
+        self.keep(folder / "installed.json", rr.canonical(dict(**inventory, result="PASS" if ok else "FAIL")))
         self.check(result, lambda _: rr.require(ok, "inventory"))
 
         def golden(raw):
@@ -384,7 +398,7 @@ class Driver:
             g.update(result="PASS", config_id=data["config_id"])
             rr.verify_image(folder, image, self.run["base_commit"])
         self.check(self.call("goldens", ["tools/config/generate_config_artifacts.py", "--compare-goldens", "/app"]), golden)
-        install(folder / "identity.json", rr.canonical(image))
+        self.keep(folder / "identity.json", rr.canonical(image))
 
     def proofs(self):
         self.role = "candidate"
@@ -392,7 +406,7 @@ class Driver:
         folder = self.output / "failure_codes"
         slots = self.check(self.call("expectations", ["-c", SLOTS], part="failure_codes"), json.loads)
         expected = dict(inputs=self.identity["proof_inputs"], slots=slots)
-        install(folder / "expected.json", rr.canonical(expected))
+        self.keep(folder / "expected.json", rr.canonical(expected))
         command = ["-m", "tools.errors.failure_code_proof"]
         image = ["--image", self.identity["image"]]
         for n in (1, 2):
@@ -406,16 +420,16 @@ class Driver:
                     rr.require(rr.canonical(parsed) == result.stdout, "record")
                 except (TypeError, ValueError):
                     self.conclude(fault="contradiction")
-                install(record, result.stdout)
+                self.keep(record, result.stdout)
             if result.stderr.startswith((b"case-", b"FAILURE_CODE_PROOF:", b"DIFFERENCE:")):
-                install(dest / "run_verdict.txt", result.stderr)
+                self.keep(dest / "run_verdict.txt", result.stderr)
             if not record.exists():
                 self.conclude(fault="missing_result")
             self.conclude(fault="program" if result.returncode else None, keep=True)
             check = self.call("verify", [*command, "verify", "/record.json", *image],
                               part="failure_codes", number=n, mounts={"/record.json": record})
             if check.stdout.startswith((b"case-", b"FAILURE_CODE_PROOF:", b"DIFFERENCE:")):
-                install(dest / "verify_verdict.txt", check.stdout)
+                self.keep(dest / "verify_verdict.txt", check.stdout)
 
             def compare(verdict):
                 info = self.identity
@@ -478,6 +492,13 @@ class Driver:
             if path.exists():
                 rr.regular(path)
                 present.append(item)
+        if "times.json" in present:
+            # The bench writes this one in place. Half a file is no evidence
+            # and would keep the manifest from closing.
+            try:
+                rr.read(leaf / name / "times.json")
+            except ValueError:
+                present.remove("times.json")
         missing = names != present
         if missing and self.step["state"]["exit_code"] == 1 and re.search(
                 rb"^(?:PermissionError: \[Errno 13\] Permission denied|OSError: \[Errno 30\] Read-only file system): '/out/",
@@ -494,7 +515,7 @@ class Driver:
         fault = "missing_result" if missing else "program" if self.step["state"]["exit_code"] else None
         self.conclude(fault=fault, keep=True)
         for item in present:
-            install(self.output / name / item, (leaf / name / item).read_bytes())
+            self.keep(self.output / name / item, (leaf / name / item).read_bytes())
         part, cause = rr.ending(self.step)
         if missing or cause or (part and len(self.rows) < len(speed.ORDER) - 1):
             raise Stopped
@@ -561,9 +582,9 @@ class Driver:
             image = run["images"]["candidate"]
             release = image["probe"]["release_id"]
             for name in rr.companions(release):
-                install(self.output / name, (self.output / rr.series_dir(1, "candidate") / name).read_bytes())
+                self.keep(self.output / name, (self.output / rr.series_dir(1, "candidate") / name).read_bytes())
             run["copies"] = rr.copies(self.output, image)
-            install(self.output / f"bench_report_{release}.json", rr.canonical(report))
+            self.keep(self.output / f"bench_report_{release}.json", rr.canonical(report))
         run["files"], run["missing"] = rr.inventory(self.output, run["images"], run["part"] or run["reason"])
         if report is not None:
             rr.require(not run["missing"], "files")
@@ -572,7 +593,7 @@ class Driver:
         if report is not None:
             self.recheck()
         data = rr.canonical(run)
-        install(self.output / "run_manifest.json", data)
+        self.keep(self.output / "run_manifest.json", data)
         rr.same(rr.read(self.output / "run_manifest.json"), run, "readback")
         print(f"RELEASE_MANIFEST size={len(data)} sha256={rr.digest(data)}", flush=True)
         return run["answer"], run["part"], run["reason"], rr.digest(data)
@@ -596,6 +617,7 @@ def main(argv=None, *, env=None, runner=default_runner):
         with tempfile.TemporaryDirectory(dir=output.parent) as scratch:
             driver = Driver(context, references, output, Path(scratch), runner)
             try:
+                driver.begin_record()
                 driver.execute()
             except Stopped:
                 pass

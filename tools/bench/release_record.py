@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 from tools.bench import release_speed as speed
@@ -20,7 +21,7 @@ COMMIT = re.compile("[a-f0-9]{40}")
 SHA = re.compile("[a-f0-9]{64}")
 SLOW = PREFIX + "043707fbfa4ce5fa985f78be42a03d45115f3bdaa1fd45b760faf1e7b815b2c6"
 STAGE_ONE = PREFIX + "18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c"
-RUN_SCHEMA = "hde_release_check_run.v1"
+RUN_SCHEMA = "hde_release_check_run.v2"
 REPORT_SCHEMA = "hde_release_check_report.v1"
 TIMES_SCHEMA = "hde_release_times.v1"
 PARTS = ("installed", "failure_codes", "limits", "speed")
@@ -32,6 +33,7 @@ CHECK_PATHS = (".github/workflows/release-bench.yml", "tools/ci/release_bench.py
 HEADERS = ("reader_get_200", "reader_head_200", "reader_cond_304", "writer_no_store", "error_no_store")
 EXPECTED = {"series": 10, "warm": 200000, "cold": 2000, "proofs": 2, "captures": 120}
 PYTHON = "/opt/venv/bin/python"
+DISPATCH = ("event", "purpose", "run_id", "run_attempt", "check_commit", "base_commit", "requested")
 
 
 def require(condition, reason):
@@ -79,6 +81,13 @@ def purpose(candidate, baseline):
     if (candidate, baseline) == (SLOW, STAGE_ONE):
         return "slow_control"
     return "release"
+
+
+def dispatch(binding):
+    """What a run knew before its first pull, derived from the operator's independent binding."""
+    base = binding["baseline"]["source_commit"] if binding["event"] == "pull_request" else None
+    requested = {role: f"{REPOSITORY}:{base}" if base else binding[role]["image"] for role in speed.ROLES}
+    return {**{key: binding[key] for key in DISPATCH[:5]}, "base_commit": base, "requested": requested}
 
 
 def companions(release):
@@ -546,7 +555,7 @@ def verify_proofs(folder, identity):
 
 
 def file_paths(images):
-    paths = {}
+    paths = {"dispatch.json": ("check", "dispatch")}
     for role in speed.ROLES:
         image = images.get(role, {})
         paths.update(dict.fromkeys(image_files(role), (role, "bind")))
@@ -775,9 +784,53 @@ def validate_binding(binding, ordinal):
         keys(gap, "step reason part")
         require(gap["reason"] in ("runner", "docker", "write", "unattributed")
                 and (gap["part"] is None or gap["part"] in PARTS)
-                and isinstance(gap["step"], str) and gap["step"], "gap")
+                and isinstance(gap["step"], str) and re.fullmatch("[a-z_]{1,40}", gap["step"]), "gap")
     else:
         require(SHA.fullmatch(binding["manifest_sha256"]) and binding["interruption"] is None, "bound_hash")
+
+
+def verify_retained(root, b):
+    """Check what an interrupted run left behind. The log alone holds its answer.
+
+    Without a manifest no file can show that others are missing. Each one
+    that names a run or an image must name this run's, and none is judged.
+    """
+    if not root.exists() and not root.is_symlink():
+        return
+    manifest = root / "run_manifest.json"
+    require(root.is_dir() and not manifest.exists() and not manifest.is_symlink(), "unbound_manifest")
+    images = {}
+    for role in speed.ROLES:
+        package = root / "images" / role / "manifest.json"
+        if package.exists():
+            images[role] = dict(probe=dict(release_id=fingerprint(package)["sha256"]))
+    files = {row["path"]: row for row in inventory(root, images, "interrupted")[0]}
+    if not files:
+        return
+    data = {name: read(root / name) for name in files if name.endswith(".json")}
+    same(data.get("dispatch.json"), dispatch(b), "dispatch")
+    subjects = {role: b[role] for role in speed.ROLES}
+    for name, value in data.items():
+        role, step = files[name]["role"], files[name]["step"]
+        folder, _, leaf = name.rpartition("/")
+        if leaf == "identity.json":
+            same(subject(value), b[role], "image")
+        elif leaf == "record.json":
+            same(value["subject"]["image"], b[role]["image"], "image")
+        elif leaf == "times.json":
+            slot, = [slot for slot in speed.ORDER if series_dir(slot[0], slot[2]) == folder]
+            expected = {**descriptor(b, slot), **b[role]}
+            same({key: value[key] for key in expected}, expected, "times")
+            report = files.get(folder + "/bench_report.json")
+            require(report is None or value["report_sha256"] in (None, report["sha256"]), "times")
+        elif leaf == "bench_report.json":
+            same(value["provenance"]["code_under_test"], b[role], "image")
+        elif step == "answer":
+            expected = {**{key: b[key] for key in ("run_id", "run_attempt", "check_commit", "purpose")}, "images": subjects}
+            same({key: value[key] for key in expected}, expected, "report")
+    for name, row in files.items():
+        source = files.get(f"{series_dir(1, 'candidate')}/{name}")
+        require(row["step"] != "answer" or source is None or row["sha256"] == source["sha256"], "copy")
 
 
 def verify_run(root, b, requested=None, *, draft=None):
@@ -785,8 +838,11 @@ def verify_run(root, b, requested=None, *, draft=None):
     manifest = root / "run_manifest.json"
     if b["manifest_sha256"] is None:
         gap = b["interruption"]
-        require(requested is None and not manifest.exists() and not manifest.is_symlink()
-                and (not root.exists() or (root.is_dir() and not any(root.iterdir()))), "interruption")
+        # Named before any file is opened, so that no file can hide it.
+        print(f"RELEASE_CHECK_GAP run={b['run_id']} attempt={b['run_attempt']} step={gap['step']} "
+              f"reason={gap['reason']} part={gap['part'] or 'none'}", file=sys.stderr)
+        require(requested is None, "interruption")
+        verify_retained(root, b)
         return ("FAIL", gap["part"], None) if gap["part"] else ("NOT_JUDGED", None, gap["reason"])
     if draft is None:
         regular(manifest)
@@ -795,15 +851,18 @@ def verify_run(root, b, requested=None, *, draft=None):
         same(run["check_files"], check_files(), "check")
     else:
         run = draft
-    keys(run, "schema_version run_id run_attempt event purpose check_commit base_commit check_files images environment "
+    keys(run, "schema_version run_id run_attempt event purpose check_commit base_commit requested check_files images environment "
               "rails started_at_utc finished_at_utc duration_ns expected_counts actual_counts steps files missing copies "
               "parts answer part reason")
     require(run["schema_version"] == RUN_SCHEMA and positive(run["duration_ns"])
             and utc(run["started_at_utc"]) <= utc(run["finished_at_utc"]), "schema")
-    for name in ("run_id", "run_attempt", "event", "purpose", "check_commit"):
-        same(run[name], b[name], name)
-    base = b["baseline"]["source_commit"] if b["event"] == "pull_request" else None
-    same(run["base_commit"], base, "base")
+    # Both subjects are bound here, however early the run ended.
+    known = dispatch(b)
+    for name in DISPATCH:
+        same(run[name], known[name], name)
+    if (root / "dispatch.json").exists():
+        same(read(root / "dispatch.json"), known, "dispatch")
+    base = known["base_commit"]
     same(run["rails"], RAILS, "rails")
     env = run["environment"]
     keys(env, "machine os kernel affinity order timeout_minutes")
@@ -842,6 +901,11 @@ def verify_run(root, b, requested=None, *, draft=None):
             containers.add(step["container"])
         kind, role, part, n = expected[i]
         same([step[k] for k in ("kind", "role", "part", "number")], [kind, role, part, n], "order")
+        if kind == "pull":
+            # A PR resolves its base tag once. The second role pulls that digest.
+            ref = b["candidate"]["image"] if base and role == "baseline" else known["requested"][role]
+            require(step["command_sha256"] == digest(canonical(["pull", ref])) or
+                    (step["command_sha256"] is None and step["external"] in ("runner", "check", "unattributed")), "command")
         if kind == "bench" and step["state"] is not None:
             command = [PYTHON, "-m", "tools.bench", *bench_args(series_dir(n, role), b[role])]
             require(step["command_sha256"] == digest(canonical(command)), "command")
@@ -895,7 +959,6 @@ def draft_replay(root, run):
 
 
 def verify(binding, *, run=None, attempts=None, requested=None):
-    import sys
     try:
         regular(binding)
         parent = run if run is not None else attempts
@@ -934,7 +997,6 @@ def verify(binding, *, run=None, attempts=None, requested=None):
 
 if __name__ == "__main__":
     # No evidence-supplied code or argument. This runs only in the isolated image.
-    import sys
     try:
         context = read(Path("/run-input.json"))
         if "draft" in context:
