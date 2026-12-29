@@ -139,24 +139,53 @@ def test_pack_identity_binds_the_canonical_manifest_bytes_in_two_runs() -> None:
     assert generator.build_current_evidence() == generator.build_current_evidence()
 
 
+# --- the comparison with the prior pack (HDE-CRD-0006 F-02) ---------------------------------
+
+
+def test_the_diff_names_the_prior_pack_and_what_changed() -> None:
+    diff = json.loads((ROOT / DIFF).read_bytes())["diff"]
+    assert diff == {
+        "added": [],
+        "baseline": {
+            "pack_sha": "fde21b0ebd8b709c59be549f4a8dd8532890183caa5ceea95b95b6ac4e13f40c",
+            "release_version": "2.0.2",
+        },
+        "changed": ["catalog/narratives/templates.json"],
+        "removed": [],
+        "status": "prior_baseline_compared_current_manifest_verified",
+    }
+
+
+def test_added_and_removed_files_are_named_and_the_current_pack_is_no_baseline(tmp_path, monkeypatch) -> None:
+    root = _copy_repo(tmp_path)
+    prior = dict(generator.PRIOR_PACK_FILES)
+    prior["catalog/narratives/retired.json"] = prior.pop("catalog/narratives/palettes.json")
+    monkeypatch.setattr(generator, "PRIOR_PACK_FILES", prior)
+    diff = json.loads(generator.build_current_evidence(repo_root=root)[DIFF])["diff"]
+    assert (diff["added"], diff["changed"], diff["removed"]) == (
+        ["catalog/narratives/palettes.json"], ["catalog/narratives/templates.json"], ["catalog/narratives/retired.json"])
+    monkeypatch.setattr(generator, "PRIOR_PACK_SHA256", hashlib.sha256(
+        (root / "catalog/narratives/manifest.json").read_bytes()).hexdigest())
+    with pytest.raises(generator.RegistryDiffError, match="the prior pack is the current pack"):
+        generator.write_current_evidence(repo_root=root)
+
+
 # --- release coupling ----------------------------------------------------------------------
 
 
-def test_coupling_is_not_claimed_while_the_root_manifest_binds_other_bytes(tmp_path) -> None:
-    # The state at WU-PR-12's head: the root manifest still binds release 2.0.1's
-    # narrative bytes, so no coupling and no release_id is recorded.
+def test_a_root_manifest_that_binds_other_bytes_is_refused(tmp_path) -> None:
+    # HDE-CRD-0006 S13: not_proven is no valid evidence (HDE Narratives Guide §4.5).
     root = _copy_repo(tmp_path)
-    _bind_release(root)
     path = root / "catalog/manifest.json"
     release = json.loads(path.read_bytes())
     for entry in release["files"]:
         if entry["path"] == "catalog/narratives/templates.json":
             entry["sha256"] = hashlib.sha256(b"another release's templates").hexdigest()
     path.write_bytes(_canonical(release))
-    fields = _identity_fields(generator.build_current_evidence(repo_root=root)[IDENTITY])
-    assert fields["release_coupling"] == "not_proven"
-    assert fields["release_coupling_unbound"] == "catalog/narratives/templates.json"
-    assert "release_id" not in fields and "release_version" not in fields
+    for check in (False, True):
+        with pytest.raises(generator.RegistryDiffError, match="release_coupling=not_proven.*catalog/narratives/templates.json"):
+            generator.write_current_evidence(check=check, repo_root=root)
+    assert not (root / IDENTITY).exists()
 
 
 def test_coupling_is_proven_and_release_id_recomputed_when_the_root_manifest_binds_the_pack(tmp_path) -> None:

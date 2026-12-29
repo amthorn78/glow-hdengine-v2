@@ -1033,18 +1033,63 @@ assert writer._STAGED_VIEW is None
     assert set(after) == set(before)
 
 
+def _tracked_crd_registrations(root: Path = ROOT) -> dict[str, tuple[str, str]]:
+    """The CRDs whose QA evidence registration the repository tracks (HDE-CRD-0006 S08).
+
+    Read from Git and the files alone, never from the updater under test, so a new CRD's
+    registration needs no edit here and a wrong admission still fails.
+    """
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", "--", "audit/qa/hde-crd-*/00_meta/evidence_registration.json"],
+        cwd=root, env=ENV, capture_output=True, text=True, check=True,
+    ).stdout.split("\0")
+    registered = {}
+    for path in filter(None, listed):
+        folder = path.split("/")[2]
+        document = json.loads((root / path).read_bytes())
+        assert re.fullmatch(r"hde-crd-[0-9]{4,}", folder), path
+        assert document["schema_version"] == "evidence_registration.v1", path
+        assert document["change_id"] == folder.upper(), path
+        registered[document["change_id"]] = (f"audit/qa/{folder}", "audit.qa." + folder.replace("-", "_"))
+    assert registered
+    return registered
+
+
+def test_the_expected_crds_follow_the_tracked_registrations(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    for change_dir in ("hde-crd-0001", "hde-crd-0002"):
+        _write_registration(repo, change_dir, _registration(change_dir.upper(), []))
+    _commit_copy(repo)
+    first = ("audit/qa/hde-crd-0001", "audit.qa.hde_crd_0001")
+    second = ("audit/qa/hde-crd-0002", "audit.qa.hde_crd_0002")
+    assert _tracked_crd_registrations(repo) == {"HDE-CRD-0001": first, "HDE-CRD-0002": second}
+
+    def git_add() -> None:
+        subprocess.run(["git", "add", "-A"], cwd=repo, env=ENV, check=True)
+
+    _write_registration(repo, NEW_CRD_DIR, _registration("HDE-CRD-9998", []))
+    assert "HDE-CRD-9998" not in _tracked_crd_registrations(repo), "a file that Git does not track is not expected"
+    git_add()
+    assert _tracked_crd_registrations(repo)["HDE-CRD-9998"] == ("audit/qa/hde-crd-9998", "audit.qa.hde_crd_9998")
+    shutil.rmtree(repo / "audit/qa/hde-crd-0002")
+    git_add()
+    assert set(_tracked_crd_registrations(repo)) == {"HDE-CRD-0001", "HDE-CRD-9998"}
+    _write_registration(repo, NEW_CRD_DIR, _registration("HDE-CRD-0001", []))
+    with pytest.raises(AssertionError):
+        _tracked_crd_registrations(repo)
+
+
+def _admits_only_the_tracked_crds(refused: str) -> str:
+    return f"admits only {', '.join(sorted(_tracked_crd_registrations()))}; refused {refused}"
+
+
 def test_admitted_crds_are_their_registrations_and_match_the_harness_roots():
     from tools.evidence import update_evidence_index as writer
     from tools.qa import qa_harness as qa
 
     admitted = writer.admitted_crd_qa()
-    assert admitted == {
-        "HDE-CRD-0001": ("audit/qa/hde-crd-0001", "audit.qa.hde_crd_0001"),
-        "HDE-CRD-0002": ("audit/qa/hde-crd-0002", "audit.qa.hde_crd_0002"),
-        "HDE-CRD-0003": ("audit/qa/hde-crd-0003", "audit.qa.hde_crd_0003"),
-        "HDE-CRD-0004": ("audit/qa/hde-crd-0004", "audit.qa.hde_crd_0004"),
-        "HDE-CRD-0005": ("audit/qa/hde-crd-0005", "audit.qa.hde_crd_0005"),
-    }
+    assert admitted == _tracked_crd_registrations()
     for crd_id, (root_rel, key) in admitted.items():
         assert qa.HarnessConfig(crd_id=crd_id, repo_root=writer.ROOT).qa_root == writer.ROOT / root_rel
         assert writer.crd_qa_admission(crd_id) == (root_rel, key)
@@ -1105,7 +1150,7 @@ def test_crd_publication_refuses_an_unadmitted_id_by_name(crd_repo):
         "writer.publish_crd_check_family(qa.HarnessConfig(crd_id='HDE-CRD-9999', repo_root=writer.ROOT), (observed(),))\n"
     ))
     assert result.returncode != 0
-    assert "admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004, HDE-CRD-0005; refused HDE-CRD-9999" in result.stderr
+    assert _admits_only_the_tracked_crds("HDE-CRD-9999") in result.stderr
     assert _whole_tree_state(crd_repo, metadata=True) == before
 
 
@@ -2199,7 +2244,7 @@ second = qa.HarnessConfig(crd_id="HDE-CRD-9998", repo_root=writer.ROOT)
 writer.publish_crd_check_family(second, (observed(),), captured_at_utc=timestamp)
 ''')
     assert result.returncode != 0
-    assert "governed CRD publication admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004, HDE-CRD-0005; refused HDE-CRD-9998" in result.stderr
+    assert "governed CRD publication " + _admits_only_the_tracked_crds("HDE-CRD-9998") in result.stderr
 
 
 def _registered_changes_in_checkout() -> list[str]:
@@ -2849,7 +2894,7 @@ second = qa.HarnessConfig(crd_id="HDE-CRD-9998", repo_root=writer.ROOT)
 writer.publish_crd_check_family(second, (observed(),), captured_at_utc=timestamp)
 ''')
     assert result.returncode != 0
-    assert "governed CRD publication admits only HDE-CRD-0001, HDE-CRD-0002, HDE-CRD-0003, HDE-CRD-0004, HDE-CRD-0005; refused HDE-CRD-9998" in result.stderr
+    assert "governed CRD publication " + _admits_only_the_tracked_crds("HDE-CRD-9998") in result.stderr
 
 
 def test_the_epic044_ops_registration_admits_the_ten_wu_ops_01_paths(ops_repo: Path) -> None:

@@ -101,6 +101,49 @@ def test_default_pipeline_has_exact_15_stage_dependency_order():
     )
 
 
+def test_the_narrative_evidence_is_generated_and_checked_before_the_index_stage():
+    # HDE-CRD-0006 S13; HDE Mechanics Guide, "Registry diff and identity evidence mechanics".
+    commands = [command for step in run_sanity_pipeline.default_steps() for command in step.commands]
+    generate = commands.index(("__validate_narrative_evidence__",))
+    check = commands.index(run_sanity_pipeline._py("tools/evidence/generate_narrative_registry_diff.py", "--check-current-evidence"))
+    index = commands.index(run_sanity_pipeline._py("tools/evidence/update_evidence_index.py", "--check"))
+    assert generate < check < index
+
+
+@pytest.mark.parametrize("change", ["stale", "missing", "malformed", "incomplete", "current"])
+def test_the_narrative_step_compares_the_tracked_files_and_writes_only_its_own_copy(tmp_path, monkeypatch, change):
+    from tools.evidence import generate_narrative_registry_diff as narrative
+
+    root = tmp_path / "checkout"
+    for rel in ("catalog/narratives", "audit/gates/narratives/hde-crd-0005"):
+        shutil.copytree(run_sanity_pipeline.ROOT / rel, root / rel)
+    shutil.copyfile(run_sanity_pipeline.ROOT / "catalog/manifest.json", root / "catalog/manifest.json")
+    diff, identity = root / narrative.CURRENT_REGISTRY_DIFF_REL, root / narrative.CURRENT_PACK_IDENTITY_REL
+    if change == "stale":
+        identity.write_bytes(identity.read_bytes().replace(b"release_version=", b"release_version=9"))
+    elif change == "missing":
+        identity.unlink()
+    elif change == "malformed":
+        diff.write_bytes(b"{" + diff.read_bytes())
+    elif change == "incomplete":
+        identity.write_bytes(identity.read_bytes().split(b"release_coupling=")[0])
+    monkeypatch.setattr(run_sanity_pipeline, "ROOT", root)
+    before = _tree_state(root)
+    log = tmp_path / "sanity.log"
+    steps = [
+        run_sanity_pipeline.SanityStep(run_sanity_pipeline.STAGE_NAMES[1], ("__validate_narrative_evidence__",)),
+        run_sanity_pipeline.SanityStep(run_sanity_pipeline.STAGE_NAMES[2], ()),
+    ]
+    code = run_sanity_pipeline.run_pipeline(log_path=log, steps=steps)
+    lines = log.read_text(encoding="utf-8").splitlines()
+    if change == "current":
+        assert code == 0 and lines[-1] == "summary:PASS"
+    else:
+        # A refusal is an ordinary stage failure: the log is written and names the stage.
+        assert code == 1 and lines[-2:] == [f"first_failed_stage:{run_sanity_pipeline.STAGE_NAMES[1]}", "summary:FAIL"]
+    assert _tree_state(root) == before
+
+
 def test_mapped_cache_failure_marks_all_finalization_stages_not_executed(
     tmp_path, monkeypatch
 ):

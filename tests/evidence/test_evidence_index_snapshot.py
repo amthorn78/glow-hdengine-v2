@@ -137,3 +137,36 @@ def test_snapshot_invalid_generated_at(
     assert "Traceback" not in output
     assert status.startswith("STATUS: FAIL_BEHAVIOR")
     assert exit_code != 0
+
+
+@pytest.mark.parametrize(("change", "issue"), [
+    ("key", "INPUT_SHA_HUMAN"), ("hash", "INPUT_SHA_MIRROR"), ("no_snapshot", "missing_snapshot"),
+    ("no_proof", "MISSING_PROOF"), ("wrong_proof", "PATH_PROOF"),
+])
+def test_a_snapshot_that_is_not_current_is_refused_until_it_is_regenerated(
+    repo_tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str, issue: str
+) -> None:
+    # HDE-CRD-0006 S07.
+    _set_closed_rails(monkeypatch)
+    human_path, mirror_path = repo_tmp_path / "INDEX.json", repo_tmp_path / "evidence_index.jsonl"
+    snapshot_path = repo_tmp_path / "snapshot.json"
+    proof_path = Path(f"{snapshot_path}.path_proof.txt")
+    inputs = snapshot.Inputs(human_path=human_path, mirror_path=mirror_path, snapshot_path=snapshot_path)
+    _write_human_index(human_path, "alpha")
+    _write_mirror(mirror_path, [json.dumps({"artifact_key": "alpha", "sha256": "1"}) + "\n"])
+    assert snapshot.run_snapshot(inputs, check_only=False)[1] == 0
+    if change == "key":
+        _write_human_index(human_path, "beta")
+        _write_mirror(mirror_path, [json.dumps({"artifact_key": "beta", "sha256": "1"}) + "\n"])
+    elif change == "hash":
+        _write_mirror(mirror_path, [json.dumps({"artifact_key": "alpha", "sha256": "2"}) + "\n"])
+    elif change == "no_snapshot":
+        snapshot_path.unlink()
+    elif change == "no_proof":
+        proof_path.unlink()
+    else:
+        proof_path.write_text(proof_path.read_text(encoding="utf-8").replace("sha256: ", "sha256: 0"), encoding="utf-8")
+    status, exit_code = snapshot.run_snapshot(inputs, check_only=True)
+    assert exit_code != 0 and issue in status
+    assert snapshot.run_snapshot(inputs, check_only=False)[1] == 0
+    assert snapshot.run_snapshot(inputs, check_only=True) == ("STATUS: PASS", 0)

@@ -153,6 +153,10 @@ INTERNAL_VERSION_OUTPUTS = (
     "artifacts/ops/internal_version/two_run_identity.log",
     "artifacts/ops/internal_version/request_chain_manifest.json",
 )
+NARRATIVE_EVIDENCE_OUTPUTS = (
+    "audit/gates/narratives/hde-crd-0005/registry.diff.json",
+    "audit/gates/narratives/hde-crd-0005/pack_identity.txt",
+)
 EVIDENCE_INDEX_OUTPUTS = (
     "docs/evidence/INDEX.json",
     "docs/evidence/INDEX.sha256",
@@ -276,6 +280,13 @@ CLOSURE_STEPS = (
         ("tools/ops/internal_version_artifacts.py", "--write"),
         ("tools/ops/internal_version_artifacts.py", "--check"),
         INTERNAL_VERSION_OUTPUTS,
+    ),
+    # HDE-CRD-0006 WU-PR-06 (S13): before the Index, as HDE Mechanics Guide orders it.
+    ClosureStep(
+        "narrative_evidence",
+        ("tools/evidence/generate_narrative_registry_diff.py", "--write-current-evidence"),
+        ("tools/evidence/generate_narrative_registry_diff.py", "--check-current-evidence"),
+        NARRATIVE_EVIDENCE_OUTPUTS,
     ),
     ClosureStep(
         "evidence_index",

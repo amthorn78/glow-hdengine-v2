@@ -282,7 +282,7 @@ def test_the_whole_workflow_is_one_mapping_without_repeated_keys() -> None:
             tool.parse_jobs(text + appended)
     # The sweep's coverage reads the jobs through the same parse.
     with pytest.raises(tool.ToolingError, match="repeated"):
-        tool.pytest_command_tokens(text + second_jobs)
+        tool.lasting_pytest_commands(text + second_jobs, classifier.LANES)
 
 
 def test_sequence_entries_share_one_indentation() -> None:
@@ -389,10 +389,11 @@ def test_lanes_refuses_classifier_output_the_runner_would_reject(tmp_path: Path)
 
 def test_coverage_matches_the_binding_definition_and_the_guard_on_the_repository() -> None:
     coverage = tool.compute_coverage(ROOT)
-    text = WORKFLOW.read_text(encoding="utf-8")
+    # Read here from the text, not through the tool's parser: every test path outside a comment line.
+    text = "\n".join(line for line in WORKFLOW.read_text(encoding="utf-8").splitlines()
+                     if not line.lstrip().startswith("#"))
     guard_tokens = set(re.findall(r"tests/[A-Za-z0-9_./-]+", text))
-    assert set(coverage["pytest_command_tokens"]) == guard_tokens
-    assert set(coverage["anywhere_tokens"]) == guard_tokens
+    assert set(coverage["pytest_command_tokens"]) == guard_tokens and coverage["no_credit"] == []
     assert coverage["full_validation_targets"] == len(classifier._full_validation_test_targets())
     listed = _git(ROOT, "ls-files", "--", "tests").splitlines()
     tracked = [p for p in listed if PurePosixPath(p).name.startswith("test_") and p.endswith(".py")]
@@ -404,6 +405,8 @@ def test_coverage_matches_the_binding_definition_and_the_guard_on_the_repository
 
 
 SYNTHETIC_CLASSIFIER = '''
+LANES = ("product", "db")
+_CLOSE_STAGE_TESTS = ("tests/close/test_close.py",)
 def _full_validation_test_targets():
     return ("tests/full/test_full.py",)
 '''
@@ -418,6 +421,57 @@ jobs:
           echo tests/extra
           python -m pytest -q tests/lane
 """
+
+
+def _lane_workflow(command: str = "python -m pytest -q tests/lane", *, condition: str = "", job: str = "") -> str:
+    step = f"        if: {condition}\n" if condition else ""
+    return (f"name: ci\njobs:\n  test:\n{job}    runs-on: ubuntu-latest\n    steps:\n      - name: Lane\n{step}"
+            f"        run: |\n          {command}\n")
+
+
+NOT_A_LANE = "its step or job is not a lane that runs"
+
+
+@pytest.mark.parametrize(("workflow", "credited", "reason"), [
+    pytest.param(_lane_workflow(), True, None, id="step-without-condition"),
+    pytest.param(_lane_workflow(condition="${{ steps.classify.outputs.db == 'true' }}"), True, None, id="lane"),
+    pytest.param(_lane_workflow(condition="${{ steps.classify.outputs.changed_tests == 'true' }}"), False, NOT_A_LANE,
+                 id="changed-tests-list"),
+    pytest.param(_lane_workflow(condition="false"), False, NOT_A_LANE, id="step-false"),
+    pytest.param(_lane_workflow(condition="${{ false }}"), False, NOT_A_LANE, id="step-false-expression"),
+    pytest.param(_lane_workflow(job="    if: false\n"), False, NOT_A_LANE, id="job-false"),
+    pytest.param(_lane_workflow("# python -m pytest -q tests/lane"), False, None, id="comment"),
+    pytest.param(_lane_workflow("echo python -m pytest -q tests/lane"), False, None, id="echo"),
+    pytest.param(_lane_workflow("python -m pytest -q --ignore=tests/lane/test_lane.py tests/lane"), False,
+                 "it uses --ignore=tests/lane/test_lane.py", id="ignore"),
+    pytest.param(_lane_workflow("python -m pytest -q --deselect tests/lane/test_lane.py::test_lane tests/lane"), False,
+                 "it uses --deselect", id="deselect"),
+    pytest.param(_lane_workflow("python -m pytest -q -k other tests/lane"), False, "it uses -k", id="keyword"),
+])
+def test_only_a_command_that_lasts_gives_a_file_credit(
+    tmp_path: Path, workflow: str, credited: bool, reason: str | None
+) -> None:
+    # HDE-CRD-0006 S06. The closeout workflow names the file in every case and gives no credit; the
+    # full-validation target and the close-stage test are credited in every case.
+    repo = _synthetic(tmp_path / "synthetic", {
+        ".github/workflows/ci.yml": workflow,
+        ".github/workflows/epic-closeout-validation.yml": _lane_workflow(),
+        "ci/checks/classify_ci_changes.py": SYNTHETIC_CLASSIFIER,
+        "tests/lane/test_lane.py": "def test_lane():\n    pass\n",
+        "tests/full/test_full.py": "def test_full():\n    pass\n",
+        "tests/close/test_close.py": "def test_close():\n    pass\n",
+    })
+    result = _run(repo, "sweep", "--no-run")
+    lines = _report_lines(result.stdout, "sweep")
+    if credited:
+        assert result.returncode == tool.EXIT_OK, result.stdout + result.stderr
+        assert not [line for line in lines if line.startswith(("uncovered ", "no credit"))]
+        return
+    assert result.returncode == tool.EXIT_REPORT_FAILED, result.stdout + result.stderr
+    assert [line for line in lines if line.startswith("uncovered ")] == ["uncovered tests/lane/test_lane.py"]
+    assert [line for line in lines if line.startswith("no credit")] == (
+        [f"no credit for test / Lane: {reason}"] if reason else [])
+    assert "_FULL_VALIDATION_SUPPLEMENTAL_TESTS" in result.stdout and ".github/workflows/ci.yml" in result.stdout
 
 
 def test_sweep_flags_runs_and_classifies_a_synthetic_uncovered_set(tmp_path: Path) -> None:
@@ -436,10 +490,6 @@ def test_sweep_flags_runs_and_classifies_a_synthetic_uncovered_set(tmp_path: Pat
             "    Path(__file__).resolve().parents[2].joinpath('data.txt').write_text('rewritten\\n')\n"
         ),
     })
-    # The guard's wider token set accepts tests/extra; the binding definition does not.
-    text = (repo / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-    assert "tests/extra" in tool.anywhere_tokens(text) and "tests/extra" not in tool.pytest_command_tokens(text)
-
     result = _run(repo, "sweep")
     assert result.returncode == tool.EXIT_REPORT_FAILED, result.stdout + result.stderr
     lines = _report_lines(result.stdout, "sweep")

@@ -254,6 +254,7 @@ _RELEASE_IMPLEMENTATION_PATHS = {
     "tools/evidence/generate_env_matrix_snapshot.py",
     "tools/evidence/generate_hde_epic038_direct_db_selection.py",
     "tools/evidence/generate_identity_provenance.py",
+    "tools/evidence/generate_narrative_registry_diff.py",
     "tools/evidence/generate_open_rails_abba_proof.py",
     "tools/evidence/generate_rails_gate_evidence.py",
     "tools/evidence/generate_release_bindings.py",
@@ -268,6 +269,21 @@ _RELEASE_IMPLEMENTATION_PATHS = {
     "tools/evidence/validate_evidence_paths.py",
 }
 _RELEASE_IDENTITY_INPUT_PATHS = {"catalog/manifest.json"}
+# HDE-CRD-0006 WU-PR-06 (S13): what the current narrative evidence check reads and the code it
+# validates with. Each adds the evidence lane, which runs the check, to the path's other lanes.
+# The generator, its outputs, the pipeline and the closure select that lane already.
+_NARRATIVE_EVIDENCE_INPUT_PATHS = frozenset({
+    "catalog/manifest.json",
+    *(
+        f"catalog/narratives/{name}.json{suffix}"
+        for name in ("keys", "manifest", "palettes", "suppression_map", "templates")
+        for suffix in ("", ".sha256")
+    ),
+    "engine/compat/categories.py",
+    "engine/narratives/constants.py",
+    "engine/narratives/lints.py",
+    "engine/runtime/determinism_env.py",
+})
 _ARCHITECTURE_ANALYSIS_PATHS = {
     "tests/evidence/test_architecture_snapshot.py",
     "tools/evidence/generate_architecture_snapshot.py",
@@ -299,6 +315,9 @@ _WORKFLOW_CONTROL_PATH_LANES = {
     # HDE-CRD-0006 WU-PR-05: the dev container's image, which must give the pinned Python.
     ".devcontainer/devcontainer.json": {"rails"},
     ".devcontainer/scripts/post-create.sh": {"rails"},
+    # HDE-CRD-0006 WU-PR-06 (S06): the reach rule, which the rails lane's workflow integration
+    # test applies.
+    "tools/ci/prepush_check.py": {"product", "rails"},
 }
 _RAILS_MARKERS = (
     "open_rails",
@@ -995,6 +1014,10 @@ _EVIDENCE_GENERATOR_TEST_OWNERS = {
     ),
     "tools/evidence/generate_architecture_snapshot.py": (
         "tests/evidence/test_architecture_snapshot.py",
+    ),
+    # HDE-CRD-0006 WU-PR-06 (S07).
+    "tools/evidence/generate_evidence_index_snapshot.py": (
+        "tests/evidence/test_evidence_index_snapshot.py",
     ),
     "tools/evidence/generate_hde_epic037_v2_adapter.py": (
         "tests/evidence/test_hde_epic037_v2_adapter.py",
@@ -2713,6 +2736,8 @@ def _selects_bench(path: str) -> bool:
 def _lanes_for_path(path: str) -> set[str] | None:
     """Return known lanes for one path, or ``None`` to fail classification."""
     lanes = _base_lanes_for_path(path)
+    if path in _NARRATIVE_EVIDENCE_INPUT_PATHS:
+        lanes = set(lanes or ()) | {"evidence"}
     if lanes and _selects_bench(path):
         lanes = set(lanes) | {"bench"}
     return lanes

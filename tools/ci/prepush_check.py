@@ -11,7 +11,8 @@ One command with four reports, each read-only with respect to the repository:
   manifest ``tools/pf_tool_inputs/manifest.json`` names (HDE-CRD-0003 S17), its
   SHA-256 and its amthorn78/glow-docs source identity, read at HEAD as data;
 * ``sweep``: the tracked test files no CI lane and no full-validation target
-  reaches, run in a throwaway copy of the head.
+  reaches, run in a throwaway copy of the head.  CI runs it with ``--no-run`` on
+  every change and refuses such a file (HDE-CRD-0006 S06).
 
 Every write goes under one owner-only temporary directory outside the
 repository, removed at exit.  Repository code runs only in a throwaway copy,
@@ -87,9 +88,6 @@ CLOSED_RAILS = {
     "PYTHONDONTWRITEBYTECODE": "1",
 }
 SWEEP_TOOLS = ("bash", "curl", "ruby")
-
-
-_TESTS_TOKEN_RE = re.compile(r"tests/[A-Za-z0-9_./-]+")
 
 
 class ToolingError(RuntimeError):
@@ -585,30 +583,53 @@ def parse_jobs(text: str) -> dict[str, Job]:
     return jobs
 
 
-def pytest_command_tokens(text: str) -> set[str]:
-    """``tests/...`` tokens of ``python -m pytest`` commands in every step's ``run:``."""
-    tokens: set[str] = set()
-    for job in parse_jobs(text).values():
+# HDE-CRD-0006 S06: what counts as a job that lasts.  A step runs when it has no ``if`` or when the
+# classifier selects its lane; a pytest command runs every file it names when it has no option beside
+# these.  Any other step, job or command gives no file credit, and the sweep names it.
+_LANE_CONDITION_RE = re.compile(r"\$\{\{ steps\.classify\.outputs\.([a-z]+) == 'true' \}\}")
+_PYTEST_COMMAND = ["python", "-m", "pytest"]
+_PYTEST_PLAIN_WORDS = {"-q", "-p", "no:cacheprovider", "--"}
+
+
+def _lasts(job: Job, step: dict[str, object], lanes: set[str]) -> bool:
+    if "if" in job.keys:
+        return False
+    if "if" not in step:
+        return True
+    lane = _LANE_CONDITION_RE.fullmatch(str(step["if"]))
+    return lane is not None and lane.group(1) in lanes
+
+
+def lasting_pytest_commands(text: str, lanes: Iterable[str]) -> tuple[set[str], list[str]]:
+    """The ``tests/`` paths of the workflow's lasting pytest commands, and why any other one gives no credit."""
+    selectable = set(lanes)
+    credited: set[str] = set()
+    no_credit: list[str] = []
+    for job_name, job in parse_jobs(text).items():
         for step in job.steps:
             run = step.get("run")
             if not isinstance(run, str):
                 continue
             for command in run.replace("\\\n", " ").splitlines():
-                if "python -m pytest" not in command:
-                    continue
                 try:
                     words = shlex.split(command, comments=True)
-                except ValueError:
-                    words = command.split()
-                for word in words:
-                    if word.startswith("tests/"):
-                        tokens.add(word)
-    return tokens
-
-
-def anywhere_tokens(text: str) -> set[str]:
-    """Every ``tests/`` token anywhere in the workflow (the coverage guard's set)."""
-    return set(_TESTS_TOKEN_RE.findall(text))
+                except ValueError:  # a line of another language's text, for example of a here-document
+                    continue
+                if words[:3] != _PYTEST_COMMAND:
+                    continue
+                tests = {word for word in words[3:] if word.startswith("tests/")}
+                options = [word for word in words[3:] if word not in tests and word not in _PYTEST_PLAIN_WORDS]
+                if not tests:
+                    continue
+                if not _lasts(job, step, selectable):
+                    reason = "its step or job is not a lane that runs"
+                elif options:
+                    reason = f"it uses {options[0]}"
+                else:
+                    credited |= tests
+                    continue
+                no_credit.append(f"{job_name} / {step.get('name', 'unnamed step')}: {reason}")
+    return credited, no_credit
 
 
 # --------------------------------------------------------------------------
@@ -625,15 +646,15 @@ def compute_coverage(root: Path) -> dict[str, object]:
                             capture_output=True, check=True).stdout.decode("utf-8").split("\0")
     tracked = sorted(p for p in listed if p and PurePosixPath(p).name.startswith("test_") and p.endswith(".py"))
     text = (root / WORKFLOW_PATH).read_text(encoding="utf-8")
-    command_tokens = pytest_command_tokens(text)
     classifier = load_classifier(root)
+    command_tokens, no_credit = lasting_pytest_commands(text, classifier.LANES)
     targets = tuple(classifier._full_validation_test_targets())
     # A close-stage test runs when its owners change, never as full validation.
     roots = command_tokens | set(targets) | set(getattr(classifier, "_CLOSE_STAGE_TESTS", ()))
     return {
         "tracked": len(tracked),
         "pytest_command_tokens": sorted(command_tokens),
-        "anywhere_tokens": sorted(anywhere_tokens(text)),
+        "no_credit": no_credit,
         "full_validation_targets": len(targets),
         "uncovered": [p for p in tracked if not _reached(p, roots)],
     }
@@ -1104,13 +1125,16 @@ def report_sweep(context: Context, report: Report) -> None:
         return
     uncovered = list(coverage["uncovered"])
     report.out(f"tracked_test_files={coverage['tracked']} pytest_command_tokens={len(coverage['pytest_command_tokens'])} "
-               f"workflow_tests_tokens={len(coverage['anywhere_tokens'])} "
                f"full_validation_targets={coverage['full_validation_targets']} uncovered={len(uncovered)}")
+    for command in coverage["no_credit"]:
+        report.out(f"no credit for {command}")
     for path in uncovered:
         report.out(f"uncovered {path}")
     if not uncovered:
         return
-    report.fail(f"{len(uncovered)} tracked test file(s) reached by no CI lane and no full-validation target")
+    report.fail(f"{len(uncovered)} tracked test file(s) reached by no CI lane and no full-validation target; "
+                f"register each one: name it in a lane's pytest command in {WORKFLOW_PATH}, or in an owner table or "
+                f"_FULL_VALIDATION_SUPPLEMENTAL_TESTS of {CLASSIFIER_PATH}")
     if context.no_run:
         report.out("run: not executed (--no-run)")
         return
