@@ -80,11 +80,13 @@ A failing check is repaired in a pull request by its owning generator in write m
    python tools/evidence/build_release_attestation.py --verify <same directory> --require-clean
    ```
 
-2. **Human Evidence Index, hash sentinel and Machine Mirror**, updated in the same pull request as the evidence they index, by the updater only:
+2. **Human Evidence Index, hash sentinel and Machine Mirror**, updated in the same pull request as the evidence they index, by the updater only. Then the index snapshot, last, because it binds their digests. CI refuses a stale one:
 
    ```bash
    python tools/evidence/update_evidence_index.py
+   python tools/evidence/generate_evidence_index_snapshot.py
    python tools/evidence/update_evidence_index.py --check
+   python tools/evidence/generate_evidence_index_snapshot.py --check
    python tools/evidence/orientation_demo.py --check
    ci/checks/check_mirror_schema.sh
    ```
