@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 import textwrap
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 import pytest
 
@@ -3639,6 +3639,12 @@ def test_the_reach_rule_runs_for_every_change() -> None:
     steps = prepush.parse_jobs((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))["test"].steps
     rule = [step for step in steps if "prepush_check.py sweep" in str(step.get("run", ""))]
     assert len(rule) == 1 and "if" not in rule[0] and rule[0]["run"] == "python3 tools/ci/prepush_check.py sweep --no-run"
+
+
+def test_a_change_to_the_reach_rule_runs_the_guard_that_applies_it() -> None:
+    # HDE-CRD-0006 S06: this file calls the tool, so an edit to the tool must not merge without this file's run.
+    flags = classifier.classify_paths(("tools/ci/prepush_check.py",), governed_paths=()).flags
+    assert {lane for lane in classifier.LANES if flags[lane]} == {"product", "rails"}
 
 
 _PF_TOOL_INPUT_OWNER_TEST = "tests/tools/test_pf_tool_inputs.py"

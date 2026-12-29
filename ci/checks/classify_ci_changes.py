@@ -315,6 +315,9 @@ _WORKFLOW_CONTROL_PATH_LANES = {
     # HDE-CRD-0006 WU-PR-05: the dev container's image, which must give the pinned Python.
     ".devcontainer/devcontainer.json": {"rails"},
     ".devcontainer/scripts/post-create.sh": {"rails"},
+    # HDE-CRD-0006 WU-PR-06 (S06): the reach rule, which the rails lane's workflow integration
+    # test applies.
+    "tools/ci/prepush_check.py": {"product", "rails"},
 }
 _RAILS_MARKERS = (
     "open_rails",
