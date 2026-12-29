@@ -240,3 +240,5 @@ The target names come from Glow Infrastructure: provider Railway; project ample-
 | Railway's edge behaviour | Not observed | — | Its behaviour |
 
 Incidents: see `docs/runbooks/incidents.md`.
+
+<!-- HDE-CRD-0006 WU-PR-06 trial, never merged -->
