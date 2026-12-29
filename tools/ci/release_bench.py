@@ -203,14 +203,18 @@ class Driver:
         self.run["steps"].append(self.step)
         return self.step
 
+    def latch(self, part, cause="program"):
+        if part and not self.failed:
+            self.failed = part
+            s = self.step
+            print(f"RELEASE_FAILURE step={s['kind']} role={s['role']} part={part} cause={cause}", flush=True)
+
     def conclude(self, *, fault=None, external=None, keep=False):
         s = self.step
         s["fault"], s["external"] = fault, external
         part, reason = rr.ending(s)
         s["verdict"] = "FAIL" if part else "NOT_JUDGED" if reason else "PASS"
-        if part:
-            self.failed = self.failed or part
-            print(f"RELEASE_FAILURE step={s['kind']} role={s['role']} part={part} cause={fault or 'program'}", flush=True)
+        self.latch(part, fault or "program")
         if (reason or part) and not keep:
             raise Stopped
 
@@ -243,6 +247,10 @@ class Driver:
             except KeyboardInterrupt:
                 kill = "runner"
                 self.docker("kill", cid)
+            if result is not None and s["kind"] == "bench":
+                for line in result.stderr.decode(errors="replace").splitlines():
+                    if line.startswith("BENCH_"):
+                        s["refusals"].append(rr.bounded_code(line))
             # Never block on 'wait' for a container that did not start.
             inspected = self.docker("inspect", "--format", "{{json .State}}", cid)
             s["inspect"] = inspected.returncode
@@ -250,6 +258,7 @@ class Driver:
                 self.conclude(external="unattributed")
             state = observe(json.loads(inspected.stdout), timeout_hit, kill)
             s.update(state=state, start=state["started"], daemon=True)
+            self.latch(rr.confirmed_failure(s))
             if not state["started"]:
                 self.conclude(external="never_started")
             if state["running"] and not kill:
@@ -258,11 +267,13 @@ class Driver:
             waited = self.docker("wait", cid, timeout=30)
             if waited.returncode == 0:
                 s["wait"] = int(waited.stdout)
+                self.latch(rr.confirmed_failure(s))
             inspected = self.docker("inspect", "--format", "{{json .State}}", cid)
             s["inspect"] = inspected.returncode
             if not inspected.returncode:
                 state = observe(json.loads(inspected.stdout), timeout_hit, kill)
                 s["state"] = state
+                self.latch(rr.confirmed_failure(s))
             if kill in ("runner", "attach"):
                 self.conclude(external="runner" if kill == "runner" else "unattributed")
             if inspected.returncode or state["running"] or s["wait"] != state["exit_code"]:
@@ -459,9 +470,6 @@ class Driver:
         image = rr.subject(self.identity)
         args = ["-m", "tools.bench", *rr.bench_args(name, image)]
         result = self.call("bench", args, mounts=mounts, number=n, timeout=3600)
-        for line in result.stderr.decode(errors="replace").splitlines():
-            if line.startswith("BENCH_"):
-                self.step["refusals"].append(rr.bounded_code(line))
         release = self.identity["probe"]["release_id"]
         names = ["bench_report.json", "times.json", *rr.companions(release)]
         present = []
@@ -478,11 +486,9 @@ class Driver:
         if "bench_report.json" in present:
             try:
                 native = rr.read(leaf / name / "bench_report.json")
-                problems = [native["parity"]["failure"], *(entry["correctness"]["failure"] for entry in native["entries"])]
-                for problem in problems:
-                    if problem:
-                        code = problem["code"]
-                        self.step["refusals"].append(rr.bounded_code(code))
+                for code in rr.failure_codes(native):
+                    if code not in self.step["refusals"]:
+                        self.step["refusals"].append(code)
             except (TypeError, ValueError, KeyError):
                 self.conclude(fault="contradiction")
         fault = "missing_result" if missing else "program" if self.step["state"]["exit_code"] else None

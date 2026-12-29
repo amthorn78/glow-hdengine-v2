@@ -742,17 +742,32 @@ def run(
         code_under_test=code_under_test,
     )
     snapshots = {} if record.get("failure") else dict(record.get("snapshots") or {})
+    return write_outputs(rep, out, root, snapshots, release, results)
+
+
+def write_outputs(rep, out, root, snapshots, release, results):
+    """Preserve measured failures independently of both release file writes."""
+    if release is not None:
+        from tools.bench import release_record
+
+        for code in release_record.failure_codes(rep):
+            print(code, file=sys.stderr, flush=True)
     written = None
     try:
-        written = report.write_run_outputs(rep, out, root=root, snapshots=snapshots)
+        try:
+            written = report.write_run_outputs(rep, out, root=root, snapshots=snapshots)
+        finally:
+            if release is not None:
+                release_record.write_times(out.parent, release, rep["provenance"]["code_under_test"],
+                                           rep["comparability"]["release_id"], written, results)
     except BenchRefusal as refusal:
         print(refusal.code, file=sys.stderr)
         return EXIT_REFUSAL
-    finally:
-        if release is not None:
-            from tools.bench import release_record
-
-            release_record.write_times(out.parent, release, code_under_test, release_id, written, results)
+    except OSError:
+        if release is None:
+            raise
+        print("BENCH_OUTPUT_WRITE_FAILED", file=sys.stderr)
+        return EXIT_REFUSAL
     return EXIT_PASS if rep["overall_result"] == "PASS" else EXIT_FAIL
 
 

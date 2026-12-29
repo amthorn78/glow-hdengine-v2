@@ -101,14 +101,14 @@ def bench_args(folder, identity):
 # to the measured program. Unknown refusals must never authorize a retry.
 _CHECK = re.compile(
     r"BENCH_(?:WORKING_DIRECTORY_INVALID|ENV_PINS_MISMATCH|CODE_IMAGE_INVALID|"
-    r"OUTPUT_PATH_(?:INVALID|IN_REPOSITORY|EXISTS)|"
+    r"OUTPUT_WRITE_FAILED|OUTPUT_PATH_(?:INVALID|IN_REPOSITORY|EXISTS)|"
     r"HOST_FACT_UNAVAILABLE:(?:source_commit|os_version|cpu_model|mem_total_kib|logical_cpu_allocation|os_family)|"
     r"MANIFEST_INVALID:(?:duplicate_key|json|keys|schema_version|corpus_rule|fixtures|fixture_keys|"
     r"fixture_fields|fixture_path|order|not_canonical|unreadable)|MANIFEST_DIGEST_MISMATCH|"
     r"FIXTURE_DIGEST_MISMATCH:fixtures/charts/(?:alice|bob)\.json)"
 )
 _IMAGE = re.compile(
-    r"BENCH_(?:EXPECTATION_(?:RELEASE_MISMATCH|CORPUS_MISMATCH|INVALID:(?:duplicate_key|json|keys|"
+    r"BENCH_(?:RELEASE_LIMITS_FAILED|EXPECTATION_(?:RELEASE_MISMATCH|CORPUS_MISMATCH|INVALID:(?:duplicate_key|json|keys|"
     r"schema_version|release_id|fixture_manifest_sha256|category_order|pairs|pair_keys|compat_result_sha256|"
     r"reader_v1_sha256|compat_result|compat_result_categories|compat_result_row|pair_paths|unreadable))|"
     r"CHILD_(?:FAILED:(?:-?[0-9]+|None)|IDENTITY_MISMATCH|RECORD_INVALID)|REPLICA_BOUND_EXCEEDED|TIMEOUT|"
@@ -154,9 +154,42 @@ def bounded_code(code):
     return "BENCH_UNKNOWN"
 
 
+def failure_codes(report):
+    """Bounded signals from the parent, emitted before the output directory is touched."""
+    problems = [report["parity"]["failure"], *(e["correctness"]["failure"] for e in report["entries"])]
+    codes = [bounded_code(problem["code"]) for problem in problems if problem]
+    if any((e.get("budget") or {}).get("result") == "FAIL" for e in report["entries"]) or (
+            not codes and report["overall_result"] == "FAIL"):
+        codes.append("BENCH_RELEASE_LIMITS_FAILED")
+    return codes
+
+
+def confirmed_failure(step):
+    """An observed candidate failure survives loss of later lifecycle or file evidence."""
+    state = step["state"]
+    if (step["role"] != "candidate" or step["kind"] == "mount" or not state
+            or not state["started"] or state.get("status") != "exited" or state["running"]
+            or state["kill"] in ("runner", "attach")):
+        return None
+    rc = state["exit_code"]
+    if state["oom"] or state["timeout"]:
+        return step["part"]
+    if not rc or rc not in (step["attach"], step["wait"]):
+        return None
+    # A bench exit alone cannot distinguish usage, output errors and
+    # check refusals from a candidate failure. S20 exit 2 is different.
+    if step["kind"] == "bench" and rc in (1, 2, 5):
+        if rc == 2 or not any(_IMAGE.fullmatch(code) for code in step["refusals"]):
+            return None
+    return step["part"]
+
+
 def ending(step):
     """Return a failed part or an external reason. A successful step returns neither."""
     role, kind = step["role"], step["kind"]
+    confirmed = confirmed_failure(step)
+    if confirmed:
+        return confirmed, None
     reason = step["external"]
     if reason:
         return None, reason
@@ -173,6 +206,8 @@ def ending(step):
                 return ("limits", None) if role == "candidate" else (None, "production")
             if any(not check_refusal(code) for code in codes):
                 return None, "unattributed"
+            if "BENCH_OUTPUT_WRITE_FAILED" in codes and len(codes) == 1:
+                return None, "write"
             if codes:
                 return None, "check"
         if state["timeout"] or state["oom"] or rc != 0:

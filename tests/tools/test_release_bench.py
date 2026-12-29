@@ -179,3 +179,72 @@ def test_image_refusals(code):
     s = step(code=rr.bounded_code("BENCH_" + code))
     assert rr.ending(s) == ("limits", None)
     assert rr.ending(dict(s, role="baseline")) == (None, "production")
+
+
+@pytest.mark.parametrize("kind,rc,part", [
+    ("bench", 137, "limits"), ("bench", 139, "limits"),
+    ("proof", 2, "failure_codes"), ("verify", 139, "failure_codes"),
+    ("installed", 1, "installed"),
+    ("bench", 2, None), ("bench", 5, None), ("mount", 1, None),
+])
+@pytest.mark.parametrize("lost", ["wait", "last_inspect", "write"])
+def test_confirmed_exit_survives_later_evidence_loss(tmp_path, capsys, kind, rc, part, lost):
+    # The attached process and Docker's first final State agree. The
+    # daemon or the output disk then disappears, before conclude().
+    history = []
+
+    def runner(argv, timeout):
+        cmd = argv[1]
+        history.append(cmd)
+        if cmd == "wait" and lost == "wait":
+            raise subprocess.TimeoutExpired(argv, timeout)
+        if cmd == "inspect" and history.count(cmd) == 2 and lost == "last_inspect":
+            return subprocess.CompletedProcess(argv, 1, b"", b"")
+        state = dict(Status="exited", Running=False, ExitCode=rc, OOMKilled=False, Error="",
+                     StartedAt="2026-12-29T09:22:00Z", FinishedAt="2026-12-29T09:22:01Z")
+        data = {"create": "c" * 64, "inspect": json.dumps(state), "wait": str(rc)}.get(cmd, "")
+        return subprocess.CompletedProcess(argv, rc if cmd == "start" else 0, data.encode(), b"")
+
+    for role in ("candidate", "baseline"):
+        history.clear()
+        d = driver.Driver(*driver.parse_inputs(DISPATCH), tmp_path, tmp_path, runner)
+        s = d.begin(kind, role, part or "limits")
+        try:
+            d.container(d.references[role], [rr.PYTHON])
+            assert lost == "write"
+            raise OSError("record unavailable")
+        except driver.Stopped:
+            pass
+        except (OSError, subprocess.SubprocessError):
+            d.interruption("unattributed")
+        expected = part if role == "candidate" else None
+        assert d.failed == expected
+        assert s["external"] == "unattributed" and history[-1] == "rm"
+        assert rr.decide(d.run["steps"]) == (("FAIL", expected, None) if expected else
+                                            ("NOT_JUDGED", None, "unattributed"))
+        assert capsys.readouterr().out.count("RELEASE_FAILURE ") == int(bool(expected))
+        rr.validate_step(s)
+
+
+@pytest.mark.parametrize("case,expected", [
+    ("timeout", ("limits", None)), ("budget", ("limits", None)),
+    ("check", (None, "check")), ("ok", (None, "write")),
+])
+def test_release_write_loss_keeps_the_measured_outcome(tmp_path, case, expected, monkeypatch, capsys):
+    from tools.bench import harness, report
+
+    def disk_full(*args, **kwargs):
+        raise OSError(28, "No space left on device")
+
+    failure = {"timeout": "BENCH_TIMEOUT", "check": "BENCH_ENV_PINS_MISMATCH"}.get(case)
+    entry = dict(correctness=dict(failure=dict(code=failure) if failure else None),
+                 budget=dict(result="FAIL" if case == "budget" else "PASS"))
+    native = dict(overall_result="PASS" if case == "ok" else "FAIL", entries=[entry], parity=dict(failure=None))
+    monkeypatch.setattr(report, "write_run_outputs", disk_full)
+    monkeypatch.setattr(rr, "write_times", disk_full)
+    native.update(provenance=dict(code_under_test={}), comparability=dict(release_id="a" * 64))
+    rc = harness.write_outputs(native, tmp_path / "bench_report.json", tmp_path, {}, {}, [])
+    s = step(rc=rc)
+    s["refusals"] = capsys.readouterr().err.splitlines()
+    assert rr.ending(s) == expected
+    assert all(rr.bounded_code(code) == code for code in s["refusals"])
