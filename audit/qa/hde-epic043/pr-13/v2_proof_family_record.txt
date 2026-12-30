@@ -3,9 +3,9 @@ epic_id: HDE-EPIC043
 task_id: HDE-DIST008
 subtask_ids: HDE-DIST008.1
 work_unit_id: WU-PR-13
-run.time_utc: 2026-12-25T22:53:33Z
-run.actor: HDE-CRD-0006 WU-PR-10 PR-35
-run.python: 3.12.15
+run.time_utc: 2026-12-30T17:03:43Z
+run.actor: HDE-CRD-0006 WU-PR-08 PR-30
+run.python: 3.14.11
 input.catalog/manifest.json.sha256: 3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3
 input.catalog/manifest.json.size_bytes: 6943
 input.pytest.ini.sha256: b8ead10232e630746acca0e8b802e4c8f23da840ab90d5b14185c766850bd2e6
@@ -40,8 +40,8 @@ input.tests/m10_v2/test_family_signals_calculation.py.sha256: f2671d77a1a835e6ad
 input.tests/m10_v2/test_family_signals_calculation.py.size_bytes: 19311
 input.tests/m10_v2/test_family_surface.py.sha256: 44bd444a5c17e8f2335817287e8b946f9269acadf8678c0654f7a3c2dbc95d21
 input.tests/m10_v2/test_family_surface.py.size_bytes: 17931
-input.tests/m10_v2/test_kernel_channel_states.py.sha256: a5c4b8f7e32c5416e9de4829dd3c7fc8e9d43ef7be1166e10d37b4e72b770f42
-input.tests/m10_v2/test_kernel_channel_states.py.size_bytes: 3904
+input.tests/m10_v2/test_kernel_channel_states.py.sha256: 7e87cce95847101e567f19a905eecc9a554e168f51eef3f971584dbfc5b62b02
+input.tests/m10_v2/test_kernel_channel_states.py.size_bytes: 5857
 input.tests/m10_v2/test_kernel_mechanics.py.sha256: 9dbf17ceb13d4f62ff2f85b28a512c37360f5e38ea0b01c527765be958fb22a3
 input.tests/m10_v2/test_kernel_mechanics.py.size_bytes: 9352
 input.tests/m10_v2/test_kernel_refusals.py.sha256: 9fa717aaf8f8cd8a832c1239411680acea23cacbd9c30dffa2f2c5ceedcb0ac9
@@ -58,10 +58,10 @@ input.tests/m10_v2/test_signals_calculation_refusals.py.sha256: b96a00fe01cf6d48
 input.tests/m10_v2/test_signals_calculation_refusals.py.size_bytes: 13664
 input.tests/m10_v2/test_signals_calculation_static_guards.py.sha256: 327db3c2da788b21c47e33429662a279c36627dbbd17510e2fd4c6bcf9bbab01
 input.tests/m10_v2/test_signals_calculation_static_guards.py.size_bytes: 4021
-input.tests/m10_v2/test_switch.py.sha256: db55ebbba6c18a40b4adac97a3a2704b038afb264c87b57fa130abb8a7280408
-input.tests/m10_v2/test_switch.py.size_bytes: 30674
-input.tests/m10_v2/test_v2_unreachable_from_production.py.sha256: dc65be54114a9ae53ac840b17b9a0154edfb7d6ede2495971a81957d5a2acf30
-input.tests/m10_v2/test_v2_unreachable_from_production.py.size_bytes: 3581
+input.tests/m10_v2/test_switch.py.sha256: 6e223ebe964ef430830c0b941acabe694ed71713870775c9bc4712d6f01af092
+input.tests/m10_v2/test_switch.py.size_bytes: 30761
+input.tests/m10_v2/test_v2_unreachable_from_production.py.sha256: a24912e051ee0ed64f589443cc33b944c4c64322769e0a40402ee32729ec4b17
+input.tests/m10_v2/test_v2_unreachable_from_production.py.size_bytes: 3827
 input.tests/config/test_config_artifacts.py.sha256: 44899e8fbdf74ce53b9bb1d83333bf046fe07d1063fb7c4e21a2a1d5ccd88768
 input.tests/config/test_config_artifacts.py.size_bytes: 101236
 input.tests/config/helpers.py.sha256: 9cea5190df5116339de6ce8184a58108dccccd8a0e489b667c7f0b7d6034a2dc
@@ -85,7 +85,7 @@ input.tools/evidence/update_evidence_index.py.size_bytes: 288489
 input.tools/evidence/generate_hde_epic043_v2_proof_family_record.py.sha256: 42289a9c8519a8c008817cc8964184a4d2771f57ea45d8a2d307a3f0682d79b7
 input.tools/evidence/generate_hde_epic043_v2_proof_family_record.py.size_bytes: 32195
 tested_inputs.count: 39
-tested_inputs.sha256: a55d912453cad35558257fe775cdd2b3104679bf173cc3160a6fc576af318de1
+tested_inputs.sha256: 5467853780eb975f0dcef2fccd2b30ddb1284b3bf0e3feec735f0efe03924b3e
 tested_state: the inputs above; this record carries no git state, and the PR result maps tested_inputs.sha256 to the attested head
 release.release_id: 3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3
 release.manifest_sha256_equals_release_id: true
@@ -107,8 +107,8 @@ family.environment: LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0 APP_ENV P
 family.index: tests/m10_v2/test_proof_family_index.py
 family.items: 29
 family.indexed_nodes: 126
-family.cases.total: 437
-family.cases.passed: 437
+family.cases.total: 438
+family.cases.passed: 438
 family.cases.failed: 0
 family.cases.errors: 0
 family.cases.skipped: 0

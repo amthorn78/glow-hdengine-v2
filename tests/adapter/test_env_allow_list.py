@@ -185,7 +185,8 @@ def test_deployed_mode_rule(environ, deployed) -> None:
 # --- item 1: refusal at start in a deployed mode ---------------------------------
 
 
-@pytest.mark.parametrize("key", [*DENY_LIST_KEYS, "PYTEST_CURRENT_TEST", "CI", "OTEL_SERVICE_NAME", "ENGINE_ENV"])
+@pytest.mark.parametrize("key", [*DENY_LIST_KEYS, "PYTEST_CURRENT_TEST", "CI", "OTEL_SERVICE_NAME", "ENGINE_ENV",
+                                 "ENGINE_PRESETS_DIRS"])
 def test_unknown_key_is_refused_by_name_whatever_its_value(key) -> None:
     planted = "planted-" + secrets.token_hex(8)
     for value in (planted, "", "   "):

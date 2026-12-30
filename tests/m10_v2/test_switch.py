@@ -64,6 +64,7 @@ from tests.config.helpers import (
     v2_candidate_roster_admission,
     write_release_manifest,
 )
+from tests.m10_v2.test_v2_unreachable_from_production import ENTRY_POINTS
 from tests.support.pr04_fixtures import FakeCurrentViewDB, build_pack, complete_chart, inject_seams
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -85,9 +86,9 @@ VIEWER_PREFS = {"top_category": ORDER[0], "weights": {category: 10 for category 
 COMPAT_SCHEMA = json.loads((ROOT / "schemas" / "magic10_compat_result_v2.schema.json").read_bytes())
 FORBIDDEN_PUBLIC = ("score", "signals", "pair_key", "shared_key", "personal", "config_id", '"q"', "gates")
 
-ENTRY_POINTS = ("adapter/factory.py", "engine/cli/main.py", "engine/http/compat_handler.py")
 RETIRED_MODULES = (
     "engine.compat.thresholds",
+    "engine.magic10",
     "engine.magic10.calculators",
     "engine.magic10.composite",
     "engine.magic10.signals",
@@ -337,7 +338,7 @@ def _imported_names(root: Path, path: Path) -> set[str]:
 
 
 def static_closure(root: Path) -> dict[str, Path]:
-    """The static import closure of the three production entry points under ``root``."""
+    """The static import closure of the entry points under ``root``."""
     seen: dict[str, Path] = {}
     queue = [root / entry for entry in ENTRY_POINTS]
     while queue:
@@ -407,10 +408,12 @@ def test_item_2_proof_fails_on_its_named_check_for_a_retired_import(tmp_path) ->
             target = copy / path.relative_to(ROOT)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
-    # HDE-CRD-0004 S02 deleted both retired threshold modules; the copy recreates them with the one import
-    # edge between them, so the injected import resolves as it would if they returned.
+    # HDE-CRD-0004 S02 deleted both retired threshold modules, and HDE-CRD-0006 S19 the rest of
+    # engine/magic10/; the copy recreates the two with the one import edge between them, so the injected
+    # import resolves as it would if they returned.
     (copy / "engine" / "compat" / "thresholds.py").write_text("from engine.magic10.thresholds import BANDS\n",
                                                              encoding="utf-8")
+    (copy / "engine" / "magic10").mkdir()
     (copy / "engine" / "magic10" / "thresholds.py").write_text("", encoding="utf-8")
     compute_copy = copy / "engine" / "compat" / "compute.py"
     compute_copy.write_text(compute_copy.read_text(encoding="utf-8") + "\nimport engine.compat.thresholds\n",

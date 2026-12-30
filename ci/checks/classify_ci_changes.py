@@ -124,7 +124,6 @@ _FULL_VALIDATION_SUPPLEMENTAL_TESTS = (
     "tests/loader/test_validators_strict.py",
     "tests/m10/test_defs_order.py",
     "tests/m10/test_m10_symmetry_identity.py",
-    "tests/m10/test_thresholds_rounding.py",
     "tests/mech/test_arrays_as_sets.py",
     "tests/mech/test_constants.py",
     "tests/provider/test_hdapi_error_mapping.py",
@@ -498,28 +497,6 @@ _PRODUCT_TEST_OWNER_PATHS = {
         "tests/m10_v2/test_switch.py",
     ),
     "engine/core/__init__.py": (
-        "tests/core/test_engine_core_purity.py",
-        _SCORE_DISTRIBUTION_OWNER_TEST,
-    ),
-    "engine/magic10/composite.py": (
-        "tests/core/test_engine_core_determinism.py",
-        "tests/core/test_engine_core_abba.py",
-        "tests/core/test_engine_core_purity.py",
-        _SCORE_DISTRIBUTION_OWNER_TEST,
-    ),
-    "engine/magic10/signals.py": (
-        "tests/core/test_engine_core_determinism.py",
-        "tests/core/test_engine_core_purity.py",
-        _SCORE_DISTRIBUTION_OWNER_TEST,
-    ),
-    "engine/magic10/calculators.py": (
-        "tests/m10/test_thresholds_rounding.py",
-        "tests/core/test_engine_core_determinism.py",
-        "tests/core/test_engine_core_purity.py",
-        _SCORE_DISTRIBUTION_OWNER_TEST,
-    ),
-    "engine/magic10/__init__.py": (
-        "tests/m10/test_defs_order.py",
         "tests/core/test_engine_core_purity.py",
         _SCORE_DISTRIBUTION_OWNER_TEST,
     ),
@@ -1461,6 +1438,15 @@ _RETIRED_PATH_TEST_OWNERS = {
     "artifacts/ops/internal_version/body_get.json.sha256": (
         "tests/evidence/test_internal_version_manifest_captures.py",
     ),
+    # HDE-CRD-0006 WU-PR-08 (S14, S19).
+    "engine/magic10/__init__.py": ("tests/scripts/test_m10_cutover_guard.py",),
+    "engine/magic10/calculators.py": ("tests/scripts/test_m10_cutover_guard.py",),
+    "engine/magic10/composite.py": ("tests/scripts/test_m10_cutover_guard.py",),
+    "engine/magic10/signals.py": ("tests/scripts/test_m10_cutover_guard.py",),
+    "engine/presets/validator.py": ("tests/presets/test_presets_loader_removed.py",),
+    "tools/evidence/generate_hde_epic037_bg_resolve.py": ("tests/evidence/test_hde_epic037_v2_adapter.py",),
+    "tools/evidence/generate_hde_epic037_field_sufficiency.py": ("tests/evidence/test_hde_epic037_v2_adapter.py",),
+    "tools/evidence/generate_hde_epic037_parent_binding.py": ("tests/evidence/test_hde_epic037_v2_adapter.py",),
 }
 # Governed chart fixtures consumed by the dev GET /reader route and its tests.
 _FIXTURE_LANE_PREFIXES = (

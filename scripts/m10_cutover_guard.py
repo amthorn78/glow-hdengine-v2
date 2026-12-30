@@ -11,10 +11,10 @@ prior release's commit, resolved in the candidate's own repository. The guard pr
 * P1 ``one_active_configuration``: the candidate admits; its manifest binds exactly one mechanics
   configuration, ``catalog/magic10_mechanics_v2.json``; the admitted configuration is that file, and
   its ``config_id`` is ``m10-relevance-centers-type-v2.0.0``.
-* P2 ``no_reachable_v1_or_fallback``: neither retired v1 threshold module, ``engine/magic10/thresholds.py``
-  or ``engine/compat/thresholds.py``, is tracked at the candidate's ``HEAD``; the static import closure
-  of the production entry points reaches no retired v1 scorer, threshold module or Type-only scorer,
-  and no closure module names the v1 configuration outside a set display.
+* P2 ``no_reachable_v1_or_fallback``: no file of the retired v1 package ``engine/magic10/``, and not
+  ``engine/compat/thresholds.py``, is tracked at the candidate's ``HEAD``; the static import closure of
+  the entry points (every app factory, the CLI and the compat handler) reaches neither of them, nor a
+  Type-only scorer; and no closure module names the v1 configuration outside a set display.
 * P3 ``release_identity``: the candidate's admitted ``release_id`` differs from the prior's; every
   declared and rebound v2 member is a manifest row, the rebound one with bytes different from the
   prior's row; the candidate's validation pair and attestation contract test pass.
@@ -36,8 +36,10 @@ Stated limits:
 * P2 is static. A dynamic import through a computed string, or a v1 path or selector built at
   runtime, is not seen. A string that is an element of a set display is read as a membership domain,
   not as a read.
-* P2's absence check reads the committed tree at the candidate's ``HEAD`` and covers exactly the two
-  threshold modules; every other retired module is checked unreachable, not absent.
+* P2's absence check reads the committed tree at the candidate's ``HEAD`` and covers exactly the folder
+  ``engine/magic10/`` and ``engine/compat/thresholds.py``; the two Type-only scorers are checked
+  unreachable, not absent. Its reach check reads the checkout's files, ignored ones too, and follows
+  ``engine.magic10`` and everything below it. Each check refuses without the other.
 * The guard trusts the exit codes of the candidate's own validation pair and contract test; it does
   not interpret their output.
 * The candidate's code runs under this interpreter, which must have the candidate's dependencies.
@@ -76,21 +78,23 @@ V1_CONFIG_ID = "m10-channel-state-v1.0.0"
 V2_CONFIG_ID = "m10-relevance-centers-type-v2.0.0"
 _V1_CONFIGURATION_SUFFIX = "magic10_mechanics_v1.json"
 
-# The INV-5 production entry points and the retired v1 module set (the switch's retirement list,
-# plus the two Type-only scorers HDE-EPIC043 WU-PR-03 removed).
-ENTRY_POINTS = ("adapter/factory.py", "engine/cli/main.py", "engine/http/compat_handler.py")
+# Every tracked runtime module that defines ``create_app``, then the CLI and the compat handler. A test
+# finds the factories by itself and compares.
+ENTRY_POINTS = (
+    "adapter/factory.py", "adapter/http_reader.py", "adapter/wsgi.py",
+    "engine/cli/main.py", "engine/http/compat_handler.py",
+)
+# The retired v1 module set: the switch's retirement list, plus the two Type-only scorers
+# HDE-EPIC043 WU-PR-03 removed. Each name stands for the module and everything below it.
 RETIRED_MODULES = frozenset({
     "engine.compat.thresholds",
     "engine.compat.ts_v0",
     "engine.compat.type_strategy_v0",
-    "engine.magic10.calculators",
-    "engine.magic10.composite",
-    "engine.magic10.signals",
-    "engine.magic10.thresholds",
+    "engine.magic10",
 })
-# HDE-CRD-0004 S02: the two retired v1 threshold modules, deleted because both failed at import. P2
-# checks them absent from the candidate's committed tree, not merely unreachable.
-ABSENT_MODULE_PATHS = ("engine/compat/thresholds.py", "engine/magic10/thresholds.py")
+# HDE-CRD-0004 S02 and HDE-CRD-0006 S19 deleted these. P2 checks them absent from the candidate's
+# committed tree, not merely unreachable; the second is a folder and covers every file in it.
+ABSENT_MODULE_PATHS = ("engine/compat/thresholds.py", "engine/magic10")
 
 MIGRATIONS_PATH = "migrations"
 READER_SCHEMAS = ("schemas/reader.v1.schema.json", "schemas/reader.v2.schema.json")
@@ -456,12 +460,10 @@ def _p2(closure: Mapping[str, ast.AST], unreadable: Sequence[str], tracked: Mapp
     if tracked is None:
         refusals.add("P2_SOURCE_UNREADABLE")
         subjects.update(ABSENT_MODULE_PATHS)
-    else:
-        present = set(ABSENT_MODULE_PATHS) & tracked.keys()
-        if present:
-            refusals.add("P2_RETIRED_MODULE_TRACKED")
-            subjects.update(present)
-    reached = RETIRED_MODULES & closure.keys()
+    elif tracked:
+        refusals.add("P2_RETIRED_MODULE_TRACKED")
+        subjects.update(tracked)
+    reached = {name for name in closure if any(f"{name}.".startswith(f"{old}.") for old in RETIRED_MODULES)}
     if reached:
         refusals.add("P2_RETIRED_MODULE_REACHABLE")
         subjects.update(reached)
