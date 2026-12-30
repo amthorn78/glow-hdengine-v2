@@ -36,7 +36,7 @@ Operators select and roll back by the image digest, then verify `release_id` ins
 
 ### Cut a release and refresh its evidence
 
-One pull request holds the whole cut. Run everything under closed rails and in this order. Nothing here deploys.
+One pull request holds the whole cut. Run everything under closed rails and in this order. Closed rails do not set `APP_ENV`, and three commands refuse to run without it, so their lines set it. Nothing here deploys.
 
 1. **Name the release.** Set `ADMITTED_RELEASE_VERSION` and `ADMITTED_RELEASE_BUILT_AT_UTC` in `engine/config/registry_loader.py`, and `ADMITTED_RELEASE_ROSTER` when the membership changes. The build time lies in the past, because the updater refuses a future one, and its seconds are not `00`, because one test of the index subtracts a second as text. If the narrative copy changes, first follow `README.md`, "Narrative copy: standard, source and evidence (HDE-CRD-0005)". Commit.
 2. **Cut** on that commit, check the cut, then commit. `--check` needs no git:
@@ -72,19 +72,21 @@ One pull request holds the whole cut. Run everything under closed rails and in t
    ```bash
    python tools/evidence/generate_hde_epic042_v2_contract_evidence.py --actor <who runs it>
    python tools/evidence/generate_hde_epic043_v2_bundle_evidence.py --actor <who runs it>
-   python tools/evidence/generate_hde_epic043_v2_integration_evidence.py --actor <who runs it>
-   python tools/evidence/generate_hde_epic043_v2_proof_family_record.py --actor <who runs it>
+   APP_ENV=dev python tools/evidence/generate_hde_epic043_v2_integration_evidence.py --actor <who runs it>
+   APP_ENV=dev python tools/evidence/generate_hde_epic043_v2_proof_family_record.py --actor <who runs it>
    python tools/evidence/generate_hde_epic043_ferm009_observation_report.py --actor <who runs it>
    python tools/evidence/update_evidence_index.py
    ```
 
-5. **Write the bench expectations, index, snapshot.** Then run the checks of "Verify: evidence" and "Release identity closure and indexing" below, and the full tests:
+5. **Write the bench expectations, index, snapshot.** Then commit:
 
    ```bash
-   python -m tools.bench expected --write
+   APP_ENV=dev python -m tools.bench expected --write
    python tools/evidence/update_evidence_index.py
    python tools/evidence/generate_evidence_index_snapshot.py
    ```
+
+   On that commit run the checks of "Verify: evidence" below, then of "Release identity closure and indexing" the attestation, which refuses uncommitted files, and the read-only checks of its second step, and the full tests. Leave out that second step's two writers: this step has just run them, and a repeat only gives the snapshot a new time.
 
    `tools/bench/expected_results.json` is part of the release check. After a cut rewrote it, both hosted controls of that check are due again (`README.md`, "Release check before staging (HDE-CRD-0006 S21)").
 

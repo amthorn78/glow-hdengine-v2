@@ -1,5 +1,5 @@
 path: docs/runbooks/build_verify_release_rollback.md
-size_bytes: 49347
-sha256: 8f6dae749ef8026b46c7241f86ce365bef174d0e93417562257e08891b6b27bd
-mtime_utc: 2026-12-30T00:44:59Z
-produced_at_utc: 2026-12-30T00:45:13Z
+size_bytes: 49732
+sha256: 4d249738387153dc8d7bba5b9940d7cfd8594c3a422549f17c552493e498572f
+mtime_utc: 2026-12-30T09:09:06Z
+produced_at_utc: 2026-12-30T09:09:25Z
