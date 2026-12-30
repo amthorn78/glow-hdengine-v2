@@ -76,3 +76,9 @@ def test_index_registration_has_pr02_without_unsupported_privacy_tokens() -> Non
         assert "VENDOR_NO_PAYLOAD_LOGGING_OK" not in entry["tokens"]
         assert "LOGS_KEYS_ONLY_OK" not in entry["tokens"]
         assert "BG_PRIVACY_REDACTION_OK" not in entry["tokens"]
+
+
+def test_the_three_retired_epic037_generators_are_absent() -> None:
+    # HDE-CRD-0006 S14: their records stay as frozen history.
+    for name in ("bg_resolve", "field_sufficiency", "parent_binding"):
+        assert not (ROOT / f"tools/evidence/generate_hde_epic037_{name}.py").exists(), name

@@ -232,9 +232,13 @@ def test_a_good_candidate_passes_all_four_proofs(tmp_path, capsysbinary, guard_t
     assert report["validation_pair"] == {"release_id_recompute": 0, "check_release_identity": 0}
     assert report["contract_test"] == 0
     assert report["admission_codes"] == {"candidate": None, "prior": None}
-    # HDE-CRD-0004 S02: the candidate holds neither retired threshold module; the prior holds both.
-    assert not set(guard.ABSENT_MODULE_PATHS) & set(_git(root, "ls-tree", "-r", "--name-only", candidate).splitlines())
-    assert set(guard.ABSENT_MODULE_PATHS) <= set(_git(root, "ls-tree", "-r", "--name-only", prior).splitlines())
+    # HDE-CRD-0004 S02, HDE-CRD-0006 S19: only the prior holds retired files, and they do not refuse it.
+    retired = ("engine/compat/thresholds.py", "engine/magic10")
+    assert _git(root, "ls-tree", "-r", "--name-only", candidate, "--", *retired) == ""
+    assert _git(root, "ls-tree", "-r", "--name-only", prior, "--", *retired).splitlines() == [
+        "engine/compat/thresholds.py", "engine/magic10/__init__.py", "engine/magic10/composite.py",
+        "engine/magic10/thresholds.py",
+    ]
     # S-12 control: the closure reaches the loader, which names v1 only inside a set display.
     closure, unreadable = guard.static_closure(root)
     assert "engine.config.magic10_v2_loader" in closure and unreadable == []
@@ -259,14 +263,17 @@ def test_a_reachable_retired_scorer_fails_p2(tmp_path, capsysbinary):
     })
     code, report, _ = run(capsysbinary, root, prior)
     assert code == 1
-    assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_RETIRED_MODULE_REACHABLE"]}
-    assert report["proofs"]["P2"]["subjects"] == ["engine.magic10.composite"]
+    assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_RETIRED_MODULE_REACHABLE", "P2_RETIRED_MODULE_TRACKED"]}
+    assert report["proofs"]["P2"]["subjects"] == [
+        "engine.magic10", "engine.magic10.composite", "engine/magic10/__init__.py", "engine/magic10/composite.py",
+    ]
 
 
-@pytest.mark.parametrize("path", ["engine/compat/thresholds.py", "engine/magic10/thresholds.py"])
-def test_a_tracked_retired_threshold_module_fails_p2(tmp_path, capsysbinary, path):
-    # HDE-CRD-0004 S02: absent, not merely unreachable. No entry point imports the module, so only the
-    # absence check finds it.
+@pytest.mark.parametrize("path", ["engine/compat/thresholds.py", *(f"engine/magic10/{name}" for name in (
+    "__init__.py", "calculators.py", "composite.py", "signals.py", "thresholds.py", "new_name.py", "data.json"))])
+def test_a_tracked_retired_file_fails_p2(tmp_path, capsysbinary, path):
+    # HDE-CRD-0004 S02, HDE-CRD-0006 S19: absent, not merely unreachable. No entry point imports the file,
+    # so only the absence check finds it.
     root, prior, _ = build(tmp_path, candidate={path: b""})
     code, report, _ = run(capsysbinary, root, prior)
     assert code == 1 and report["result"] == "FAIL"
@@ -580,7 +587,7 @@ def test_real_trees(tmp_path, capsysbinary):
     v1 configuration (Stage A); B while it does not admit (the switch head before the cut); C once it
     admits and binds only the v2 configuration (after the cut). P2 is asserted under A (both findings)
     and under C (none: the cut re-targeted the config tool, the last closure module naming v1, and
-    HDE-CRD-0004 S02 deleted the two retired threshold modules, so neither is tracked).
+    HDE-CRD-0004 S02 and HDE-CRD-0006 S19 deleted the retired modules, so none is tracked).
     """
     candidate = tmp_path / "candidate"
     candidate.mkdir()
@@ -677,11 +684,17 @@ def test_each_entry_alone_leads_the_guard_to_a_retired_module(tmp_path, capsysbi
     assert report["proofs"]["P2"]["subjects"] == ["engine.compat.ts_v0"]
 
 
+def test_the_repository_tracks_no_retired_file():
+    # The owner of the deleted paths in ci/checks/classify_ci_changes.py.
+    assert _git(ROOT, "ls-files", "engine/magic10", "engine/compat/thresholds.py") == ""
+
+
 @pytest.mark.parametrize("path", ["engine/compat/thresholds.py", "engine/compat/ts_v0.py",
-                                  "engine/compat/type_strategy_v0.py", "engine/magic10/composite.py"])
+                                  "engine/compat/type_strategy_v0.py", "engine/magic10/__init__.py",
+                                  "engine/magic10/composite.py", "engine/magic10/new_name.py"])
 def test_each_retired_module_is_refused_by_reach_alone(tmp_path, capsysbinary, path):
     # The file is ignored: git does not hold it, so neither the absence check nor the clean check sees it.
-    module = path.removesuffix(".py").replace("/", ".")
+    module = path.removesuffix(".py").removesuffix("/__init__").replace("/", ".")
     root, prior, _ = build(tmp_path, candidate={
         ".gitignore": f"/{path}\n".encode(),
         "engine/cli/main.py": f"from engine.compat import compute\nimport {module}\n".encode(),

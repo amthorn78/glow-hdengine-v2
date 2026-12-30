@@ -32,10 +32,6 @@ S16_TRIGGER_FILES = (
     "catalog/channels_v1.json",
     "catalog/gates_v1.json",
     "math/thresholds.json",
-    "engine/magic10/__init__.py",
-    "engine/magic10/calculators.py",
-    "engine/magic10/composite.py",
-    "engine/magic10/signals.py",
     "engine/core/__init__.py",
     "engine/core/core.py",
     "engine/compat/compute.py",
@@ -2260,8 +2256,8 @@ def test_behavioral_owner_examples_cover_router_and_epic037_generator(
         classifier.classify_paths(("new-surface.bin",))
 
 
-# HDE-CRD-0006 WU-PR-07 (S10, S15, S16): each deleted path, its owner test, its lanes, and what the
-# classifier says when the path comes back.
+# HDE-CRD-0006 WU-PR-07 (S10, S15, S16) and WU-PR-08 (S14, S19): each deleted path, its owner test, its
+# lanes, and what the classifier says when the path comes back.
 WU_PR_07_RETIRED = {
     "adapter/schemas/version_v1.schema.json": (
         "tests/transport/test_internal_version_contract.py", {"bench", "compat", "product", "release"},
@@ -2271,11 +2267,23 @@ WU_PR_07_RETIRED = {
     "artifacts/ops/internal_version/body_get.json.sha256": (
         "tests/evidence/test_internal_version_manifest_captures.py", {"evidence", "release"}, None),
 }
+WU_PR_08_RETIRED = {
+    **{path: ("tests/scripts/test_m10_cutover_guard.py", {"bench", "product", "release"}, "CI_PRODUCT_OWNER_TEST_MISSING")
+       for path in ("engine/magic10/__init__.py", "engine/magic10/calculators.py", "engine/magic10/composite.py",
+                    "engine/magic10/signals.py")},
+    "engine/presets/validator.py": (
+        "tests/presets/test_presets_loader_removed.py", {"bench", "product", "release"}, "CI_PRODUCT_OWNER_TEST_MISSING"),
+    **{path: ("tests/evidence/test_hde_epic037_v2_adapter.py", {"evidence"}, "CI_EVIDENCE_OWNER_TEST_MISSING")
+       for path in ("tools/evidence/generate_hde_epic037_bg_resolve.py",
+                    "tools/evidence/generate_hde_epic037_field_sufficiency.py",
+                    "tools/evidence/generate_hde_epic037_parent_binding.py")},
+}
+RETIRED_IN_HDE_CRD_0006 = {**WU_PR_07_RETIRED, **WU_PR_08_RETIRED}
 
 
-@pytest.mark.parametrize("path", sorted(WU_PR_07_RETIRED))
-def test_a_path_deleted_by_wu_pr_07_selects_the_test_that_asserts_it_absent(tmp_path: Path, path: str) -> None:
-    owner, lanes, refusal = WU_PR_07_RETIRED[path]
+@pytest.mark.parametrize("path", sorted(RETIRED_IN_HDE_CRD_0006))
+def test_a_deleted_path_selects_the_test_that_asserts_it_absent(tmp_path: Path, path: str) -> None:
+    owner, lanes, refusal = RETIRED_IN_HDE_CRD_0006[path]
     assert not os.path.lexists(ROOT / path)
     assert classifier._lanes_for_path(path) == lanes
     assert classifier._RETIRED_PATH_TEST_OWNERS[path] == (owner,)
@@ -2310,7 +2318,8 @@ def test_the_retired_manifest_path_proof_registers_the_owner_that_asserts_it_abs
     owner = "tests/evidence/test_evidence_index_missing_state.py"
     assert not (ROOT / retired).exists()
     assert classifier._RETIRED_PATH_TEST_OWNERS[retired] == (owner,)
-    assert set(classifier._RETIRED_PATH_TEST_OWNERS) == {retired, *classifier._RETIRED_BENCH, *WU_PR_07_RETIRED}
+    assert set(classifier._RETIRED_PATH_TEST_OWNERS) == {
+        retired, *classifier._RETIRED_BENCH, *RETIRED_IN_HDE_CRD_0006}
     assert owner in classifier._registered_owner_test_paths()
     assert classifier._fixed_lane_covers_test_target(retired, owner)
     assert owner in prepush.compute_coverage(ROOT)["pytest_command_tokens"]
@@ -3382,10 +3391,6 @@ def test_open_rails_producer_check_mode_has_no_repo_residue(capsys: pytest.Captu
 @pytest.mark.parametrize('source,expected', [
     ('engine/core/core.py', {'tests/core/test_engine_core_purity.py', 'tests/core/test_engine_core_abba.py', 'tests/core/test_engine_core_determinism.py', S16_OWNER_TEST, 'tests/m10_v2/test_switch.py', CORE_OWNER}),
     ('engine/core/__init__.py', {'tests/core/test_engine_core_purity.py', S16_OWNER_TEST, CORE_OWNER}),
-    ('engine/magic10/composite.py', {'tests/core/test_engine_core_purity.py', 'tests/core/test_engine_core_abba.py', 'tests/core/test_engine_core_determinism.py', S16_OWNER_TEST}),
-    ('engine/magic10/signals.py', {'tests/core/test_engine_core_purity.py', 'tests/core/test_engine_core_determinism.py', S16_OWNER_TEST}),
-    ('engine/magic10/calculators.py', {'tests/core/test_engine_core_purity.py', 'tests/core/test_engine_core_determinism.py', 'tests/m10/test_thresholds_rounding.py', S16_OWNER_TEST}),
-    ('engine/magic10/__init__.py', {'tests/core/test_engine_core_purity.py', 'tests/m10/test_defs_order.py', S16_OWNER_TEST}),
     ('tools/evidence/generate_engine_core_evidence.py', {'tests/evidence/test_engine_core_evidence.py'}),
 ])
 def test_pr03_pure_sources_have_exact_behavioral_owners(source, expected):
@@ -3394,16 +3399,15 @@ def test_pr03_pure_sources_have_exact_behavioral_owners(source, expected):
 
 def test_s16_trigger_files_select_the_score_distribution_owner() -> None:
     """HDE-CRD-0003 S16: CI selects the utility's owner test for each scoring configuration
-    and code path, and the two scoring directories hold no file outside the trigger set."""
+    and code path, and the scoring directory holds no file outside the trigger set."""
     for path in S16_TRIGGER_FILES:
         assert S16_OWNER_TEST in classifier.changed_test_targets(ROOT, (path,)), path
     under_directories = {
         path.relative_to(ROOT).as_posix()
-        for directory in ("engine/magic10", "engine/core")
-        for path in (ROOT / directory).glob("*.py")
+        for path in (ROOT / "engine/core").glob("*.py")
     }
     assert under_directories == {
-        path for path in S16_TRIGGER_FILES if path.startswith(("engine/magic10/", "engine/core/"))
+        path for path in S16_TRIGGER_FILES if path.startswith("engine/core/")
     }
 
 

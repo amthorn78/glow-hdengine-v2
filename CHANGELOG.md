@@ -28,6 +28,7 @@ Unreleased — HDE-CRD-0006: releases 2.0.3 and 2.0.4 and their operator guidanc
 
 ### Removed
 - Two tests of `/internal/version` that failed on every run, with the superseded `adapter/schemas/version_v1.schema.json` (S10); the unused `scripts/release_id_tools.py`, which would have overwritten tracked files (S15); and the link `artifacts/ops/internal_version/body_get.json.sha256`, a second name of `body_get.sha256` (S16; WU-PR-07). CI refuses each path if it comes back.
+- The retired v1 scoring package `engine/magic10/` (S19), the presets validator `engine/presets/validator.py`, which nothing called, and three HDE-EPIC037 evidence generators, `field_sufficiency`, `bg_resolve` and `parent_binding`, whose records are frozen and unchanged (S14; WU-PR-08). The test of today's scoring has its own table of expected results instead of the old code. The cutover guard now starts from every app factory and refuses any tracked or reachable file of the old package, and every rule that can change its answer has a test that fails without it (S18). No answer, score or release member changes.
 
 ### Operations
 - Release `2.0.4` had not been promoted as of 2026-12-25, and release `2.0.3` never will be. The bench result and the A7 report of `2.0.3` belong to its image only; the image of `2.0.4` needs its own. Production was last recorded on release `2.0.2`, on 2026-12-22 (`audit/ops/hde-crd-0005/wu-ops-02/production-after.json`); its served identity was read again on 2026-12-23 (`audit/qa/hde-crd-0005/checks/qa-05-production-identity/primary.log`).

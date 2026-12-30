@@ -13,8 +13,6 @@ from engine.bodygraph.gates import NormalizedGates, normalize_gates
 from engine.config.registry_loader import SchemaValidationError, _load_active_mechanics_bundle_from_root
 from engine.core import compute_core
 from engine.core.core import _plain
-from engine.magic10.composite import ChannelClassification
-from engine.magic10.signals import _signal_q
 from engine.magic10_v2 import signals as v2_signals
 from engine.magic10_v2.calculation import assign_band
 from engine.magic10_v2.kernel import compute_kernel
@@ -213,21 +211,6 @@ def test_changed_frozen_mechanics_cannot_reuse_admitted_identity(bundle, mutate)
     forged = dataclasses.replace(bundle, mechanics=_deep_freeze(mechanics))
     with pytest.raises(ValueError, match="^invalid pure core contract$"):
         compute_core(normalize_gates([1]), normalize_gates([8]), forged, bundle.release_id)
-
-
-@pytest.mark.parametrize("weight", [True, 1.0, "1", 0, -1, 4])
-def test_signal_weight_domain_is_exact(weight):
-    row = ChannelClassification("01-08", "none", None)
-    with pytest.raises(ValueError):
-        _signal_q("companionship_em_mass_v1", ({"channel_id": "01-08", "weight": weight},), {"01-08": row})
-
-
-@pytest.mark.parametrize("state,owner", [("unknown", None), ("dominance", None),
-    ("compromise", "person"), ("none", "member_lo"), ("companionship", "member_hi")])
-def test_signal_state_owner_refuses(state, owner):
-    with pytest.raises(ValueError):
-        _signal_q("twice_min_owner_mass_v1", ({"channel_id": "01-08", "weight": 1},),
-                  {"01-08": ChannelClassification("01-08", state, owner)})
 
 
 def test_result_and_source_immutability(bundle):

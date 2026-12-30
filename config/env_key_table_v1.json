@@ -114,10 +114,6 @@
       "reason": "legacy mode key; a deployed process names its mode in APP_ENV"
     },
     {
-      "name": "ENGINE_PRESETS_DIRS",
-      "reason": "development override of preset directories"
-    },
-    {
       "name": "ENGINE_PROVIDER",
       "reason": "development override of the provider; deny-list key read by validate_or_fail"
     },
