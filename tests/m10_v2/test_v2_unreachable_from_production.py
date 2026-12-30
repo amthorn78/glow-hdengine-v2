@@ -10,7 +10,9 @@ reached, and the v2 package is).
 
 ``_static_closure`` and its helpers stay in place under their names:
 ``tests/scripts/test_m10_cutover_guard.py`` loads ``_static_closure`` from this
-file for its closure-equality check.
+file for its closure-equality check. ``ENTRY_POINTS`` is the tests' one list of
+entry points; ``tests/m10_v2/test_switch.py`` uses it too, and the guard's tests
+compare it and the guard's own list with the factories they find.
 
 Stated limit (of the helpers): the closure is static. It follows ``import`` and
 ``from … import`` at any depth (module level and inside functions) and resolves
@@ -26,7 +28,10 @@ import ast
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ENTRY_POINTS = ("adapter/factory.py", "engine/cli/main.py", "engine/http/compat_handler.py")
+ENTRY_POINTS = (
+    "adapter/factory.py", "adapter/http_reader.py", "adapter/wsgi.py",
+    "engine/cli/main.py", "engine/http/compat_handler.py",
+)
 V2_PACKAGE = "engine.magic10_v2"
 V2_TEXT = ("engine.magic10_v2", "engine/magic10_v2")
 

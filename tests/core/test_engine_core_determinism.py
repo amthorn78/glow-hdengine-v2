@@ -13,7 +13,7 @@ from engine.bodygraph.gates import NormalizedGates, normalize_gates
 from engine.config.registry_loader import SchemaValidationError, _load_active_mechanics_bundle_from_root
 from engine.core import compute_core
 from engine.core.core import _plain
-from engine.magic10.composite import ChannelClassification, _classify_channel
+from engine.magic10.composite import ChannelClassification
 from engine.magic10.signals import _signal_q
 from engine.magic10_v2 import signals as v2_signals
 from engine.magic10_v2.calculation import assign_band
@@ -79,22 +79,20 @@ CASES = (
 
 
 @pytest.mark.parametrize("a,b,state,owner", CASES)
-@pytest.mark.parametrize("extra_a", (0, 1 << 63))
-def test_all_16_states_and_numeric_owner_normalization(a, b, state, owner, extra_a):
+@pytest.mark.parametrize("extra_a,extra_b", ((0, 0), (1 << 63, 0), (0, 1 << 63)), ids=["same", "a-higher", "b-higher"])
+def test_all_16_states_and_numeric_owner_normalization(bundle, a, b, state, owner, extra_a, extra_b):
+    # Gate 2 keeps both masks nonempty; Gate 64 makes one of them the higher. Neither shares a Channel
+    # with 01-08 or with the other.
     def mask(value):
-        return (1 if value & 1 else 0) | (128 if value & 2 else 0)
-    ma, mb = mask(a) | extra_a, mask(b)
-    lo, hi = sorted((ma, mb))
+        return 2 | (1 if value & 1 else 0) | (128 if value & 2 else 0)
+    ma, mb = mask(a) | extra_a, mask(b) | extra_b
     expected = None if owner is None else (
-        "member_lo" if (ma if owner == "a" else mb) == lo else "member_hi"
+        "member_lo" if (ma if owner == "a" else mb) == min(ma, mb) else "member_hi"
     )
-    row = _classify_channel("01-08", (1, 8), lo, hi)
-    assert (row.state, row.owner) == (state, expected)
-    if owner:
-        raw_ab = _classify_channel("01-08", (1, 8), ma, mb)
-        raw_ba = _classify_channel("01-08", (1, 8), mb, ma)
-        assert raw_ab.state == raw_ba.state
-        assert {raw_ab.owner, raw_ba.owner} == {"member_lo", "member_hi"}
+    for first, second in ((ma, mb), (mb, ma)):
+        rows = {row.channel_id: (row.state, row.owner) for row in compute_kernel(first, second, bundle.magic10_v2).channels}
+        assert rows.pop("01-08") == (state, expected)
+        assert set(rows.values()) == {("none", None)}
 
 
 def test_case_roster_counts():

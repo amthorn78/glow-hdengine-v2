@@ -13,8 +13,9 @@ prior release's commit, resolved in the candidate's own repository. The guard pr
   its ``config_id`` is ``m10-relevance-centers-type-v2.0.0``.
 * P2 ``no_reachable_v1_or_fallback``: neither retired v1 threshold module, ``engine/magic10/thresholds.py``
   or ``engine/compat/thresholds.py``, is tracked at the candidate's ``HEAD``; the static import closure
-  of the production entry points reaches no retired v1 scorer, threshold module or Type-only scorer,
-  and no closure module names the v1 configuration outside a set display.
+  of the entry points (every app factory, the CLI and the compat handler) reaches no retired v1 scorer,
+  threshold module or Type-only scorer, and no closure module names the v1 configuration outside a set
+  display.
 * P3 ``release_identity``: the candidate's admitted ``release_id`` differs from the prior's; every
   declared and rebound v2 member is a manifest row, the rebound one with bytes different from the
   prior's row; the candidate's validation pair and attestation contract test pass.
@@ -76,9 +77,14 @@ V1_CONFIG_ID = "m10-channel-state-v1.0.0"
 V2_CONFIG_ID = "m10-relevance-centers-type-v2.0.0"
 _V1_CONFIGURATION_SUFFIX = "magic10_mechanics_v1.json"
 
-# The INV-5 production entry points and the retired v1 module set (the switch's retirement list,
-# plus the two Type-only scorers HDE-EPIC043 WU-PR-03 removed).
-ENTRY_POINTS = ("adapter/factory.py", "engine/cli/main.py", "engine/http/compat_handler.py")
+# Every tracked runtime module that defines ``create_app``, then the CLI and the compat handler. A test
+# finds the factories by itself and compares.
+ENTRY_POINTS = (
+    "adapter/factory.py", "adapter/http_reader.py", "adapter/wsgi.py",
+    "engine/cli/main.py", "engine/http/compat_handler.py",
+)
+# The retired v1 module set: the switch's retirement list, plus the two Type-only scorers
+# HDE-EPIC043 WU-PR-03 removed.
 RETIRED_MODULES = frozenset({
     "engine.compat.thresholds",
     "engine.compat.ts_v0",

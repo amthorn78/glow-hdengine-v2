@@ -64,6 +64,7 @@ from tests.config.helpers import (
     v2_candidate_roster_admission,
     write_release_manifest,
 )
+from tests.m10_v2.test_v2_unreachable_from_production import ENTRY_POINTS
 from tests.support.pr04_fixtures import FakeCurrentViewDB, build_pack, complete_chart, inject_seams
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -85,7 +86,6 @@ VIEWER_PREFS = {"top_category": ORDER[0], "weights": {category: 10 for category 
 COMPAT_SCHEMA = json.loads((ROOT / "schemas" / "magic10_compat_result_v2.schema.json").read_bytes())
 FORBIDDEN_PUBLIC = ("score", "signals", "pair_key", "shared_key", "personal", "config_id", '"q"', "gates")
 
-ENTRY_POINTS = ("adapter/factory.py", "engine/cli/main.py", "engine/http/compat_handler.py")
 RETIRED_MODULES = (
     "engine.compat.thresholds",
     "engine.magic10.calculators",
@@ -337,7 +337,7 @@ def _imported_names(root: Path, path: Path) -> set[str]:
 
 
 def static_closure(root: Path) -> dict[str, Path]:
-    """The static import closure of the three production entry points under ``root``."""
+    """The static import closure of the entry points under ``root``."""
     seen: dict[str, Path] = {}
     queue = [root / entry for entry in ENTRY_POINTS]
     while queue:

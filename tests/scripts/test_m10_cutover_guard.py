@@ -36,6 +36,7 @@ from engine.config import magic10_v2_loader
 from engine.config.registry_loader import RegistryConfigError, load_active_mechanics_bundle
 from engine.serializer.canon import sercanon
 from scripts import m10_cutover_guard as guard
+from tests.m10_v2.test_v2_unreachable_from_production import ENTRY_POINTS as TEST_ENTRY_POINTS
 
 ROOT = Path(__file__).resolve().parents[2]
 V1 = guard.V1_CONFIGURATION_PATH
@@ -262,7 +263,7 @@ def test_a_reachable_retired_scorer_fails_p2(tmp_path, capsysbinary):
     assert report["proofs"]["P2"]["subjects"] == ["engine.magic10.composite"]
 
 
-@pytest.mark.parametrize("path", guard.ABSENT_MODULE_PATHS)
+@pytest.mark.parametrize("path", ["engine/compat/thresholds.py", "engine/magic10/thresholds.py"])
 def test_a_tracked_retired_threshold_module_fails_p2(tmp_path, capsysbinary, path):
     # HDE-CRD-0004 S02: absent, not merely unreachable. No entry point imports the module, so only the
     # absence check finds it.
@@ -337,7 +338,7 @@ def test_a_changed_migrations_tree_fails_p4(tmp_path, capsysbinary, path, data):
     assert report["proofs"]["P4"]["subjects"] == [path]
 
 
-@pytest.mark.parametrize("path", guard.READER_SCHEMAS)
+@pytest.mark.parametrize("path", ["schemas/reader.v1.schema.json", "schemas/reader.v2.schema.json"])
 def test_a_changed_reader_schema_fails_p4(tmp_path, capsysbinary, path):
     root, prior, _ = build(tmp_path, candidate={path: _json({"title": "changed"})})
     code, report, _ = run(capsysbinary, root, prior)
@@ -378,8 +379,9 @@ def test_a_candidate_that_does_not_admit_fails_p1_and_p3(tmp_path, capsysbinary)
     assert report["candidate_release_id"] is None and report["admitted_config_id"] is None
 
 
-def test_overlapping_cache_namespaces_fail_p4(tmp_path, capsysbinary):
-    root, prior, _ = build(tmp_path, candidate={"engine/config/magic10_v2_loader.py": _loader(prefix="magic10:v1:")})
+@pytest.mark.parametrize("prefix", ["magic10:v1:", "magic10:", "magic10:v1:next:"], ids=["equal", "wider", "narrower"])
+def test_overlapping_cache_namespaces_fail_p4(tmp_path, capsysbinary, prefix):
+    root, prior, _ = build(tmp_path, candidate={"engine/config/magic10_v2_loader.py": _loader(prefix=prefix)})
     code, report, _ = run(capsysbinary, root, prior)
     assert code == 1
     assert refusals(report) == {**NONE_REFUSED, "P4": ["P4_CACHE_NAMESPACES_NOT_DISJOINT"]}
@@ -402,6 +404,16 @@ def _untracked(tmp_path, root):
     return root, None
 
 
+def _untracked_and_hidden(tmp_path, root):
+    _git(root, "config", "status.showUntrackedFiles", "no")
+    return _untracked(tmp_path, root)
+
+
+def _broken_index(tmp_path, root):
+    (root / ".git/index").write_bytes(b"not an index")
+    return root, None
+
+
 def _modified(tmp_path, root):
     with (root / "migrations/005_identity.sql").open("a") as handle:
         handle.write("-- edit\n")
@@ -412,17 +424,20 @@ def _modified(tmp_path, root):
     (_plain, None, "CANDIDATE_NOT_A_GIT_WORK_TREE_ROOT"),
     (_subdirectory, None, "CANDIDATE_NOT_A_GIT_WORK_TREE_ROOT"),
     (_untracked, None, "CANDIDATE_NOT_CLEAN"),
+    (_untracked_and_hidden, None, "CANDIDATE_NOT_CLEAN"),
     (_modified, None, "CANDIDATE_NOT_CLEAN"),
+    (_broken_index, None, "CANDIDATE_NOT_CLEAN"),
     (None, "0" * 40, "PRIOR_NOT_RESOLVED"),
     (None, "-x", "PRIOR_NOT_RESOLVED"),
-    ("open_rails", None, "CLOSED_RAILS_REQUIRED"),
-], ids=["plain-directory", "subdirectory", "untracked-file", "modified-file", "unknown-prior", "option-prior",
-        "open-rails"])
+    ("SAFE_MODE", None, "CLOSED_RAILS_REQUIRED"),
+    ("ALLOW_NETWORK", None, "CLOSED_RAILS_REQUIRED"),
+], ids=["plain-directory", "subdirectory", "untracked-file", "hidden-untracked-file", "modified-file", "broken-index",
+        "unknown-prior", "option-prior", "open-safe-mode", "open-network"])
 def test_a_refused_precondition_evaluates_no_proof(tmp_path, capsysbinary, monkeypatch, arrange, prior, token):
     root, prior_sha, _ = build(tmp_path)
     candidate = root
-    if arrange == "open_rails":
-        monkeypatch.setenv("SAFE_MODE", "0")
+    if isinstance(arrange, str):
+        monkeypatch.setenv(arrange, {"SAFE_MODE": "0", "ALLOW_NETWORK": "1"}[arrange])
     elif arrange is not None:
         candidate, _ = arrange(tmp_path, root)
     code, report, err = run(capsysbinary, candidate, prior or prior_sha)
@@ -473,14 +488,23 @@ def test_a_run_leaves_the_repository_and_the_temporary_directory_unchanged(
     assert list(guard_tmp.iterdir()) == []
 
 
-def test_the_candidates_checks_keep_their_temporary_files_in_the_guard_directory(tmp_path, capsysbinary, guard_tmp):
+def test_the_candidates_checks_run_closed_and_keep_their_files_in_the_guard_directory(
+    tmp_path, capsysbinary, guard_tmp, monkeypatch
+):
     # The real contract test writes through pytest's tmp_path; children must not write to the shared
     # temporary root. The constructed contract test fails unless its tmp_path and a tempfile file are
-    # inside the guard's directory, and the guard removes that directory.
+    # inside the guard's directory, and the guard removes that directory. It also fails unless its whole
+    # environment is the guard's closed one: nothing of the caller's reaches it.
+    monkeypatch.setenv("GUARD_TEST_CALLER_ONLY", "1")
+    environment = {"LC_ALL": "C", "LANG": "C", "TZ": "UTC", "SAFE_MODE": "1", "ALLOW_NETWORK": "0", "APP_ENV": "dev",
+                   "PYTHONDONTWRITEBYTECODE": "1"}
     contract = (
         "import os\nimport tempfile\nfrom pathlib import Path\n\n"
         f"GUARD_TMP = Path({str(guard_tmp.resolve())!r})\n\n\n"
         "def test_contract(tmp_path):\n"
+        "    own = {key: value for key, value in os.environ.items()\n"
+        "           if key not in ('PATH', 'TMPDIR') and not key.startswith('PYTEST_')}\n"
+        f"    assert own == {environment!r}\n"
         "    (tmp_path / 'scratch.txt').write_text('x')\n"
         "    handle, name = tempfile.mkstemp()\n"
         "    os.close(handle)\n"
@@ -604,7 +628,7 @@ def test_the_guard_closure_equals_the_inv5_helper_closure():
     closure, unreadable = guard.static_closure(ROOT)
     assert unreadable == []
     assert set(closure) == set(module._static_closure())
-    assert {"adapter.factory", "engine.cli.main", "engine.http.compat_handler"} <= set(closure)
+    assert {entry.removesuffix(".py").replace("/", ".") for entry in TEST_ENTRY_POINTS} <= set(closure)
 
 
 def test_the_guard_imports_no_network_module():
@@ -616,3 +640,238 @@ def test_the_guard_imports_no_network_module():
         elif isinstance(node, ast.ImportFrom) and node.module:
             imported.add(node.module.split(".")[0])
     assert not imported & {"socket", "ssl", "urllib", "http", "requests", "ftplib", "smtplib"}
+
+
+# ------------------------------- HDE-CRD-0006 WU-PR-08 (S18): each entry and each rule, one at a time
+
+RETAINED_ENTRIES = {"engine/cli/main.py", "engine/http/compat_handler.py"}
+
+
+def _app_factories() -> set[str]:
+    """The tracked runtime modules that define ``create_app``, found by syntax. ``.audit_src/`` is an old copy."""
+    found = set()
+    for path in _git(ROOT, "ls-files", "*.py").splitlines():
+        if not path.startswith((".audit_src/", "tests/")) and any(
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "create_app"
+            for node in ast.walk(ast.parse((ROOT / path).read_text(encoding="utf-8")))
+        ):
+            found.add(path)
+    return found
+
+
+def test_the_guard_starts_from_every_app_factory_the_cli_and_the_handler():
+    factories = _app_factories()
+    assert {"adapter/factory.py", "adapter/http_reader.py", "adapter/wsgi.py"} <= factories
+    assert set(guard.ENTRY_POINTS) == factories | RETAINED_ENTRIES
+    assert set(TEST_ENTRY_POINTS) == factories | RETAINED_ENTRIES
+
+
+@pytest.mark.parametrize("entry", ["adapter/factory.py", "adapter/http_reader.py", "adapter/wsgi.py",
+                                   "engine/cli/main.py", "engine/http/compat_handler.py"])
+def test_each_entry_alone_leads_the_guard_to_a_retired_module(tmp_path, capsysbinary, entry):
+    root, prior, _ = build(tmp_path, candidate={
+        "engine/compat/ts_v0.py": b"", entry: b"from engine.compat import compute, ts_v0\n",
+    })
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_RETIRED_MODULE_REACHABLE"]}
+    assert report["proofs"]["P2"]["subjects"] == ["engine.compat.ts_v0"]
+
+
+@pytest.mark.parametrize("path", ["engine/compat/thresholds.py", "engine/compat/ts_v0.py",
+                                  "engine/compat/type_strategy_v0.py", "engine/magic10/composite.py"])
+def test_each_retired_module_is_refused_by_reach_alone(tmp_path, capsysbinary, path):
+    # The file is ignored: git does not hold it, so neither the absence check nor the clean check sees it.
+    module = path.removesuffix(".py").replace("/", ".")
+    root, prior, _ = build(tmp_path, candidate={
+        ".gitignore": f"/{path}\n".encode(),
+        "engine/cli/main.py": f"from engine.compat import compute\nimport {module}\n".encode(),
+    })
+    (root / path).parent.mkdir(parents=True, exist_ok=True)
+    (root / path).write_bytes(b"")
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_RETIRED_MODULE_REACHABLE"]}
+    assert report["proofs"]["P2"]["subjects"] == [module]
+
+
+@pytest.mark.parametrize("case", ["success", "refusal"])
+def test_the_guard_never_writes_the_candidates_index(tmp_path, capsysbinary, case):
+    root, prior, _ = build(tmp_path)
+    # Same content, other time: a plain ``git status`` would refresh the index.
+    os.utime(root / "migrations/005_identity.sql", ns=(1_700_000_000_000_000_000,) * 2)
+    if case == "refusal":
+        (root / "stray.txt").write_text("x")
+    index = root / ".git/index"
+    before = (index.read_bytes(), index.stat().st_mtime_ns, index.stat().st_ino)
+    code, _, _ = run(capsysbinary, root, prior)
+    assert code == {"success": 0, "refusal": 3}[case]
+    assert (index.read_bytes(), index.stat().st_mtime_ns, index.stat().st_ino) == before
+
+
+@pytest.mark.parametrize("prior", ["-x", "--all"])
+def test_a_prior_that_looks_like_an_option_never_reaches_git(tmp_path, capsysbinary, monkeypatch, prior):
+    # Git refuses such a value too, so the result cannot show the rule; the calls can.
+    root, _, _ = build(tmp_path)
+    calls, real_git = [], guard._git
+    monkeypatch.setattr(guard, "_git", lambda where, *args: calls.append(args) or real_git(where, *args))
+    code, report, _ = run(capsysbinary, root, prior)
+    assert code == 3 and report["refusal"] == "PRIOR_NOT_RESOLVED"
+    assert calls and not any(prior in argument for args in calls for argument in args)
+
+
+def test_a_prior_whose_archive_leaves_a_file_out_fails_p4(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path, prior={".gitattributes": b"notes.txt export-ignore\n", "notes.txt": b"left out\n"})
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {
+        **NONE_REFUSED, "P3": ["P3_PRIOR_RELEASE_ID_UNAVAILABLE"],
+        "P4": ["P4_CACHE_PREFIX_UNAVAILABLE", "P4_PRIOR_TREE_UNAVAILABLE"],
+    }
+
+
+LOADER = "engine/config/magic10_v2_loader.py"
+
+
+def test_a_module_from_outside_the_candidate_is_refused(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path)
+    outside = tmp_path / "outside.py"
+    (root / LOADER).rename(outside)
+    (root / LOADER).symlink_to(outside)
+    _git(root, "commit", "-qam", "the loader links out of the tree")
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {
+        **NONE_REFUSED, "P3": ["P3_DECLARED_MEMBERS_UNAVAILABLE"], "P4": ["P4_CACHE_PREFIX_UNAVAILABLE"],
+    }
+
+
+@pytest.mark.parametrize("loader", [b"", _loader(prefix=None)], ids=["no-constants", "wrong-type"])
+def test_a_loader_without_usable_constants_fails_p3_and_p4(tmp_path, capsysbinary, loader):
+    root, prior, _ = build(tmp_path, candidate={LOADER: loader})
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {
+        **NONE_REFUSED, "P3": ["P3_DECLARED_MEMBERS_UNAVAILABLE"], "P4": ["P4_CACHE_PREFIX_UNAVAILABLE"],
+    }
+
+
+def test_a_prior_without_a_usable_cache_prefix_fails_p4(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path, prior={"engine/compat/compute.py": b"INTRINSIC_CACHE_PREFIX = None\n"})
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P4": ["P4_CACHE_PREFIX_UNAVAILABLE"]}
+
+
+def test_an_unreadable_manifest_fails_p1_and_p3(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path)
+    (root / "catalog/manifest.json").write_bytes(b"[]\n")
+    _git(root, "commit", "-qam", "no manifest")
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {
+        **NONE_REFUSED, "P1": ["P1_ADMISSION_REFUSED", "P1_MANIFEST_UNREADABLE"],
+        "P3": ["P3_CANDIDATE_RELEASE_ID_UNAVAILABLE", "P3_MANIFEST_UNREADABLE"],
+    }
+
+
+def test_a_candidate_without_the_v2_configuration_row_fails_p1(tmp_path, capsysbinary):
+    # The v1 file carries the v2 ``config_id``, so only the path tells them apart.
+    rows = tuple(path for path in CANDIDATE_ROWS if path != V2) + (V1,)
+    root, prior, _ = build(tmp_path, candidate={V1: _json({"config_id": guard.V2_CONFIG_ID})}, candidate_rows=rows)
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {
+        **NONE_REFUSED, "P1": ["P1_ADMITTED_CONFIGURATION_NOT_V2", "P1_V2_CONFIGURATION_ROW_MISSING"],
+        "P3": ["P3_DECLARED_MEMBER_MISSING"],
+    }
+
+
+def test_a_v2_configuration_with_another_config_id_fails_p1(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path, candidate={V2: _json({"config_id": guard.V1_CONFIG_ID})})
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P1": ["P1_ADMITTED_CONFIGURATION_NOT_V2"]}
+
+
+def test_an_admission_without_a_release_id_is_no_admission(tmp_path, capsysbinary):
+    source = _ADMISSION.replace("release_id=hashlib.sha256(raw).hexdigest()", "release_id='none'")
+    assert source != _ADMISSION
+    root, prior, _ = build(tmp_path, candidate={"engine/config/registry_loader.py": source.encode()})
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report)["P1"] == ["P1_ADMISSION_REFUSED"]
+    assert report["admission_codes"]["candidate"] == "PROBE_INVALID_RESULT"
+
+
+def test_an_entry_that_does_not_parse_fails_p2(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path, candidate={"engine/cli/main.py": b"def broken(:\n"})
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_SOURCE_UNREADABLE"]}
+    assert report["proofs"]["P2"]["subjects"] == ["engine/cli/main.py"]
+
+
+def test_a_missing_entry_fails_p2(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path)
+    _git(root, "rm", "-q", "engine/cli/main.py")
+    _git(root, "commit", "-qm", "no CLI")
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_SOURCE_UNREADABLE"]}
+    assert report["proofs"]["P2"]["subjects"] == ["engine/cli/main.py"]
+
+
+def test_the_v1_configuration_id_alone_fails_p2(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path, candidate={
+        "engine/cli/main.py": f"from engine.compat import compute\nX = {guard.V1_CONFIG_ID!r}\n".encode(),
+    })
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_V1_CONFIGURATION_NAMED"]}
+
+
+def test_a_rebound_member_without_a_row_fails_p3(tmp_path, capsysbinary):
+    rows = tuple(path for path in CANDIDATE_ROWS if path != "math/thresholds.json")
+    root, prior, _ = build(tmp_path, candidate_rows=rows)
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P3": ["P3_DECLARED_MEMBER_MISSING"]}
+    assert report["proofs"]["P3"]["subjects"] == ["math/thresholds.json"]
+
+
+def test_a_removed_migration_fails_p4(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path)
+    _git(root, "rm", "-q", "migrations/008_writers_auth.sql")
+    _git(root, "commit", "-qm", "one migration less")
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P4": ["P4_MIGRATIONS_CHANGED"]}
+    assert report["proofs"]["P4"]["subjects"] == ["migrations/008_writers_auth.sql"]
+
+
+def test_git_that_cannot_list_a_tree_fails_p2_and_p4(tmp_path, capsysbinary, monkeypatch):
+    root, prior, _ = build(tmp_path)
+    real_git = guard._git
+
+    def failing_git(where, *args):
+        if args[0] == "ls-tree" and "--" in args:
+            return subprocess.CompletedProcess(args, 128, b"", b"")
+        return real_git(where, *args)
+
+    monkeypatch.setattr(guard, "_git", failing_git)
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {
+        **NONE_REFUSED, "P2": ["P2_SOURCE_UNREADABLE"], "P4": ["P4_PRIOR_TREE_UNAVAILABLE"],
+    }
+
+
+def test_a_repository_without_a_commit_is_refused(tmp_path, capsysbinary):
+    root = tmp_path / "empty"
+    root.mkdir()
+    _git(root, "init", "-q")
+    code, report, _ = run(capsysbinary, root, "HEAD")
+    assert code == 3 and report["refusal"] == "CANDIDATE_NOT_A_GIT_WORK_TREE_ROOT"
+
+
+def test_a_head_that_moves_during_the_run_is_refused(tmp_path, capsysbinary):
+    mover = (
+        b"import subprocess\n\ndef test_contract():\n"
+        b"    subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q',"
+        b" '--allow-empty', '-m', 'moved'], check=True)\n"
+    )
+    root, prior, _ = build(tmp_path, candidate={guard.CONTRACT_TEST: mover})
+    code, report, _ = run(capsysbinary, root, prior)
+    assert code == 4 and report["refusal"] == "CANDIDATE_CHANGED_DURING_RUN"
+
+
+def test_an_internal_error_exits_5_without_a_report(tmp_path, capsysbinary, monkeypatch):
+    monkeypatch.setattr(guard, "run_guard", lambda *_args: 1 / 0)
+    assert guard.main(["--candidate", str(tmp_path), "--prior", "HEAD"]) == 5
+    captured = capsysbinary.readouterr()
+    assert captured.out == b"" and captured.err == b"M10_CUTOVER_GUARD_ERROR:ZeroDivisionError\n"
