@@ -1,5 +1,5 @@
 path: artifacts/evidence_index.jsonl.sha256
 size_bytes: 97
-sha256: e4771813e892f30d13fca7c7c2ecee6f84804ea2e96f55d371dd66ae4a94edf9
-mtime_utc: 2026-12-30T09:09:25Z
-produced_at_utc: 2026-12-30T09:09:25Z
+sha256: a661fda35306153ce4bffefa43370fd6e363fd4ffde3692f696a2d7eecc1cdba
+mtime_utc: 2026-12-30T12:42:44Z
+produced_at_utc: 2026-12-30T12:42:44Z

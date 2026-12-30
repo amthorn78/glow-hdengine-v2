@@ -36,7 +36,7 @@ Operators select and roll back by the image digest, then verify `release_id` ins
 
 ### Cut a release and refresh its evidence
 
-One pull request holds the whole cut. Run everything under closed rails and in this order. Closed rails do not set `APP_ENV`, and three commands refuse to run without it, so their lines set it. Nothing here deploys.
+One pull request holds the whole cut. Use a clone with the full Git history, because step 4 reads old commits; `git fetch --unshallow` completes a shallow one. Run everything under closed rails and in this order. Closed rails do not set `APP_ENV`, and three commands refuse to run without it, so their lines set it. Nothing here deploys.
 
 1. **Name the release.** Set `ADMITTED_RELEASE_VERSION` and `ADMITTED_RELEASE_BUILT_AT_UTC` in `engine/config/registry_loader.py`, and `ADMITTED_RELEASE_ROSTER` when the membership changes. The build time lies in the past, because the updater refuses a future one, and its seconds are not `00`, because one test of the index subtracts a second as text. If the narrative copy changes, first follow `README.md`, "Narrative copy: standard, source and evidence (HDE-CRD-0005)". Commit.
 2. **Cut** on that commit, check the cut, then commit. `--check` needs no git:
