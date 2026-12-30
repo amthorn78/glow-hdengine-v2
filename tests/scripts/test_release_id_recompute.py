@@ -106,3 +106,8 @@ def test_tracked_env_pins_equals_the_writer_output():
     from scripts import release_id_recompute as writer
 
     assert Path("artifacts/proofs/env_pins.txt").read_bytes() == writer._env_pins_bytes()
+
+
+def test_the_unused_wrapper_stays_deleted():
+    # HDE-CRD-0006 S15: it wrote tracked files under artifacts/math/ and nothing called it.
+    assert not os.path.lexists("scripts/release_id_tools.py")

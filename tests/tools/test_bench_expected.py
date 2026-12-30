@@ -5,6 +5,7 @@ produce (the catalog's category order and the determinism gate proof).
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -19,7 +20,10 @@ from tools.bench import corpus, expected
 from tools.bench.corpus import BenchRefusal
 
 ROOT = Path(__file__).resolve().parents[2]
-EPIC_RELEASE_ID = "3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3"
+# HDE-CRD-0006 S09: the release's own identity, hashed here from the manifest it ships.
+RELEASE_ID = hashlib.sha256(
+    canon.sercanon(json.loads((ROOT / "catalog/manifest.json").read_bytes()), sort_keys=True)
+).hexdigest()
 GATE_PROOF = ROOT / "audit/gates/parity/reader_cli"
 
 
@@ -40,7 +44,7 @@ def test_expected_check_regenerates_the_file_through_the_product_path() -> None:
 def test_expectation_belongs_to_this_release_and_corpus() -> None:
     expectation = expected.load(ROOT)
     manifest = corpus.load_manifest(ROOT)
-    assert expectation.release_id == load_active_mechanics_bundle().release_id == EPIC_RELEASE_ID
+    assert expectation.release_id == load_active_mechanics_bundle().release_id == RELEASE_ID
     assert expectation.fixture_manifest_sha256 == manifest.sha256
     assert tuple((p.a, p.b) for p in expectation.pairs) == corpus.pairs(manifest)
     for pair in expectation.pairs:

@@ -14,7 +14,9 @@ os.environ.setdefault("LC_ALL", "C")
 os.environ.setdefault("LANG", "C")
 os.environ.setdefault("TZ", "UTC")
 
+from adapter import http_reader
 from adapter.http_reader import app
+from engine.runtime import identity
 
 pytestmark = pytest.mark.epic020
 
@@ -69,7 +71,6 @@ def test_internal_version_invariants_and_artifacts(monkeypatch):
     assert list(payload1.keys()) == _REQUIRED_KEYS
     assert payload1 == payload2 == payload_cond_inm == payload_cond_ims
 
-    service_identity = json.loads(Path("artifacts/identity/service_identity.json").read_text(encoding="utf-8"))
     invocation = json.loads(Path("artifacts/invocation.json").read_text(encoding="utf-8")).get("invocation", {})
     manifest_bytes = Path("catalog/manifest.json").read_bytes()
     manifest_obj = json.loads(manifest_bytes.decode("utf-8"))
@@ -80,7 +81,7 @@ def test_internal_version_invariants_and_artifacts(monkeypatch):
     build_commit = manifest_obj["build_commit"]
     emitter_sha256 = manifest_obj["emitter_sha256"]
 
-    assert payload1["engine_tag"] == service_identity.get("engine_tag")
+    assert payload1["engine_tag"] == identity._STATIC_IDENTITY["engine_tag"]
     assert payload1["build_commit"] == build_commit
     assert payload1["invocation_tag"] == invocation.get("tag")
     assert payload1["invocation_sha256"] == invocation.get("sha256")
@@ -93,3 +94,16 @@ def test_internal_version_invariants_and_artifacts(monkeypatch):
     digest1 = hashlib.sha256(get_resp1.data).hexdigest()
     digest2 = hashlib.sha256(get_resp2.data).hexdigest()
     assert digest1 == digest2
+
+
+def test_a_wrong_served_engine_tag_fails(monkeypatch):
+    # HDE-CRD-0006 S17: the expected tag comes from the engine's static source, not from a response.
+    served = {**identity.identity_admin(), "engine_tag": "wrong@tag"}
+    monkeypatch.setattr(http_reader, "_build_internal_version_payload", lambda: served)
+    with pytest.raises(AssertionError, match="wrong@tag"):
+        test_internal_version_invariants_and_artifacts(monkeypatch)
+
+
+def test_the_superseded_version_schema_stays_deleted():
+    # HDE-CRD-0006 S10: it described a body the route no longer returns; this module pins the real one.
+    assert not os.path.lexists("adapter/schemas/version_v1.schema.json")
