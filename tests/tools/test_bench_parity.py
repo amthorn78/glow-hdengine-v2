@@ -11,8 +11,10 @@ defects were for its criterion 3); they justify no other requirement.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -23,7 +25,18 @@ from tools.bench import harness, parity, report
 from tools.bench.corpus import BenchRefusal
 
 ROOT = Path(__file__).resolve().parents[2]
-PINNED_READER = "30c5f9fbaf2637d896cbdf807d9619dba80afe906d4b9af1c19bf6f5f05b66ae"
+READER_RECORDS = ROOT / "audit/gates/parity/reader_cli"
+
+
+def _recorded_reader(directory: Path) -> str:
+    """HDE-CRD-0006 S09: the Reader digest from the governed AB and BA records, never from a run."""
+    digests = {hashlib.sha256((directory / name).read_bytes()).hexdigest() for name in ("ab.json", "ba.json")}
+    digests |= set(json.loads((directory / "summary.json").read_bytes())["hashes"].values())
+    assert len(digests) == 1, f"the Reader records disagree: {sorted(digests)}"
+    return digests.pop()
+
+
+PINNED_READER = _recorded_reader(READER_RECORDS)
 
 
 def _env() -> dict[str, str]:
@@ -51,6 +64,23 @@ def run(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict]:
     assert completed.returncode == 0, completed.stderr
     assert _git_status() == before  # a run changes no tracked file
     return directory, json.loads(out.read_bytes())
+
+
+@pytest.mark.parametrize("name", ("ab.json", "ba.json", "summary.json"))
+def test_reader_records_that_disagree_give_no_expectation(tmp_path: Path, name: str) -> None:
+    records = Path(shutil.copytree(READER_RECORDS, tmp_path / "records"))
+    data = (records / name).read_bytes()
+    (records / name).write_bytes(data.replace(PINNED_READER.encode(), b"0" * 64, 1) if name == "summary.json" else data + b" ")
+    with pytest.raises(AssertionError, match="the Reader records disagree"):
+        _recorded_reader(records)
+
+
+def test_the_reader_records_pass_their_own_validator() -> None:
+    completed = subprocess.run(
+        [sys.executable, "tools/evidence/generate_determinism_gate_proofs.py", "--check"],
+        cwd=ROOT, env=_env(), capture_output=True, text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
 
 
 def test_parity_and_a7_pass_on_the_bytes_the_run_produced(run: tuple[Path, dict]) -> None:

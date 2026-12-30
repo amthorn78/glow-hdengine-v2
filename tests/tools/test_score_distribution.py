@@ -141,7 +141,8 @@ def test_frozen_baseline_is_the_records_measured_mix(bundle) -> None:
     assert raw == sercanon(baseline)
     assert baseline["schema"] == tool.BASELINE_SCHEMA
     assert baseline["corpus_sha256"] == tool.REFERENCE_CORPUS_SHA256
-    assert baseline["release"] == {"version": "2.0.4", "config_id": "m10-relevance-centers-type-v2.0.0",
+    version = json.loads((ROOT / "catalog/manifest.json").read_bytes())["version"]
+    assert baseline["release"] == {"version": version, "config_id": "m10-relevance-centers-type-v2.0.0",
                                    "release_id": bundle.release_id}
     counts = baseline["band_counts"]
     assert counts["overall"] == RECORD_COUNTS
@@ -174,6 +175,7 @@ def test_reference_run_reproduces_the_frozen_counts_twice_byte_identically(bundl
     assert report["category_results"] == 200000
     assert report["population"] == {"corpus_sha256": tool.REFERENCE_CORPUS_SHA256, "people": 2000,
                                     "pairs": 20000, "synthetic": True}
+    assert report["release"] == json.loads((ROOT / "tools/score_distribution/reference_baseline_v1.json").read_bytes())["release"]
     assert report["release"]["release_id"] == bundle.release_id
     assert report["comparison"]["against"] == "baseline" and report["comparison"]["equal"] is True
     assert _git_status() == before
@@ -389,7 +391,9 @@ def test_the_tool_is_never_a_public_surface() -> None:
     # reference party in process, as the cut record does; it is not a surface either.
     # HDE-EPIC043 WU-PR-14: the FERM009 observation-report writer runs the observation command as a
     # subprocess and imports the tool's constants; it is not a surface either.
-    assert referencing == ["ci/checks/classify_ci_changes.py", "tools/evidence/generate_hde_epic043_cut_record.py",
+    # HDE-CRD-0006 WU-PR-07 (S09): the command that refreshes the baseline after a release cut scores the
+    # corpus through the tool's own function; it is an operator command and not a surface either.
+    assert referencing == ["ci/checks/classify_ci_changes.py", "scripts/refresh_cut_identities.py", "tools/evidence/generate_hde_epic043_cut_record.py",
                            "tools/evidence/generate_hde_epic043_ferm009_observation_report.py",
                            "tools/evidence/generate_hde_epic043_v2_integration_evidence.py", GENERATOR_PATH]
     scripts = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["scripts"]
@@ -404,12 +408,13 @@ def test_classifier_tool_block_fails_closed() -> None:
     # HDE-EPIC043 records that bind it (pr-12 integration evidence; pr-14 observation report).
     pr12_owner = "tests/evidence/test_hde_epic043_v2_integration_evidence.py"
     pr14_owner = "tests/evidence/test_hde_epic043_ferm009_observation_report.py"
+    refresh_owner = "tests/scripts/test_refresh_cut_identities.py"  # HDE-CRD-0006 S09
     record_owners = {
         GENERATOR_PATH: (pr14_owner,),
         OBSERVATION_PATH: (pr14_owner,),
-        "tools/score_distribution/reference_baseline_v1.json": (pr12_owner,),
+        "tools/score_distribution/reference_baseline_v1.json": (pr12_owner, refresh_owner),
         "tools/score_distribution/reference_corpus_v1.json": (pr12_owner, pr14_owner),
-        TOOL_PATH: (pr12_owner, pr14_owner),
+        TOOL_PATH: (pr12_owner, pr14_owner, refresh_owner),
     }
     for path in TOOL_FILES:
         assert classifier.changed_test_targets(ROOT, (path,)) == tuple(sorted((THIS_TEST, *record_owners[path]))), path

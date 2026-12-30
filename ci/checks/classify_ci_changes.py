@@ -467,6 +467,8 @@ _HTTP_READER_LITERAL_REFERENCE_TEST_OWNERS = {
 # HDE-CRD-0003 S16 (WU-PR-03): the score-distribution utility's owner test. It owns the
 # tool's files and joins the owners of every scoring configuration and code path (EC-20).
 _SCORE_DISTRIBUTION_OWNER_TEST = "tests/tools/test_score_distribution.py"
+# HDE-CRD-0006 WU-PR-07 (S09): the refresh command reuses the scoring tool and the AB/BA tool.
+_CUT_REFRESH_TEST = "tests/scripts/test_refresh_cut_identities.py"
 # HDE-EPIC043 WU-PR-05 (HDE-DIST008.3): the release-attestation contract test. It calls the
 # attestation verifier and reads the thresholds version that labels the active release, so it
 # joins the owners of the builder, the attestation schemas and math/thresholds.json. A
@@ -859,9 +861,10 @@ _PRODUCT_TEST_OWNER_PATHS = {
     "scripts/probe_internal_version.py": (
         "tests/transport/test_internal_version_contract.py",
     ),
-    "scripts/release_id_tools.py": (
-        "tests/scripts/test_release_id_recompute.py",
-    ),
+    # HDE-CRD-0006 WU-PR-07: the command that refreshes the two recorded values after a cut (S09), and the
+    # recompute tool, whose test the deleted wrapper had registered (S15).
+    "scripts/refresh_cut_identities.py": (_CUT_REFRESH_TEST,),
+    "scripts/release_id_recompute.py": ("tests/scripts/test_release_id_recompute.py",),
     # HDE-EPIC041 WU-PR-01 (HDE-SEPA006.1): the pure Engine chart interface and
     # its Adapter-owned orchestration entry.
     "engine/charts/pure.py": (
@@ -1037,6 +1040,7 @@ _EVIDENCE_GENERATOR_TEST_OWNERS = {
     # HDE-EPIC040-PR04: generators exercised through pytest and the F01 overlay gates.
     "tools/evidence/generate_open_rails_abba_proof.py": (
         "tests/evidence/test_open_rails_abba_proof.py",
+        _CUT_REFRESH_TEST,
     ),
     "tools/evidence/generate_hde_epic037_v2_to_compat.py": (
         "tests/compat/test_hde_epic037_v2_adapter_to_compat.py",
@@ -1362,9 +1366,9 @@ _SCORE_DISTRIBUTION_TOOL_LANES = frozenset({"db", "product"})
 _SCORE_DISTRIBUTION_TOOL_TEST_OWNERS = {
     "tools/score_distribution/generate_observation_population.py": (_SCORE_DISTRIBUTION_OWNER_TEST,),
     "tools/score_distribution/observation_population_v1.json": (_SCORE_DISTRIBUTION_OWNER_TEST,),
-    "tools/score_distribution/reference_baseline_v1.json": (_SCORE_DISTRIBUTION_OWNER_TEST,),
+    "tools/score_distribution/reference_baseline_v1.json": (_SCORE_DISTRIBUTION_OWNER_TEST, _CUT_REFRESH_TEST),
     "tools/score_distribution/reference_corpus_v1.json": (_SCORE_DISTRIBUTION_OWNER_TEST,),
-    "tools/score_distribution/score_distribution.py": (_SCORE_DISTRIBUTION_OWNER_TEST,),
+    "tools/score_distribution/score_distribution.py": (_SCORE_DISTRIBUTION_OWNER_TEST, _CUT_REFRESH_TEST),
 }
 # HDE-EPIC044 WU-PR-03 (HDE-DIST004.1): the HDE Governance §6.1 bench harness, its fixture
 # manifest and its pinned expected results. Not a release member and not on the production
@@ -1440,6 +1444,8 @@ _RUNBOOK_TEST_OWNERS = ("tests/ops/test_runbook_commands.py",)
 # asserts it absent. Like the runbook owners it is resolved before those skips: the owner
 # runs in its fixed lane when the path's lanes select that lane, and as a changed-test
 # target otherwise; a missing owner fails classification.
+# HDE-CRD-0006 WU-PR-07: any deleted path registers here in one row. While it is absent nothing else is
+# asked of it; a path that comes back needs a live owner again, and its owner test fails.
 _RETIRED_BENCH = {
     "tools/bench/declared_updates.json", "tools/bench/declared_updates.py",
     "tools/bench/cold_start_reader.py", "tools/bench/cold_start_record.py", "tests/tools/test_bench_cold_starts.py",
@@ -1448,6 +1454,12 @@ _RETIRED_PATH_TEST_OWNERS = {
     **{path: (_RELEASE_DRIVER_TEST, _RELEASE_RECORD_TEST, _BENCH_COMPARE_TEST) for path in _RETIRED_BENCH},
     "catalog/manifest.json.path_proof.txt": (
         "tests/evidence/test_evidence_index_missing_state.py",
+    ),
+    # HDE-CRD-0006 WU-PR-07 (S10, S15, S16).
+    "adapter/schemas/version_v1.schema.json": ("tests/transport/test_internal_version_contract.py",),
+    "scripts/release_id_tools.py": ("tests/scripts/test_release_id_recompute.py",),
+    "artifacts/ops/internal_version/body_get.json.sha256": (
+        "tests/evidence/test_internal_version_manifest_captures.py",
     ),
 }
 # Governed chart fixtures consumed by the dev GET /reader route and its tests.
@@ -1833,7 +1845,6 @@ def _product_owner_targets(repo_root: Path, path: str) -> tuple[str, ...]:
         path.endswith(".path_proof.txt")
         or path.endswith(".REMOVED.md")
         or _is_backup_record(path)
-        or path in _RELEASE_IMPLEMENTATION_PATHS
         or path.startswith("schemas/hde_epic038_ops03_")
     ):
         return ()
@@ -2537,7 +2548,7 @@ def changed_test_targets(repo_root: Path, paths: Iterable[str]) -> tuple[str, ..
         # Before the skips below: path proofs and new or deleted documents count too.
         targets.update(_runbook_owner_targets(repo_root, path))
         targets.update(_retired_path_owner_targets(repo_root, path))
-        if path in _RETIRED_BENCH and not (repo_root / path).exists() and not (repo_root / path).is_symlink():
+        if path in _RETIRED_PATH_TEST_OWNERS and not os.path.lexists(repo_root / path):
             continue
         if (
             path.endswith(".path_proof.txt")

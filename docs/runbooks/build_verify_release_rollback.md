@@ -30,14 +30,79 @@ python ci/checks/check_release_identity.sh
 
 `ci/checks/check_release_identity.sh` is a Python file: run it with `python`, not `bash`.
 
-A new manifest is cut only in a pull request, after the admission constants in `engine/config/registry_loader.py` name the new release, and only with the cutter, on a clean committed tree whose `HEAD` it records as `build_commit`; check the cut with `--check`, which needs no git:
-
-```bash
-python scripts/cut_release_manifest.py --version <version> --built-at-utc <UTC timestamp>
-python scripts/cut_release_manifest.py --version <version> --built-at-utc <UTC timestamp> --check
-```
+A new manifest is cut only in a pull request, after the admission constants in `engine/config/registry_loader.py` name the new release, and only with the cutter, on a clean committed tree whose `HEAD` it records as `build_commit`. "Cut a release and refresh its evidence" below holds the commands.
 
 Operators select and roll back by the image digest, then verify `release_id` inside that image (HDE Governance §5.2.1). Selecting by `release_id` alone is insufficient: two images built from different commits with the same manifest report the same `release_id`, and only the digest tells them apart. When the candidate and the last-known-good carry the same `release_id`, the smoke's H-12 passes on either image and cannot show which one runs. H-13, the digest check, decides, so give it the release metadata record of the image you meant to deploy.
+
+### Cut a release and refresh its evidence
+
+One pull request holds the whole cut. Run everything under closed rails and in this order. Nothing here deploys.
+
+1. **Name the release.** Set `ADMITTED_RELEASE_VERSION` and `ADMITTED_RELEASE_BUILT_AT_UTC` in `engine/config/registry_loader.py`, and `ADMITTED_RELEASE_ROSTER` when the membership changes. The build time lies in the past, because the updater refuses a future one, and its seconds are not `00`, because one test of the index subtracts a second as text. If the narrative copy changes, first follow `README.md`, "Narrative copy: standard, source and evidence (HDE-CRD-0005)". Commit.
+2. **Cut** on that commit, check the cut, then commit. `--check` needs no git:
+
+   ```bash
+   python scripts/cut_release_manifest.py --version <version> --built-at-utc <UTC timestamp> --roster-from-admission
+   python scripts/cut_release_manifest.py --version <version> --built-at-utc <UTC timestamp> --roster-from-admission --check
+   python scripts/release_id_recompute.py --check-manifest-only
+   ```
+
+3. **Refresh what the release identity reaches.** The narrative evidence comes before the updater, and the refresh of the two recorded values after the AB/BA generator. Then commit:
+
+   ```bash
+   python tools/errors/generate_error_artifacts.py
+   python tools/evidence/run_canonical_json_gate.py
+   python tools/evidence/generate_narrative_registry_diff.py --write-current-evidence
+   python tools/evidence/generate_architecture_snapshot.py
+   python tools/evidence/update_evidence_index.py
+   python tools/config/generate_config_artifacts.py --publish-family
+   HDE_WRITE_A7_PROOFS=1 python tools/evidence/generate_a7_transport_proofs.py
+   python tools/evidence/generate_determinism_gate_proofs.py
+   python tools/evidence/generate_open_rails_abba_proof.py
+   python scripts/refresh_cut_identities.py
+   python tools/evidence/generate_conjunction_writer_evidence.py
+   python tools/evidence/generate_engine_core_evidence.py
+   python tools/evidence/generate_hde_epic042_tuning_identity_hash.py
+   python tools/evidence/generate_architecture_snapshot.py
+   python tools/evidence/update_evidence_index.py
+   ```
+
+4. **Write the five release records**, one after another. Run the proof family record alone: one of its tests compares `git status` before and after. Then commit:
+
+   ```bash
+   python tools/evidence/generate_hde_epic042_v2_contract_evidence.py --actor <who runs it>
+   python tools/evidence/generate_hde_epic043_v2_bundle_evidence.py --actor <who runs it>
+   python tools/evidence/generate_hde_epic043_v2_integration_evidence.py --actor <who runs it>
+   python tools/evidence/generate_hde_epic043_v2_proof_family_record.py --actor <who runs it>
+   python tools/evidence/generate_hde_epic043_ferm009_observation_report.py --actor <who runs it>
+   python tools/evidence/update_evidence_index.py
+   ```
+
+5. **Write the bench expectations, index, snapshot.** Then run the checks of "Verify: evidence" and "Release identity closure and indexing" below, and the full tests:
+
+   ```bash
+   python -m tools.bench expected --write
+   python tools/evidence/update_evidence_index.py
+   python tools/evidence/generate_evidence_index_snapshot.py
+   ```
+
+   `tools/bench/expected_results.json` is part of the release check. After a cut rewrote it, both hosted controls of that check are due again (`README.md`, "Release check before staging (HDE-CRD-0006 S21)").
+
+**What `scripts/refresh_cut_identities.py` does.** It measures again and then writes two values: the release named in `tools/score_distribution/reference_baseline_v1.json`, and `FROZEN_OPEN_ABBA_SHA256` in `tools/evidence/generate_open_rails_abba_proof.py`. It takes about a minute and a half. Without a new release it writes nothing and says `CURRENT`. A second run after an interruption finishes the first.
+
+**Read the difference of `audit/gates/determinism/open_rails_abba.json` in the review of the cut.** With a new release the command accepts that record when its own checks pass. It does not compare it with the earlier one, where only values that follow from the release should differ.
+
+| It refuses, and writes nothing | What to do |
+| :- | :- |
+| `DISTRIBUTION_CHANGED`, `CONFIGURATION_CHANGED`, `SCORE_DISTRIBUTION_CORPUS_INVALID` | The release scores differently, or other inputs were used. That needs its own review and a new baseline, never this command |
+| `PROOF_CHANGED_WITHOUT_A_NEW_RELEASE` | The AB/BA proof changed, but the release did not. Find out why |
+| `DRIFT:` with the record's path | Run the AB/BA generator first |
+| `OPEN_RAILS_ABBA_PREDICATES_FAILED` | The AB/BA proof itself fails. Find out why |
+| `RELEASE_VERSION_MISMATCH`, `RELEASE_TIMESTAMP_MISMATCH` | The manifest and the admission constants name different releases |
+| `PIN_NOT_FOUND`, `SOURCE_NAMES_NO_RELEASE`, `SCORE_DISTRIBUTION_BASELINE_INVALID` | One of the two files has another form. Restore it from Git |
+| Exit 3 | The manifest does not hold the complete roster, so no release is admitted |
+
+**Fixed on purpose.** People change these under review, and no command does: the admission constants and the roster, the configuration, the fixtures, the thresholds, the corpus, the expected content and all historical records.
 
 ## Build once: the image and its release metadata record
 

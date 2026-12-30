@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
@@ -173,3 +174,8 @@ def test_tracked_internal_version_bundle_is_internally_consistent() -> None:
         assert proof["path"] == f"artifacts/ops/internal_version/{name}"
         assert int(proof["size_bytes"]) == len(data[name])
         assert proof["sha256"] == hashlib.sha256(data[name]).hexdigest()
+
+
+def test_the_duplicate_checksum_link_stays_deleted() -> None:
+    # HDE-CRD-0006 S16: it only pointed at body_get.sha256. A dangling link counts too.
+    assert not os.path.lexists(ARTIFACT_DIR / "body_get.json.sha256")

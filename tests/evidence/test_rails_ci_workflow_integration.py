@@ -2260,6 +2260,45 @@ def test_behavioral_owner_examples_cover_router_and_epic037_generator(
         classifier.classify_paths(("new-surface.bin",))
 
 
+# HDE-CRD-0006 WU-PR-07 (S10, S15, S16): each deleted path, its owner test, its lanes, and what the
+# classifier says when the path comes back.
+WU_PR_07_RETIRED = {
+    "adapter/schemas/version_v1.schema.json": (
+        "tests/transport/test_internal_version_contract.py", {"bench", "compat", "product", "release"},
+        "CI_PRODUCT_OWNER_TEST_MISSING"),
+    "scripts/release_id_tools.py": (
+        "tests/scripts/test_release_id_recompute.py", {"product", "release"}, "CI_PRODUCT_OWNER_TEST_MISSING"),
+    "artifacts/ops/internal_version/body_get.json.sha256": (
+        "tests/evidence/test_internal_version_manifest_captures.py", {"evidence", "release"}, None),
+}
+
+
+@pytest.mark.parametrize("path", sorted(WU_PR_07_RETIRED))
+def test_a_path_deleted_by_wu_pr_07_selects_the_test_that_asserts_it_absent(tmp_path: Path, path: str) -> None:
+    owner, lanes, refusal = WU_PR_07_RETIRED[path]
+    assert not os.path.lexists(ROOT / path)
+    assert classifier._lanes_for_path(path) == lanes
+    assert classifier._RETIRED_PATH_TEST_OWNERS[path] == (owner,)
+    selected = () if classifier._fixed_lane_covers_test_target(path, owner) else (owner,)
+    assert classifier.changed_test_targets(ROOT, (path,)) == selected
+    with pytest.raises(ValueError, match="CI_RETIRED_PATH_OWNER_TEST_INVALID"):
+        classifier.changed_test_targets(tmp_path, (path,))
+    for name in (path, owner):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("back\n", encoding="utf-8")
+    if refusal is None:
+        assert classifier.changed_test_targets(tmp_path, (path,)) == selected
+    else:
+        with pytest.raises(ValueError, match=refusal):
+            classifier.changed_test_targets(tmp_path, (path,))
+
+
+def test_an_edit_to_the_recompute_tool_selects_its_owner_test() -> None:
+    # HDE-CRD-0006 WU-PR-07 (S15): its release-implementation lanes used to skip the owner lookup.
+    assert classifier.changed_test_targets(ROOT, ("scripts/release_id_recompute.py",)) == (
+        "tests/scripts/test_release_id_recompute.py",)
+
+
 def test_the_retired_manifest_path_proof_registers_the_owner_that_asserts_it_absent(
     tmp_path: Path,
 ) -> None:
@@ -2271,7 +2310,7 @@ def test_the_retired_manifest_path_proof_registers_the_owner_that_asserts_it_abs
     owner = "tests/evidence/test_evidence_index_missing_state.py"
     assert not (ROOT / retired).exists()
     assert classifier._RETIRED_PATH_TEST_OWNERS[retired] == (owner,)
-    assert set(classifier._RETIRED_PATH_TEST_OWNERS) == {retired, *classifier._RETIRED_BENCH}
+    assert set(classifier._RETIRED_PATH_TEST_OWNERS) == {retired, *classifier._RETIRED_BENCH, *WU_PR_07_RETIRED}
     assert owner in classifier._registered_owner_test_paths()
     assert classifier._fixed_lane_covers_test_target(retired, owner)
     assert owner in prepush.compute_coverage(ROOT)["pytest_command_tokens"]
