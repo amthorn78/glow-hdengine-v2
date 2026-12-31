@@ -225,6 +225,30 @@ SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/ci/prepush_check
   - The throwaway copies own their objects: each holds a copy of the source's object store, and a source that borrows objects from another repository (`--shared`, `--reference`) is dissociated in the copy, at the cost of a repack.
 - Nonclaim: its result is not CI's result, not QA and not governed evidence.
 
+## Known flaws in what we ship (HDE-CRD-0006 S05)
+
+`.github/workflows/known-flaws.yml` asks the public flaw database [OSV](https://osv.dev) about every package version and the Python version that we ship: on every pull request, on every change of `main` and once a day. `tools/ci/known_flaws.py` does the work:
+
+```bash
+# main, staging and production; reads only, needs the network and the full Git history
+python tools/ci/known_flaws.py check
+# a proposed change: red when it brings in a flaw that main doesn't have
+python tools/ci/known_flaws.py check --against origin/main
+```
+
+- **What is checked.** `main`: `requirements.lock` and the Python version of the image. Staging and production: the Ops records that `tools/ci/served_releases.json` names, with the lock of the commit they were built from. Every promotion and every rollback changes that file.
+- **What isn't.** The Debian packages of the image, the build tools and the development packages. GitHub's own alerts cover the development packages. "No flaw" means that the database lists none.
+- **Three results.** `clean`; `flaws found`; `not covered`, which is always red and names its kind, N-1 to N-10. A known flaw that has its alert leaves the run green.
+- **An alert** is one private issue in `amthorn78/glow-docs` with the label `security-alert`, for one flaw in one version. The public log gives counts only.
+- **Nathan owns the alerts. No backup is named.** He decides High and Critical, and flaws without a published severity, within seven days of the alert; anything lower when the next change is planned. The limit is for the decision, not for the fix. The job reminds him on the day and then weekly.
+- **Three decisions:** fix it now, fix it with the next change, or accept it with a reason.
+- **How a session handles one.** Nathan starts it with the link to the issue. It explains the flaw, whether it can affect the engine and what a fix involves. On his word it writes the decision and the reason in a comment and closes the issue. **Closed means decided:** the same flaw in the same version brings no new alert. Leave the issue's own text and its label as they are, and don't rename the GitHub App: the job finds its alerts by them. It closes an alert itself only when the version is no longer shipped.
+- **A failed check** has one issue of its own. The next complete run closes it.
+- **A daily run that didn't happen.** `known-flaws-watch.yml` is red when the daily run hasn't succeeded for 36 hours. **Known gap:** after 60 days without activity in this repository GitHub switches off both schedules, and its documentation doesn't say that it tells anyone. Then enable both workflows again on the Actions page.
+- **Who gets the mail about a failed daily run:** the account that last changed the schedule in the workflow file, or that last enabled the workflow. To move it to Nathan's account, he disables and enables the workflow once.
+- **Settings.** The environment `security-alerts`, limited to the selected branch `main` and not to "protected branches", holds the variable `KNOWN_FLAWS_APP_ID` and the secret `KNOWN_FLAWS_APP_KEY` of a GitHub App that may only read and write issues, in `amthorn78/glow-docs` only. The key never goes into a chat, a file or a log.
+- **Drills.** Start the workflow by hand on `main` with `known-flaw` or `failed-check`. Both write an issue marked `[TEST]`. A second `known-flaw` drill shows the reminder.
+
 ## PF tool inputs (HDE-CRD-0003 S17)
 
 `tools/pf_tool_inputs/` holds digest-pinned copies of the PF documents that repository tools and tests read by content, and `manifest.json` (`pf_tool_inputs.v1`), which names every PF document of `docs/hde/pfcanon/` in `amthorn78/glow-docs` at one source commit, with its git blob ID, SHA-256 and size. A lettered set of HDE Build Notes shares one PF number and one base version. Each part has its own verified copy, starting at `PF10a.md` and continuing in order without gaps. The copies are tool input: they confer no PF authority, are not governed evidence and can lag glow-docs, so planning resolves PF documents from `amthorn78/glow-docs`.
