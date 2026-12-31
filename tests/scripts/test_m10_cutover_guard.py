@@ -865,8 +865,10 @@ def test_an_admitted_configuration_without_a_row_fails_p1(tmp_path, capsysbinary
     ("release_id=hashlib.sha256(raw).hexdigest()", "release_id='none'"),
     ("release_id=hashlib.sha256(raw).hexdigest()", "release_id=None"),
     ("release_id=hashlib.sha256(raw).hexdigest()", "release_id='0' * 65"),
+    ("release_id=hashlib.sha256(raw).hexdigest()", "release_id='A' * 64"),
     ('config_sha256=rows[configuration]["sha256"]', "config_sha256='none'"),
-], ids=["release-id", "release-id-no-text", "release-id-too-long", "configuration-digest"])
+], ids=["release-id", "release-id-no-text", "release-id-too-long", "release-id-in-capitals",
+        "configuration-digest"])
 def test_an_admission_without_a_release_id_is_no_admission(tmp_path, capsysbinary, old, new):
     source = _ADMISSION.replace(old, new)
     assert source != _ADMISSION
@@ -1017,13 +1019,14 @@ def test_a_refused_admission_shows_no_release_id(tmp_path, capsysbinary):
 
 
 def test_a_candidate_whose_code_prints_is_still_read(tmp_path, capsysbinary):
-    noise = b"\nimport sys\nsys.stdout.buffer.write(b'\\xff first\\n')\n" + _last_line("")
+    # Before the result bytes that are no UTF-8, without a line end; after it a blank outside ASCII.
+    noise = b"\nimport sys\nsys.stdout.buffer.write(b'\\xff first')\n" + _last_line("\u00a0")
     root, prior, _ = build(tmp_path, candidate={REGISTRY: _ADMISSION.encode() + noise})
     code, _, _ = run(capsysbinary, root, prior)
     assert code == 0
 
 
-@pytest.mark.parametrize("code", ["None", "'a message, no token'", "'TOKEN and a message'"])
+@pytest.mark.parametrize("code", ["None", "'a message, no token'", "'TOKEN and a message'", "'404'"])
 def test_a_refusal_without_a_token_is_reported_by_its_type_only(tmp_path, capsysbinary, code):
     source = _ADMISSION.replace('ConstructedRefusal("MANIFEST_MEMBER_HASH_MISMATCH")', f"ConstructedRefusal({code})")
     assert source != _ADMISSION
@@ -1063,12 +1066,18 @@ def test_a_prior_with_unusual_names_is_complete(tmp_path, capsysbinary):
     assert refusals(report)["P4"] == []
 
 
-def test_an_import_from_a_parent_package_leads_to_a_retired_module(tmp_path, capsysbinary):
-    root, prior, _ = build(tmp_path, candidate={
-        "engine/compat/ts_v0.py": b"", "engine/cli/main.py": b"from ..compat import compute, ts_v0\n",
-    })
+@pytest.mark.parametrize("files", [
+    {"engine/cli/main.py": b"from ..compat import compute, ts_v0\n"},
+    {"engine/cli/main.py": b"from engine.compat import compute\nfrom engine.cli.commands import score\n",
+     "engine/cli/commands/__init__.py": b"", "engine/cli/commands/score.py": b"from ...compat import ts_v0\n"},
+    {"engine/cli/main.py": b"from engine.compat import compute\nimport engine.tools.run\n",
+     "engine/tools/__init__.py": b"from engine.compat import ts_v0\n", "engine/tools/run.py": b""},
+], ids=["one-package-up", "two-packages-up", "package-of-an-imported-module"])
+def test_an_import_from_a_parent_package_leads_to_a_retired_module(tmp_path, capsysbinary, files):
+    root, prior, _ = build(tmp_path, candidate={"engine/compat/ts_v0.py": b"", **files})
     _, report, _ = run(capsysbinary, root, prior)
     assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_RETIRED_MODULE_REACHABLE"]}
+    assert report["proofs"]["P2"]["subjects"] == ["engine.compat.ts_v0"]
 
 
 def test_a_relative_import_never_leads_to_the_root_itself(tmp_path, capsysbinary):
@@ -1105,3 +1114,21 @@ def test_each_argument_is_required(capsysbinary, arguments):
     with pytest.raises(SystemExit) as stopped:
         guard.main(arguments)
     assert stopped.value.code == 2 and capsysbinary.readouterr().out == b""
+
+
+# ------------------------- HDE-CRD-0006 WU-PR-08, third cycle (PR-40 F-3 to F-6): the rest of the closed list
+
+def test_a_loader_whose_members_are_sets_passes(tmp_path, capsysbinary):
+    names = ("MAGIC10_V2_DECLARED_MEMBERS", "MAGIC10_V2_REBOUND_MEMBERS")
+    sets = "".join(f"{name} = frozenset({name})\n" for name in names).encode()
+    root, prior, _ = build(tmp_path, candidate={LOADER: _loader() + sets})
+    code, _, _ = run(capsysbinary, root, prior)
+    assert code == 0
+
+
+def test_a_shell_without_a_path_uses_the_default(tmp_path, capsysbinary, monkeypatch):
+    root, prior, _ = build(tmp_path)
+    monkeypatch.setattr(os, "defpath", os.environ["PATH"])  # wherever this machine keeps git
+    monkeypatch.delenv("PATH")
+    code, _, _ = run(capsysbinary, root, prior)
+    assert code == 0
