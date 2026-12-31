@@ -7,6 +7,8 @@ the tool decides, never that a notification arrives: WU-OPS-05 shows that on the
 """
 from __future__ import annotations
 
+import contextlib
+import functools
 import http.client
 import io
 import json
@@ -59,6 +61,9 @@ def key() -> str:
     return subprocess.run(["openssl", "genrsa", "2048"], capture_output=True, text=True, check=True).stdout
 
 
+_git_show = functools.lru_cache(maxsize=None)(tool.git_show)
+
+
 class World:
     """The services, as the tool sees them, and the files at the recorded commit."""
 
@@ -74,14 +79,18 @@ class World:
         self.asked: list[tuple[str, str]] = []
         self.rated: list[str] = []
         self.tokens: set[str] = set()
+        self.left_out: set[tuple[str, str]] = set()  # (method, field): what GitHub drops from a write without an error
+        self.newest_first = True  # as GitHub lists issues
+        self.lose: tuple[int, str] | None = None  # the write that fails, "before" or "after" it takes effect, or after which the run "stops"
+        self.writes: list[str] = []
 
     def read(self, ref: str, path: str) -> str:
-        if path in self.files and ref in ("HEAD", MAIN):
+        if path in self.files and ref in ("HEAD", MAIN, "origin/main"):
             return self.files[path]
         if path == tool.SERVED:
             return json.dumps({e: {"release_metadata": f"{OPS}/release-metadata-candidate.json", "serving": f"{OPS}/{d}/attempt-1/serving-last.json"}
                                for e, d in (("production", "p1"), ("staging", "s1"))})
-        return tool.git_show(MAIN if ref in ("HEAD", "origin/main") else ref, path)
+        return _git_show(MAIN if ref in ("HEAD", "origin/main") else ref, path)
 
     def http(self, url: str, body: object = None, token: str = "", method: str = "", tries: int = 2) -> tuple[int, bytes]:
         for part, answer in self.broken.items():
@@ -116,18 +125,36 @@ class World:
             return 422, b"{}"
         assert token == "short-lived" and path.startswith("/repos/amthorn78/glow-docs/issues")
         if method == "":
+            if "/comments?" in path:
+                number = int(path.split("/")[-2])
+                entries = [{"user": {"login": "glow-alerts[bot]"}, "body": text} for at, text in self.comments if at == number]
+            else:
+                entries = [issue for issue in self.issues if {"name": tool.LABEL} in issue["labels"]][::-1 if self.newest_first else 1]
             page = int(re.search(r"&page=(\d+)", path)[1])
-            return 200, json.dumps(self.issues[(page - 1) * 100: page * 100]).encode()
+            return 200, json.dumps(entries[(page - 1) * 100: page * 100]).encode()
+        self.writes.append(f"{method} {path} {sorted(body)}")
+        lost = self.lose[1] if self.lose and self.lose[0] == len(self.writes) - 1 else ""
+        if lost == "before":
+            return 503, b""
+        status, answer = self._write(path, body, method)
+        if lost == "stops":
+            raise KeyboardInterrupt
+        return (0, b"") if lost == "after" else (status, json.dumps(answer).encode())
+
+    def _write(self, path: str, body: dict, method: str) -> tuple[int, dict]:
         if path.endswith("/comments"):
             self.comments.append((int(path.split("/")[-2]), body["body"]))
-            return 201, b"{}"
+            return 201, {}
+        fields = {name: value for name, value in body.items() if (method, name) not in self.left_out}
+        for name, key in (("assignees", "login"), ("labels", "name")):
+            if name in fields:
+                fields[name] = [{key: one} for one in fields[name]]
         if method == "POST":
-            issue = {"number": len(self.issues) + 1, "state": "open", "user": {"login": "glow-alerts[bot]"}, "title": body["title"], "body": body["body"],
-                     "assignees": [{"login": name} for name in body["assignees"]], "labels": [{"name": name} for name in body["labels"]]}
-            self.issues.append(issue)
-            return 201, json.dumps(issue).encode()
-        self.issues[int(path.split("/")[-1]) - 1].update(body)
-        return 200, b"{}"
+            self.issues.append({"number": len(self.issues) + 1, "state": "open", "user": {"login": "glow-alerts[bot]"}, "assignees": [], "labels": [], **fields})
+            return 201, self.issues[-1]
+        issue = self.issues[int(path.split("/")[-1]) - 1]
+        issue.update(fields)
+        return 200, issue
 
     def titles(self, state: str = "open") -> list[str]:
         return [issue["title"] for issue in self.issues if issue["state"] == state]
@@ -189,6 +216,13 @@ def _change(world: World, path: str, **fields: object) -> None:
     world.files[path] = json.dumps({**json.loads(world.read(MAIN, path)), **fields})
 
 
+def _answer(world: World, version: str, payload: dict) -> None:
+    """The database gives this HTTP 200 answer about one version."""
+    plain = world.http
+    world.http = lambda url, body=None, *rest, **more: (  # type: ignore[method-assign]
+        (200, json.dumps(payload).encode()) if url == tool.OSV and body["version"] == version else plain(url, body, *rest, **more))
+
+
 def _break(case: str, world: World, monkeypatch: pytest.MonkeyPatch) -> None:
     production = f"{OPS}/p1/attempt-1/serving-last.json"
     if case == "N-1 empty lock":
@@ -232,10 +266,12 @@ def _break(case: str, world: World, monkeypatch: pytest.MonkeyPatch) -> None:
         world.broken[tool.OSV] = (200, b'{"code": 3, "message": "invalid"}')
     elif case == "N-6 a record without a number":
         world.records["click", "8.5.1"] = [{"aliases": ["CVE-2026-1"]}]
-    elif case == "N-6 aliases that are no list":
-        world.records["click", "8.5.1"] = [{"id": "CVE-2026-1", "aliases": 7}]
+    elif case.startswith("N-6 aliases "):
+        world.records["click", "8.5.1"] = [{"id": "CVE-2026-1", "aliases": json.loads(case.rpartition(" ")[2])}]
     elif case == "N-6 a severity of another form":
         world.broken["/CVE-2023-24329"] = (200, b'{"containers": {"cna": "a text"}}')
+    elif case.startswith("N-6 a continuation "):
+        _answer(world, "8.5.1", {"next_page_token": json.loads(case.rpartition(" ")[2])})
     elif case == "N-7 a page repeats":
         world.broken[tool.OSV] = (200, json.dumps({"vulns": [], "next_page_token": "a"}).encode())
     elif case == "N-7 a page is missing":
@@ -254,7 +290,8 @@ def _break(case: str, world: World, monkeypatch: pytest.MonkeyPatch) -> None:
 CASES = ("N-1 empty lock", "N-1 lock of another Python", "N-1 refused by the parser", "N-1 a name with an extra", "N-2 a version isn't asked", "N-2 a version is asked twice",
          "N-3 no record", "N-3 not PASS", "N-3 another digest", "N-3 another environment", "N-3 another commit", "N-3 another count",
          "N-4 pins disagree", "N-4 no such tag", "N-5 no answer", "N-5 HTTP 503", "N-6 no JSON", "N-6 another form",
-         "N-6 a record without a number", "N-6 aliases that are no list", "N-6 a severity of another form", "N-7 a page repeats", "N-7 a page is missing", "N-8 a control without its flaw",
+         "N-6 a record without a number", "N-6 aliases 7", "N-6 aliases {}", "N-6 a severity of another form",
+         'N-6 a continuation ["page"]', "N-6 a continuation []", "N-6 a continuation {}", "N-6 a continuation 7", "N-6 a continuation false", "N-6 a continuation null", "N-7 a page repeats", "N-7 a page is missing", "N-8 a control without its flaw",
          "N-8 a control without its severity")
 
 
@@ -454,7 +491,7 @@ def test_a_flaw_that_gets_another_number_keeps_its_alert_and_its_first_seen_time
     world.records["cpython", "3.14.11"] = [{"id": "CVE-2026-159501", "aliases": ["PSF-2026-57"]}]
     assert _alerts(world, key, NOW + timedelta(days=3)) == 0
     mine = [issue for issue in world.issues if "Python 3.14.11" in issue["title"]]
-    assert len(mine) == 1 and "CVE-2026-159501" in mine[0]["body"] and "First seen | 2027-01-02T05:20Z" in mine[0]["body"]
+    assert len(mine) == 1 and mine[0]["title"] == "Security alert: PSF-2026-57 in Python 3.14.11" and "CVE-2026-159501" in mine[0]["body"] and "First seen | 2027-01-02T05:20Z" in mine[0]["body"]
 
 
 def test_a_decided_flaw_needs_no_severity_and_no_newer_number_opens_it(world: World, key: str) -> None:
@@ -486,17 +523,40 @@ def test_an_alert_of_a_version_that_is_no_longer_shipped_is_closed_and_comes_bac
     main = tool.shipped_places(world.read)["main"]
     only_main = {place: main for place in ("main", "staging", "production")}
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(tool, "shipped_places", lambda read: only_main)
+        patch.setattr(tool, "shipped_places", lambda read, ref: only_main)
         assert _alerts(world, key, NOW + timedelta(days=1)) == 0
     assert len(world.titles()) == 3 and all("3.14.11" in title for title in world.titles())
-    assert len(world.comments) == 7 and "no longer shipped" in world.comments[0][1]
+    gone = [issue for issue in world.issues if "is no longer shipped" in issue["body"]]
+    assert len(gone) == 7 and all(issue["state"] == "closed" and "Decide by | Nothing to decide" in issue["body"] for issue in gone) and world.comments == []
     assert _alerts(world, key, NOW + timedelta(days=2)) == 0  # a rollback ships it again
     assert len(world.titles()) == 10 and decided["state"] == "closed" and len(world.issues) == 11
+    assert len(world.comments) == 7 and all("is shipped again" in text for _, text in world.comments)
+    # A second time: each turn is said once more. While a record can't be read, nothing comes back that may not be shipped.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(tool, "shipped_places", lambda read, ref: only_main)
+        assert _alerts(world, key, NOW + timedelta(days=2.2)) == 0
+        patch.setattr(tool, "shipped_places", lambda read, ref: only_main | {"production": lambda: tool.of_service(read, ref, "nowhere")})
+        assert _alerts(world, key, NOW + timedelta(days=2.4)) == 1
+    assert len(world.comments) == 7 and len([title for title in world.titles() if title.startswith("Security alert")]) == 3
+    assert _alerts(world, key, NOW + timedelta(days=2.6)) == 0 and len([text for _, text in world.comments if "is shipped again" in text]) == 14
     # With an incomplete inventory nothing is closed.
     _change(world, f"{OPS}/p1/attempt-1/serving-last.json", result="FAIL")
     _change(world, f"{OPS}/s1/attempt-1/serving-last.json", result="FAIL")
     assert _alerts(world, key, NOW + timedelta(days=3)) == 1
-    assert len(world.titles()) == 11
+    assert len(world.titles()) == 11 and len(world.issues) == 13
+
+
+def test_a_version_that_comes_back_brings_no_alert_for_a_flaw_that_is_no_longer_listed(world: World, key: str) -> None:
+    assert _alerts(world, key) == 0
+    flask = next(issue for issue in world.issues if "flask" in issue["title"])
+    main = tool.shipped_places(world.read)["main"]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(tool, "shipped_places", lambda read, ref: {place: main for place in tool.PLACES})
+        assert _alerts(world, key, NOW + timedelta(days=1)) == 0 and flask["state"] == "closed"
+    world.records["flask", "2.3.3"] = []
+    assert _alerts(world, key, NOW + timedelta(days=2)) == 0 and flask["state"] == "closed"
+    world.records["flask", "2.3.3"] = RECORDS["flask", "2.3.3"]
+    assert _alerts(world, key, NOW + timedelta(days=3)) == 0 and flask["state"] == "open"
 
 
 def test_a_copied_alert_does_not_count_and_a_damaged_one_is_red(world: World, key: str, capsys: pytest.CaptureFixture[str]) -> None:
@@ -509,7 +569,7 @@ def test_a_copied_alert_does_not_count_and_a_damaged_one_is_red(world: World, ke
     good = world.issues[3]["body"]
     world.issues[3]["body"] = "Decided: accept.\r\n\r\n" + good.replace("\n", "\r\n") + "\r\n"
     assert _alerts(world, key) == 0 and len(world.issues) == 12
-    for damaged in ("edited", good.replace('"kind"', "kind"), good + "\nDecided: accept."):
+    for damaged in ("edited", good.replace('"kind"', "kind"), good.replace('"first_seen"', '"seen"'), good + "\nDecided: accept."):
         world.issues[3]["body"] = damaged
         assert _alerts(world, key) == 1
         assert "N-9: the last line of one alert was changed" in capsys.readouterr().out and len(world.issues) == 12
@@ -518,8 +578,9 @@ def test_a_copied_alert_does_not_count_and_a_damaged_one_is_red(world: World, ke
 def test_more_than_one_page_of_alerts_is_read(world: World, key: str) -> None:
     assert _alerts(world, key) == 0
     filler = [{**world.issues[0], "user": {"login": "somebody"}}] * 100
-    world.issues = filler + world.issues
-    assert _alerts(world, key) == 0 and len(world.issues) == 111
+    world.issues += filler
+    for world.newest_first in (True, False):
+        assert _alerts(world, key) == 0 and len(world.issues) == 111
 
 
 @pytest.mark.parametrize("foreign", ["CVE-1](http://x) @everyone", "CVE-1\n@everyone", "<img src=x>", "CVE-1 -->"])
@@ -571,7 +632,7 @@ def test_patch_alert_keeps_its_deadline_when_the_python_query_fails(world: World
     assert "First seen | 2027-01-02T05:20Z" in patch["body"]
     assert "Decide by | 2027-01-09T05:20Z" in patch["body"]
     assert ("High (the strictest flaw of this version)" if existing else "strict rule applies (could not be read)") in patch["body"]
-    assert [number for number, _ in world.comments] == [patch["number"]]
+    assert patch["number"] in [number for number, _ in world.comments]
     assert world.titles().count("Security check failed") == 1
 
     # A successful empty answer really does lift the deadline.
@@ -599,12 +660,473 @@ def test_one_alert_that_cannot_be_written_stops_no_other_and_a_failed_check_has_
     assert len(world.titles()) == 11 and "Security check failed" not in world.titles()
 
 
-def test_an_open_alert_counts_before_a_decided_one_when_two_flaws_turn_out_to_be_one() -> None:
-    base = {"kind": "flaw", "package": "click", "version": "1"}
-    first, second = tool.Alert({**base, "numbers": ["A-1"]}, 1, False), tool.Alert({**base, "numbers": ["B-1"]}, 2, True)
-    assert tool.find({**base, "numbers": ["A-1", "B-1"]}, [first, second]) is second
-    assert tool.find({**base, "numbers": ["A-1"]}, [first, second]) is first and tool.decided(first) and not tool.decided(second)
-    assert tool.find({**base, "version": "2", "numbers": ["A-1"]}, [first, second]) is None
+# --- what one run leaves undone, the next one has to repair (PR-40 review, F-1 to F-5) --------
+
+
+def _facts(issue: dict) -> dict:
+    return json.loads(tool._MARKER.search(issue["body"])[1])
+
+
+def _owners(world: World, state: str = "open") -> list[set[str]]:
+    return [{one["login"] for one in issue["assignees"]} for issue in world.issues if issue["state"] == state]
+
+
+def _mentions(world: World, words: str = "Your decision was due") -> list[int]:
+    return sorted(number for number, text in world.comments if words in text)
+
+
+def _silent() -> set[str]:
+    raise tool.NotCovered("N-5", "the tags of CPython's repository can't be read")
+
+
+def _python(world: World, *records: dict) -> None:
+    world.records["cpython", "3.14.11"] = list(records)
+
+
+PSF, CVE = {"id": "PSF-2026-57"}, {"id": "CVE-2026-159501"}
+LINKED = ({**CVE, "aliases": ["PSF-2026-57"]}, {**PSF, "aliases": ["CVE-2026-159501"]})
+
+
+def test_an_alert_that_github_writes_without_its_owner_is_red_until_he_is_there(world: World, key: str, capsys: pytest.CaptureFixture[str]) -> None:
+    world.left_out = {("POST", "assignees"), ("PATCH", "assignees")}
+    for day in (0, 1):
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 1
+        assert "N-9: an alert is without its label or its owner" in capsys.readouterr().out
+        assert len(world.issues) == 12 and _owners(world) == [set()] * 12 and "Security check failed" in world.titles()
+    world.left_out = set()
+    assert _alerts(world, key, NOW + timedelta(days=2)) == 0
+    assert len(world.issues) == 12 and _owners(world) == [{"amthorn78"}] * 11 and world.titles("closed") == ["Security check failed"]
+
+
+def test_the_issue_of_a_failed_check_has_its_owner_too(world: World, key: str) -> None:
+    world.records["gunicorn", "21.2.0"] = []
+    world.left_out = {("POST", "assignees")}
+    assert _alerts(world, key) == 1 and _owners(world) == [{"amthorn78"}] * 12
+    world.issues[-1]["assignees"] = []
+    assert _alerts(world, key, NOW + timedelta(days=1)) == 1 and _owners(world) == [{"amthorn78"}] * 12 and len(world.issues) == 12
+
+
+@pytest.mark.parametrize("field", ["assignees", "labels"])
+def test_what_github_leaves_out_of_a_new_alert_is_added_in_the_same_run(field: str, world: World, key: str) -> None:
+    world.left_out = {("POST", field)}
+    assert _alerts(world, key) == 0 == _alerts(world, key, NOW + timedelta(days=1))
+    assert _owners(world) == [{"amthorn78"}] * 11 and all(issue["labels"] == [{"name": "security-alert"}] for issue in world.issues)
+
+
+def test_an_owner_who_was_removed_comes_back_beside_others_and_a_decided_alert_stays_as_it_is(world: World, key: str) -> None:
+    assert _alerts(world, key) == 0
+    world.issues[0].update(assignees=[{"login": "somebody"}], labels=[{"name": "later"}, {"name": "security-alert"}])
+    world.issues[1].update(assignees=[], state="closed")
+    # Today's answer doesn't matter: the flaw of the third is no longer listed, and Python 3.14.11 isn't answered.
+    world.records["cpython", "3.12.16"] = [record for record in world.records["cpython", "3.12.16"] if record["id"] not in world.issues[2]["title"]]
+    world.issues[2]["assignees"] = world.issues[9]["assignees"] = []
+    _answer(world, "v3.14.11", {"code": 3})
+    assert _alerts(world, key, NOW + timedelta(days=1)) == 1
+    assert _owners(world) == [{"amthorn78", "somebody"}, *[{"amthorn78"}] * 10] and _owners(world, "closed") == [set()]
+    assert world.issues[0]["labels"] == [{"name": "later"}, {"name": "security-alert"}]
+
+
+@pytest.mark.parametrize("silent", ["the database on main's Python", "the whole database", "the tags", "main's lock", "one severity"])
+def test_a_date_counts_on_while_a_service_is_silent(silent: str, world: World, key: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    world.tags.add("3.14.12")
+    world.words["CVE-2026-147483"] = "HIGH"
+    assert _alerts(world, key) == 0
+    flaw, patch = (next(issue["number"] for issue in world.issues if word in issue["title"]) for word in ("PSF-2026-54", "newer version"))
+    plain = world.http
+
+    def tags() -> set[str]:
+        return _silent() if silent == "the tags" else world.tags
+
+    def run(day: float) -> int:
+        return tool.alerts("none", world.read, world.http, tags, NOW + timedelta(days=day), {**APP, "KNOWN_FLAWS_APP_KEY": key})
+
+    if silent == "main's lock":
+        world.files[tool.LOCK] = ""
+    world.http = lambda url, body=None, *a, **k: (503, b"") if (  # type: ignore[method-assign]
+        silent == "the whole database" and url == tool.OSV or silent == "the database on main's Python" and url == tool.OSV and body["version"] == "v3.14.11"
+        or silent == "one severity" and url.endswith("CVE-2026-147483")) else plain(url, body, *a, **k)
+    assert [run(6), run(7), run(8), run(13.9)] == [1] * 4 and _mentions(world) == [flaw, patch]
+    assert run(14) == 1 and _mentions(world) == [flaw, flaw, patch, patch]
+    world.http, silent = plain, ""  # type: ignore[method-assign]
+    world.files.clear()
+    world.issues[flaw - 1]["state"] = "closed"
+    world.words["CVE-2026-147483"] = "MEDIUM"  # what is published now lifts the date of the other one
+    assert run(21) == 0 and len(_mentions(world)) == 4 and "No date" in world.issues[patch - 1]["body"]
+
+
+def test_a_severity_is_not_lost_when_an_answer_lacks_the_number_that_has_it(world: World, key: str) -> None:
+    world.tags.add("3.14.12")
+    assert _alerts(world, key) == 0
+    before = [issue["body"] for issue in world.issues]
+    _python(world, PSF, *RECORDS["cpython", "3.14.11"][1:3])  # Medium by its CVE number, which today's record doesn't name
+    assert _alerts(world, key, NOW + timedelta(days=7)) == 0
+    assert [issue["body"] for issue in world.issues] == before and world.comments == []
+    # The record that had the word is there and has none any more: then none is published, and the strict rule applies.
+    _python(world, CVE, *RECORDS["cpython", "3.14.11"][1:3])
+    world.words["CVE-2026-159501"] = None
+    assert _alerts(world, key, NOW + timedelta(days=8)) == 0
+    alert = next(issue for issue in world.issues if "PSF-2026-57" in issue["title"])
+    assert "not published, so the strict rule applies" in alert["body"] and alert["number"] in _mentions(world)
+
+
+def test_the_strict_date_of_an_unread_severity_holds_until_it_is_read(world: World, key: str) -> None:
+    world.broken["/CVE-2026-159501"] = (503, b"")
+    assert _alerts(world, key) == 1
+    alert = next(issue for issue in world.issues if "2026-57" in issue["title"])
+    world.broken.clear()
+    plain = world.http
+    _answer(world, "v3.14.11", {"code": 3})
+    assert _alerts(world, key, NOW + timedelta(days=7)) == 1 and _mentions(world) == [alert["number"]]
+    world.http = plain  # type: ignore[method-assign]
+    assert _alerts(world, key, NOW + timedelta(days=8)) == 0 and "No date" in alert["body"] and len(_mentions(world)) == 1
+
+
+def test_an_overdue_alert_that_nothing_backs_any_more_waits_without_a_reminder(world: World, key: str) -> None:
+    world.tags.add("3.14.12")
+    world.words["CVE-2026-147483"] = "HIGH"
+    assert _alerts(world, key) == 0
+    # The database lists the flaw no longer, and main moves on while staging and production still serve its old Python.
+    _python(world, PSF)
+    main = tool.shipped_places(world.read)["main"]
+    old, new = ("cpython", "3.14.11"), ("cpython", "3.14.12")
+    places = {"main": lambda: main() - {old} | {new}, "staging": main, "production": main}
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(tool, "shipped_places", lambda read, ref: places)
+        assert _alerts(world, key, NOW + timedelta(days=7)) == 0
+        flaw, patched = (next(issue for issue in world.issues if word in issue["title"]) for word in ("PSF-2026-54", "newer version"))
+        assert _mentions(world) == [] and flaw["state"] == patched["state"] == "open" and "Decide by | No date. The flaw database doesn't list it any more" in flaw["body"]
+        # What an answer took back stays so while nobody answers. When the flaw is listed again, its old date counts.
+        world.broken[tool.OSV] = (503, b"")
+        assert tool.alerts("none", world.read, world.http, _silent, NOW + timedelta(days=8), {**APP, "KNOWN_FLAWS_APP_KEY": key}) == 1 and _mentions(world) == []
+        assert "Decide by | No date. `main` has another version now" in patched["body"]
+        usual, places["main"] = places["main"], lambda: tool.of_commit(lambda ref, path: "", "HEAD", "main")  # today nobody knows what main has
+        assert _alerts(world, key, NOW + timedelta(days=8.5)) == 1 and _mentions(world) == []
+        places["main"] = usual
+        world.broken.clear()
+        _python(world, *RECORDS["cpython", "3.14.11"])
+        assert _alerts(world, key, NOW + timedelta(days=9)) == 0 and _mentions(world) == [flaw["number"]] and "Decide by | 2027-01-09T05:20Z" in flaw["body"]
+
+
+def test_a_patch_that_main_has_is_over_even_if_the_tags_cannot_be_read_that_day(world: World, key: str) -> None:
+    world.tags.add("3.14.12")
+    world.words["CVE-2026-147483"] = "HIGH"
+    assert _alerts(world, key) == 0
+    main = tool.shipped_places(world.read)["main"]
+    places = {"main": lambda: main() - {("cpython", "3.14.11")} | {("cpython", "3.14.12")}, "staging": main, "production": main}
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(tool, "shipped_places", lambda read, ref: places)
+        assert tool.alerts("none", world.read, world.http, _silent, NOW + timedelta(days=7), {**APP, "KNOWN_FLAWS_APP_KEY": key}) == 1
+    assert _mentions(world) == [next(issue["number"] for issue in world.issues if "PSF-2026-54" in issue["title"])]
+
+
+def test_an_alert_names_its_places_while_one_record_cannot_be_read(world: World, key: str) -> None:
+    assert _alerts(world, key) == 0
+    before = [issue["body"] for issue in world.issues]
+    _change(world, f"{OPS}/p1/attempt-1/serving-last.json", result="FAIL")
+    assert _alerts(world, key, NOW + timedelta(days=1)) == 1
+    assert [issue["body"] for issue in world.issues][:11] == before
+
+
+@pytest.mark.parametrize("newest_first", [True, False])
+def test_two_alerts_that_turn_out_to_be_one_flaw_leave_one_active(newest_first: bool, world: World, key: str) -> None:
+    world.newest_first = newest_first
+    world.words["CVE-2026-159501"] = "HIGH"
+    named = {**CVE, "aliases": ["BIT-libpython-2026-1"]}
+    for day, records in enumerate(((PSF,), (PSF, named), LINKED, LINKED, (PSF, CVE))):  # at the end the link is missing again
+        _python(world, *records)
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 0
+    first, second = (issue for issue in world.issues if "Python 3.14.11" in issue["title"])
+    assert (first["number"], first["state"], second["number"], second["state"]) == (8, "open", 10, "open") and len(world.issues) == 10
+    assert _facts(first)["numbers"] == ["BIT-libpython-2026-1", "CVE-2026-159501", "PSF-2026-57"] and _facts(first)["first_seen"] == "2027-01-02T05:20Z"
+    assert "same as #8. Please decide there" in second["body"] and "Decide by | See #8" in second["body"]
+    assert _mentions(world, "@amthorn78 This turned out to be the same as #8") == [10] and len(world.comments) == 1
+    # The date of the first counts for both. Only the active one reminds.
+    for day in (7, 8.5):  # the second one was first seen a day later
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 0 and _mentions(world) == [8]
+    # Closing the one that only points decides nothing. Closing the active one decides the flaw under all its numbers.
+    second["state"] = "closed"
+    assert _alerts(world, key, NOW + timedelta(days=14)) == 0 and _mentions(world) == [8, 8]
+    first["state"], second["state"] = "closed", "open"
+    for records in (LINKED, (CVE,), (PSF, CVE)):
+        _python(world, *records)
+        assert _alerts(world, key, NOW + timedelta(days=30)) == 0
+    assert len(world.issues) == 10 and len(world.comments) == 3
+
+
+def test_an_alert_that_only_points_keeps_pointing_when_the_other_one_could_not_be_changed(world: World, key: str) -> None:
+    for day, records in enumerate(((PSF,), (PSF, CVE))):
+        _python(world, *records)
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 0
+    _python(world, *LINKED)
+    world.broken["PATCH https://api.github.com/repos/amthorn78/glow-docs/issues/8"] = (503, b"")
+    assert _alerts(world, key, NOW + timedelta(days=2)) == 1 and _facts(world.issues[9])["same_as"] == 8
+    world.broken.clear()
+    before, plain = world.issues[9]["body"], world.http
+    _answer(world, "v3.14.11", {"code": 3})  # today nobody says that the two are one
+    assert _alerts(world, key, NOW + timedelta(days=3)) == 1 and world.issues[9]["body"] == before
+    assert _facts(world.issues[7])["numbers"] == ["CVE-2026-159501", "PSF-2026-57"] and len(world.issues) == 11
+    world.http = plain  # type: ignore[method-assign]
+    assert _alerts(world, key, NOW + timedelta(days=4)) == 0 and _mentions(world, "same as #8") == [10]
+
+
+def test_the_alert_of_a_newer_patch_has_the_date_of_the_strictest_flaw(world: World, key: str) -> None:
+    """Its date is as strict as that of any flaw of our version, on whatever day it was opened."""
+    world.tags.add("3.14.12")
+    others = RECORDS["cpython", "3.14.11"][1:3]
+    _python(world, *others)
+    assert _alerts(world, key) == 0
+    alert = next(issue for issue in world.issues if "newer version" in issue["title"])
+    assert "Medium (the strictest flaw of this version)" in alert["body"] and "No date" in alert["body"]
+    assert sorted(world.rated) == sorted(set(world.rated))  # each is looked up once, for both alerts
+    world.words |= {"CVE-2027-1": "HIGH", "CVE-2027-2": None}
+    world.broken["/CVE-2027-3"] = (404, b"{}")
+    seen = "Decide by | 2027-01-09T05:20Z"
+    for day, records, shown in ((1, [{"id": "CVE-2027-1"}], "High (the strictest flaw of this version)"), (2, [], "Medium (the strictest"),
+                                (3, [{"id": "CVE-2027-1"}, {"id": "CVE-2027-2"}], "strict rule applies (the strictest"), (4, [], "Medium (the strictest"),
+                                (5, [{"id": "CVE-2027-3"}], "strict rule applies (could not be read)")):
+        _python(world, *others, *records)
+        assert _alerts(world, key, NOW + timedelta(days=day)) == (1 if day == 5 else 0)
+        assert shown in alert["body"] and (seen in alert["body"]) is bool(records), day
+
+
+def test_a_number_that_is_gone_is_not_asked_any_more(world: World, key: str) -> None:
+    world.broken["/CVE-2027-1"] = (404, b"{}")
+    world.words["CVE-2027-2"] = "LOW"
+    _python(world, {**PSF, "aliases": ["CVE-2027-1"]})
+    assert _alerts(world, key) == 1
+    _python(world, {**PSF, "aliases": ["CVE-2027-2"]})
+    assert _alerts(world, key, NOW + timedelta(days=1)) == 0
+    assert "Low (CVE record)" in next(issue["body"] for issue in world.issues if "PSF-2026-57" in issue["title"])
+
+
+@pytest.mark.parametrize("newest_first", [True, False])
+@pytest.mark.parametrize("decided", [0, 1])
+def test_a_decision_on_one_of_two_alerts_is_kept_and_named_in_the_other(decided: int, newest_first: bool, world: World, key: str) -> None:
+    world.newest_first = newest_first
+    _python(world, PSF)
+    assert _alerts(world, key) == 0
+    _python(world, PSF, CVE)
+    assert _alerts(world, key, NOW + timedelta(days=1)) == 0
+    pair = [issue for issue in world.issues if "Python 3.14.11" in issue["title"]]
+    pair[decided]["state"] = "closed"
+    before = pair[decided]["body"]
+    _python(world, *LINKED)
+    for day in (2, 3):
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 0
+    other = pair[1 - decided]
+    assert pair[decided]["state"] == "closed" and pair[decided]["body"] == before and other["state"] == "open" and len(world.issues) == 10
+    assert _facts(other)["first_seen"] == ("2027-01-02T05:20Z" if decided else "2027-01-03T05:20Z")  # the decided one's date is over
+    assert world.comments[0][0] == other["number"] and f"same as #{pair[decided]['number']}, which is decided" in world.comments[0][1] and len(world.comments) == 1
+    other["state"] = "closed"
+    assert _alerts(world, key, NOW + timedelta(days=30)) == 0 and len(world.issues) == 10 and len(world.comments) == 1
+
+
+def test_a_still_newer_patch_joins_the_open_alert_and_keeps_its_date(world: World, key: str) -> None:
+    world.words["CVE-2026-147483"] = "HIGH"
+    world.tags.add("3.14.12")
+    assert _alerts(world, key) == 0
+    world.tags.add("3.14.13")
+    assert _alerts(world, key, NOW + timedelta(days=5)) == 0 == _alerts(world, key, NOW + timedelta(days=6))
+    alert, = [issue for issue in world.issues if "newer version" in issue["title"]]
+    assert alert["title"].endswith("newer version, 3.14.13") and "Python 3.14.13 is out, and" in alert["body"] and "Decide by | 2027-01-09T05:20Z" in alert["body"]
+    assert _mentions(world, "@amthorn78 Python 3.14.13 is out as well") == [alert["number"]] and len(world.comments) == 1
+    alert["state"] = "closed"
+    assert _alerts(world, key, NOW + timedelta(days=9)) == 0 and len(world.issues) == 12
+
+
+@pytest.mark.parametrize("change", ["no longer shipped", "the same as another one", "a still newer patch"])
+def test_a_state_that_could_not_be_stored_is_not_announced(change: str, world: World, key: str) -> None:
+    """He may do what a notice says at once. So it may only say what is stored: else his click would count as a decision."""
+    world.words |= {"CVE-2026-159501": "HIGH", "CVE-2026-147483": "HIGH"}
+    main = tool.shipped_places(world.read)["main"]
+    other = RECORDS["cpython", "3.14.11"][1]
+    _python(world, PSF, CVE, other)
+    world.tags.add("3.14.12")
+    assert _alerts(world, key) == 0
+    word = {"no longer shipped": "3.12.16", "the same as another one": "CVE-2026-159501", "a still newer patch": "newer version"}[change]
+    issue = next(issue for issue in world.issues if word in issue["title"])
+    world.broken[f"PATCH https://api.github.com/repos/amthorn78/glow-docs/issues/{issue['number']}"] = (503, b"")
+    before = json.dumps(issue)
+    with pytest.MonkeyPatch.context() as patch:
+        if change == "no longer shipped":
+            patch.setattr(tool, "shipped_places", lambda read, ref: {place: main for place in tool.PLACES})
+        elif change == "the same as another one":
+            _python(world, *LINKED, other)
+        else:
+            world.tags.add("3.14.13")
+        assert _alerts(world, key, NOW + timedelta(days=1)) == 1
+        assert json.dumps(issue) == before and issue["number"] not in [number for number, _ in world.comments]
+        world.broken.clear()
+        assert _alerts(world, key, NOW + timedelta(days=2)) == 0 and json.dumps(issue) != before
+    assert [number for number, _ in world.comments].count(issue["number"]) == (0 if change == "no longer shipped" else 1)
+
+
+def test_a_decision_covers_the_numbers_that_stood_in_the_alert(world: World, key: str) -> None:
+    """A later link covers another number while the database has it. A wrong one must not hide another flaw for good."""
+    _python(world, CVE)
+    assert _alerts(world, key) == 0
+    alert = next(issue for issue in world.issues if "Python 3.14.11" in issue["title"])
+    alert["state"] = "closed"
+    before = json.dumps(alert)
+    _python(world, *LINKED)
+    assert _alerts(world, key, NOW + timedelta(days=1)) == 0 and len(world.issues) == 9
+    _python(world, PSF)
+    assert _alerts(world, key, NOW + timedelta(days=2)) == 0 and len(world.issues) == 10 and world.issues[9]["title"] == "Security alert: PSF-2026-57 in Python 3.14.11"
+    assert json.dumps(alert) == before and world.comments == []
+
+
+@pytest.mark.parametrize("linked", ["before", "while"])
+def test_an_undecided_alert_beside_a_decided_one_comes_back_with_its_version(linked: str, world: World, key: str) -> None:
+    first, second = {"id": "GHSA-1"}, {"id": "CVE-1-1"}
+    both = [{**first, "aliases": ["CVE-1-1"]}, {**second, "aliases": ["GHSA-1"]}]
+    main = tool.shipped_places(world.read)["main"]
+    world.records["flask", "2.3.3"] = [first, second]
+    assert _alerts(world, key) == 0
+    one, other = (next(issue for issue in world.issues if number + " in flask" in issue["title"]) for number in ("GHSA-1", "CVE-1-1"))
+    one["state"] = "closed"
+    if linked == "before":
+        world.records["flask", "2.3.3"] = both
+        assert _alerts(world, key, NOW + timedelta(days=1)) == 0
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(tool, "shipped_places", lambda read, ref: {place: main for place in tool.PLACES})
+        assert _alerts(world, key, NOW + timedelta(days=2)) == 0 and other["state"] == "closed"
+    world.records["flask", "2.3.3"] = both
+    assert _alerts(world, key, NOW + timedelta(days=3)) == 0 and other["state"] == "open" and one["state"] == "closed"
+    assert _mentions(world, f"same as #{one['number']}, which is decided") == [other["number"]]
+
+
+def test_a_newer_patch_after_a_way_back_and_after_a_decision(world: World, key: str) -> None:
+    world.words["CVE-2026-147483"] = "HIGH"
+    world.tags.add("3.14.12")
+    assert _alerts(world, key) == 0
+    first = world.issues[-1]
+    # Main leaves this version and comes back to it, and a still newer patch came out in between: the first date counts.
+    served = tool.shipped_places(world.read)["staging"]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(tool, "shipped_places", lambda read, ref: {place: served for place in tool.PLACES})
+        assert _alerts(world, key, NOW + timedelta(days=1)) == 0 and first["state"] == "closed"
+    world.tags.add("3.14.13")
+    assert _alerts(world, key, NOW + timedelta(days=2)) == 0
+    assert first["state"] == "open" and "3.14.13" in first["title"] and _facts(first)["first_seen"] == "2027-01-02T05:20Z" and len(world.issues) == 12
+    # After his decision the next one is new. He opens the old one again, so the new one points to it. That hides no later patch.
+    first["state"] = "closed"
+    world.tags.add("3.14.14")
+    assert _alerts(world, key, NOW + timedelta(days=3)) == 0 and len(world.issues) == 13
+    first["state"] = "open"
+    assert _alerts(world, key, NOW + timedelta(days=4)) == 0 and _facts(world.issues[12])["same_as"] == 12
+    first["state"] = "closed"
+    world.tags.add("3.14.15")
+    assert _alerts(world, key, NOW + timedelta(days=5)) == 0
+    assert "Security alert: Python 3.14.11 has a newer version, 3.14.15" in world.titles()
+
+
+def test_the_alerts_follow_todays_main_when_an_old_run_is_repeated(world: World, key: str) -> None:
+    """GitHub checks out the commit of the old run again. Main may ship other versions since."""
+    read, asked = world.read, []
+    world.read = lambda ref, path: (asked.append(ref), read(ref, path))[1]  # type: ignore[method-assign,func-returns-value]
+    assert _alerts(world, key) == 0 and "HEAD" not in asked and "origin/main" in asked
+    asked.clear()
+    assert _check(world) == 0 and "HEAD" in asked and "origin/main" not in asked
+
+
+def _story(lose: tuple[int, str] | None = None) -> World:
+    """Two alerts that become one, a reminder, a version that goes and comes back, a failed check, two newer patches and
+    an owner who was removed.
+
+    Each day has two runs. The write that is lost hits one of them; the next one is an ordinary run."""
+    world = World()
+    world.lose = lose
+    world.words |= {"CVE-2026-147483": "HIGH", "CVE-2026-159501": "HIGH"}
+    world.records["cpython", "3.12.16"] = world.records["cpython", "3.12.16"][:1]
+    other = RECORDS["cpython", "3.14.11"][1]
+    main = tool.shipped_places(world.read)["main"]
+    days = [(0, (PSF, other)), (1, (PSF, CVE, other)), (2, (*LINKED, other)), (7, None), (8, "unshipped"), (9, "a failed check"), (10, "3.14.12"), (14, "3.14.13")]
+    for day, change in days:
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(tool, "sign_in", lambda *_: ("glow-alerts[bot]", "short-lived"))
+            if isinstance(change, tuple):
+                _python(world, *change)
+            elif change == "unshipped":
+                patch.setattr(tool, "shipped_places", lambda read, ref: {place: main for place in tool.PLACES})
+            elif change in ("3.14.12", "3.14.13"):
+                world.tags.add(change)
+                world.issues[0]["assignees"] = []
+            world.records["gunicorn", "21.2.0"] = [] if change == "a failed check" else RECORDS["gunicorn", "21.2.0"]
+            for part in (0, 0.2):
+                with contextlib.suppress(KeyboardInterrupt):
+                    _alerts(world, "", NOW + timedelta(days=day + part))
+    return world
+
+
+def _outcome(world: World, times: bool) -> tuple[list, list, list]:
+    """The alerts with their facts and owners, and every notice. The issue of the failed check is looked at apart: a lost write opens it."""
+    failed = [issue for issue in world.issues if issue["title"] == "Security check failed"]
+    names = {issue["number"]: issue["title"] for issue in world.issues}
+    alerts, notices = [], []
+    for issue in world.issues:
+        if issue not in failed:
+            facts = {**_facts(issue), "same_as": names.get(_facts(issue).get("same_as"))}
+            alerts.append((issue["title"], issue["state"], [one["login"] for one in issue["assignees"]], {k: v for k, v in facts.items() if times or k != "first_seen"}))
+    for number, text in world.comments:
+        if number not in [issue["number"] for issue in failed]:
+            text = re.sub(r"#(\d+)", lambda found: names[int(found[1])], text.partition("\n\n<!--")[0])
+            notices.append((names[number], text if times else re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\dZ", "", text)))
+    closed = [(issue["state"], len(issue["assignees"]), [number for number, _ in world.comments].count(issue["number"])) for issue in failed]
+    return sorted(alerts, key=str), sorted(notices), closed
+
+
+@pytest.mark.parametrize("effect", ["before", "after", "stops"])
+def test_after_any_lost_write_the_next_run_ends_where_an_undisturbed_one_does(effect: str) -> None:
+    """Closed list: every write of the story, refused before it takes effect, done while only its answer is lost, or the last one of a run that stops."""
+    whole = _story()
+    forms = {re.sub(r"/repos/amthorn78/glow-docs|/\d+", "", write) for write in whole.writes}
+    assert forms == {"POST /issues ['assignees', 'body', 'labels', 'title']", "PATCH /issues ['assignees', 'labels']", "POST /issues/comments ['body']", "PATCH /issues ['body']",
+                     "PATCH /issues ['body', 'state']", "PATCH /issues ['body', 'title']", "PATCH /issues ['state']"}
+    assert len(set(whole.comments)) == len(whole.comments)
+    for lost, write in enumerate(whole.writes):
+        # An alert that this run couldn't write, or didn't get to, is first seen later.
+        times = effect == "after" or effect == "before" and not write.endswith("['assignees', 'body', 'labels', 'title']")
+        world = _story((lost, effect))
+        again = _outcome(world, times)
+        assert again[:2] == (_outcome(whole, times)[:2]), (lost, write)
+        assert set(again[2]) == {("closed", 1, 1)}, (lost, write)
+
+
+def test_the_next_page_is_read_and_an_empty_continuation_is_the_end(world: World, key: str) -> None:
+    plain, pages = world.http, {None: {"vulns": [PSF], "next_page_token": "a"}, "a": {"vulns": [CVE], "next_page_token": ""}}
+    world.http = lambda url, body=None, *a, **k: (  # type: ignore[method-assign]
+        (200, json.dumps(pages[body.get("page_token")]).encode()) if url == tool.OSV and body["version"] == "v3.14.11" else plain(url, body, *a, **k))
+    assert _check(world) == 0 == _alerts(world, key)
+    assert len([title for title in world.titles() if "Python 3.14.11" in title]) == 2
+
+
+@pytest.mark.parametrize("form", [["page"], []])
+def test_a_continuation_of_another_form_is_reported_and_the_other_alerts_are_written(form: list, world: World, key: str, capsys: pytest.CaptureFixture[str]) -> None:
+    _answer(world, "v3.14.11", {"vulns": RECORDS["cpython", "3.14.11"], "next_page_token": form})
+    assert _alerts(world, key) == 1
+    assert "NOT COVERED N-6: the database on cpython 3.14.11: unexpected form" in capsys.readouterr().out
+    assert len(world.titles()) == 9 and "N-6: " in next(issue["body"] for issue in world.issues if issue["title"] == "Security check failed")
+
+
+@pytest.mark.parametrize(("part", "drill"), [("POST https://api.github.com/repos/amthorn78/glow-docs/issues", "none"), ("PATCH ", "none"), ("/comments", "known-flaw"), ("issues?state=all", "none")])
+@pytest.mark.parametrize("answer", [b"<html>", b"[7]"])
+def test_an_answer_of_github_in_another_form_is_red_and_named(part: str, drill: str, answer: bytes, world: World, key: str, capsys: pytest.CaptureFixture[str]) -> None:
+    assert _alerts(world, key, drill=drill) == 0
+    for issue in world.issues:
+        issue["assignees"] = []
+    if part.startswith("POST"):
+        world.issues.clear()
+    capsys.readouterr()
+    world.broken[part] = (201 if part.startswith("POST") else 200, answer)
+    assert _alerts(world, key, NOW + timedelta(days=1), drill) == 1
+    assert re.search(r"NOT COVERED N-[69]: ", capsys.readouterr().out)
+
+
+@pytest.mark.parametrize("runs", [["text"], [{}], [{"run_started_at": 7}], [{"run_started_at": "yesterday"}]])
+def test_a_list_of_runs_in_another_form_is_red_and_named(runs: list, world: World, key: str, capsys: pytest.CaptureFixture[str]) -> None:
+    world.runs = runs
+    assert tool.watch(world.http, NOW, {**APP, "KNOWN_FLAWS_APP_KEY": key}, lambda: NOW) == 1
+    assert "NOT COVERED N-6: GitHub, the daily runs" in capsys.readouterr().out and world.issues == []
 
 
 # --- drills -----------------------------------------------------------------------------------
@@ -615,8 +1137,10 @@ def test_the_drills_are_marked_and_never_count(world: World, key: str) -> None:
     assert _alerts(world, key, drill="failed-check") == 1
     assert world.titles() == ["[TEST] Security alert: GHSA-w3h3-4rj7-4ph4 in gunicorn 21.2.0", "[TEST] Security check failed"]
     assert all("This is a test" in issue["body"] for issue in world.issues)
-    assert _alerts(world, key, drill="known-flaw") == 0  # the same alert, and its reminder
-    assert len(world.issues) == 2 and [number for number, _ in world.comments] == [1]
+    world.issues[0]["assignees"] = []
+    for _ in range(2):  # the same alert with its owner and its reminder, and nothing new the third time
+        assert _alerts(world, key, drill="known-flaw") == 0
+        assert len(world.issues) == 2 and [number for number, _ in world.comments] == [1] and _owners(world) == [{"amthorn78"}] * 2
     assert _alerts(world, key) == 0
     assert len(world.titles()) == 12 and world.titles("closed") == ["[TEST] Security check failed"]
 
