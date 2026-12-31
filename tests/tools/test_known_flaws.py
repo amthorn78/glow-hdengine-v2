@@ -554,7 +554,15 @@ def test_a_version_that_comes_back_brings_no_alert_for_a_flaw_that_is_no_longer_
         patch.setattr(tool, "shipped_places", lambda read, ref: {place: main for place in tool.PLACES})
         assert _alerts(world, key, NOW + timedelta(days=1)) == 0 and flask["state"] == "closed"
     world.records["flask", "2.3.3"] = []
+    world.broken["PATCH "] = (503, b"")
+    assert _alerts(world, key, NOW + timedelta(days=1.5)) == 1 and flask["state"] == "closed"
+    world.broken.clear()
     assert _alerts(world, key, NOW + timedelta(days=2)) == 0 and flask["state"] == "closed"
+    plain, before, written = world.http, json.dumps(flask), len(world.writes)
+    assert _alerts(world, key, NOW + timedelta(days=2.2)) == 0 and len(world.writes) == written
+    _answer(world, "2.3.3", {"code": 3})  # what the last answer took back stays so while nobody answers
+    assert _alerts(world, key, NOW + timedelta(days=2.5)) == 1 and json.dumps(flask) == before and flask["number"] not in _mentions(world, "")
+    world.http = plain  # type: ignore[method-assign]
     world.records["flask", "2.3.3"] = RECORDS["flask", "2.3.3"]
     assert _alerts(world, key, NOW + timedelta(days=3)) == 0 and flask["state"] == "open"
 
@@ -778,6 +786,63 @@ def test_a_severity_is_not_lost_when_only_the_link_to_the_number_that_has_it_is_
     assert [issue["body"] for issue in world.issues] == before and world.comments == []
 
 
+def test_a_word_that_was_lowered_stays_lowered_while_it_cannot_be_read(world: World, key: str) -> None:
+    """The alert that only points still holds the High of the day when it began to point."""
+    world.words["CVE-2026-159501"] = "HIGH"
+    for day, records in enumerate(((PSF,), (PSF, CVE), LINKED)):
+        _python(world, *records)
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 0
+    world.words["CVE-2026-159501"] = "LOW"
+    assert _alerts(world, key, NOW + timedelta(days=3)) == 0
+    first, second = world.issues[7], world.issues[9]
+    before = first["body"]
+    assert "Low (CVE record)" in before and "No date" in before and _facts(second)["severity"] == "HIGH"
+    world.broken["/CVE-2026-159501"] = (503, b"")
+    assert _alerts(world, key, NOW + timedelta(days=9)) == 1 and first["body"] == before and _mentions(world) == []
+
+
+@pytest.mark.parametrize("decided", [False, True])
+def test_two_alerts_that_become_one_while_no_severity_can_be_read_keep_the_strictest_undecided_word(decided: bool, world: World, key: str) -> None:
+    one, other = {"id": "CVE-2027-1"}, {"id": "CVE-2027-2"}
+    world.words |= {"CVE-2027-1": "HIGH", "CVE-2027-2": "LOW"}
+    world.records["flask", "2.3.3"] = [one, other]
+    assert _alerts(world, key) == 0
+    high, low = (next(issue for issue in world.issues if number in issue["title"]) for number in ("CVE-2027-1", "CVE-2027-2"))
+    if decided:
+        high["state"] = "closed"
+    world.records["flask", "2.3.3"] = [{**one, "aliases": ["CVE-2027-2"]}, {**other, "aliases": ["CVE-2027-1"]}]
+    world.broken["/CVE-2027-"] = (503, b"")
+    assert _alerts(world, key, NOW + timedelta(days=7)) == 1
+    active = low if decided else high
+    assert _facts(active)["severity"] == ("LOW" if decided else "HIGH") and _mentions(world) == ([] if decided else [active["number"]])
+
+
+@pytest.mark.parametrize("newest_first", [True, False])
+@pytest.mark.parametrize("silent", ["the database", "the severity of a decided flaw"])
+def test_the_alert_of_a_newer_patch_keeps_its_date_beside_others_that_do_not_count(silent: str, newest_first: bool, world: World, key: str) -> None:
+    """He decided the first patch alert, a still newer patch came, he opened the first again. Then a High appears."""
+    world.newest_first = newest_first
+    _python(world, CVE)
+    world.words["CVE-2026-159501"] = "LOW"
+    world.tags.add("3.14.12")
+    assert _alerts(world, key) == 0
+    flaw, first = (next(issue for issue in world.issues if word in issue["title"]) for word in ("CVE-2026-159501", "newer version"))
+    first["state"] = flaw["state"] = "closed"
+    world.tags.add("3.14.13")
+    assert _alerts(world, key, NOW + timedelta(days=1)) == 0
+    first["state"] = "open"
+    assert _alerts(world, key, NOW + timedelta(days=2)) == 0 and _facts(world.issues[-1])["same_as"] == first["number"]
+    world.words["CVE-2026-159501"] = "HIGH"
+    assert _alerts(world, key, NOW + timedelta(days=3)) == 0
+    before = first["body"]
+    assert "High (the strictest flaw of this version)" in before and "Decide by | 2027-01-09T05:20Z" in before
+    if silent == "the database":
+        _answer(world, "v3.14.11", {"code": 3})
+    else:
+        world.broken["/CVE-2026-159501"] = (503, b"")
+    assert _alerts(world, key, NOW + timedelta(days=7)) == 1 and first["body"] == before and _mentions(world) == [first["number"]]
+
+
 def test_the_strict_date_of_an_unread_severity_holds_until_it_is_read(world: World, key: str) -> None:
     world.broken["/CVE-2026-159501"] = (503, b"")
     assert _alerts(world, key) == 1
@@ -915,6 +980,23 @@ def test_a_closed_alert_that_only_pointed_hides_no_flaw_when_the_first_one_is_go
     world.issues[7]["labels"] = []  # so the job doesn't find it, as after a deletion
     assert _alerts(world, key, NOW + timedelta(days=3)) == 0
     assert len(world.issues) == 11 and world.issues[10]["state"] == "open" and _facts(world.issues[10])["numbers"] == ["CVE-2026-159501", "PSF-2026-57"]
+
+
+def test_an_alert_that_only_pointed_opens_with_its_version_when_the_first_one_is_gone(world: World, key: str) -> None:
+    first, second = {"id": "GHSA-1"}, {"id": "CVE-1-1"}
+    linked = [{**first, "aliases": ["CVE-1-1"]}, {**second, "aliases": ["GHSA-1"]}]
+    main = tool.shipped_places(world.read)["main"]
+    for day, records in enumerate(([first], [first, second], linked)):
+        world.records["flask", "2.3.3"] = records
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 0
+    pair = [issue for issue in world.issues if "flask" in issue["title"]]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(tool, "shipped_places", lambda read, ref: {place: main for place in tool.PLACES})
+        assert _alerts(world, key, NOW + timedelta(days=3)) == 0
+    pair[0]["labels"] = []
+    assert _alerts(world, key, NOW + timedelta(days=4)) == 0
+    assert pair[1]["state"] == "open" and "same_as" not in _facts(pair[1]) and _facts(pair[1])["first_seen"] == "2027-01-03T05:20Z"
+    assert len([issue for issue in world.issues if "flask" in issue["title"]]) == 2
 
 
 @pytest.mark.parametrize(("ids", "advisory", "word", "expected"), [
