@@ -1,0 +1,41 @@
+name: known-flaws-watch
+
+# HDE-CRD-0006 S05. Red when the daily run of known-flaws.yml last succeeded more than 36 hours
+# ago. It runs at another time of day and on every change of main. GitHub switches off both
+# schedules after 60 days without activity: README.md, "Known flaws in what we ship".
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: '47 13 * * *'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  watch:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: security-alerts
+      deployment: false
+    concurrency:
+      group: known-flaws-alerts
+      queue: max
+    steps:
+      - name: Check out main with its history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Read when the daily run last succeeded
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          KNOWN_FLAWS_APP_ID: ${{ vars.KNOWN_FLAWS_APP_ID }}
+          KNOWN_FLAWS_APP_KEY: ${{ secrets.KNOWN_FLAWS_APP_KEY }}
+        run: python3 tools/ci/known_flaws.py watch

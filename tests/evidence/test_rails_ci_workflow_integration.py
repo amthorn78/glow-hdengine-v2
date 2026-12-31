@@ -444,9 +444,9 @@ def test_every_live_python_pin_names_the_images_exact_patch() -> None:
         text = path.read_text(encoding="utf-8")
         if "actions/setup-python@" in text:
             pins[path.name] = re.findall(r"name: Set up Python (\S+)$", text, re.M) + re.findall(r"python-version: '([^']+)'$", text, re.M)
-    assert {name for name in pins if name.endswith(".yml")} == {"ci.yml", "epic-closeout-validation.yml", "image-build.yml", "release-bench.yml"}
+    assert {name for name in pins if name.endswith(".yml")} == {"ci.yml", "epic-closeout-validation.yml", "image-build.yml", "known-flaws.yml", "release-bench.yml"}
     assert {name: set(found) for name, found in pins.items()} == {name: {patch} for name in pins}
-    assert all(len(found) == (2 if name.endswith(".yml") else 1) for name, found in pins.items())
+    assert {name: len(found) for name, found in pins.items()} == {name: 4 if name == "known-flaws.yml" else 2 if name.endswith(".yml") else 1 for name in pins}
     # Without a lane, CI refuses every pull request that touches the path, so the pin could not move.
     for path in ("ci/image/Containerfile", ".devcontainer/devcontainer.json", ".devcontainer/scripts/post-create.sh"):
         assert classifier._lanes_for_path(path) == {"rails"}

@@ -1333,6 +1333,9 @@ _CI_TOOL_TEST_OWNERS = {
     "tools/ci/start_command_capture.py": ("tests/tools/test_start_command_capture.py",),
     # HDE-CRD-0006 WU-PR-11: the bytecode check the image workflow runs inside the image.
     "tools/ci/image_bytecode.py": ("tests/tools/test_image_bytecode.py",),
+    # HDE-CRD-0006 WU-PR-09 (S05): the check for known flaws, and the file that names what is served.
+    "tools/ci/known_flaws.py": ("tests/tools/test_known_flaws.py",),
+    "tools/ci/served_releases.json": ("tests/tools/test_known_flaws.py",),
 }
 # HDE-CRD-0003 S16 (WU-PR-03): the score-distribution utility, its reference corpus and its
 # frozen baseline. Not a release member and it writes nothing. Every file under the prefix,
@@ -2010,9 +2013,12 @@ def _bodygraph_tool_owner_targets(repo_root: Path, path: str) -> tuple[str, ...]
 def _ci_tool_owner_targets(repo_root: Path, path: str) -> tuple[str, ...]:
     """Resolve exact behavioral owners for repository CI tools (fail closed)."""
     rel = PurePosixPath(path)
-    if not path.startswith(_CI_TOOL_PREFIX) or rel.suffix.lower() not in _UNKNOWN_SOURCE_SUFFIXES:
-        return ()
     targets = _CI_TOOL_TEST_OWNERS.get(path)
+    # A registered data file runs its owner too; other data files under the prefix have none.
+    if not path.startswith(_CI_TOOL_PREFIX) or (
+        targets is None and rel.suffix.lower() not in _UNKNOWN_SOURCE_SUFFIXES
+    ):
+        return ()
     if targets is None:
         raise ValueError(f"CI_TOOL_OWNER_TEST_MISSING:{path}")
     return _validated_owner_targets(

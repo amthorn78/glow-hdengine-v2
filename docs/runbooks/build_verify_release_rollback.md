@@ -242,6 +242,7 @@ The staging environment `staging` runs the HD Engine service glow-hdengine-v2-st
 
 6. **Record the deployment record** (HDE Governance §5.2.2 step 6) as separate fields: the active artifact identity (the image reference with its digest, and the platform deployment ID) and the `release_id` the service serves. The Ops evidence holds the deployment record.
 7. **Conclude A7, then accept.** Production's part of the A7 rule is this activation's own H-07 and H-13, for the digest the candidate's A7 report names (step 6 of "Verify the candidate in staging, by digest"). If it is missing or fails, the promotion is not accepted, and the last-known-good is restored (HDE Governance §5.2.5; "Rollback" below). A3 and A4 pass on production as well as on staging. Once the promotion is accepted, the promoted image is the last-known-good for the next promotion.
+8. **Name the new record for the check of known flaws.** In the pull request of the Ops evidence, point the environment's entry in `tools/ci/served_releases.json` to its new `serving-last.json` and release metadata record. Staging and production each have an entry. The change runs the check's own tests in CI, which refuse a record that doesn't fit.
 
 ### The post-deploy smoke
 
@@ -288,6 +289,7 @@ The catalog's A7 success route is refused in a deployed posture, so the smoke ca
   * the identity served: H-12 and H-13 of the smoke, as above;
   * no stale cache entry: cache keys carry the configuration in their prefix (`magic10:v1:` and `magic10:v2:` are disjoint) and the `pair_key` under each `config_id` (HDE Schemas and Artifacts §2.9), so a rolled-back configuration reads only its own entries. The production method for inspecting the cache is **unknown here** and belongs to the Ops Task Record;
   * no A7 breakage: both parts of the A7 rule for the restored image, as "A7 on a rollback" above states. The local A7 transport proofs run on the repository's tree, not on the deployed image, and replace neither part. This runbook claims no A7 result.
+* **Name the restored record for the check of known flaws,** as after a promotion (step 8 of "Promote to production, by digest").
 * **Record and investigate.** Record the rollback in the Change Log with a one-line reason, the time, the prior and restored artifact identities and their `release_id` values. Preserve the failed candidate; do not re-promote it until the investigation fixes it (HDE Governance §5.2.3).
 
 ## Platform facts and what remains unknown

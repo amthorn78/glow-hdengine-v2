@@ -1,0 +1,10 @@
+{
+  "production": {
+    "release_metadata": "audit/ops/hde-crd-0006/wu-ops-02/release-metadata-candidate.json",
+    "serving": "audit/ops/hde-crd-0006/wu-ops-02/p1/attempt-1/serving-last.json"
+  },
+  "staging": {
+    "release_metadata": "audit/ops/hde-crd-0006/wu-ops-02/release-metadata-candidate.json",
+    "serving": "audit/ops/hde-crd-0006/wu-ops-02/s1/attempt-1/serving-last.json"
+  }
+}
