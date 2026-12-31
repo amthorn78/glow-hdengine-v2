@@ -287,7 +287,6 @@ class Coverage:
     inventory_complete: bool = True
     tags: set[str] = field(default_factory=set)
     asked: list[Version] = field(default_factory=list)
-    unrated: set[Version] = field(default_factory=set)  # a severity couldn't be read
 
 
 def questions(shipped: Iterable[Version]) -> list[Version]:
@@ -738,13 +737,13 @@ def _facts(flaw: Flaw, places: Iterable[str], now: datetime, run: str) -> dict:
 
 
 def _known(group: list[Alert]) -> dict | None:
-    """The facts that count while an answer is missing: the strictest of the undecided alerts, else of the decided ones.
-    One that only points holds what was true on the day when it began to point."""
-    own = [alert for alert in group if not alert.points_into(group)]
-    return max((alert.facts for alert in [alert for alert in own if not alert.decided] or own), key=lambda facts: _STRICT.index(facts["severity"]), default=None)
+    """The facts that count while an answer is missing: the strictest of the undecided alerts. A decided one, or one that
+    only points, isn't brought up to date any more, so it holds what was true on that day."""
+    own = [alert.facts for alert in group if not alert.decided and not alert.points_into(group)]
+    return max(own, key=lambda facts: _STRICT.index(facts["severity"]), default=None)
 
 
-def _rate(flaws: list[Flaw], group: list[Alert], http: Fetch, coverage: Coverage) -> dict:
+def _rate(flaws: list[Flaw], group: list[Alert], http: Fetch, problems: list[str]) -> dict:
     """The severity of what one alert covers. That is more than one flaw when the database no longer links its numbers:
     then the strictest counts, and a CVE record without a word is the strictest. A record that names no CVE and has no word
     says nothing about the severity, so it takes no word back.
@@ -755,8 +754,7 @@ def _rate(flaws: list[Flaw], group: list[Alert], http: Fetch, coverage: Coverage
         rated = [(severity(flaw, http), any(number.startswith("CVE-") for number in flaw.numbers)) for flaw in flaws]
         word, source = max((one for one, named in rated if one[0] or named), key=lambda one: _STRICT.index(one[0]), default=(None, ""))
     except NotCovered as problem:
-        coverage.problems.append(str(problem))
-        coverage.unrated.add((flaws[0].package, flaws[0].version))
+        problems.append(str(problem))
         word, source = None, UNREAD
     known = _known(group)
     if word is None and known:
@@ -784,10 +782,11 @@ def _newer_patch(coverage: Coverage, now: datetime, run: str) -> dict | None:
 
 
 def keep_flaws(coverage: Coverage, existing: list[Alert], issues: Issues, http: Fetch, now: datetime, run: str,
-               count: dict[str, int]) -> dict[Version, list[Callable[[], dict]]]:
+               count: dict[str, int]) -> dict[Version, list[tuple[Callable[[], dict], bool]]]:
     """Every flaw that is known, from today's answers or from its alerts. An answer that is missing takes nothing back.
 
-    Returns the ratings of today's flaws, by version. They are looked up when somebody asks, and once.
+    Returns the ratings of today's flaws, by version, and whether he has decided the flaw. They are looked up when somebody
+    asks, and once.
     """
     problems, ratings = coverage.problems, {}
     alerts = [alert for alert in existing if alert.facts["kind"] == "flaw"]
@@ -804,13 +803,13 @@ def keep_flaws(coverage: Coverage, existing: list[Alert], issues: Issues, http: 
                 known = set() if coverage.inventory_complete else {place for alert in group for place in alert.facts["places"]}
                 flaw = Flaw(*version, frozenset(number for one in flaws for number in one.numbers), tuple(record for one in flaws for record in one.records))
                 fresh = _facts(flaw, places | known, now, run)
-                rate = functools.cache(functools.partial(_rate, flaws, group, http, coverage))
-                ratings.setdefault(version, []).append(rate)
+                rate = functools.cache(functools.partial(_rate, flaws, group, http, problems))
+                ratings.setdefault(version, []).append((rate, _known(group) is None and bool(group)))
             keep(fresh, listed, group, rate, bool(places), issues, now, count, problems)
     return ratings
 
 
-def keep_patch(coverage: Coverage, ratings: dict[Version, list[Callable[[], dict]]], existing: list[Alert], issues: Issues, now: datetime, run: str,
+def keep_patch(coverage: Coverage, ratings: dict[Version, list[tuple[Callable[[], dict], bool]]], existing: list[Alert], issues: Issues, now: datetime, run: str,
                count: dict[str, int]) -> None:
     """The newer patch of ``main``'s Python. One alert, also when a still newer one comes out before he has decided."""
     problems, ours, fresh = coverage.problems, _main_python(coverage), _newer_patch(coverage, now, run)
@@ -820,12 +819,12 @@ def keep_patch(coverage: Coverage, ratings: dict[Version, list[Callable[[], dict
         kept = {key: known[key] for key in ("severity", "source")} if known else {"severity": None, "source": UNREAD}
         if ("cpython", ours) not in coverage.asked:  # only a complete answer can show that this version has no flaws
             return kept
-        rated = [one() for one in ratings.get(("cpython", ours), [])]
+        today = [(one(), decided) for one, decided in ratings.get(("cpython", ours), [])]
+        # A decided flaw that can't be rated today says nothing new. What this alert says already includes it.
+        rated = [kept if decided and one["source"] == UNREAD else one for one, decided in today]
         unknown = [one["source"] for one in rated if one["severity"] is None]
-        today = {"severity": None if unknown else _strictest(one["severity"] for one in rated) or "NONE",
-                 "source": UNREAD if UNREAD in unknown else "the strictest flaw of this version"}
-        lifts = _STRICT.index(today["severity"]) < _STRICT.index(kept["severity"])
-        return kept if known and lifts and ("cpython", ours) in coverage.unrated else today  # an answer that is missing lifts no date
+        return {"severity": None if unknown else _strictest(one["severity"] for one in rated) or "NONE",
+                "source": UNREAD if UNREAD in unknown else "the strictest flaw of this version"}
 
     alerts = [alert for alert in existing if alert.facts["kind"] == "newer-patch"]
     if fresh:
@@ -874,11 +873,10 @@ def _drill(drill: str, existing: list[Alert], issues: Issues, http: Fetch, now: 
         flaw = next((flaw for flaw in flaws_of(control, ask(control, http)) if number in flaw.numbers), None)
         if flaw is None:
             raise NotCovered("N-8", f"the control {control[0]} {control[1]} comes back without its known flaw")
-        coverage = Coverage()
-        problems = coverage.problems
+        problems: list[str] = []
         # Eight days back, so that a second drill shows the reminder.
         facts = _facts(flaw, (), now - timedelta(days=8), run) | {"kind": "test-flaw", "places": ["nowhere"]}
-        keep(facts, True, [alert for alert in existing if alert.facts["kind"] == "test-flaw"], functools.partial(_rate, [flaw], [], http, coverage), False, issues, now, count, problems)
+        keep(facts, True, [alert for alert in existing if alert.facts["kind"] == "test-flaw"], functools.partial(_rate, [flaw], [], http, problems), False, issues, now, count, problems)
         deliver(("test-flaw",), existing, issues, problems)
         print("drill known-flaw: " + ", ".join(f"{k} {v}" for k, v in count.items()))
         return _report(problems)

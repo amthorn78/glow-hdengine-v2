@@ -843,6 +843,24 @@ def test_the_alert_of_a_newer_patch_keeps_its_date_beside_others_that_do_not_cou
     assert _alerts(world, key, NOW + timedelta(days=7)) == 1 and first["body"] == before and _mentions(world) == [first["number"]]
 
 
+@pytest.mark.parametrize("word", ["LOW", "HIGH"])
+def test_a_word_that_came_after_the_decision_stays_in_the_alert_of_a_newer_patch(word: str, world: World, key: str) -> None:
+    """He decided a flaw that had no published word. That says nothing about the word that was published since."""
+    world.words["CVE-2026-159501"] = None
+    _python(world, CVE)
+    world.tags.add("3.14.12")
+    assert _alerts(world, key) == 0
+    flaw, patch = (next(issue for issue in world.issues if part in issue["title"]) for part in ("CVE-2026-159501", "newer version"))
+    flaw["state"] = "closed"
+    world.words["CVE-2026-159501"] = word
+    assert _alerts(world, key, NOW + timedelta(days=1)) == 0
+    before = patch["body"]
+    assert f"{word.capitalize()} (the strictest flaw of this version)" in before
+    world.broken["/CVE-2026-159501"] = (503, b"")
+    assert _alerts(world, key, NOW + timedelta(days=7)) == 1 and patch["body"] == before
+    assert _mentions(world) == ([patch["number"]] if word == "HIGH" else [])
+
+
 def test_the_strict_date_of_an_unread_severity_holds_until_it_is_read(world: World, key: str) -> None:
     world.broken["/CVE-2026-159501"] = (503, b"")
     assert _alerts(world, key) == 1
