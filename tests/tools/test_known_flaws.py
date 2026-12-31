@@ -553,6 +553,35 @@ def test_a_newer_python_patch_is_one_alert_with_the_strictest_date(world: World,
     assert world.issues[-2]["body"] == before and world.titles()[-1] == "Security check failed" and world.comments == []
 
 
+@pytest.mark.parametrize("existing", [True, False])
+def test_patch_alert_keeps_its_deadline_when_the_python_query_fails(world: World, key: str, existing: bool) -> None:
+    world.tags.add("3.14.12")
+    if existing:
+        world.words["CVE-2026-147483"] = "HIGH"
+        assert _alerts(world, key) == 0
+
+    # Only main's Python lookup fails. The tags, other versions and both controls still answer.
+    real = world.http
+    world.http = lambda url, body=None, *a, **k: (  # type: ignore[method-assign]
+        (503, b"") if url == tool.OSV and body["version"] == "v3.14.11" else real(url, body, *a, **k))
+    if not existing:
+        assert _alerts(world, key) == 1
+    assert _alerts(world, key, NOW + timedelta(days=7)) == 1
+    patch, = [issue for issue in world.issues if "newer version" in issue["title"]]
+    assert "First seen | 2027-01-02T05:20Z" in patch["body"]
+    assert "Decide by | 2027-01-09T05:20Z" in patch["body"]
+    assert ("High (the strictest flaw of this version)" if existing else "strict rule applies (could not be read)") in patch["body"]
+    assert [number for number, _ in world.comments] == [patch["number"]]
+    assert world.titles().count("Security check failed") == 1
+
+    # A successful empty answer really does lift the deadline.
+    world.http = real  # type: ignore[method-assign]
+    world.records["cpython", "3.14.11"] = []
+    assert _alerts(world, key, NOW + timedelta(days=8)) == 0
+    assert "No date" in patch["body"] and "First seen | 2027-01-02T05:20Z" in patch["body"]
+    assert world.titles("closed") == ["Security check failed"]
+
+
 def test_patches_are_compared_as_numbers() -> None:
     coverage = tool.Coverage(shipped={("cpython", "3.15.9"): {"main"}}, tags={"3.15.8", "3.15.9", "3.15.10", "3.16.0"})
     assert tool._newer_patch(coverage, NOW, "1")["title"] == "3.15.10"

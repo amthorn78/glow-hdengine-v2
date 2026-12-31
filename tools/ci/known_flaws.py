@@ -650,13 +650,19 @@ def alerts(drill: str, read: Read, http: Fetch, tags: Callable[[], set[str]], no
             keep(_rate(facts, flaw, http, problems), existing, issues, now, count)
 
     def patch_alert(facts: dict) -> None:
-        if not decided(find(facts, existing)):
+        if decided(find(facts, existing)):
+            return
+        version = facts["package"], facts["version"]
+        if version not in coverage.asked:
+            # Only a complete answer can establish that this version has no flaws.
+            facts["source"] = UNREAD
+        else:
             rated = [_rate({}, flaw, http, problems) for flaw in coverage.flaws
-                     if (flaw.package, flaw.version) == (facts["package"], facts["version"])]
+                     if (flaw.package, flaw.version) == version]
             words = [one["severity"] for one in rated]
             facts |= {"severity": None if None in words else _strictest(words) or "NONE",
                       "source": UNREAD if UNREAD in [one["source"] for one in rated] else "the strictest flaw of this version"}
-            keep(facts, existing, issues, now, count)
+        keep(facts, existing, issues, now, count)
 
     newer = _newer_patch(coverage, now, run)
     steps = [*((flaw_alert, flaw) for flaw in coverage.flaws), *([(patch_alert, newer)] if newer else []),
