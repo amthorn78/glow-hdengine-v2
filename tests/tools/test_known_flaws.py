@@ -769,6 +769,15 @@ def test_a_severity_is_not_lost_when_an_answer_lacks_the_number_that_has_it(worl
     assert "not published, so the strict rule applies" in alert["body"] and alert["number"] in _mentions(world)
 
 
+def test_a_severity_is_not_lost_when_only_the_link_to_the_number_that_has_it_is_missing(world: World, key: str) -> None:
+    """A PSF record alone has no word and names no place to look one up. The CVE record still answers."""
+    assert _alerts(world, key) == 0
+    before = [issue["body"] for issue in world.issues]
+    _python(world, PSF, CVE, *RECORDS["cpython", "3.14.11"][1:3])
+    assert _alerts(world, key, NOW + timedelta(days=7)) == 0
+    assert [issue["body"] for issue in world.issues] == before and world.comments == []
+
+
 def test_the_strict_date_of_an_unread_severity_holds_until_it_is_read(world: World, key: str) -> None:
     world.broken["/CVE-2026-159501"] = (503, b"")
     assert _alerts(world, key) == 1
@@ -853,20 +862,75 @@ def test_two_alerts_that_turn_out_to_be_one_flaw_leave_one_active(newest_first: 
     assert len(world.issues) == 10 and len(world.comments) == 3
 
 
-def test_an_alert_that_only_points_keeps_pointing_when_the_other_one_could_not_be_changed(world: World, key: str) -> None:
+@pytest.mark.parametrize("change", ["refused", "he closes it meanwhile"])
+def test_an_alert_points_to_the_first_one_only_when_that_is_open_with_its_numbers(change: str, world: World, key: str) -> None:
+    """Else he decides the first one with its own number, and the other flaw has neither a decision nor an active alert."""
+    world.words["CVE-2026-159501"] = "HIGH"
+    for day, records in enumerate(((PSF,), (PSF, CVE))):
+        _python(world, *records)
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 0
+    first, second = world.issues[7], world.issues[9]
+    _python(world, *LINKED)
+    plain = world.http
+
+    def http(url: str, body: object = None, token: str = "", method: str = "", tries: int = 2) -> tuple[int, bytes]:
+        if method == "PATCH" and url.endswith("/issues/8"):
+            if change == "refused":
+                return 503, b""
+            first["state"] = "closed"
+        return plain(url, body, token, method, tries)
+
+    world.http = http  # type: ignore[method-assign]
+    assert _alerts(world, key, NOW + timedelta(days=2)) == (1 if change == "refused" else 0)
+    assert "same_as" not in _facts(second) and world.comments == []
+    world.http = plain  # type: ignore[method-assign]
+    first["state"] = "closed"
+    _python(world, PSF, CVE)
+    for day in (3, 9):
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 0
+    assert second["state"] == "open" and "same_as" not in _facts(second) and _mentions(world) == [10] and first["state"] == "closed"
+
+
+def test_an_alert_that_only_points_keeps_pointing_while_nobody_answers(world: World, key: str) -> None:
     for day, records in enumerate(((PSF,), (PSF, CVE))):
         _python(world, *records)
         assert _alerts(world, key, NOW + timedelta(days=day)) == 0
     _python(world, *LINKED)
     world.broken["PATCH https://api.github.com/repos/amthorn78/glow-docs/issues/8"] = (503, b"")
-    assert _alerts(world, key, NOW + timedelta(days=2)) == 1 and _facts(world.issues[9])["same_as"] == 8
+    assert _alerts(world, key, NOW + timedelta(days=2)) == 1
     world.broken.clear()
-    before, plain = world.issues[9]["body"], world.http
+    assert _alerts(world, key, NOW + timedelta(days=3)) == 0 and _facts(world.issues[9])["same_as"] == 8
+    assert _facts(world.issues[7])["numbers"] == ["CVE-2026-159501", "PSF-2026-57"]
+    before = [issue["body"] for issue in world.issues[7:10]]
     _answer(world, "v3.14.11", {"code": 3})  # today nobody says that the two are one
-    assert _alerts(world, key, NOW + timedelta(days=3)) == 1 and world.issues[9]["body"] == before
-    assert _facts(world.issues[7])["numbers"] == ["CVE-2026-159501", "PSF-2026-57"] and len(world.issues) == 11
-    world.http = plain  # type: ignore[method-assign]
-    assert _alerts(world, key, NOW + timedelta(days=4)) == 0 and _mentions(world, "same as #8") == [10]
+    assert _alerts(world, key, NOW + timedelta(days=4)) == 1 and [issue["body"] for issue in world.issues[7:10]] == before
+    assert _mentions(world, "same as #8") == [10] and len([issue for issue in world.issues if "Python 3.14.11" in issue["title"]]) == 2
+
+
+def test_a_closed_alert_that_only_pointed_hides_no_flaw_when_the_first_one_is_gone(world: World, key: str) -> None:
+    for day, records in enumerate(((PSF,), (PSF, CVE), LINKED)):
+        _python(world, *records)
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 0
+    world.issues[9]["state"] = "closed"
+    world.issues[7]["labels"] = []  # so the job doesn't find it, as after a deletion
+    assert _alerts(world, key, NOW + timedelta(days=3)) == 0
+    assert len(world.issues) == 11 and world.issues[10]["state"] == "open" and _facts(world.issues[10])["numbers"] == ["CVE-2026-159501", "PSF-2026-57"]
+
+
+@pytest.mark.parametrize(("ids", "advisory", "word", "expected"), [
+    (("GHSA-1", "CVE-2027-2"), "LOW", "HIGH", "High (CVE record)"),
+    (("CVE-2027-1", "CVE-2027-2"), None, None, "not published, so the strict rule applies"),
+])
+def test_an_alert_of_two_flaws_that_are_separate_again_is_as_strict_as_the_strictest(ids: tuple[str, str], advisory: str | None, word: str | None, expected: str, world: World, key: str) -> None:
+    world.words |= {"CVE-2027-1": "LOW", "CVE-2027-2": word}
+    one, other = ({"id": ids[0], "database_specific": {"severity": advisory}}, {"id": ids[1]})
+    linked = ({**one, "aliases": [ids[1]]}, {**other, "aliases": [ids[0]]})
+    for day, records in enumerate(((one, other), linked, (one, other))):
+        world.records["flask", "2.3.3"] = list(records)
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 0
+    alert = next(issue for issue in world.issues if "flask" in issue["title"])
+    assert expected in alert["body"] and "Decide by | 2027-01-09T05:20Z" in alert["body"]
+    assert _alerts(world, key, NOW + timedelta(days=7)) == 0 and _mentions(world) == [alert["number"]]
 
 
 def test_the_alert_of_a_newer_patch_has_the_date_of_the_strictest_flaw(world: World, key: str) -> None:
@@ -993,6 +1057,26 @@ def test_an_undecided_alert_beside_a_decided_one_comes_back_with_its_version(lin
     world.records["flask", "2.3.3"] = both
     assert _alerts(world, key, NOW + timedelta(days=3)) == 0 and other["state"] == "open" and one["state"] == "closed"
     assert _mentions(world, f"same as #{one['number']}, which is decided") == [other["number"]]
+
+
+def test_what_he_decided_after_the_version_came_back_stays_decided(world: World, key: str) -> None:
+    """Two alerts were closed by the job. One of them came back with the numbers of both, and he decided it."""
+    first, second = {"id": "GHSA-1"}, {"id": "CVE-1-1"}
+    main = tool.shipped_places(world.read)["main"]
+    world.records["flask", "2.3.3"] = [first, second]
+    assert _alerts(world, key) == 0
+    pair = [issue for issue in world.issues if "flask" in issue["title"]]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(tool, "shipped_places", lambda read, ref: {place: main for place in tool.PLACES})
+        assert _alerts(world, key, NOW + timedelta(days=1)) == 0
+    world.records["flask", "2.3.3"] = [{**first, "aliases": ["CVE-1-1"]}, {**second, "aliases": ["GHSA-1"]}]
+    assert _alerts(world, key, NOW + timedelta(days=2)) == 0
+    back, = [issue for issue in pair if issue["state"] == "open"]
+    assert _facts(back)["numbers"] == ["CVE-1-1", "GHSA-1"]
+    back["state"] = "closed"
+    before = json.dumps([world.issues, world.comments])
+    for day in (3, 30):
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 0 and json.dumps([world.issues, world.comments]) == before
 
 
 def test_a_newer_patch_after_a_way_back_and_after_a_decision(world: World, key: str) -> None:
@@ -1122,7 +1206,7 @@ def test_an_answer_of_github_in_another_form_is_red_and_named(part: str, drill: 
     assert re.search(r"NOT COVERED N-[69]: ", capsys.readouterr().out)
 
 
-@pytest.mark.parametrize("runs", [["text"], [{}], [{"run_started_at": 7}], [{"run_started_at": "yesterday"}]])
+@pytest.mark.parametrize("runs", [["text"], [{}], [{"run_started_at": 7}], [{"run_started_at": "yesterday"}], [{"run_started_at": "2027-01-02T05:00:00"}]])
 def test_a_list_of_runs_in_another_form_is_red_and_named(runs: list, world: World, key: str, capsys: pytest.CaptureFixture[str]) -> None:
     world.runs = runs
     assert tool.watch(world.http, NOW, {**APP, "KNOWN_FLAWS_APP_KEY": key}, lambda: NOW) == 1
