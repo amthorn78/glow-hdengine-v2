@@ -83,6 +83,11 @@ def _loader(declared=DECLARED, prefix="magic10:v2:") -> bytes:
     ).encode()
 
 
+def _last_line(text: str) -> bytes:
+    """Code that makes a constructed module's process print ``text`` last, as a candidate's own code can."""
+    return f"\nimport atexit\natexit.register(print, {text!r})\n".encode()
+
+
 def _json(value) -> bytes:
     return sercanon(value)
 
@@ -177,14 +182,14 @@ def _commit(root: Path, tree: dict[str, bytes], message: str) -> str:
     return _git(root, "rev-parse", "HEAD")
 
 
-def build(tmp_path: Path, *, prior=None, candidate=None, candidate_rows=CANDIDATE_ROWS,
+def build(tmp_path: Path, *, prior=None, candidate=None, prior_rows=PRIOR_ROWS, candidate_rows=CANDIDATE_ROWS,
           prior_corrupt=None, candidate_corrupt=None) -> tuple[Path, str, str]:
     """A two-commit repository: (root, prior commit, candidate commit); the candidate is checked out."""
     root = tmp_path / "repository"
     root.mkdir()
     _git(root, "init", "-q")
     prior_tree = {**prior_files(), **(prior or {})}
-    prior_sha = _commit(root, _release(prior_tree, PRIOR_ROWS, corrupt=prior_corrupt), "prior")
+    prior_sha = _commit(root, _release(prior_tree, prior_rows, corrupt=prior_corrupt), "prior")
     candidate_tree = {**candidate_files(), **(candidate or {})}
     candidate_sha = _commit(root, _release(candidate_tree, candidate_rows, corrupt=candidate_corrupt), "candidate")
     return root, prior_sha, candidate_sha
@@ -231,6 +236,7 @@ def test_a_good_candidate_passes_all_four_proofs(tmp_path, capsysbinary, guard_t
     assert report["admitted_config_id"] == guard.V2_CONFIG_ID
     assert report["validation_pair"] == {"release_id_recompute": 0, "check_release_identity": 0}
     assert report["contract_test"] == 0
+    assert all(proof["subjects"] == [] for proof in report["proofs"].values())
     assert report["admission_codes"] == {"candidate": None, "prior": None}
     # HDE-CRD-0004 S02, HDE-CRD-0006 S19: only the prior holds retired files, and they do not refuse it.
     retired = ("engine/compat/thresholds.py", "engine/magic10")
@@ -427,27 +433,40 @@ def _modified(tmp_path, root):
     return root, None
 
 
+def _tree_as_prior(tmp_path, root):
+    # A real object of the repository that is no commit.
+    return root, _git(root, "rev-parse", "HEAD^{tree}")
+
+
+def _back_from_a_missing_folder(tmp_path, root):
+    # "<root>/missing/..": no such folder, although cutting the text short would lead to the root.
+    return root / "missing" / "..", None
+
+
 @pytest.mark.parametrize("arrange, prior, token", [
     (_plain, None, "CANDIDATE_NOT_A_GIT_WORK_TREE_ROOT"),
     (_subdirectory, None, "CANDIDATE_NOT_A_GIT_WORK_TREE_ROOT"),
+    (_back_from_a_missing_folder, None, "CANDIDATE_NOT_A_GIT_WORK_TREE_ROOT"),
     (_untracked, None, "CANDIDATE_NOT_CLEAN"),
     (_untracked_and_hidden, None, "CANDIDATE_NOT_CLEAN"),
     (_modified, None, "CANDIDATE_NOT_CLEAN"),
     (_broken_index, None, "CANDIDATE_NOT_CLEAN"),
     (None, "0" * 40, "PRIOR_NOT_RESOLVED"),
+    (_tree_as_prior, None, "PRIOR_NOT_RESOLVED"),
+    (None, "HEAD^..HEAD", "PRIOR_NOT_RESOLVED"),
     (None, "-x", "PRIOR_NOT_RESOLVED"),
     ("SAFE_MODE", None, "CLOSED_RAILS_REQUIRED"),
     ("ALLOW_NETWORK", None, "CLOSED_RAILS_REQUIRED"),
-], ids=["plain-directory", "subdirectory", "untracked-file", "hidden-untracked-file", "modified-file", "broken-index",
-        "unknown-prior", "option-prior", "open-safe-mode", "open-network"])
+], ids=["plain-directory", "subdirectory", "missing-folder", "untracked-file", "hidden-untracked-file", "modified-file",
+        "broken-index", "unknown-prior", "tree-prior", "range-prior", "option-prior", "open-safe-mode", "open-network"])
 def test_a_refused_precondition_evaluates_no_proof(tmp_path, capsysbinary, monkeypatch, arrange, prior, token):
     root, prior_sha, _ = build(tmp_path)
-    candidate = root
+    candidate, given = root, None
     if isinstance(arrange, str):
         monkeypatch.setenv(arrange, {"SAFE_MODE": "0", "ALLOW_NETWORK": "1"}[arrange])
     elif arrange is not None:
-        candidate, _ = arrange(tmp_path, root)
-    code, report, err = run(capsysbinary, candidate, prior or prior_sha)
+        candidate, given = arrange(tmp_path, root)
+    code, report, err = run(capsysbinary, candidate, prior or given or prior_sha)
     assert code == 3 and report["result"] == "REFUSED" and report["exit_code"] == 3
     assert report["refusal"] == token
     assert {proof["result"] for proof in report["proofs"].values()} == {"NOT_EVALUATED"}
@@ -458,9 +477,10 @@ def test_a_refused_precondition_evaluates_no_proof(tmp_path, capsysbinary, monke
     assert err[-1] == f"M10_CUTOVER_GUARD_REFUSED:{token}"
 
 
-def test_a_candidate_that_changes_during_the_run_is_refused(tmp_path, capsysbinary):
-    writer = b"from pathlib import Path\n\ndef test_contract():\n    Path(__file__).with_name('written.txt').write_text('x')\n"
-    root, prior, _ = build(tmp_path, candidate={guard.CONTRACT_TEST: writer})
+@pytest.mark.parametrize("change", ["Path('written.txt').write_text('x')", f"Path({V2!r}).unlink()"], ids=["writes", "removes"])
+def test_a_candidate_that_changes_during_the_run_is_refused(tmp_path, capsysbinary, change):
+    changer = f"from pathlib import Path\n\ndef test_contract():\n    {change}\n".encode()
+    root, prior, _ = build(tmp_path, candidate={guard.CONTRACT_TEST: changer})
     code, report, err = run(capsysbinary, root, prior)
     assert code == 4 and report["result"] == "REFUSED" and report["exit_code"] == 4
     assert report["refusal"] == "CANDIDATE_CHANGED_DURING_RUN"
@@ -550,6 +570,9 @@ def test_the_report_is_canonical_with_a_closed_key_set_and_keys_only_logs(tmp_pa
     assert report["candidate"]["root"] == str(root)
     lines = captured.err.decode().splitlines()
     assert lines and all(_LOG_LINE.fullmatch(line) for line in lines)
+    assert lines[:-1] == [f"M10_CUTOVER_GUARD:{key}={proof['result']}" for key, proof in report["proofs"].items()]
+    assert lines[-1] == {"pass": "M10_CUTOVER_GUARD_RESULT:PASS", "fail": "M10_CUTOVER_GUARD_RESULT:FAIL",
+                         "refused": "M10_CUTOVER_GUARD_REFUSED:PRIOR_NOT_RESOLVED"}[case]
     assert str(tmp_path) not in captured.err.decode()
 
 
@@ -563,7 +586,10 @@ def test_the_command_line_runs_the_guard_and_refuses_a_usage_error(tmp_path, gua
     assert done.returncode == 0
     assert json.loads(done.stdout)["result"] == "PASS"
     assert list(guard_tmp.iterdir()) == []
-    usage = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, check=False)
+    # Through a link, and with "-S" as where the package is not installed: the guard still finds its own repository.
+    link = tmp_path / "guard.py"
+    link.symlink_to(ROOT / command[1])
+    usage = subprocess.run([sys.executable, "-S", str(link)], cwd=tmp_path, env=env, capture_output=True, check=False)
     assert usage.returncode == 2 and usage.stdout == b""
 
 
@@ -622,6 +648,9 @@ def test_real_trees(tmp_path, capsysbinary):
         assert found["P2"] == []
         assert "P3_RELEASE_ID_UNCHANGED" in found["P3"]
         assert report["admitted_config_id"] == guard.V2_CONFIG_ID
+        # The real pair: without its option the recomputer refuses, and only a real tree shows that.
+        assert report["validation_pair"] == {"release_id_recompute": 0, "check_release_identity": 0}
+        assert report["contract_test"] == 0
     else:
         pytest.fail(f"unexpected checkout state: admits={oracle is not None} configurations={sorted(configurations)}")
 
@@ -732,7 +761,11 @@ def test_a_prior_that_looks_like_an_option_never_reaches_git(tmp_path, capsysbin
 
 
 def test_a_prior_whose_archive_leaves_a_file_out_fails_p4(tmp_path, capsysbinary):
-    root, prior, _ = build(tmp_path, prior={".gitattributes": b"notes.txt export-ignore\n", "notes.txt": b"left out\n"})
+    # The rebound member is unchanged too, but an incomplete tree is no basis for that finding.
+    root, prior, _ = build(tmp_path, prior={
+        ".gitattributes": b"notes.txt export-ignore\n", "notes.txt": b"left out\n",
+        "math/thresholds.json": candidate_files()["math/thresholds.json"],
+    })
     _, report, _ = run(capsysbinary, root, prior)
     assert refusals(report) == {
         **NONE_REFUSED, "P3": ["P3_PRIOR_RELEASE_ID_UNAVAILABLE"],
@@ -741,21 +774,29 @@ def test_a_prior_whose_archive_leaves_a_file_out_fails_p4(tmp_path, capsysbinary
 
 
 LOADER = "engine/config/magic10_v2_loader.py"
+REGISTRY = "engine/config/registry_loader.py"
 
 
-def test_a_module_from_outside_the_candidate_is_refused(tmp_path, capsysbinary):
+@pytest.mark.parametrize("module, code, found", [
+    (LOADER, None, {"P3": ["P3_DECLARED_MEMBERS_UNAVAILABLE"], "P4": ["P4_CACHE_PREFIX_UNAVAILABLE"]}),
+    (REGISTRY, "IMPORT_OUTSIDE_ROOT", {"P1": ["P1_ADMISSION_REFUSED"], "P3": ["P3_CANDIDATE_RELEASE_ID_UNAVAILABLE"]}),
+], ids=["loader", "admission"])
+def test_a_module_from_outside_the_candidate_is_refused(tmp_path, capsysbinary, module, code, found):
     root, prior, _ = build(tmp_path)
     outside = tmp_path / "outside.py"
-    (root / LOADER).rename(outside)
-    (root / LOADER).symlink_to(outside)
-    _git(root, "commit", "-qam", "the loader links out of the tree")
+    (root / module).rename(outside)
+    (root / module).symlink_to(outside)
+    _git(root, "commit", "-qam", "the module links out of the tree")
     _, report, _ = run(capsysbinary, root, prior)
-    assert refusals(report) == {
-        **NONE_REFUSED, "P3": ["P3_DECLARED_MEMBERS_UNAVAILABLE"], "P4": ["P4_CACHE_PREFIX_UNAVAILABLE"],
-    }
+    assert refusals(report) == {**NONE_REFUSED, **found}
+    assert report["admission_codes"]["candidate"] == code
 
 
-@pytest.mark.parametrize("loader", [b"", _loader(prefix=None)], ids=["no-constants", "wrong-type"])
+@pytest.mark.parametrize("loader", [
+    b"", _loader(prefix=None), _loader(declared=(1,)), _loader().replace(b'("math/thresholds.json",)', b"(1,)"),
+    _loader() + _last_line('{"ok": true, "declared": "text", "rebound": [], "prefix": "magic10:v2:"}'),
+    b"""print('{"ok": true, "declared": [], "rebound": [], "prefix": "magic10:v2:"}')\n""",
+], ids=["no-constants", "wrong-type", "declared-no-text", "rebound-no-text", "declared-no-list", "prints-a-result"])
 def test_a_loader_without_usable_constants_fails_p3_and_p4(tmp_path, capsysbinary, loader):
     root, prior, _ = build(tmp_path, candidate={LOADER: loader})
     _, report, _ = run(capsysbinary, root, prior)
@@ -764,15 +805,23 @@ def test_a_loader_without_usable_constants_fails_p3_and_p4(tmp_path, capsysbinar
     }
 
 
-def test_a_prior_without_a_usable_cache_prefix_fails_p4(tmp_path, capsysbinary):
-    root, prior, _ = build(tmp_path, prior={"engine/compat/compute.py": b"INTRINSIC_CACHE_PREFIX = None\n"})
+@pytest.mark.parametrize("compute", [
+    b"INTRINSIC_CACHE_PREFIX = None\n", b"""print('{"ok": true, "prefix": "magic10:v1:"}')\n""",
+], ids=["wrong-type", "prints-a-result"])
+def test_a_prior_without_a_usable_cache_prefix_fails_p4(tmp_path, capsysbinary, compute):
+    root, prior, _ = build(tmp_path, prior={"engine/compat/compute.py": compute})
     _, report, _ = run(capsysbinary, root, prior)
     assert refusals(report) == {**NONE_REFUSED, "P4": ["P4_CACHE_PREFIX_UNAVAILABLE"]}
 
 
-def test_an_unreadable_manifest_fails_p1_and_p3(tmp_path, capsysbinary):
+@pytest.mark.parametrize("manifest", [
+    None, b"no JSON", b"[]", b'{"files": [1]}', b'{"files": [{"sha256": ""}]}', b'{"files": [{"path": ""}]}',
+], ids=["missing", "no-json", "no-object", "no-row", "no-path", "no-digest"])
+def test_an_unreadable_manifest_fails_p1_and_p3(tmp_path, capsysbinary, manifest):
     root, prior, _ = build(tmp_path)
-    (root / "catalog/manifest.json").write_bytes(b"[]\n")
+    (root / "catalog/manifest.json").unlink()
+    if manifest is not None:
+        (root / "catalog/manifest.json").write_bytes(manifest)
     _git(root, "commit", "-qam", "no manifest")
     _, report, _ = run(capsysbinary, root, prior)
     assert refusals(report) == {
@@ -792,26 +841,55 @@ def test_a_candidate_without_the_v2_configuration_row_fails_p1(tmp_path, capsysb
     }
 
 
-def test_a_v2_configuration_with_another_config_id_fails_p1(tmp_path, capsysbinary):
-    root, prior, _ = build(tmp_path, candidate={V2: _json({"config_id": guard.V1_CONFIG_ID})})
+@pytest.mark.parametrize("data, admitted", [
+    (_json({"config_id": guard.V1_CONFIG_ID}), guard.V1_CONFIG_ID), (_json({"config_id": 2}), None),
+    (b"[]", None), (b"no JSON", None),
+], ids=["v1", "no-text", "no-object", "no-json"])
+def test_a_v2_configuration_with_another_config_id_fails_p1(tmp_path, capsysbinary, data, admitted):
+    root, prior, _ = build(tmp_path, candidate={V2: data})
     _, report, _ = run(capsysbinary, root, prior)
+    assert report["admitted_config_id"] == admitted
     assert refusals(report) == {**NONE_REFUSED, "P1": ["P1_ADMITTED_CONFIGURATION_NOT_V2"]}
 
 
-def test_an_admission_without_a_release_id_is_no_admission(tmp_path, capsysbinary):
-    source = _ADMISSION.replace("release_id=hashlib.sha256(raw).hexdigest()", "release_id='none'")
+def test_an_admitted_configuration_without_a_row_fails_p1(tmp_path, capsysbinary):
+    source = _ADMISSION.replace('config_sha256=rows[configuration]["sha256"]', "config_sha256='0' * 64")
     assert source != _ADMISSION
-    root, prior, _ = build(tmp_path, candidate={"engine/config/registry_loader.py": source.encode()})
+    root, prior, _ = build(tmp_path, candidate={REGISTRY: source.encode()})
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P1": ["P1_ADMITTED_CONFIGURATION_NOT_V2"]}
+    assert report["admitted_config_id"] is None
+
+
+@pytest.mark.parametrize("old, new", [
+    ("release_id=hashlib.sha256(raw).hexdigest()", "release_id='none'"),
+    ("release_id=hashlib.sha256(raw).hexdigest()", "release_id=None"),
+    ("release_id=hashlib.sha256(raw).hexdigest()", "release_id='0' * 65"),
+    ('config_sha256=rows[configuration]["sha256"]', "config_sha256='none'"),
+], ids=["release-id", "release-id-no-text", "release-id-too-long", "configuration-digest"])
+def test_an_admission_without_a_release_id_is_no_admission(tmp_path, capsysbinary, old, new):
+    source = _ADMISSION.replace(old, new)
+    assert source != _ADMISSION
+    root, prior, _ = build(tmp_path, candidate={REGISTRY: source.encode()})
     _, report, _ = run(capsysbinary, root, prior)
     assert refusals(report)["P1"] == ["P1_ADMISSION_REFUSED"]
     assert report["admission_codes"]["candidate"] == "PROBE_INVALID_RESULT"
 
 
-def test_an_entry_that_does_not_parse_fails_p2(tmp_path, capsysbinary):
-    root, prior, _ = build(tmp_path, candidate={"engine/cli/main.py": b"def broken(:\n"})
+@pytest.mark.parametrize("source", [b"def broken(:\n", b"\xff\n", None], ids=["no-python", "no-text", "no-access"])
+def test_an_entry_that_does_not_parse_fails_p2(tmp_path, capsysbinary, monkeypatch, source):
+    entry, real_read = "engine/http/compat_handler.py", Path.read_text  # the first entry that the guard reads
+    root, prior, _ = build(tmp_path, candidate={entry: source} if source else None)
+
+    def read(path, *args, **options):
+        if source is None and path == root / entry:
+            raise PermissionError
+        return real_read(path, *args, **options)
+
+    monkeypatch.setattr(Path, "read_text", read)
     _, report, _ = run(capsysbinary, root, prior)
     assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_SOURCE_UNREADABLE"]}
-    assert report["proofs"]["P2"]["subjects"] == ["engine/cli/main.py"]
+    assert report["proofs"]["P2"]["subjects"] == [entry]
 
 
 def test_a_missing_entry_fails_p2(tmp_path, capsysbinary):
@@ -821,6 +899,17 @@ def test_a_missing_entry_fails_p2(tmp_path, capsysbinary):
     _, report, _ = run(capsysbinary, root, prior)
     assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_SOURCE_UNREADABLE"]}
     assert report["proofs"]["P2"]["subjects"] == ["engine/cli/main.py"]
+
+
+def test_an_entry_that_became_a_package_fails_p2(tmp_path, capsysbinary):
+    # Another entry reaches the package under the same module name, and the missing file is still reported.
+    root, prior, _ = build(tmp_path, candidate={"adapter/wsgi.py": b"from adapter.factory import compute\n"})
+    (root / "adapter/factory").mkdir()
+    _git(root, "mv", "adapter/factory.py", "adapter/factory/__init__.py")
+    _git(root, "commit", "-qm", "the factory is a package")
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_SOURCE_UNREADABLE"]}
+    assert report["proofs"]["P2"]["subjects"] == ["adapter/factory.py"]
 
 
 def test_the_v1_configuration_id_alone_fails_p2(tmp_path, capsysbinary):
@@ -848,20 +937,22 @@ def test_a_removed_migration_fails_p4(tmp_path, capsysbinary):
     assert report["proofs"]["P4"]["subjects"] == ["migrations/008_writers_auth.sql"]
 
 
-def test_git_that_cannot_list_a_tree_fails_p2_and_p4(tmp_path, capsysbinary, monkeypatch):
-    root, prior, _ = build(tmp_path)
+@pytest.mark.parametrize("failing", ["candidate", "prior", "migrations", "schemas/reader.v1.schema.json"])
+def test_git_that_cannot_list_a_tree_fails_p2_and_p4(tmp_path, capsysbinary, monkeypatch, failing):
+    root, prior, candidate = build(tmp_path)
+    word = {"candidate": candidate, "prior": prior}.get(failing, failing)
     real_git = guard._git
 
     def failing_git(where, *args):
-        if args[0] == "ls-tree" and "--" in args:
+        if args[0] == "ls-tree" and "--" in args and word in args:
             return subprocess.CompletedProcess(args, 128, b"", b"")
         return real_git(where, *args)
 
     monkeypatch.setattr(guard, "_git", failing_git)
     _, report, _ = run(capsysbinary, root, prior)
-    assert refusals(report) == {
-        **NONE_REFUSED, "P2": ["P2_SOURCE_UNREADABLE"], "P4": ["P4_PRIOR_TREE_UNAVAILABLE"],
-    }
+    p2 = ["P2_SOURCE_UNREADABLE"] if failing == "candidate" else []
+    assert refusals(report) == {**NONE_REFUSED, "P2": p2, "P4": ["P4_PRIOR_TREE_UNAVAILABLE"]}
+    assert report["proofs"]["P2"]["subjects"] == (["engine/compat/thresholds.py", "engine/magic10"] if p2 else [])
 
 
 def test_a_repository_without_a_commit_is_refused(tmp_path, capsysbinary):
@@ -888,3 +979,129 @@ def test_an_internal_error_exits_5_without_a_report(tmp_path, capsysbinary, monk
     assert guard.main(["--candidate", str(tmp_path), "--prior", "HEAD"]) == 5
     captured = capsysbinary.readouterr()
     assert captured.out == b"" and captured.err == b"M10_CUTOVER_GUARD_ERROR:ZeroDivisionError\n"
+
+
+# ------------------------- HDE-CRD-0006 WU-PR-08, second cycle (PR-40 F-1, F-2): what the first removals left out
+
+def test_every_child_of_the_guard_starts_closed(tmp_path, capsysbinary, guard_tmp, monkeypatch):
+    # Git, the probes and the checks alike: nothing of the caller's environment or input reaches them.
+    root, prior, _ = build(tmp_path)
+    monkeypatch.setenv("GUARD_TEST_CALLER_ONLY", "1")
+    started, real_run = [], subprocess.run
+    monkeypatch.setattr(subprocess, "run", lambda command, **kw: started.append((command, kw)) or real_run(command, **kw))
+    run(capsysbinary, root, prior)
+    closed = {"PATH": os.environ["PATH"], "LC_ALL": "C", "LANG": "C", "TZ": "UTC", "SAFE_MODE": "1",
+              "ALLOW_NETWORK": "0", "APP_ENV": "dev", "PYTHONDONTWRITEBYTECODE": "1"}
+    assert {command[0] for command, _ in started} == {"git", sys.executable}
+    for command, options in started:
+        environment = dict(options["env"])
+        if command[0] == sys.executable:
+            assert Path(environment.pop("TMPDIR")).is_relative_to(guard_tmp)
+        assert environment == closed and options["stdin"] is subprocess.DEVNULL
+
+
+@pytest.mark.parametrize("last_line", [None, "no JSON", "1", "{}", '{"ok": false}'])
+def test_a_probe_without_a_usable_result_is_refused(tmp_path, capsysbinary, last_line):
+    ending = b"\nraise SystemExit\n" if last_line is None else _last_line(last_line)
+    root, prior, _ = build(tmp_path, candidate={REGISTRY: _ADMISSION.encode() + ending})
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report)["P1"] == ["P1_ADMISSION_REFUSED"]
+    assert report["admission_codes"]["candidate"] == "PROBE_NO_RESULT"
+
+
+def test_a_refused_admission_shows_no_release_id(tmp_path, capsysbinary):
+    refused = _last_line('{"ok": false, "code": "REFUSED", "release_id": "text"}')
+    root, prior, _ = build(tmp_path, candidate={REGISTRY: _ADMISSION.encode() + refused})
+    _, report, _ = run(capsysbinary, root, prior)
+    assert report["admission_codes"]["candidate"] == "REFUSED" and report["candidate_release_id"] is None
+
+
+def test_a_candidate_whose_code_prints_is_still_read(tmp_path, capsysbinary):
+    noise = b"\nimport sys\nsys.stdout.buffer.write(b'\\xff first\\n')\n" + _last_line("")
+    root, prior, _ = build(tmp_path, candidate={REGISTRY: _ADMISSION.encode() + noise})
+    code, _, _ = run(capsysbinary, root, prior)
+    assert code == 0
+
+
+@pytest.mark.parametrize("code", ["None", "'a message, no token'", "'TOKEN and a message'"])
+def test_a_refusal_without_a_token_is_reported_by_its_type_only(tmp_path, capsysbinary, code):
+    source = _ADMISSION.replace('ConstructedRefusal("MANIFEST_MEMBER_HASH_MISMATCH")', f"ConstructedRefusal({code})")
+    assert source != _ADMISSION
+    root, prior, _ = build(tmp_path, candidate={REGISTRY: source.encode()}, candidate_corrupt="catalog/centers_v1.json")
+    _, report, _ = run(capsysbinary, root, prior)
+    assert report["admission_codes"]["candidate"] == "ConstructedRefusal"
+
+
+@pytest.mark.parametrize("error", [tarfile.TarError, OSError, ValueError])
+def test_a_prior_that_cannot_be_extracted_fails_p4(tmp_path, capsysbinary, monkeypatch, error):
+    root, prior, _ = build(tmp_path)
+
+    def failing_open(**_kwargs):
+        raise error
+
+    monkeypatch.setattr(guard.tarfile, "open", failing_open)
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report)["P4"] == ["P4_CACHE_PREFIX_UNAVAILABLE", "P4_PRIOR_TREE_UNAVAILABLE"]
+
+
+def test_a_prior_without_a_file_fails_p4(tmp_path, capsysbinary):
+    root, _, _ = build(tmp_path)
+    prior = _git(root, "commit-tree", _git(root, "hash-object", "-t", "tree", "-w", "/dev/null"), "-m", "no file")
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report)["P4"] == [
+        "P4_CACHE_PREFIX_UNAVAILABLE", "P4_MIGRATIONS_CHANGED", "P4_PRIOR_TREE_UNAVAILABLE", "P4_READER_SCHEMAS_CHANGED",
+    ]
+
+
+def test_a_prior_with_unusual_names_is_complete(tmp_path, capsysbinary):
+    root, _, _ = build(tmp_path)
+    (root / "link").symlink_to("migrations")
+    (root / os.fsdecode(b"migrations/\xff.sql")).write_bytes(b"")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "a link to a folder and a name that is not UTF-8")
+    _, report, _ = run(capsysbinary, root, "HEAD")
+    assert refusals(report)["P4"] == []
+
+
+def test_an_import_from_a_parent_package_leads_to_a_retired_module(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path, candidate={
+        "engine/compat/ts_v0.py": b"", "engine/cli/main.py": b"from ..compat import compute, ts_v0\n",
+    })
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_RETIRED_MODULE_REACHABLE"]}
+
+
+def test_a_relative_import_never_leads_to_the_root_itself(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path, candidate={
+        "__init__.py": f"X = {guard.V1_CONFIG_ID!r}\n".encode(), "helper.py": b"from . import other\n",
+        "engine/cli/main.py": b"import helper\n",
+    })
+    code, _, _ = run(capsysbinary, root, prior)
+    assert code == 0
+
+
+def test_a_rebound_member_that_is_new_to_the_manifest_passes(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path, prior_rows=(V1,))
+    code, _, _ = run(capsysbinary, root, prior)
+    assert code == 0
+
+
+@pytest.mark.parametrize("name", [b"repository", b"\xff"], ids=["plain", "not-utf-8"])
+def test_the_candidate_may_be_given_as_a_relative_path(tmp_path, capsysbinary, monkeypatch, name):
+    root, prior, _ = build(tmp_path)
+    monkeypatch.chdir(root.rename(tmp_path / os.fsdecode(name)))
+    code, _, _ = run(capsysbinary, Path("."), prior)
+    assert code == 0
+
+
+def test_only_the_contract_test_decides(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path, candidate={"tests/tools/test_other.py": b"def test_other():\n    assert False\n"})
+    code, report, _ = run(capsysbinary, root, prior)
+    assert code == 0 and report["contract_test"] == 0
+
+
+@pytest.mark.parametrize("arguments", [["--candidate", "."], ["--prior", "HEAD"]], ids=["no-prior", "no-candidate"])
+def test_each_argument_is_required(capsysbinary, arguments):
+    with pytest.raises(SystemExit) as stopped:
+        guard.main(arguments)
+    assert stopped.value.code == 2 and capsysbinary.readouterr().out == b""
