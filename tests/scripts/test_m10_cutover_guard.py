@@ -438,9 +438,15 @@ def _tree_as_prior(tmp_path, root):
     return root, _git(root, "rev-parse", "HEAD^{tree}")
 
 
+def _back_from_a_missing_folder(tmp_path, root):
+    # "<root>/missing/..": no such folder, although cutting the text short would lead to the root.
+    return root / "missing" / "..", None
+
+
 @pytest.mark.parametrize("arrange, prior, token", [
     (_plain, None, "CANDIDATE_NOT_A_GIT_WORK_TREE_ROOT"),
     (_subdirectory, None, "CANDIDATE_NOT_A_GIT_WORK_TREE_ROOT"),
+    (_back_from_a_missing_folder, None, "CANDIDATE_NOT_A_GIT_WORK_TREE_ROOT"),
     (_untracked, None, "CANDIDATE_NOT_CLEAN"),
     (_untracked_and_hidden, None, "CANDIDATE_NOT_CLEAN"),
     (_modified, None, "CANDIDATE_NOT_CLEAN"),
@@ -451,8 +457,8 @@ def _tree_as_prior(tmp_path, root):
     (None, "-x", "PRIOR_NOT_RESOLVED"),
     ("SAFE_MODE", None, "CLOSED_RAILS_REQUIRED"),
     ("ALLOW_NETWORK", None, "CLOSED_RAILS_REQUIRED"),
-], ids=["plain-directory", "subdirectory", "untracked-file", "hidden-untracked-file", "modified-file", "broken-index",
-        "unknown-prior", "tree-prior", "range-prior", "option-prior", "open-safe-mode", "open-network"])
+], ids=["plain-directory", "subdirectory", "missing-folder", "untracked-file", "hidden-untracked-file", "modified-file",
+        "broken-index", "unknown-prior", "tree-prior", "range-prior", "option-prior", "open-safe-mode", "open-network"])
 def test_a_refused_precondition_evaluates_no_proof(tmp_path, capsysbinary, monkeypatch, arrange, prior, token):
     root, prior_sha, _ = build(tmp_path)
     candidate, given = root, None
@@ -789,7 +795,8 @@ def test_a_module_from_outside_the_candidate_is_refused(tmp_path, capsysbinary, 
 @pytest.mark.parametrize("loader", [
     b"", _loader(prefix=None), _loader(declared=(1,)), _loader().replace(b'("math/thresholds.json",)', b"(1,)"),
     _loader() + _last_line('{"ok": true, "declared": "text", "rebound": [], "prefix": "magic10:v2:"}'),
-], ids=["no-constants", "wrong-type", "declared-no-text", "rebound-no-text", "declared-no-list"])
+    b"""print('{"ok": true, "declared": [], "rebound": [], "prefix": "magic10:v2:"}')\n""",
+], ids=["no-constants", "wrong-type", "declared-no-text", "rebound-no-text", "declared-no-list", "prints-a-result"])
 def test_a_loader_without_usable_constants_fails_p3_and_p4(tmp_path, capsysbinary, loader):
     root, prior, _ = build(tmp_path, candidate={LOADER: loader})
     _, report, _ = run(capsysbinary, root, prior)
@@ -798,8 +805,11 @@ def test_a_loader_without_usable_constants_fails_p3_and_p4(tmp_path, capsysbinar
     }
 
 
-def test_a_prior_without_a_usable_cache_prefix_fails_p4(tmp_path, capsysbinary):
-    root, prior, _ = build(tmp_path, prior={"engine/compat/compute.py": b"INTRINSIC_CACHE_PREFIX = None\n"})
+@pytest.mark.parametrize("compute", [
+    b"INTRINSIC_CACHE_PREFIX = None\n", b"""print('{"ok": true, "prefix": "magic10:v1:"}')\n""",
+], ids=["wrong-type", "prints-a-result"])
+def test_a_prior_without_a_usable_cache_prefix_fails_p4(tmp_path, capsysbinary, compute):
+    root, prior, _ = build(tmp_path, prior={"engine/compat/compute.py": compute})
     _, report, _ = run(capsysbinary, root, prior)
     assert refusals(report) == {**NONE_REFUSED, "P4": ["P4_CACHE_PREFIX_UNAVAILABLE"]}
 
@@ -889,6 +899,17 @@ def test_a_missing_entry_fails_p2(tmp_path, capsysbinary):
     _, report, _ = run(capsysbinary, root, prior)
     assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_SOURCE_UNREADABLE"]}
     assert report["proofs"]["P2"]["subjects"] == ["engine/cli/main.py"]
+
+
+def test_an_entry_that_became_a_package_fails_p2(tmp_path, capsysbinary):
+    # Another entry reaches the package under the same module name, and the missing file is still reported.
+    root, prior, _ = build(tmp_path, candidate={"adapter/wsgi.py": b"from adapter.factory import compute\n"})
+    (root / "adapter/factory").mkdir()
+    _git(root, "mv", "adapter/factory.py", "adapter/factory/__init__.py")
+    _git(root, "commit", "-qm", "the factory is a package")
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_SOURCE_UNREADABLE"]}
+    assert report["proofs"]["P2"]["subjects"] == ["adapter/factory.py"]
 
 
 def test_the_v1_configuration_id_alone_fails_p2(tmp_path, capsysbinary):
@@ -1023,6 +1044,15 @@ def test_a_prior_that_cannot_be_extracted_fails_p4(tmp_path, capsysbinary, monke
     assert refusals(report)["P4"] == ["P4_CACHE_PREFIX_UNAVAILABLE", "P4_PRIOR_TREE_UNAVAILABLE"]
 
 
+def test_a_prior_without_a_file_fails_p4(tmp_path, capsysbinary):
+    root, _, _ = build(tmp_path)
+    prior = _git(root, "commit-tree", _git(root, "hash-object", "-t", "tree", "-w", "/dev/null"), "-m", "no file")
+    _, report, _ = run(capsysbinary, root, prior)
+    assert refusals(report)["P4"] == [
+        "P4_CACHE_PREFIX_UNAVAILABLE", "P4_MIGRATIONS_CHANGED", "P4_PRIOR_TREE_UNAVAILABLE", "P4_READER_SCHEMAS_CHANGED",
+    ]
+
+
 def test_a_prior_with_unusual_names_is_complete(tmp_path, capsysbinary):
     root, _, _ = build(tmp_path)
     (root / "link").symlink_to("migrations")
@@ -1041,15 +1071,25 @@ def test_an_import_from_a_parent_package_leads_to_a_retired_module(tmp_path, cap
     assert refusals(report) == {**NONE_REFUSED, "P2": ["P2_RETIRED_MODULE_REACHABLE"]}
 
 
+def test_a_relative_import_never_leads_to_the_root_itself(tmp_path, capsysbinary):
+    root, prior, _ = build(tmp_path, candidate={
+        "__init__.py": f"X = {guard.V1_CONFIG_ID!r}\n".encode(), "helper.py": b"from . import other\n",
+        "engine/cli/main.py": b"import helper\n",
+    })
+    code, _, _ = run(capsysbinary, root, prior)
+    assert code == 0
+
+
 def test_a_rebound_member_that_is_new_to_the_manifest_passes(tmp_path, capsysbinary):
     root, prior, _ = build(tmp_path, prior_rows=(V1,))
     code, _, _ = run(capsysbinary, root, prior)
     assert code == 0
 
 
-def test_the_candidate_may_be_given_as_a_relative_path(tmp_path, capsysbinary, monkeypatch):
+@pytest.mark.parametrize("name", [b"repository", b"\xff"], ids=["plain", "not-utf-8"])
+def test_the_candidate_may_be_given_as_a_relative_path(tmp_path, capsysbinary, monkeypatch, name):
     root, prior, _ = build(tmp_path)
-    monkeypatch.chdir(root)
+    monkeypatch.chdir(root.rename(tmp_path / os.fsdecode(name)))
     code, _, _ = run(capsysbinary, Path("."), prior)
     assert code == 0
 
