@@ -240,7 +240,9 @@ python tools/ci/known_flaws.py check --against origin/main
 - **What isn't.** The Debian packages of the image, the build tools and the development packages. GitHub's own alerts cover the development packages. "No flaw" means that the database lists none.
 - **Three results.** `clean`; `flaws found`; `not covered`, which is always red and names its kind, N-1 to N-10. A known flaw that has its alert leaves the run green.
 - **An alert** is one private issue in `amthorn78/glow-docs` with the label `security-alert`, for one flaw in one version. The public log gives counts only.
-- **Nathan owns the alerts. No backup is named.** He decides High and Critical, and flaws without a published severity, within seven days of the alert; anything lower when the next change is planned. The limit is for the decision, not for the fix. The job reminds him on the day and then weekly.
+- **Nathan owns the alerts. No backup is named.** He decides High and Critical, and flaws without a published severity, within seven days of the alert; anything lower when the next change is planned. The limit is for the decision, not for the fix. The job reminds him on the day and then once in each week after it, also while a service is down: a date counts on until an answer lifts it. If the database lists a flaw no longer, its alert says so and has no date.
+- **An open alert always has its owner.** The job assigns Nathan again when he is missing, and stays red (N-9) until GitHub shows him.
+- **Two alerts can turn out to be one flaw,** because a flaw can get further numbers later. The first one goes on with all the numbers and its own date. The other one says so: decide in the first, then close the other. If one of the two is decided already, the open one names it and stays open until he closes it.
 - **Three decisions:** fix it now, fix it with the next change, or accept it with a reason.
 - **How a session handles one.** Nathan starts it with the link to the issue. It explains the flaw, whether it can affect the engine and what a fix involves. On his word it writes the decision and the reason in a comment and closes the issue. **Closed means decided:** the same flaw in the same version brings no new alert. Leave the issue's own text and its label as they are, and don't rename the GitHub App: the job finds its alerts by them. It closes an alert itself only when the version is no longer shipped.
 - **A failed check** has one issue of its own. The next complete run closes it.
@@ -248,6 +250,7 @@ python tools/ci/known_flaws.py check --against origin/main
 - **Who gets the mail about a failed daily run:** the account that last changed the schedule in the workflow file, or that last enabled the workflow. To move it to Nathan's account, he disables and enables the workflow once.
 - **Settings.** The environment `security-alerts`, limited to the selected branch `main` and not to "protected branches", holds the variable `KNOWN_FLAWS_APP_ID` and the secret `KNOWN_FLAWS_APP_KEY` of a GitHub App that may only read and write issues, in `amthorn78/glow-docs` only. The key never goes into a chat, a file or a log.
 - **Drills.** Start the workflow by hand on `main` with `known-flaw` or `failed-check`. Both write an issue marked `[TEST]`. A second `known-flaw` drill shows the reminder.
+- **Start a new run, don't repeat an old one.** GitHub repeats an old run with the code of its time.
 
 ## PF tool inputs (HDE-CRD-0003 S17)
 
