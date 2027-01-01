@@ -1420,6 +1420,7 @@ def test_an_alert_that_the_job_closed_says_to_which_one_it_belongs(world: World,
     assert _alerts(world, key, NOW + timedelta(days=1)) == 0
     first, second = _flask(world, *BOTH)
     assert "| Where | nowhere any more |" in first["body"] and "no longer shipped" in second["body"]
+    assert "It opens again if that version comes back with this flaw." in second["body"]
     ship()
     assert _alerts(world, key, NOW + timedelta(days=2)) == 0 and second["state"] == "closed"
     assert f"the same as #{first['number']}. The job closed this alert" in second["body"] and "no longer shipped" not in second["body"]
@@ -1458,6 +1459,64 @@ def test_the_alert_of_a_newer_patch_stays_closed_while_nobody_knows_what_main_ha
     before = json.dumps(patch)
     ship(main=lambda: tool.of_commit(lambda ref, path: "", "HEAD", "main"))
     assert _alerts(world, key, NOW + timedelta(days=2)) == 1 and json.dumps(patch) == before
+
+
+def test_the_alert_of_a_newer_patch_says_only_what_is_true_after_main_left(world: World, key: str, ship: object) -> None:
+    """Main takes the newer patch, and staging and production follow weeks later. So the alert stays open, but it isn't about main any more."""
+    main = tool.shipped_places(world.read)["main"]
+    moved = {"main": lambda: main() - {("cpython", "3.14.11")} | {("cpython", "3.14.12")}, "staging": main, "production": main}
+    world.tags.add("3.14.12")
+    assert _alerts(world, key) == 0
+    patch = world.issues[-1]
+    before = patch["body"]
+    assert "| Where | main |" in before and "`main` has 3.14.11." in before
+    ship(**moved)
+    assert _alerts(world, key, NOW + timedelta(days=1)) == 0 and patch["state"] == "open"
+    after = patch["body"]
+    assert _facts(patch)["places"] == [] and "| Where | not in `main` any more |" in after and "`main` has another version now" in after
+    assert "`main` doesn't have 3.14.11 any more" in after and "`main` has 3.14.11" not in after and "Please decide" not in after and "You choose" not in after
+    ship(**moved | {"main": lambda: tool.of_commit(lambda ref, path: "", "HEAD", "main")})  # today nobody knows what main has
+    assert _alerts(world, key, NOW + timedelta(days=2)) == 1 and patch["body"] == after
+    ship(staging=main, production=main)
+    assert _alerts(world, key, NOW + timedelta(days=3)) == 0 and patch["body"] == before
+
+
+@pytest.mark.parametrize("staging", ["read", "not read"])
+def test_an_opened_alert_of_a_newer_patch_is_not_called_unshipped_after_a_rollback(staging: str, world: World, key: str, ship: object) -> None:
+    """Main has left the version and production goes back to it. He opens the alert that the job closed."""
+    main = tool.shipped_places(world.read)["main"]
+    world.tags.add("3.14.12")
+    assert _alerts(world, key) == 0
+    patch = world.issues[-1]
+    left = {"main": lambda: main() - {("cpython", "3.14.11")} | {("cpython", "3.14.12")}}
+    ship(**left)
+    assert _alerts(world, key, NOW + timedelta(days=1)) == 0 and patch["state"] == "closed"
+    assert "is no longer shipped" in patch["body"] and "It opens again if `main` comes back to that version." in patch["body"]
+    ship(**left, production=main, **({} if staging == "read" else {"staging": lambda: tool.of_service(world.read, "HEAD", "nowhere")}))
+    assert _alerts(world, key, NOW + timedelta(days=2)) == (staging != "read") and patch["state"] == "closed"
+    patch["state"] = "open"
+    assert _alerts(world, key, NOW + timedelta(days=3)) == (staging != "read") and patch["state"] == "open"
+    assert "no longer shipped" not in patch["body"].partition("The job closes")[0] and "| Where | not in `main` any more |" in patch["body"]
+    assert "gone" not in _facts(patch) and patch["number"] not in _mentions(world, "is shipped again")
+
+
+def test_a_late_notice_does_not_say_shipped_again_after_the_version_left_again(world: World, key: str, ship: object) -> None:
+    """The version comes back, and that notice is lost. Before the next run main leaves it again."""
+    main = tool.shipped_places(world.read)["main"]
+    world.tags.add("3.14.12")
+    assert _alerts(world, key) == 0
+    left = {"main": lambda: main() - {("cpython", "3.14.11")} | {("cpython", "3.14.12")}}
+    ship(**left)
+    assert _alerts(world, key, NOW + timedelta(days=1)) == 0
+    ship()
+    world.broken["/comments"] = (503, b"")
+    assert _alerts(world, key, NOW + timedelta(days=2)) == 1 and len(world.titles()) == 13  # all are open again, and the failed check
+    world.broken.clear()
+    ship(**left, staging=lambda: tool.of_service(world.read, "HEAD", "nowhere"))
+    assert _alerts(world, key, NOW + timedelta(days=3)) == 1 and _mentions(world, "is shipped again") == []
+    ship()
+    for day in (4, 5):
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 0 and len(_mentions(world, "3.14.11 is shipped again")) == 4
 
 
 def test_two_patch_alerts_become_one_also_while_the_tags_cannot_be_read(world: World, key: str) -> None:

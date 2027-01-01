@@ -545,7 +545,8 @@ def text(facts: dict) -> tuple[str, str]:
         word = facts["severity"]
         date = due(facts)
         shown = {None: "not published, so the strict rule applies", "NONE": "None, scored 0"}.get(word, str(word).capitalize())
-        where = ", ".join(facts["places"]) or ("nowhere any more" if facts.get("gone") else "not known while a record can't be read")
+        where = ", ".join(facts["places"]) or ("nowhere any more" if facts.get("gone") else "not in `main` any more" if kind == "newer-patch" else
+                                               "not known while a record can't be read")
         rows = [("Where", where), ("Severity", shown + (f" ({facts['source']})" if facts["source"] else "")), ("First seen", facts["first_seen"]),
                 ("Decide by", "Nothing to decide" if facts.get("gone") else f"See #{facts['same_as']}" if "same_as" in facts else
                  "No date. " + ("The flaw database doesn't list it any more" if kind == "flaw" else "`main` has another version now") if facts.get("unlisted") else
@@ -558,8 +559,9 @@ def text(facts: dict) -> tuple[str, str]:
         rows.insert(0, ("Flaw", ", ".join([link, *others])))
     elif kind == "newer-patch":
         title = f"Security alert: {_what(facts)} has a newer version, {facts['title']}"
-        lead = (f"Python {facts['title']} is out, and `main` has {facts['version']}. "
-                "What was accepted \"until the next patch\" ends now. Please decide again.")
+        lead = f"Python {facts['title']} is out, and `main` " + (
+            f"doesn't have {facts['version']} any more. The job closes this alert when that version is no longer shipped anywhere." if facts.get("unlisted") else
+            f"has {facts['version']}. What was accepted \"until the next patch\" ends now. Please decide again.")
     else:
         title = {"failed-check": "Security check failed", "missed-daily-run": "Security check hasn't run"}[kind]
         lead = {"failed-check": "The check for known flaws is incomplete, so a new flaw could be missed.",
@@ -568,7 +570,8 @@ def text(facts: dict) -> tuple[str, str]:
     if facts.get("gone") and "same_as" in facts:
         lead = f"This turned out to be the same as #{facts['same_as']}. The job closed this alert without a decision. There is nothing to do here."
     elif facts.get("gone"):
-        lead = f"`{_what(facts)}` is no longer shipped, in `main`, staging or production. The job closed this alert without a decision. It opens again if that version comes back."
+        lead = f"`{_what(facts)}` is no longer shipped, in `main`, staging or production. The job closed this alert without a decision. " + (
+            "It opens again if `main` comes back to that version." if kind == "newer-patch" else "It opens again if that version comes back with this flaw.")
     elif "same_as" in facts:
         lead = f"This turned out to be the same as #{facts['same_as']}. Please decide there. This issue needs no decision: close it."
     if test:
@@ -581,7 +584,8 @@ def text(facts: dict) -> tuple[str, str]:
             if kind in ("flaw", "newer-patch") else
             "Usually nothing: the next complete run closes this issue. If it is still open tomorrow, start a Claude session and give it the link.")
     guide = "The rules are in the engine's README, \"Known flaws in what we ship\"."
-    return test + title, f"@{OWNER} {lead}\n\n{table}\n\n{'' if 'same_as' in facts or facts.get('gone') else todo + ' '}{guide}\n\n{_marked(facts)}"
+    nothing = "same_as" in facts or facts.get("gone") or kind == "newer-patch" and facts.get("unlisted")
+    return test + title, f"@{OWNER} {lead}\n\n{table}\n\n{'' if nothing else todo + ' '}{guide}\n\n{_marked(facts)}"
 
 
 def _title_number(flaw: Flaw) -> str:
@@ -598,7 +602,7 @@ def _notices(alert: Alert, now: datetime) -> Iterator[tuple[str, str]]:
     if "same_as" in facts:
         yield f"same {facts['same_as']}", f"@{OWNER} This turned out to be the same as #{facts['same_as']}. Please decide there and close this issue."
         return
-    if facts.get("returns"):
+    if facts.get("returns") and facts["places"]:  # a notice that failed comes late, and it has to be true then too
         yield f"back {facts['returns']}", f"{_what(facts)} is shipped again, so this alert is open again."
     if facts["kind"] == "newer-patch" and len(facts["numbers"]) > 1:
         yield f"newer {facts['title']}", f"@{OWNER} Python {facts['title']} is out as well. This alert now means that version."
@@ -639,13 +643,14 @@ def keep(fresh: dict | None, listed: bool, group: list[Alert], rate: Callable[[]
 
     ``fresh`` is what today's answer says. Without it, ``listed`` tells a missing answer from one that takes it back.
     While the answer is missing, what is known stays true: the date counts on. ``places`` is where the version is shipped;
-    that is another service's answer, so it counts also while the database is silent.
+    that is another service's answer, so it counts also while the database is silent. The alert of a newer patch is about
+    ``main`` only, so it names no other place, and none once ``main`` has left the version.
 
     A person decides an alert with the numbers that stand in it. A later link of the database covers another number only
     while the database has it, so that a wrong link can't hide another flaw for good.
     """
     decided, undecided = standing(group)
-    active = [alert for alert in undecided if alert.open and (places or not alert.facts.get("gone"))]
+    active = [alert for alert in undecided if alert.open and (places or not listed or not alert.facts.get("gone"))]
     if not active and places:  # what the job closed comes back, unless the last answer didn't list it
         active = [alert for alert in undecided if fresh or listed and not alert.facts.get("unlisted")][:1]
     if not active:
@@ -664,7 +669,7 @@ def keep(fresh: dict | None, listed: bool, group: list[Alert], rate: Callable[[]
     old, gone = alert.facts, alert.facts.get("gone")
     new = {key: value for key, value in old.items() if key not in ("gone", "same_as", "unlisted")}
     new |= {"numbers": sorted({number for one in group for number in one.facts["numbers"]} | set(fresh["numbers"] if fresh else ())),
-            "first_seen": undecided[0].facts["first_seen"], "places": places or (["main"] if old["kind"] == "newer-patch" else [])}
+            "first_seen": undecided[0].facts["first_seen"], "places": places}
     if gone:
         new["returns"] = old.get("returns", 0) + 1
     if fresh:
@@ -889,8 +894,10 @@ def keep_patch(coverage: Coverage, ratings: dict[Version, list[tuple[Callable[[]
         mine = [alert for alert in alerts if alert.facts["version"] == version]
         for _, members in groups_of([*([(today["numbers"], None)] if today else []), *((alert.facts["numbers"], alert) for alert in mine)]):
             group = [one for one in members if one is not None]
-            on_main = None in members  # without ``ours`` nobody can say today what main has
-            keep(today if on_main else None, on_main or not ours, group, functools.partial(rate, group), ["main"] if on_main else [], issues, now, count, problems)
+            on_main = None in members
+            # Without ``ours`` nobody can say today what main has, so that stays as it was.
+            where = ["main"] if on_main or not ours and any(alert.facts["places"] for alert in standing(group)[1]) else []
+            keep(today if on_main else None, on_main or not ours, group, functools.partial(rate, group), where, issues, now, count, problems)
 
 
 def alerts(drill: str, read: Read, http: Fetch, tags: Callable[[], set[str]], now: datetime, environ: dict[str, str]) -> int:
