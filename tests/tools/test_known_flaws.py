@@ -1582,16 +1582,18 @@ def test_an_alert_does_not_name_main_after_main_left_while_a_record_cannot_be_re
 
 def test_an_alert_that_he_opens_is_not_said_to_be_shipped_again_while_nobody_knows(world: World, key: str, ship: object) -> None:
     main = tool.shipped_places(world.read)["main"]
-    _flask(world, ONE)
+    _flask(world, ONE, _1="HIGH")
     assert _alerts(world, key) == 0
     ship(staging=main, production=main)
     assert _alerts(world, key, NOW + timedelta(days=1)) == 0
     alert, = _flask(world, ONE)
     alert["state"] = "open"
+    before = alert["body"]
     ship(staging=main, production=lambda: tool.of_service(world.read, "HEAD", "nowhere"))
-    assert _alerts(world, key, NOW + timedelta(days=2)) == 1 and _mentions(world, "is shipped again") == []
+    for day in (2, 8):  # also when its old date has passed: nothing to decide, as far as anybody knows
+        assert _alerts(world, key, NOW + timedelta(days=day)) == 1 and alert["body"] == before and _mentions(world) == _mentions(world, "is shipped again") == []
     ship(staging=main, production=main)
-    assert _alerts(world, key, NOW + timedelta(days=3)) == 0 and alert["state"] == "closed"
+    assert _alerts(world, key, NOW + timedelta(days=9)) == 0 and alert["state"] == "closed"
 
 
 def test_a_silent_service_changes_no_fact_of_any_alert(key: str) -> None:
