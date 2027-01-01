@@ -1,0 +1,30 @@
+{
+  "sha256": {
+    "alerts-close-test.json": "2ce11ae155f66edae4d424a9f4b8b72c00952d9e05e7f62421adcd54b9a09582",
+    "alerts-decide.json": "9dd7972cfd49563ba41fc8cf9595a06966e18f883d1c1896ce5d69dd50281f31",
+    "alerts-decided.json": "4404d48e60195b2486f725016afab8c55e8e39405d9fa72fff23d7d23b9a65ad",
+    "alerts-drill-1.json": "62f04cb031a6f70ef9f5b6edf7c37978f92386e486e264fcd1d90445fa84ebea",
+    "alerts-drill-2-3.json": "2cc2d19528b3efe65ac395665079b3d495c97bfc2eeac666dfb78c8b7475f77d",
+    "alerts-failed-check.json": "7702cdf7ccd9f33114a573faefc4be3aa4560bb28ab12b4d43191eed69748b5e",
+    "alerts-first.json": "d84380f42b31784a64cbafd95c06af7a862c98d3c42ca9976d6fe305eb0a7a42",
+    "alerts-owner-removed.json": "8c04ab69b1c8744f88febf96e3c1967a601181dfa0258df72c9afc534f9bf6a5",
+    "alerts-preflight.json": "95915f8f85d1a1c3b4091c30e78e9dbd5e4023ee801a550970e00499b32bfd39",
+    "alerts-repeat.json": "8cbc7aee32a937ee5f66079308c8deb534364a34e4513193feb843c9e6bcf4c8",
+    "alerts-watch.json": "e54a73523a5a46ab5e011814fd6ce217e315be1b42ba0556f42db9261b1ec46b",
+    "confirm-alert-mail.json": "f48acd32a8e095a28201047b5e5b2f22d94f8794ec0fe8d2d4287be28a797b04",
+    "confirm-alert-on-github.json": "a098f480b51f6c495ef971ae134ca558c0662c90f4402a3c18beaf5e77143d61",
+    "confirm-app-rights.attempt-1.json": "5da9f0c1e95b6b3741173167230cd70b551fb57507bb3ba5951ad897538cfea1",
+    "confirm-app-rights.json": "22701514eb3f0d0adceefd3b9252be9ce8dd7ab66a55307617642d66ad9266f1",
+    "confirm-daily-failure-mail.json": "0f135d4c067ff61eb3919095b9a9c6a05912f5a3ecb37922ac2e40a88e2c764a",
+    "confirm-failed-run-mail.json": "d158b56a5bbe888c0a2deb4b3be746e6b893d8b7ec7e04f97300432981ee5a71",
+    "confirm-key-file-deleted.json": "3f38f8f0d49c07f2b7e1c0129ada97bbda551a7e1478540730364df04551eeff",
+    "confirm-reminder-mail.json": "fb927e232556d0ae7b23af81f46ba8021bf11eb0194b4d42a32e78bebe0ad221",
+    "flaws.attempt-1.json": "5fb5230479239c682d94de031d17c554c7681ad8e423536724520ed578c97252",
+    "flaws.attempt-2.json": "6c29101c0c6fe2670daaf49d8afe74db02737f9f7318d1af835b3a211a15786c",
+    "flaws.attempt-3.json": "e6a13bdbf4f598949148d072c6391c1fc327977e27410ea2b324fd50e8d20b47",
+    "flaws.attempt-4.json": "fcf4bd9df7972174a4826d79ef2f3c32c2b32354f2c09a3448ccd5a322927f63",
+    "flaws.json": "aded7ffbf5e3a6fb3b920403014bbe07fe1aa2bf5faaded86648947ad594f588",
+    "graph-before.json": "51c48927e88882258142a2cc5e50d4c46f6ed884b52dc9d5f91ff12a3e1abc8f"
+  },
+  "where": "amthorn78/glow-docs, docs/ephemeral/HDE-CRD-0006-WU-OPS-05-evidence-v1.0"
+}

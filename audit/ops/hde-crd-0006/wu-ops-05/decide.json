@@ -1,0 +1,31 @@
+{
+  "alerts": {
+    "failed-check": {
+      "closed": 1,
+      "open": 0
+    },
+    "flaw": {
+      "closed": 11,
+      "open": 0
+    },
+    "test-failed-check": {
+      "closed": 0,
+      "open": 1
+    },
+    "test-flaw": {
+      "closed": 0,
+      "open": 1
+    }
+  },
+  "captured_at_utc": "2027-01-01T13:34:52Z",
+  "checks": {
+    "all eleven are closed, each with one decision": true,
+    "no other alert changed": true,
+    "their text, owner and label are unchanged": true
+  },
+  "left_open_for_nathan": 0,
+  "point": "decide",
+  "private_reading_sha256": "9dd7972cfd49563ba41fc8cf9595a06966e18f883d1c1896ce5d69dd50281f31",
+  "result": "PASS",
+  "task": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0"
+}

@@ -1,0 +1,10 @@
+{
+  "captured_at_utc": "2027-01-01T12:59:46Z",
+  "checks": {
+    "the downloaded key file is deleted": true
+  },
+  "point": "confirm-key-file-deleted",
+  "result": "PASS",
+  "seen_at": "2027-01-01T12:55Z, when he said so",
+  "task": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0"
+}

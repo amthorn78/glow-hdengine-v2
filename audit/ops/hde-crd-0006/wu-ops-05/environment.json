@@ -1,0 +1,11 @@
+{
+  "captured_at_utc": "2027-01-01T12:38:41Z",
+  "checks": {
+    "it is the environment security-alerts": true,
+    "only chosen branches may use it": true,
+    "the one chosen branch is main": true
+  },
+  "point": "environment",
+  "result": "PASS",
+  "task": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0"
+}

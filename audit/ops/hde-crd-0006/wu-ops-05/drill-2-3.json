@@ -1,0 +1,99 @@
+{
+  "alerts": {
+    "failed-check": {
+      "closed": 1,
+      "open": 0
+    },
+    "flaw": {
+      "closed": 0,
+      "open": 11
+    },
+    "test-flaw": {
+      "closed": 0,
+      "open": 1
+    }
+  },
+  "captured_at_utc": "2027-01-01T13:18:46Z",
+  "checks": {
+    "a first attempt on main, by the expected event": true,
+    "both runs are green": true,
+    "both were started before the first one wrote": true,
+    "every open alert has its owner and its label": true,
+    "no second test alert": true,
+    "nothing disappeared": true,
+    "one author, the app": true,
+    "one reminder from two runs": true,
+    "the accepted tool ran": true,
+    "the owner is back on the test alert, and nothing else changed": true,
+    "the public log holds no key": true,
+    "the public log names no flaw": true,
+    "the second run waited for the first": true
+  },
+  "comments": 1,
+  "edited": 1,
+  "incomplete_runs_before": [],
+  "missed_run_issue": 0,
+  "new": 0,
+  "point": "drill-2-3",
+  "private_reading_sha256": "2cc2d19528b3efe65ac395665079b3d495c97bfc2eeac666dfb78c8b7475f77d",
+  "result": "PASS",
+  "runs": [
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "created_at": "2027-01-01T13:17:28Z",
+      "event": "workflow_dispatch",
+      "head_sha": "a5529f8cb22a724627a4ba74da1226df6552be03",
+      "id": 53143896692,
+      "jobs": {
+        "alerts": {
+          "completed_at": "2027-01-01T13:18:34Z",
+          "conclusion": "success",
+          "started_at": "2027-01-01T13:18:16Z"
+        },
+        "check": {
+          "completed_at": "2027-01-01T13:17:58Z",
+          "conclusion": "success",
+          "started_at": "2027-01-01T13:17:32Z"
+        }
+      },
+      "lines": [
+        "versions asked: 20 of 20, and 2 controls",
+        "known flaws: 11",
+        "result: flaws found",
+        "drill known-flaw: opened 0, reminded 0, closed 0"
+      ],
+      "not_covered": [],
+      "url": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/53143896692"
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "created_at": "2027-01-01T13:17:29Z",
+      "event": "workflow_dispatch",
+      "head_sha": "a5529f8cb22a724627a4ba74da1226df6552be03",
+      "id": 53143898806,
+      "jobs": {
+        "alerts": {
+          "completed_at": "2027-01-01T13:18:13Z",
+          "conclusion": "success",
+          "started_at": "2027-01-01T13:17:53Z"
+        },
+        "check": {
+          "completed_at": "2027-01-01T13:17:49Z",
+          "conclusion": "success",
+          "started_at": "2027-01-01T13:17:32Z"
+        }
+      },
+      "lines": [
+        "versions asked: 20 of 20, and 2 controls",
+        "known flaws: 11",
+        "result: flaws found",
+        "drill known-flaw: opened 0, reminded 1, closed 0"
+      ],
+      "not_covered": [],
+      "url": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/53143898806"
+    }
+  ],
+  "task": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0"
+}

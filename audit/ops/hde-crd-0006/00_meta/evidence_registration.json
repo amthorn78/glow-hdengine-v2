@@ -860,6 +860,171 @@
       "artifact_key": "audit.ops.hde_crd_0006.wu_ops_03.task_v1_1.run_manifest_json",
       "path": "audit/ops/hde-crd-0006/wu-ops-03/task-v1.1/run_manifest.json",
       "produced_at_utc": "2026-12-27T16:45:54Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.actions_log",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/actions.log",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.checksums_sha256",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/checksums.sha256",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.close_test_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/close-test.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.confirm_alert_mail_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/confirm-alert-mail.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.confirm_alert_on_github_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/confirm-alert-on-github.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.confirm_app_rights_attempt_1_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/confirm-app-rights.attempt-1.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.confirm_app_rights_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/confirm-app-rights.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.confirm_daily_failure_mail_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/confirm-daily-failure-mail.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.confirm_failed_run_mail_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/confirm-failed-run-mail.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.confirm_key_file_deleted_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/confirm-key-file-deleted.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.confirm_reminder_mail_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/confirm-reminder-mail.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.decide_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/decide.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.decided_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/decided.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.drill_1_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/drill-1.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.drill_2_3_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/drill-2-3.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.environment_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/environment.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.failed_check_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/failed-check.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.first_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/first.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.graph_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/graph.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.owner_removed_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/owner-removed.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.preflight_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/preflight.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.private_evidence_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/private-evidence.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.repeat_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/repeat.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.result_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/result.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.schedule_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/schedule.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.started_decided_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/started-decided.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.started_drill_1_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/started-drill-1.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.started_drill_2_3_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/started-drill-2-3.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.started_failed_check_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/started-failed-check.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.started_first_attempt_1_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/started-first.attempt-1.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.started_first_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/started-first.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.started_repeat_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/started-repeat.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
+    },
+    {
+      "artifact_key": "audit.ops.hde_crd_0006.wu_ops_05.watch_json",
+      "path": "audit/ops/hde-crd-0006/wu-ops-05/watch.json",
+      "produced_at_utc": "2027-01-01T15:07:51Z"
     }
   ],
   "schema_version": "evidence_registration.v1"

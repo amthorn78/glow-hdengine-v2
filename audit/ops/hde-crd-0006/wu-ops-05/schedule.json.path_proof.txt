@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-05/schedule.json
+size_bytes: 1773
+sha256: c169a26e9b4afcc49cae5ac6494d20c8fc01e7fc3cd30263ea2b761d30feb72c
+mtime_utc: 2027-01-01T15:07:51Z
+produced_at_utc: 2027-01-01T15:07:51Z

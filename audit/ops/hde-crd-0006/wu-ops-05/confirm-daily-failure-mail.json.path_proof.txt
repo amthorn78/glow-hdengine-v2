@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-05/confirm-daily-failure-mail.json
+size_bytes: 287
+sha256: 4b6c0eea2fccfbd6133f6c2e6eade3d8fc74d5365047bce17e8d504fe0490376
+mtime_utc: 2027-01-01T15:07:51Z
+produced_at_utc: 2027-01-01T15:07:51Z

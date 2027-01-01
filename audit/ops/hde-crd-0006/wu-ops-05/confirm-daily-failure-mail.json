@@ -1,0 +1,10 @@
+{
+  "captured_at_utc": "2027-01-01T12:24:42Z",
+  "checks": {
+    "the mail about a failed scheduled run": true
+  },
+  "point": "confirm-daily-failure-mail",
+  "result": "PASS",
+  "seen_at": "2027-01-01T05:22:53Z, the date of the mail",
+  "task": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0"
+}

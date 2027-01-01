@@ -1,0 +1,11 @@
+{
+  "captured_at_utc": "2027-01-01T13:17:26Z",
+  "checks": {
+    "Nathan isn't its owner now": true,
+    "only the test alert changed, and only its owner": true
+  },
+  "point": "owner-removed",
+  "private_reading_sha256": "8c04ab69b1c8744f88febf96e3c1967a601181dfa0258df72c9afc534f9bf6a5",
+  "result": "PASS",
+  "task": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0"
+}

@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-05/confirm-alert-on-github.json
+size_bytes: 304
+sha256: 6a397407713db20526e31e6917278f632f656f3a8bccdc7c0087259c57226ba4
+mtime_utc: 2027-01-01T15:07:51Z
+produced_at_utc: 2027-01-01T15:07:51Z

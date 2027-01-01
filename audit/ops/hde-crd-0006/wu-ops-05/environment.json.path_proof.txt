@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-05/environment.json
+size_bytes: 301
+sha256: 41dca509345a7dda93edbb39d25834f5108d80a15b1644f45144938a0d21d9d5
+mtime_utc: 2027-01-01T15:07:51Z
+produced_at_utc: 2027-01-01T15:07:51Z

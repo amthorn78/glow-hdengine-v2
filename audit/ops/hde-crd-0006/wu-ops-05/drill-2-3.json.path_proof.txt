@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-05/drill-2-3.json
+size_bytes: 2936
+sha256: 512eb47a799b94b170c9e0fa6e9bcd62425b1c854451485bec709352baecb060
+mtime_utc: 2027-01-01T15:07:51Z
+produced_at_utc: 2027-01-01T15:07:51Z

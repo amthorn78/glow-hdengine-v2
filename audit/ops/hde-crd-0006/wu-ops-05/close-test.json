@@ -1,0 +1,29 @@
+{
+  "alerts": {
+    "failed-check": {
+      "closed": 1,
+      "open": 0
+    },
+    "flaw": {
+      "closed": 11,
+      "open": 0
+    },
+    "test-failed-check": {
+      "closed": 1,
+      "open": 0
+    },
+    "test-flaw": {
+      "closed": 1,
+      "open": 0
+    }
+  },
+  "captured_at_utc": "2027-01-01T13:36:31Z",
+  "checks": {
+    "no other alert changed": true,
+    "the test alert is closed": true
+  },
+  "point": "close-test",
+  "private_reading_sha256": "2ce11ae155f66edae4d424a9f4b8b72c00952d9e05e7f62421adcd54b9a09582",
+  "result": "PASS",
+  "task": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0"
+}

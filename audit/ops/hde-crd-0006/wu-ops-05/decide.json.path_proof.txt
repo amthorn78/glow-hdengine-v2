@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-05/decide.json
+size_bytes: 701
+sha256: 1df02291e4d4e0c2b9eb64c4bcdd7ce66ff15b1d4f8a7b83b51dec9bc3db4240
+mtime_utc: 2027-01-01T15:07:51Z
+produced_at_utc: 2027-01-01T15:07:51Z

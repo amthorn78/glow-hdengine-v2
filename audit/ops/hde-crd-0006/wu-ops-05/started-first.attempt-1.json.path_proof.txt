@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-05/started-first.attempt-1.json
+size_bytes: 115
+sha256: d4b0f9bab8c1632c4a4038909e63d3d5aac47dd798284921bbca902d10ae4c88
+mtime_utc: 2027-01-01T15:07:51Z
+produced_at_utc: 2027-01-01T15:07:51Z
