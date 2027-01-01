@@ -103,7 +103,7 @@ This repo contains implementation docs. Canon (spec/process) lives in PF documen
 ### Evidence Index (EPIC-005)
 - `docs/EVIDENCE_INDEX.md`
 
-- Pins: `python scripts/ensure_env.py` → `[ENV] OK`
+- Pins: `ci/checks/check_env_pins.sh` → a line that begins with `[env-pins] OK`
 - Tests: `pytest -q tests/infra/test_sercanon_bytes.py`
 <!-- EPIC-004 PATCH: RUN posture -->
 ### Deterministic run posture (Reader)
