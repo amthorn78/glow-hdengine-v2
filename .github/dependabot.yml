@@ -1,0 +1,23 @@
+# Settings for GitHub's Dependabot (HDE-CRD-0006 WU-PR-14).
+#
+# Why this file exists: GitHub's own "Dependency Graph" job takes every *.txt
+# file with "requirements" in its name for a pip package list. Two of our
+# proof files (*.path_proof.txt) have such a name. They are checksum records,
+# so the job failed on their first line. The entry below tells the job to
+# skip proof files. Proof files keep their names and are never edited to help
+# this job.
+#
+# It must open no update pull request: open-pull-requests-limit stays 0, and
+# we raise versions by hand (README.md, "Known flaws in what we ship").
+# GitHub requires a schedule although no update is wanted.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directories:
+      - "/"
+      - "/artifacts/sampler/diversity"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 0
+    exclude-paths:
+      - "**/*.path_proof.txt"
