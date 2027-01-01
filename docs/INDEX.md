@@ -2,7 +2,7 @@
 
 ## What runs today, and what to go back to
 
-Recorded by HDE-CRD-0006 WU-OPS-02 on 2026-12-26. Only this section and step 2 of "Promote to production, by digest" in `docs/runbooks/build_verify_release_rollback.md` state these facts in full. Whoever promotes or rolls back updates both.
+Recorded by HDE-CRD-0006 WU-OPS-02 on 2026-12-26. Only this section and step 2 of "Promote to production, by digest" in `docs/runbooks/build_verify_release_rollback.md` state these facts in full. Whoever puts another image into staging or production, forward or back, updates both.
 
 | | Production | Staging |
 | :- | :- | :- |
@@ -15,7 +15,7 @@ Recorded by HDE-CRD-0006 WU-OPS-02 on 2026-12-26. Only this section and step 2 o
 | Settings | Image source, no repository, healthcheck `/readyz` with a 300 s timeout, 30 s draining, no start command | The same |
 | Record | `audit/ops/hde-crd-0006/wu-ops-02/production-after.json` | `audit/ops/hde-crd-0006/wu-ops-02/staging-after.json` |
 
-- **If today's image has to go,** go back to release `2.0.2`'s image, `sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7`. It gives another failure code for a person who is not stored: the runbook, "Rollback".
+- **If today's image has to go,** go back to release `2.0.2`'s image, `sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7`. Its command line gives other failure codes, for example for a person who is not stored, so A4 can fail afterwards. Restore first: the runbook, "Rollback".
 - **At the next promotion,** the image to go back to is today's, `sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c`.
 - **`main` is not what runs.** It carries the same release `2.0.4` with the same `release_id`, but CPython `3.14.11` and Flask `3.1.3`. None of its later images has been promoted. **Only the image digest tells images of one release apart.** The platform reports the digest of the running deployment, and the smoke's check H-13 compares it.
 - **Proofs of today's image.** Admission: `artifacts/bench/bench_report_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.json`, `PASS` with one declared update, the dependency lock, and no exception. The report belongs to this digest only, although its name holds just the `release_id`. A7: that report's `a7_capture` is `PASS`, and each environment's refusal is in `audit/ops/hde-crd-0006/wu-ops-02/p1/attempt-1/verify.json` and `audit/ops/hde-crd-0006/wu-ops-02/s1/attempt-1/verify.json`. The nine failure cases: `audit/ops/hde-crd-0006/wu-ops-01/task-v1.1/proof.json`.
@@ -31,7 +31,7 @@ Recorded by HDE-CRD-0006 WU-OPS-02 on 2026-12-26. Only this section and step 2 o
 - Nonclaims: no QA verdict, acceptance, SLO attainment, performance pass, canon drainage or closure.
 
 ## HDE-EPIC044 release by digest orientation
-- Production follows image digests, not `main`: production and staging run one image by digest, named in the first section above, image-sourced with no repository binding and health-gated through `/readyz` (`README.md`, "Release by digest: staging, promotion, rollback and the production dashboard (HDE-EPIC044 WU-OPS-01 to WU-OPS-03)"). `main` holds the same release, `2.0.4`, in other images. HDE-EPIC044 cut no release; it ran on release `2.0.1`.
+- Production follows image digests, not `main`: production and staging each run an image by digest, named in the first section above, image-sourced with no repository binding and health-gated through `/readyz` (`README.md`, "Release by digest: staging, promotion, rollback and the production dashboard (HDE-EPIC044 WU-OPS-01 to WU-OPS-03)"). `main` holds the same release, `2.0.4`, in other images. HDE-EPIC044 cut no release; it ran on release `2.0.1`.
 - Procedure: `docs/runbooks/build_verify_release_rollback.md` (build once, check the finished change, verify in staging, pass independent QA there, promote and roll back by digest). Image and release metadata record: `.github/workflows/image-build.yml` from `ci/image/Containerfile`, whose `CMD` is the single start definition. Dependency lock and SBOM: `requirements.lock`, `sbom/cyclonedx.json`. Probes: `adapter/probes.py`.
 - Bench, pre-flight and `/internal/version`: `README.md`, "Bench harness (HDE-EPIC044 WU-PR-03)", "Release pre-flight (HDE-EPIC044 WU-PR-06)" and "/internal/version evidence (HDE-EPIC044 WU-PR-07)"; the [S21 release check](../README.md#release-check-before-staging-hde-crd-0006-s21) before staging. Both hosted controls held on 2026-12-29, and a change of any file of the check makes them due again. A PASS authorizes nothing; staging, independent QA and one promotion of the same digest follow. The check reports rare slow requests and starts and typical 5–10% slowdowns without a relative stop. Starts have no absolute budget. Timeouts and warm limits remain.
 - Evidence registration by file: `docs/EVIDENCE_INDEX.md`, "HDE-EPIC044 evidence". Ops evidence roots: `audit/ops/hde-epic044/wu-ops-01/`, `audit/ops/hde-epic044/wu-ops-02/`, `audit/ops/hde-epic044/wu-ops-03/`. Alert and dashboard definitions: `artifacts/ops/alerts/`; WU-OPS-03 added 29 blocks built from them to the production dashboard, which holds 32 blocks in all (three kept from before) and no monitor or alert rule (`audit/ops/hde-epic044/wu-ops-03/compare.json`).

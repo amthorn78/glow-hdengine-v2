@@ -1,6 +1,6 @@
 # Flask Auto-Run Environment Setup - glow-hdengine-v2
 
-> **This guide is old. To start the service locally, use `docs/RUN.md`.** It is kept as a description of `run_flask.py` and `run_flask_dev.sh`. What it says about `DEV_SAMPLER_URL`, `FLASK_ENV`, the rails, its own error handlers and the Gunicorn line no longer holds.
+> **This guide is old. To start the service locally, use `docs/RUN.md`.** It is kept as a description of `run_flask.py` and `run_flask_dev.sh`. What it says about `DEV_SAMPLER_URL`, `FLASK_ENV`, the rails, its own error handlers and the Gunicorn line no longer holds. The four install commands under "Issue 1" below are current: on a fresh machine, run them in your checkout before the start command of `docs/RUN.md`.
 
 ## Overview
 

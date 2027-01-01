@@ -21,7 +21,7 @@ The Glow HD Engine is a deterministic Human Design engine and CLI that emits gov
   - The production request line is written to standard output, so the platform records it as `info`; on release `2.0.1` it was recorded as `error` (`audit/ops/hde-crd-0005/wu-ops-02/p1/request-lines.json`, `audit/ops/hde-crd-0005/wu-ops-02/p0/request-lines.json`). Refused requests are `info` too: find them by `status`, not by level; in production, `outcome` is on every line but those of the six refusal routes named in `adapter/logging_filter.py`.
   - Nonclaims: this documentation establishes no QA verdict, acceptance, SLO attainment, performance pass, canon drainage or closure.
 - What HDE-EPIC044 establishes (release by digest):
-  - Production follows image digests, not `main`: production and staging run one image by digest, image-sourced with no repository binding, healthcheck `/readyz` (300 s timeout), 30 s draining and no start-command override. Which image that is: `docs/INDEX.md`, "What runs today, and what to go back to". A merge to `main` publishes an image and deploys nothing.
+  - Production follows image digests, not `main`: production and staging each run an image by digest, image-sourced with no repository binding, healthcheck `/readyz` (300 s timeout), 30 s draining and no start-command override. Which images these are: `docs/INDEX.md`, "What runs today, and what to go back to". A merge to `main` publishes an image and deploys nothing.
   - The release procedure is `docs/runbooks/build_verify_release_rollback.md`. WU-OPS-02 ran the first production promotion (the replacement baseline), one promotion drill and one exact-artifact rollback drill, all health-gated and verified (`audit/ops/hde-epic044/wu-ops-02/attempt-3/`). Facts and paths: "Release by digest: staging, promotion, rollback and the production dashboard (HDE-EPIC044 WU-OPS-01 to WU-OPS-03)" below.
   - Production dashboard: 29 `HDE · …` blocks on production's Observability dashboard (WU-OPS-03); no monitor and no alert rule exists.
   - Release performance admission was the release test until the release check of HDE-CRD-0006 replaced it on 2026-12-29. The replacement final candidate's report (release `2.0.1`) recorded `FAIL` on one check, and the Product Owner's scoped exception admitted that one image for that one check. Release `2.0.2`'s image had its own report, its own `FAIL` on the same check and its own exception. Release `2.0.4`'s first image was admitted with `PASS` and no exception (see "Histogram-distance rule R3 and release performance admission" below).
@@ -177,7 +177,7 @@ The Glow HD Engine is a deterministic Human Design engine and CLI that emits gov
 - Runtime identity derives that digest once from the packaged manifest; release cuts never rewrite a Python identity constant. `catalog` is package data, so source checkouts and installed builds carry the same manifest bytes. Known limitation: a wheel built from this tree omits some release members (for example the files under `schemas/` and `catalog/narratives/`), and admission fails closed unless every member is present with its recorded bytes, so run admission-dependent commands from a source checkout. The packaging fix belongs to the packaging owner.
 - The cutter writes only the manifest: `python scripts/cut_release_manifest.py --version <semver> --built-at-utc <YYYY-MM-DDTHH:MM:SSZ>` (a write runs on a clean committed tree and records its `HEAD` as `build_commit` and the emitter digest as `emitter_sha256`; `--roster-from-admission` builds the membership from the admission roster; `--check` compares the committed manifest with a fresh cut without writing and without git). `python scripts/release_id_recompute.py --check-manifest-only` validates the committed input and declared file hashes without reading or repairing derivatives.
 - After a cut, `python scripts/refresh_cut_identities.py` refreshes the two recorded values that only name the release: the release in `tools/score_distribution/reference_baseline_v1.json` and `FROZEN_OPEN_ABBA_SHA256` in `tools/evidence/generate_open_rails_abba_proof.py`. It measures both again first, refuses changed counts, another configuration and a changed proof without a new release, and writes nothing when no new release was cut (HDE-CRD-0006 S09). The whole order of a cut, its refusals and what stays fixed on purpose: `docs/runbooks/build_verify_release_rollback.md`, "Cut a release and refresh its evidence".
-- Independent reviews of the last two cuts, both by HDE-CRD-0006 and both in `amthorn78/glow-docs`: release `2.0.3` in `docs/ephemeral/HDE-CRD-0006-WU-PR-01-release-2.0.3-review-v1.0.md`, and release `2.0.4` in `docs/ephemeral/HDE-CRD-0006-WU-PR-10-release-2.0.4-review-v1.1.md` (its version 1.0 had refused the cut).
+- Independent reviews of the last two cuts, both by HDE-CRD-0006 and both in `amthorn78/glow-docs`: release `2.0.3` in `docs/ephemeral/HDE-CRD-0006-WU-PR-01-release-2.0.3-review-v1.0.md`, and release `2.0.4` in `docs/ephemeral/HDE-CRD-0006-WU-PR-10-release-2.0.4-review-v1.1.md` (its version 1.0 had refused an earlier cut).
 - Complete versus candidate release (HDE-EPIC040): admission accepts only the complete release pinned in `engine/config/registry_loader.py` by `ADMITTED_RELEASE_VERSION`, `ADMITTED_RELEASE_BUILT_AT_UTC` and the `ADMITTED_RELEASE_ROSTER` (52 paths at the v2 cut), with every member's bytes, hash and size matching the manifest and the executing mechanics modules equal to their admitted members. Otherwise it refuses, for example with `INCOMPLETE_RELEASE_ROSTER`, `RELEASE_ROSTER_MISMATCH`, `RELEASE_VERSION_MISMATCH` or `RELEASE_TIMESTAMP_MISMATCH`. A new release therefore changes those constants in `engine/config/registry_loader.py`, itself a member, before the cut. A candidate root is only validated or compared (for example with `--compare-goldens`); it is never activated. Limits: the executing-module check proves executable-code equivalence for nine first-party modules, not the historical bytes the interpreter read or resistance to arbitrary in-process tampering; admission provides no process-death atomicity, multi-file atomic visibility or cross-process locking.
 - Current release-bound evidence is built from a temporary tracked-file copy with `python tools/evidence/build_release_attestation.py --output <external-empty-directory> --require-clean`. CI builds and verifies the strict `hde.release_attestation.v1` bundle outside the source tree without transferring it between jobs; the child environment is secret-free and closed-rails, and the final bundle records PF12's canon-owned `PR06R_B_FINAL_PASS` wire value when exact-source verification and all fifteen generic release-sanity stages pass. The value preserves v1 compatibility and does not establish QA PASS, acceptance, PF09 movement, OPS, deployment, or closeout. Building the attestation off CI is supported under a distribution-patched setuptools (for example Debian or Ubuntu `python3-setuptools`): the wheel stage then gives the build backend a builder-owned compatibility module and records `build_backend_compat=distribution_install_layout` in its transcript.
 - The checked-in EPIC022 files under `artifacts/math/` and their existing bindings remain frozen capture-time evidence pending permanent canon drainage. They are not regenerated for each new release and are not current runtime identity inputs.
@@ -188,7 +188,9 @@ The Glow HD Engine is a deterministic Human Design engine and CLI that emits gov
 Closed rails are required for CLI and evidence runs: `SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC`.
 
 ```bash
-python -m pip install -e .
+# what CI installs; the package alone does not bring its dependencies
+python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+python -m pip install 'setuptools>=68' wheel -r requirements-dev.txt -e .
 
 # CLI help
 SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python -m engine.cli --help
@@ -243,7 +245,7 @@ python tools/ci/known_flaws.py check
 python tools/ci/known_flaws.py check --against origin/main
 ```
 
-- **What is checked.** `main`: `requirements.lock` and the Python version of the image. Staging and production: the Ops records that `tools/ci/served_releases.json` names, with the lock of the commit they were built from. Every promotion and every rollback changes that file.
+- **What is checked.** `main`: `requirements.lock` and the Python version of the image. Staging and production: the Ops records that `tools/ci/served_releases.json` names, with the lock of the commit they were built from. Every new image in staging or production, forward or back, changes that file.
 - **What isn't.** The Debian packages of the image, the build tools and the development packages. Nobody watches the Debian packages and the build tools. GitHub's own alerts cover the development packages through the exact versions in `requirements-dev.txt`. These versions are changed by hand: `.github/dependabot.yml` tells GitHub to open no update pull request. For Flask, Gunicorn and psycopg our own check, described here, is the cover, because `requirements.txt` gives GitHub only ranges. "No flaw" means that the database lists none.
 - **GitHub's "Dependency Graph" job.** It used to fail on two of our proof files. GitHub refused to switch it off, so `.github/dependabot.yml` tells it to skip proof files. It was green on `main` for both places, the top folder and `artifacts/sampler/diversity`, on 2027-01-01. A red run now means something new: read `exclude-paths` in its log, and the file that the log names. The job starts after a package list changes and after a click on "Refresh Dependabot alerts". An old run that is started again proves nothing.
 - **Three results.** `clean`; `flaws found`; `not covered`, which is always red and names its kind, N-1 to N-10. A known flaw that has its alert leaves the run green.
@@ -258,7 +260,7 @@ python tools/ci/known_flaws.py check --against origin/main
 - **A daily run that didn't happen.** `known-flaws-watch.yml` is red when the daily run hasn't succeeded for 36 hours. **Known gap:** after 60 days without activity in this repository GitHub switches off both schedules, and its documentation doesn't say that it tells anyone. Then enable both workflows again on the Actions page.
 - **Who gets the mail about a failed daily run:** the account that last changed the schedule in the workflow file, or that last enabled the workflow. Today that is Nathan's GitHub account, so nothing has to be done.
 - **Where the mails arrive.** GitHub sends the mails about alerts and about failed daily runs to Nathan's GitHub account. Gmail may sort them under "Updates" or "Forums".
-- **Settings.** The environment `security-alerts`, limited to the selected branch `main` and not to "protected branches", holds the variable `KNOWN_FLAWS_APP_ID` and the secret `KNOWN_FLAWS_APP_KEY` of the GitHub App `glow-security-alerts`, which may only read and write issues, in `amthorn78/glow-docs` only. The key never goes into a chat, a file or a log. **To stop the alerts,** Nathan deletes that secret. The check itself goes on, and the job that writes alerts stays red (N-9) until the secret is back.
+- **Settings.** The environment `security-alerts`, limited to the selected branch `main` and not to "protected branches", holds the variable `KNOWN_FLAWS_APP_ID` and the secret `KNOWN_FLAWS_APP_KEY` of the GitHub App `glow-security-alerts`, which may only read and write issues, in `amthorn78/glow-docs` only. The key never goes into a chat, a file or a log. **To stop the alerts,** Nathan deletes that secret. The check itself goes on. The job that writes alerts and `known-flaws-watch.yml` are then red at every run (N-9) until the secret is back, and GitHub still sends its mails about failed runs.
 - **Drills.** Start the workflow by hand on `main` with `known-flaw` or `failed-check`. Both write an issue marked `[TEST]`. A second `known-flaw` drill shows the reminder.
 - **Start a new run, don't repeat an old one.** GitHub repeats an old run with the code of its time.
 
@@ -400,11 +402,11 @@ Run **one release check per finished change** before staging. No release may rel
 
 | Answer | What it means | What comes next |
 | :- | :- | :- |
-| `PASS` | This exact image may replace the one in production, as far as the check can tell. It authorizes nothing | Staging, as a separate step with its own authorization |
+| `PASS` | This exact image may replace the one in production, as far as the check can tell. It authorizes nothing | Staging, under the Ops task that authorizes it, once the evidence of the check is merged |
 | `FAIL:<part>` | The image has a fault in the part that is named. The answer stays for this image | A repair by pull request, then a new image and a new check |
 | `NOT_JUDGED:<reason>` | The check couldn't finish. This is never a pass | If the cause lies outside the image, a whole new run at once. If it is unclear, stop and ask the change's Implementation Agent (IA) |
 
-**The order for every change:** finish the change, run one release check on its published image, put that digest in staging, pass independent QA there, and promote the same digest once. An image that changes after the check starts again at the check.
+**The order for every change:** finish the change, run one release check on its published image, put that digest in staging, pass independent QA there, and promote the same digest once. An image that changes after the check starts again at the check. The three cases that need no QA pass are in the release runbook, step 1 of "Promote to production, by digest".
 
 The check replaces the earlier release test, which also compared an image with itself. That test refused two images of release `2.0.4` on CPython `3.14.11`: "Bytecode in the runtime image (HDE-CRD-0006 WU-PR-11)" below.
 
@@ -481,8 +483,8 @@ The pre-flight runs every failure class of HDE Build Checklist Subtask HDE-COAG0
 SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/run_release_preflight.py --check
 # after a change to the class map, a stage name or an identity: rewrite the tracked log, then index it
 SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/run_release_preflight.py --write
-python tools/evidence/update_evidence_index.py
-python tools/evidence/generate_evidence_index_snapshot.py
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/update_evidence_index.py
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/generate_evidence_index_snapshot.py
 ```
 
 - Order and stopping rule: it first checks the process environment's closed pins; then it runs the release-sanity pipeline once, with its log in a temporary directory outside the repository, and reads each stage's result from that log; only after the pipeline passes, it runs each class's test files, one process per file, and stops at the first failing file. It exits non-zero on the first failure and names it (`RELEASE_PREFLIGHT:<summary>:<first failure>` on standard error).
@@ -506,12 +508,12 @@ python tools/evidence/generate_evidence_index_snapshot.py
 `tools/ops/internal_version_artifacts.py` is the only writer of the `/internal/version` bundle under `artifacts/ops/internal_version/` (HDE Build Checklist Subtask HDE-COAG001.4). It proves the served identity on the bytes it captures and couples each field to its governing source; it does not change the route, its posture or its body.
 
 ```bash
-# capture, verify and compare with the tracked bundle; writes nothing
+# capture, verify and compare with the tracked bundle; writes nothing. On main it ends with exit 1 and STALE, on purpose: stop here
 SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/ops/internal_version_artifacts.py --check
-# rewrite the bundle (only when every check passed), then index it
+# to replace the tracked bundle on purpose: this writes only when every check passed; then index it
 SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/ops/internal_version_artifacts.py --write
-python tools/evidence/update_evidence_index.py
-python tools/evidence/generate_evidence_index_snapshot.py
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/update_evidence_index.py
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/generate_evidence_index_snapshot.py
 ```
 
 - Capture: it builds `adapter.factory.create_app()` once, from the tree it belongs to, and sends GET, HEAD, GET with `If-None-Match`, GET with `If-Modified-Since` and a second GET through that one application's in-process client, following no redirect. It requires the closed pins, neither reads nor sets `APP_ENV`, and sends no authentication header.
@@ -538,8 +540,8 @@ The production factory, `adapter.factory:create_app()`, refuses unknown or malfo
 # the two proofs: compare with the tracked files (writes nothing), or rewrite them only when every check passed
 SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/ops/production_posture_proofs.py --check
 SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/ops/production_posture_proofs.py --write
-python tools/evidence/update_evidence_index.py
-python tools/evidence/generate_evidence_index_snapshot.py
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/update_evidence_index.py
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/generate_evidence_index_snapshot.py
 ```
 
 - Outputs: `artifacts/proofs/production_writers_errors_headers.txt` (the header matrix over every URL-map path and method plus `TRACE`, an unknown path and a forced unhandled exception) and `artifacts/proofs/production_log_redaction.txt` (the planted-value classes, the streams scanned and the result, never a planted value). Exit status: 0 `PRODUCTION_POSTURE_PROOFS:PASS` or `:WRITTEN`; 1 `:FAIL:<check>` or `:STALE:<files>`; 2 `:FAIL_TOOLING:<reason>` or a usage error. A failed run writes nothing.
@@ -567,8 +569,8 @@ The production factory, `adapter.factory:create_app()`, answers `GET /healthz` (
 # the six probe artifacts: compare with the tracked files (writes nothing), or rewrite all six only when every check passed
 SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/ops/probe_artifacts.py --check
 SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/ops/probe_artifacts.py --write
-python tools/evidence/update_evidence_index.py
-python tools/evidence/generate_evidence_index_snapshot.py
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/update_evidence_index.py
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/generate_evidence_index_snapshot.py
 ```
 
 - Outputs: `artifacts/ops/probes/healthz_200.json`, `readyz_200.json` and `readyz_not_ready_503.json` (bodies as served) and their `.headers.txt` (status line and sorted headers). The ready pair is captured under the production posture; the 503 pair from a non-deployed process with no rails set (`rails` false). Exit status: 0 `PROBE_ARTIFACTS:PASS` or `:WRITTEN`; 1 `:FAIL:<checks>` or `:STALE:<files>`; 2 `:FAIL_TOOLING:<reason>` or a usage error. A failed run writes nothing. The updater indexes the six together as the declared family `probes`.
@@ -593,8 +595,8 @@ CMD ["/opt/venv/bin/python", "-m", "gunicorn", "adapter.factory:create_app()", "
 # the capture: compare with the tracked file (writes nothing), or rewrite it only when every check passed
 python tools/ci/start_command_capture.py --check
 python tools/ci/start_command_capture.py --write
-python tools/evidence/update_evidence_index.py
-python tools/evidence/generate_evidence_index_snapshot.py
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/update_evidence_index.py
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/generate_evidence_index_snapshot.py
 ```
 
 - Output: `artifacts/proofs/start_command_capture.txt`, the canonical JSON array of the `CMD` argument list (UTF-8, compact, one trailing LF). It records the artifact's start definition, not a platform's start-command override. A newly written capture counts as a command file until the updater makes it an Index row, so run the updater before `--check`.
@@ -604,8 +606,8 @@ python tools/evidence/generate_evidence_index_snapshot.py
 ```bash
 python tools/ops/image_shutdown_proof.py --image <image> --check --log-path <file outside the repository>
 python tools/ops/image_shutdown_proof.py --image <image> --write   # writes the tracked log on PASS only
-python tools/evidence/update_evidence_index.py   # after --write
-python tools/evidence/generate_evidence_index_snapshot.py   # last
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/update_evidence_index.py   # after --write
+SAFE_MODE=1 ALLOW_NETWORK=0 LC_ALL=C LANG=C TZ=UTC python tools/evidence/generate_evidence_index_snapshot.py   # last
 python tools/ops/image_shutdown_proof.py --expected                # prints the PASS rendering; runs nothing
 ```
 
@@ -673,7 +675,7 @@ The production factory's keys-only request line carries the metrics vocabulary's
 
 These are recorded Ops facts, each with its evidence path; the procedure is `docs/runbooks/build_verify_release_rollback.md`. Documentation and PR work do not re-observe production. A deployment, promotion, rollback, drill or smoke runs only under an approved Ops Task Record.
 
-- What production and staging run now, and what to go back to: `docs/INDEX.md`, "What runs today, and what to go back to". Both services, glow-hdengine-v2 and glow-hdengine-v2-staging, run one image by digest with the same settings: image source, no repository binding, healthcheck path `/readyz` with a 300 s timeout, 30 s draining, no start-command override. Automatic deploys were read as off (`NO_REPO`) on 2026-12-14, after HDE-EPIC044's promotion (`snapshot.facts.autoDeploy` in `audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/production-after.json`); the later promotions' records hold no such reading and show that no repository is connected.
+- What production and staging run now, and what to go back to: `docs/INDEX.md`, "What runs today, and what to go back to". Both services, glow-hdengine-v2 and glow-hdengine-v2-staging, each run an image by digest, with the same settings: image source, no repository binding, healthcheck path `/readyz` with a 300 s timeout, 30 s draining, no start-command override. Automatic deploys were read as off (`NO_REPO`) on 2026-12-14, after HDE-EPIC044's promotion (`snapshot.facts.autoDeploy` in `audit/ops/hde-epic044/wu-ops-02/attempt-3/retry-1/production-after.json`); the later promotions' records hold no such reading and show that no repository is connected.
 - Promotion of release 2.0.4's first image (HDE-CRD-0006 WU-OPS-02, 2026-12-26): `ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c`, one staged change, `source.image`, in staging and then in production; each activation was health-gated and passed the smoke (13 of 13 checks), A3, A4 and both parts of A7 on the first attempt, and nothing was rolled back (`audit/ops/hde-crd-0006/wu-ops-02/result.json`; the staged change, `audit/ops/hde-crd-0006/wu-ops-02/s1/review.json` and `audit/ops/hde-crd-0006/wu-ops-02/p1/review.json`; the checks, `audit/ops/hde-crd-0006/wu-ops-02/s1/attempt-1/verify.json` and `audit/ops/hde-crd-0006/wu-ops-02/p1/attempt-1/verify.json`). The previous image, release `2.0.2`'s `sha256:0b69072c85c086a96ab2fea9978f77e48ffeab5711c0c5e0607ab5989491f4d7`, resolved in the registry by digest before the promotion (`audit/ops/hde-crd-0006/wu-ops-02/preflight.json`). Its production deployment was `f7e45456…`, its staging deployment `ee382367…`.
 - Promotion of release 2.0.2 (HDE-CRD-0005 WU-OPS-02, 2026-12-22): one staged change, `source.image`, in staging and then in production; each activation was health-gated and passed the smoke (13 of 13 checks) and A3 and A4 on the first attempt, and nothing was rolled back (`audit/ops/hde-crd-0005/wu-ops-02/result.json`; the staged change, `audit/ops/hde-crd-0005/wu-ops-02/s1/review.json` and `audit/ops/hde-crd-0005/wu-ops-02/p1/review.json`; the checks, `audit/ops/hde-crd-0005/wu-ops-02/s1/attempt-1/verify.json` and `audit/ops/hde-crd-0005/wu-ops-02/p1/attempt-1/verify.json`). The previous image, release `2.0.1`'s `sha256:d59b5906ab2b1d50a4484f37ee8c37c9f3b5f5bb4de2897c5e213eb6aba3188e`, resolved in the registry by digest before the promotion (`audit/ops/hde-crd-0005/wu-ops-02/preflight.json`). Its production deployment was `c79eb9f9…`.
 - Select an image by digest, never by `release_id`: different images built from `main` between release cuts can report the same `release_id`.
