@@ -74,6 +74,8 @@ Read = Callable[[str, str], str]
 
 
 class NotCovered(Exception):
+    word: str | None = None  # of a severity: the strictest word that could be read all the same
+
     def __init__(self, kind: str, detail: str) -> None:
         super().__init__(f"{kind}: {detail}")
 
@@ -285,6 +287,7 @@ class Coverage:
     flaws: list[Flaw] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
     inventory_complete: bool = True
+    unread: set[str] = field(default_factory=set)  # the places whose record can't be read
     tags: set[str] = field(default_factory=set)
     asked: list[Version] = field(default_factory=list)
 
@@ -303,6 +306,7 @@ def look(places: dict[str, Callable[[], set[Version]]], http: Fetch, tags: Calla
         except NotCovered as problem:
             result.problems.append(str(problem))
             result.inventory_complete = False
+            result.unread.add(place)
     try:
         result.tags = tags()
         for name, number in result.shipped:
@@ -339,19 +343,28 @@ def _strictest(words: Iterable[object]) -> str | None:
 
 def severity(flaw: Flaw, http: Fetch) -> tuple[str | None, str]:
     """The published severity word and its source. ``None``: no word is published."""
-    with _form(f"the severity of a flaw of {flaw.package}"):
+    what = f"the severity of a flaw of {flaw.package}"
+    with _form(what):
         word = _strictest((record.get("database_specific") or {}).get("severity") for record in flaw.records)
-        if word:
-            return word, "GitHub advisory"
-        words: list[object] = []
-        for number in sorted(flaw.numbers):
-            if re.match(r"CVE-[0-9]{4}-[0-9]+\Z", number):
+    if word:
+        return word, "GitHub advisory"
+    words: list[object] = []
+    missing: NotCovered | None = None
+    for number in sorted(flaw.numbers):
+        if re.match(r"CVE-[0-9]{4}-[0-9]+\Z", number):
+            try:
                 payload = _json(*http(CVE + number), f"the CVE service on a flaw of {flaw.package}")
-                parts = payload.get("containers") or {}
-                for part in [parts.get("cna") or {}, *(parts.get("adp") or [])]:
-                    for metric in part.get("metrics") or []:
-                        words += [value.get("baseSeverity") for value in metric.values() if isinstance(value, dict)]
+                with _form(what):
+                    parts = payload.get("containers") or {}
+                    for part in [parts.get("cna") or {}, *(parts.get("adp") or [])]:
+                        for metric in part.get("metrics") or []:
+                            words += [value.get("baseSeverity") for value in metric.values() if isinstance(value, dict)]
+            except NotCovered as problem:
+                missing = missing or problem
     word = _strictest(words)
+    if missing:
+        missing.word = word
+        raise missing
     return word, "CVE record" if word else ""
 
 
@@ -396,6 +409,7 @@ class Alert:
     owners: set[str] = field(default_factory=set)
     labels: set[str] = field(default_factory=set)
     said: set[str] | None = None  # the notices in it, once they were read
+    unsure: bool = False  # a write to it has no sure answer, so nobody knows what it says now
 
     @property
     def decided(self) -> bool:
@@ -444,6 +458,16 @@ class Issues:
                 self._take(alert, issue)
         return list(found.values())
 
+    @contextmanager
+    def _writing(self, alert: Alert) -> Iterator[None]:
+        """Without a sure answer this run doesn't write to the alert again. The next run reads what GitHub holds."""
+        if alert.unsure:
+            raise NotCovered("N-9", "an alert waits for the next run, because an answer about it is missing")
+        alert.unsure = True
+        with _form("GitHub, an alert"):
+            yield
+        alert.unsure = False
+
     def _write(self, url: str, body: dict, method: str, wanted: int) -> dict:
         # Written once: a repeated request could open a second alert.
         status, answer = self.http(url, body, self.token, method, tries=1)
@@ -452,28 +476,29 @@ class Issues:
         return _json(200, answer, "GitHub, an alert")
 
     def _take(self, alert: Alert, issue: dict) -> None:
-        with _form("GitHub, an alert"):
-            alert.owners, alert.labels = {one["login"] for one in issue["assignees"]}, {one["name"] for one in issue["labels"]}
+        alert.owners, alert.labels = {one["login"] for one in issue["assignees"]}, {one["name"] for one in issue["labels"]}
 
     def open(self, alert: Alert, title: str, body: str) -> None:
-        issue = self._write(self.url, {"title": title, "body": body, "labels": [LABEL], "assignees": [OWNER]}, "POST", 201)
-        with _form("GitHub, an alert"):
+        with self._writing(alert):
+            issue = self._write(self.url, {"title": title, "body": body, "labels": [LABEL], "assignees": [OWNER]}, "POST", 201)
             alert.number = int(issue["number"])
-        self._take(alert, issue)
+            self._take(alert, issue)
 
     def assign(self, alert: Alert) -> None:
         """GitHub can leave out an owner or a label without an error, and a person can remove one. The alert counts as
         delivered when GitHub's own answer shows both."""
         if OWNER not in alert.owners or LABEL not in alert.labels:
             fields = {"assignees": sorted({*alert.owners, OWNER}), "labels": sorted({*alert.labels, LABEL})}
-            self._take(alert, self._write(f"{self.url}/{alert.number}", fields, "PATCH", 200))
+            with self._writing(alert):
+                self._take(alert, self._write(f"{self.url}/{alert.number}", fields, "PATCH", 200))
         if OWNER not in alert.owners or LABEL not in alert.labels:
             raise NotCovered("N-9", "an alert is without its label or its owner")
 
     def edit(self, alert: Alert, **fields: str) -> bool:
         """Whether the alert is open now, by GitHub's own answer: he may have closed it since it was read."""
-        with _form("GitHub, an alert"):
-            return self._write(f"{self.url}/{alert.number}", fields, "PATCH", 200)["state"] == "open"
+        with self._writing(alert):
+            is_open = self._write(f"{self.url}/{alert.number}", fields, "PATCH", 200)["state"] == "open"
+        return is_open
 
     def say(self, alert: Alert, notice: str, words: str) -> bool:
         """A comment, once. It carries the name of its notice, so it is its own record that it was written."""
@@ -483,7 +508,8 @@ class Issues:
                 alert.said = {json.loads(found[1])["said"] for entry in self._own(f"{url}?") if (found := _MARKER.search(entry["body"] or ""))}
         if notice in alert.said:
             return False
-        self._write(url, {"body": f"{words}\n\n{_marked({'said': notice})}"}, "POST", 201)
+        with self._writing(alert):
+            self._write(url, {"body": f"{words}\n\n{_marked({'said': notice})}"}, "POST", 201)
         alert.said.add(notice)
         return True
 
@@ -519,8 +545,8 @@ def text(facts: dict) -> tuple[str, str]:
         word = facts["severity"]
         date = due(facts)
         shown = {None: "not published, so the strict rule applies", "NONE": "None, scored 0"}.get(word, str(word).capitalize())
-        rows = [("Where", ", ".join(facts["places"])), ("Severity", shown + (f" ({facts['source']})" if facts["source"] else "")),
-                ("First seen", facts["first_seen"]),
+        where = ", ".join(facts["places"]) or ("nowhere any more" if facts.get("gone") else "not known while a record can't be read")
+        rows = [("Where", where), ("Severity", shown + (f" ({facts['source']})" if facts["source"] else "")), ("First seen", facts["first_seen"]),
                 ("Decide by", "Nothing to decide" if facts.get("gone") else f"See #{facts['same_as']}" if "same_as" in facts else
                  "No date. " + ("The flaw database doesn't list it any more" if kind == "flaw" else "`main` has another version now") if facts.get("unlisted") else
                  _utc(date) if date else "No date. Decide when the next change is planned")]
@@ -539,7 +565,9 @@ def text(facts: dict) -> tuple[str, str]:
         lead = {"failed-check": "The check for known flaws is incomplete, so a new flaw could be missed.",
                 "missed-daily-run": "The daily check for known flaws hasn't succeeded for more than 36 hours."}[kind]
         rows = [("Since", facts["first_seen"]), *(("Reason", reason) for reason in facts["reasons"])]
-    if facts.get("gone"):
+    if facts.get("gone") and "same_as" in facts:
+        lead = f"This turned out to be the same as #{facts['same_as']}. The job closed this alert without a decision. There is nothing to do here."
+    elif facts.get("gone"):
         lead = f"`{_what(facts)}` is no longer shipped, in `main`, staging or production. The job closed this alert without a decision. It opens again if that version comes back."
     elif "same_as" in facts:
         lead = f"This turned out to be the same as #{facts['same_as']}. Please decide there. This issue needs no decision: close it."
@@ -579,15 +607,11 @@ def _notices(alert: Alert, now: datetime) -> Iterator[tuple[str, str]]:
                f"@{OWNER} Your decision was due on {_utc(date)}. The limit is for the decision, not for the fix.")
 
 
-def keep(fresh: dict | None, listed: bool, group: list[Alert], rate: Callable[[], dict], shipped: bool, issues: Issues, now: datetime,
-         count: dict[str, int], problems: list[str]) -> None:
-    """One flaw or newer patch, with every alert that it has had. At most one of them is active.
+def standing(group: list[Alert]) -> tuple[list[Alert], list[Alert]]:
+    """Which alerts of one flaw, or of one newer patch, count. Whatever asks that asks here.
 
-    ``fresh`` is what today's answer says. Without it, ``listed`` tells a missing answer from one that takes it back.
-    While the answer is missing, what is known stays true: the date counts on.
-
-    A person decides an alert with the numbers that stand in it. A later link of the database covers another number only
-    while the database has it, so that a wrong link can't hide another flaw for good.
+    The decided ones, and the undecided ones, the first one first. Of these one goes on, and ``keep`` marks each other one
+    "the same as" it, also one that this tool closed. So every undecided one is up to date, and together they say what is known.
     """
     # An alert that turned out to be the same as another one only points to it: closing it decides nothing.
     own = [alert for alert in group if not alert.points_into(group)]
@@ -597,11 +621,35 @@ def keep(fresh: dict | None, listed: bool, group: list[Alert], rate: Callable[[]
     # come back when he has decided all its numbers in another alert since.
     undecided = sorted((alert for alert in own if not alert.decided and (alert.open or not covered >= set(alert.facts["numbers"]))),
                        key=lambda alert: (alert.facts["first_seen"], alert.number))
-    active = [alert for alert in undecided if alert.open]
-    if not active and shipped:  # what the job closed comes back, unless the last answer didn't list it
+    return decided, undecided
+
+
+def _known(group: list[Alert]) -> dict | None:
+    """The severity that counts while an answer is missing, the strictest one, and whether the database lists the flaw no longer."""
+    facts = [alert.facts for alert in standing(group)[1]]
+    if not facts:
+        return None
+    strictest = max(facts, key=lambda one: _STRICT.index(one["severity"]))
+    return {"severity": strictest["severity"], "source": strictest["source"], **({"unlisted": True} if all(one.get("unlisted") for one in facts) else {})}
+
+
+def keep(fresh: dict | None, listed: bool, group: list[Alert], rate: Callable[[], dict], places: list[str], issues: Issues, now: datetime,
+         count: dict[str, int], problems: list[str]) -> None:
+    """One flaw or newer patch, with every alert that it has had. At most one of them is active.
+
+    ``fresh`` is what today's answer says. Without it, ``listed`` tells a missing answer from one that takes it back.
+    While the answer is missing, what is known stays true: the date counts on. ``places`` is where the version is shipped;
+    that is another service's answer, so it counts also while the database is silent.
+
+    A person decides an alert with the numbers that stand in it. A later link of the database covers another number only
+    while the database has it, so that a wrong link can't hide another flaw for good.
+    """
+    decided, undecided = standing(group)
+    active = [alert for alert in undecided if alert.open and (places or not alert.facts.get("gone"))]
+    if not active and places:  # what the job closed comes back, unless the last answer didn't list it
         active = [alert for alert in undecided if fresh or listed and not alert.facts.get("unlisted")][:1]
     if not active:
-        for alert in undecided if shipped and not listed else []:  # so that it stays closed also while nobody answers
+        for alert in undecided if places and not listed else []:  # so that it stays closed also while nobody answers
             if not alert.facts.get("unlisted"):
                 with _apart(problems):
                     issues.edit(alert, body=text({**alert.facts, "unlisted": True})[1])
@@ -612,18 +660,17 @@ def keep(fresh: dict | None, listed: bool, group: list[Alert], rate: Callable[[]
                 count["opened"] += 1
                 issues.assign(alert)
         return
-    alert, *others = active
+    alert = active[0]
     old, gone = alert.facts, alert.facts.get("gone")
-    new = {key: value for key, value in old.items() if key not in ("gone", "same_as", *(["unlisted"] if fresh else []))}
+    new = {key: value for key, value in old.items() if key not in ("gone", "same_as", "unlisted")}
     new |= {"numbers": sorted({number for one in group for number in one.facts["numbers"]} | set(fresh["numbers"] if fresh else ())),
-            "first_seen": undecided[0].facts["first_seen"]}
+            "first_seen": undecided[0].facts["first_seen"], "places": places or (["main"] if old["kind"] == "newer-patch" else [])}
     if gone:
         new["returns"] = old.get("returns", 0) + 1
     if fresh:
-        new |= {"title": fresh["title"] if fresh["kind"] == "newer-patch" else old["title"], "places": fresh["places"]}
-        new |= rate()
-    elif not listed:
-        new["unlisted"] = True
+        new |= {"title": fresh["title"] if fresh["kind"] == "newer-patch" else old["title"]} | rate()
+    else:
+        new |= (_known(group) or {}) | ({} if listed else {"unlisted": True})
     with _apart(problems):
         if new != old:
             title, body = text(new)
@@ -632,7 +679,8 @@ def keep(fresh: dict | None, listed: bool, group: list[Alert], rate: Callable[[]
             alert.facts = new
     # Only a person closes an alert, so the others stay open and say where to decide. That has to be true: they wait until
     # the first one is open with their numbers. Else a flaw could end without a decision and without an active alert.
-    for other in others if alert.open and alert.facts == new else []:
+    # What this tool closed stays closed and is marked too: nobody brings its facts up to date any more.
+    for other in [one for one in undecided if one is not alert] if alert.open and alert.facts == new else []:
         with _apart(problems):
             facts = {**other.facts, "same_as": alert.number}
             issues.edit(other, body=text(facts)[1])
@@ -655,7 +703,7 @@ def close_unshipped(coverage: Coverage, alerts: list[Alert], issues: Issues, cou
         if alert.open and alert.facts["kind"] in ("flaw", "newer-patch") \
                 and (alert.facts["package"], alert.facts["version"]) not in coverage.shipped:
             with _apart(problems):
-                facts = {**alert.facts, "gone": True}
+                facts = {**alert.facts, "gone": True, "places": []}
                 issues.edit(alert, body=text(facts)[1], state="closed")
                 alert.facts, alert.open = facts, False
                 count["closed"] += 1
@@ -736,32 +784,34 @@ def _facts(flaw: Flaw, places: Iterable[str], now: datetime, run: str) -> dict:
             "severity": None, "source": "", "first_seen": _utc(now), "run": run}
 
 
-def _known(group: list[Alert]) -> dict | None:
-    """The facts that count while an answer is missing: the strictest of the undecided alerts. A decided one, or one that
-    only points, isn't brought up to date any more, so it holds what was true on that day."""
-    own = [alert.facts for alert in group if not alert.decided and not alert.points_into(group)]
-    return max(own, key=lambda facts: _STRICT.index(facts["severity"]), default=None)
-
-
 def _rate(flaws: list[Flaw], group: list[Alert], http: Fetch, problems: list[str]) -> dict:
     """The severity of what one alert covers. That is more than one flaw when the database no longer links its numbers:
     then the strictest counts, and a CVE record without a word is the strictest. A record that names no CVE and has no word
     says nothing about the severity, so it takes no word back.
 
-    The known word stays while the record that has it can't be read or isn't named today. When that record answers
-    without a word, none is published any more, and the strict rule applies."""
-    try:
-        rated = [(severity(flaw, http), any(number.startswith("CVE-") for number in flaw.numbers)) for flaw in flaws]
-        word, source = max((one for one, named in rated if one[0] or named), key=lambda one: _STRICT.index(one[0]), default=(None, ""))
-    except NotCovered as problem:
-        problems.append(str(problem))
-        word, source = None, UNREAD
-    known = _known(group)
-    if word is None and known:
-        holder = "CVE-" if known["source"] == "CVE record" else "GHSA-"
-        named = {number for alert in group for number in alert.facts["numbers"] if number.startswith(holder)} <= {number for flaw in flaws for number in flaw.numbers}
-        if source == UNREAD or known["severity"] and not named:
-            return {"severity": known["severity"], "source": known["source"]}
+    The known word stays while a record can't be read or the one that has it isn't named today; only a stricter word counts
+    at once. When that record answers without a word, none is published any more, and the strict rule applies."""
+    rated, known, missing = [], _known(group), False
+    for flaw in flaws:
+        try:
+            one = severity(flaw, http)
+            if one[0] or any(number.startswith("CVE-") for number in flaw.numbers):
+                rated.append(one)
+        except NotCovered as problem:
+            problems.append(str(problem))
+            missing = True
+            if problem.word:
+                rated.append((problem.word, "CVE record"))
+    if missing:
+        rated = [(known["severity"], known["source"]), *rated] if known else [(None, UNREAD)]
+    word, source = max(rated, key=lambda one: _STRICT.index(one[0]), default=(None, ""))
+    if word is None and not missing:
+        unnamed = {number.partition("-")[0] for alert in group for number in alert.facts["numbers"]
+                   if not any(number in flaw.numbers for flaw in flaws)}
+        if known and known["severity"] and ("CVE" if known["source"] == "CVE record" else "GHSA") in unnamed:
+            word, source = known["severity"], known["source"]
+        elif not known and unnamed & {"CVE", "GHSA"}:  # he decided it, and his alert may hold an older word
+            source = UNREAD
     return {"severity": word, "source": source}
 
 
@@ -799,19 +849,24 @@ def keep_flaws(coverage: Coverage, existing: list[Alert], issues: Issues, http: 
         for _, members in groups_of([*((flaw.numbers, flaw) for flaw in found), *((alert.facts["numbers"], alert) for alert in mine)]):
             flaws, group = [one for one in members if isinstance(one, Flaw)], [one for one in members if isinstance(one, Alert)]
             fresh, rate, listed = None, dict, bool(flaws) or version not in coverage.asked
+            known = {place for alert in standing(group)[1] for place in alert.facts["places"]}
+            # Only a place whose record can't be read today stays as it was.
+            where = [place for place in PLACES if place in places | coverage.unread & known]
             if flaws:
-                known = set() if coverage.inventory_complete else {place for alert in group for place in alert.facts["places"]}
                 flaw = Flaw(*version, frozenset(number for one in flaws for number in one.numbers), tuple(record for one in flaws for record in one.records))
-                fresh = _facts(flaw, places | known, now, run)
+                fresh = _facts(flaw, where, now, run)
                 rate = functools.cache(functools.partial(_rate, flaws, group, http, problems))
                 ratings.setdefault(version, []).append((rate, _known(group) is None and bool(group)))
-            keep(fresh, listed, group, rate, bool(places), issues, now, count, problems)
+            keep(fresh, listed, group, rate, where, issues, now, count, problems)
     return ratings
 
 
 def keep_patch(coverage: Coverage, ratings: dict[Version, list[tuple[Callable[[], dict], bool]]], existing: list[Alert], issues: Issues, now: datetime, run: str,
                count: dict[str, int]) -> None:
     """The newer patch of ``main``'s Python. One alert, also when a still newer one comes out before he has decided."""
+    alerts = [alert for alert in existing if alert.facts["kind"] == "newer-patch"]
+    if not coverage.tags:  # a patch that came out stays out, also while nobody can list them
+        coverage.tags = {number for alert in alerts for number in alert.facts["numbers"]}
     problems, ours, fresh = coverage.problems, _main_python(coverage), _newer_patch(coverage, now, run)
 
     def rate(group: list[Alert]) -> dict:
@@ -826,17 +881,16 @@ def keep_patch(coverage: Coverage, ratings: dict[Version, list[tuple[Callable[[]
         return {"severity": None if unknown else _strictest(one["severity"] for one in rated) or "NONE",
                 "source": UNREAD if UNREAD in unknown else "the strictest flaw of this version"}
 
-    alerts = [alert for alert in existing if alert.facts["kind"] == "newer-patch"]
     if fresh:
-        fresh["numbers"] = sorted({*fresh["numbers"], *(number for alert in alerts if alert.facts["version"] == ours and not alert.decided and not alert.points_into(alerts)
-                                                         for number in alert.facts["numbers"])})
+        undecided = standing([alert for alert in alerts if alert.facts["version"] == ours])[1]
+        fresh["numbers"] = sorted({*fresh["numbers"], *(number for alert in undecided for number in alert.facts["numbers"])})
     for version in sorted({alert.facts["version"] for alert in alerts} | {ours}):
         today = fresh if version == ours else None
         mine = [alert for alert in alerts if alert.facts["version"] == version]
         for _, members in groups_of([*([(today["numbers"], None)] if today else []), *((alert.facts["numbers"], alert) for alert in mine)]):
             group = [one for one in members if one is not None]
-            unknown = not ours or version == ours and not coverage.tags  # nobody can say today what main has or what is out
-            keep(today if None in members else None, None in members or unknown, group, functools.partial(rate, group), None in members, issues, now, count, problems)
+            on_main = None in members  # without ``ours`` nobody can say today what main has
+            keep(today if on_main else None, on_main or not ours, group, functools.partial(rate, group), ["main"] if on_main else [], issues, now, count, problems)
 
 
 def alerts(drill: str, read: Read, http: Fetch, tags: Callable[[], set[str]], now: datetime, environ: dict[str, str]) -> int:
@@ -876,7 +930,7 @@ def _drill(drill: str, existing: list[Alert], issues: Issues, http: Fetch, now: 
         problems: list[str] = []
         # Eight days back, so that a second drill shows the reminder.
         facts = _facts(flaw, (), now - timedelta(days=8), run) | {"kind": "test-flaw", "places": ["nowhere"]}
-        keep(facts, True, [alert for alert in existing if alert.facts["kind"] == "test-flaw"], functools.partial(_rate, [flaw], [], http, problems), False, issues, now, count, problems)
+        keep(facts, True, [alert for alert in existing if alert.facts["kind"] == "test-flaw"], functools.partial(_rate, [flaw], [], http, problems), ["nowhere"], issues, now, count, problems)
         deliver(("test-flaw",), existing, issues, problems)
         print("drill known-flaw: " + ", ".join(f"{k} {v}" for k, v in count.items()))
         return _report(problems)
