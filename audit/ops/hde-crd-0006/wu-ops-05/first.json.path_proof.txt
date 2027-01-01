@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-05/first.json
+size_bytes: 2992
+sha256: e9500a6e4f3862db89b8fcea165930c54b208f6e6f8fdade7038042e98ca423e
+mtime_utc: 2027-01-01T15:07:51Z
+produced_at_utc: 2027-01-01T15:07:51Z

@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-05/confirm-key-file-deleted.json
+size_bytes: 274
+sha256: 69a9bb29b12276d4684c070f3d518aca5324291ddc1b1744613548b6266e3024
+mtime_utc: 2027-01-01T15:07:51Z
+produced_at_utc: 2027-01-01T15:07:51Z

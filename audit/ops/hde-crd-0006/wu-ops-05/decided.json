@@ -1,0 +1,73 @@
+{
+  "alerts": {
+    "failed-check": {
+      "closed": 1,
+      "open": 0
+    },
+    "flaw": {
+      "closed": 11,
+      "open": 0
+    },
+    "test-failed-check": {
+      "closed": 1,
+      "open": 0
+    },
+    "test-flaw": {
+      "closed": 0,
+      "open": 1
+    }
+  },
+  "captured_at_utc": "2027-01-01T13:36:04Z",
+  "checks": {
+    "a first attempt on main, by the expected event": true,
+    "every open alert has its owner and its label": true,
+    "no decided alert came back": true,
+    "no new alert": true,
+    "nothing disappeared": true,
+    "one author, the app": true,
+    "only the failed test check closed, and said so once": true,
+    "the accepted tool ran": true,
+    "the public log holds no key": true,
+    "the public log names no flaw": true,
+    "the run is green": true
+  },
+  "comments": 1,
+  "edited": 1,
+  "incomplete_runs_before": [],
+  "missed_run_issue": 0,
+  "new": 0,
+  "point": "decided",
+  "private_reading_sha256": "4404d48e60195b2486f725016afab8c55e8e39405d9fa72fff23d7d23b9a65ad",
+  "result": "PASS",
+  "runs": [
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "created_at": "2027-01-01T13:34:53Z",
+      "event": "workflow_dispatch",
+      "head_sha": "a5529f8cb22a724627a4ba74da1226df6552be03",
+      "id": 53145826141,
+      "jobs": {
+        "alerts": {
+          "completed_at": "2027-01-01T13:35:55Z",
+          "conclusion": "success",
+          "started_at": "2027-01-01T13:35:32Z"
+        },
+        "check": {
+          "completed_at": "2027-01-01T13:35:28Z",
+          "conclusion": "success",
+          "started_at": "2027-01-01T13:35:02Z"
+        }
+      },
+      "lines": [
+        "versions asked: 20 of 20, and 2 controls",
+        "known flaws: 11",
+        "result: flaws found",
+        "versions asked: 20, known flaws: 11, alerts opened 0, reminded 0, closed 1"
+      ],
+      "not_covered": [],
+      "url": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/53145826141"
+    }
+  ],
+  "task": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0"
+}

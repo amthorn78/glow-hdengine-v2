@@ -1,0 +1,58 @@
+{
+  "captured_at_utc": "2027-01-01T15:07:51Z",
+  "class": "PARTIAL",
+  "graph": "REFUSED_BY_GITHUB",
+  "later": [
+    "daily"
+  ],
+  "open": [
+    "graph"
+  ],
+  "points": {
+    "close-test": "PASS",
+    "confirm-alert-mail": "PASS",
+    "confirm-alert-on-github": "PASS",
+    "confirm-app-rights": "PASS",
+    "confirm-daily-failure-mail": "PASS",
+    "confirm-failed-run-mail": "PASS",
+    "confirm-key-file-deleted": "PASS",
+    "confirm-reminder-mail": "PASS",
+    "decide": "PASS",
+    "decided": "PASS",
+    "drill-1": "PASS",
+    "drill-2-3": "PASS",
+    "environment": "PASS",
+    "failed-check": "PASS",
+    "first": "PASS",
+    "graph": "FAIL",
+    "owner-removed": "PASS",
+    "preflight": "PASS",
+    "repeat": "PASS",
+    "schedule": "PASS",
+    "watch": "PASS"
+  },
+  "recorded_by": {
+    "close-test": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "confirm-alert-mail": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "confirm-alert-on-github": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "confirm-app-rights": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "confirm-daily-failure-mail": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "confirm-failed-run-mail": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "confirm-key-file-deleted": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "confirm-reminder-mail": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "decide": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "decided": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "drill-1": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "drill-2-3": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "environment": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "failed-check": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "first": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "graph": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.1",
+    "owner-removed": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "preflight": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "repeat": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0",
+    "schedule": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.1",
+    "watch": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0"
+  },
+  "task": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.1"
+}

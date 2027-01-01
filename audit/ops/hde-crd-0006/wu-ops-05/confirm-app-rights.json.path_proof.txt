@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-05/confirm-app-rights.json
+size_bytes: 319
+sha256: f8b384dff3647c6db4e1a1e698812dcadf59652d5894b3fdde0a9ef7a0b74ea4
+mtime_utc: 2027-01-01T15:07:51Z
+produced_at_utc: 2027-01-01T15:07:51Z

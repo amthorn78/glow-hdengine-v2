@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-05/started-decided.json
+size_bytes: 117
+sha256: dfcc71308058831c755f58f94f797bdc42e98a566f3051eb1c3c58585e454822
+mtime_utc: 2027-01-01T15:07:51Z
+produced_at_utc: 2027-01-01T15:07:51Z

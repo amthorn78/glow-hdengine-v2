@@ -1,0 +1,53 @@
+{
+  "captured_at_utc": "2027-01-01T15:06:53Z",
+  "checks": {
+    "GitHub started both jobs of the daily workflow": true,
+    "a first attempt on main, by the expected event": true,
+    "a scheduled run has used the key since": true,
+    "all three ran the same commit": true,
+    "it was red for one reason, the key that didn't exist yet": true,
+    "its alert job took the same step as a run by hand": true,
+    "its check was green for all 20 versions": true,
+    "the accepted tool ran": true,
+    "the public log holds no key": true,
+    "the public log names no flaw": true,
+    "the whole daily workflow is green with the key, started by hand": true
+  },
+  "not_seen_yet": "the alert job green with the key when the schedule starts it; `daily` shows it later",
+  "point": "schedule",
+  "result": "PASS",
+  "run_by_hand": 53145826141,
+  "runs": [
+    {
+      "attempt": 1,
+      "conclusion": "failure",
+      "created_at": "2027-01-01T05:21:49Z",
+      "event": "schedule",
+      "head_sha": "a5529f8cb22a724627a4ba74da1226df6552be03",
+      "id": 53093902206,
+      "jobs": {
+        "alerts": {
+          "completed_at": "2027-01-01T05:22:32Z",
+          "conclusion": "failure",
+          "started_at": "2027-01-01T05:22:20Z"
+        },
+        "check": {
+          "completed_at": "2027-01-01T05:22:18Z",
+          "conclusion": "success",
+          "started_at": "2027-01-01T05:21:56Z"
+        }
+      },
+      "lines": [
+        "versions asked: 20 of 20, and 2 controls",
+        "known flaws: 11",
+        "result: flaws found"
+      ],
+      "not_covered": [
+        "N-9"
+      ],
+      "url": "https://github.com/amthorn78/glow-hdengine-v2/actions/runs/53093902206"
+    }
+  ],
+  "task": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.1",
+  "watch_run": 53147507700
+}

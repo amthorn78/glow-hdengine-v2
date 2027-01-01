@@ -1,0 +1,56 @@
+2027-01-01T12:06:10Z preflight PASS
+2027-01-01T12:24:42Z confirm-daily-failure-mail PASS
+2027-01-01T12:38:41Z environment PASS
+2027-01-01T12:59:46Z confirm-key-file-deleted PASS
+2027-01-01T12:59:46Z confirm-app-rights PASS
+2027-01-01T12:59:48Z start first drill=none answer=200
+2027-01-01T13:01:02Z run REFUSED REAL_CHECK_FAILED
+2027-01-01T13:03:33Z start first drill=none answer=200
+2027-01-01T13:04:48Z first PASS
+2027-01-01T13:05:09Z start repeat drill=none answer=200
+2027-01-01T13:07:14Z repeat PASS
+2027-01-01T13:07:25Z start drill-1 drill=known-flaw answer=200
+2027-01-01T13:08:15Z drill-1 PASS
+2027-01-01T13:17:12Z confirm-alert-mail PASS
+2027-01-01T13:17:26Z owner-removed PASS
+2027-01-01T13:17:28Z start drill-2-3 drill=known-flaw answer=200
+2027-01-01T13:17:29Z start drill-2-3 drill=known-flaw answer=200
+2027-01-01T13:18:46Z drill-2-3 PASS
+2027-01-01T13:18:58Z start failed-check drill=failed-check answer=200
+2027-01-01T13:19:56Z failed-check PASS
+2027-01-01T13:34:32Z comment issue=936 answer=200
+2027-01-01T13:34:33Z close issue=936 answer=200
+2027-01-01T13:34:33Z comment issue=934 answer=200
+2027-01-01T13:34:34Z close issue=934 answer=200
+2027-01-01T13:34:35Z comment issue=933 answer=200
+2027-01-01T13:34:35Z close issue=933 answer=200
+2027-01-01T13:34:36Z comment issue=932 answer=200
+2027-01-01T13:34:37Z close issue=932 answer=200
+2027-01-01T13:34:38Z comment issue=931 answer=200
+2027-01-01T13:34:39Z close issue=931 answer=200
+2027-01-01T13:34:39Z comment issue=930 answer=200
+2027-01-01T13:34:40Z close issue=930 answer=200
+2027-01-01T13:34:41Z comment issue=929 answer=200
+2027-01-01T13:34:41Z close issue=929 answer=200
+2027-01-01T13:34:42Z comment issue=928 answer=200
+2027-01-01T13:34:43Z close issue=928 answer=200
+2027-01-01T13:34:43Z comment issue=927 answer=200
+2027-01-01T13:34:44Z close issue=927 answer=200
+2027-01-01T13:34:45Z comment issue=926 answer=200
+2027-01-01T13:34:46Z close issue=926 answer=200
+2027-01-01T13:34:46Z comment issue=925 answer=200
+2027-01-01T13:34:47Z close issue=925 answer=200
+2027-01-01T13:34:52Z decide PASS
+2027-01-01T13:34:54Z start decided drill=none answer=200
+2027-01-01T13:36:04Z decided PASS
+2027-01-01T13:36:25Z comment issue=937 answer=200
+2027-01-01T13:36:26Z close issue=937 answer=200
+2027-01-01T13:36:31Z close-test PASS
+2027-01-01T13:37:53Z confirm-app-rights PASS
+2027-01-01T13:50:57Z watch PASS
+2027-01-01T13:57:00Z confirm-alert-on-github PASS
+2027-01-01T13:57:00Z confirm-reminder-mail PASS
+2027-01-01T13:57:00Z confirm-failed-run-mail PASS
+2027-01-01T15:06:53Z schedule PASS
+2027-01-01T15:07:11Z graph FAIL
+2027-01-01T15:07:51Z stage points_open=1

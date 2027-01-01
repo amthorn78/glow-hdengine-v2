@@ -1,0 +1,30 @@
+{
+  "authorization": "https://claude.ai/code/session_01Q789tzUynVoN6J6UMxPUDH",
+  "blobs": {
+    ".github/workflows/known-flaws-watch.yml": "a751df1e405396df7795772309512cf3fc19d456",
+    ".github/workflows/known-flaws.yml": "13933e45f93df218ac9c82026b67cdf01e818966",
+    "requirements.lock": "28c31abdf0b5821eede8863477a350c9c5c1d12a",
+    "tools/ci/known_flaws.py": "b4b32ad32ad8ed0924513ba038095d15d21eb2ab",
+    "tools/ci/served_releases.json": "e56dc48145f7b06599a3f78d3bd43b7867a3cf67"
+  },
+  "captured_at_utc": "2027-01-01T12:06:10Z",
+  "checks": {
+    "20 versions answered, with both controls": true,
+    "GitHub's alerts 1 to 4 are fixed, none dismissed": true,
+    "every decided flaw is still listed": true,
+    "no alert exists yet": true,
+    "no newer Python patch": true,
+    "production serves the recorded image": true,
+    "staging serves the recorded image": true,
+    "the graph job is active": true
+  },
+  "flaws_listed": 11,
+  "flaws_not_decided": 0,
+  "github_alerts_not_fixed": 0,
+  "main": "a5529f8cb22a724627a4ba74da1226df6552be03",
+  "operator": "Claude Code session, PO-delegated automated session agent, OPS-20 operator for WU-OPS-05",
+  "point": "preflight",
+  "rehearsal": false,
+  "result": "PASS",
+  "task": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.0"
+}

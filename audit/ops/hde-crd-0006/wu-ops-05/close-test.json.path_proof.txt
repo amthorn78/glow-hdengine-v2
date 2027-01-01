@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-05/close-test.json
+size_bytes: 600
+sha256: 5fc2918f71e1e6ceec1c78e9030cef5f949c8e3b1cb94a6e60cbda0184030df8
+mtime_utc: 2027-01-01T15:07:51Z
+produced_at_utc: 2027-01-01T15:07:51Z

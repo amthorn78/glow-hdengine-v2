@@ -1,0 +1,111 @@
+{
+  "after": {
+    "alerts": {
+      "1": [
+        "fixed",
+        "2026-12-31T18:06:34Z",
+        null
+      ],
+      "2": [
+        "fixed",
+        "2026-12-25T04:57:15Z",
+        null
+      ],
+      "3": [
+        "fixed",
+        "2026-12-25T04:57:15Z",
+        null
+      ],
+      "4": [
+        "fixed",
+        "2026-12-26T14:50:11Z",
+        null
+      ]
+    },
+    "last_run": [
+      53013772940,
+      "failure",
+      "2026-12-31T18:05:24Z"
+    ],
+    "packages_in_the_graph": 13,
+    "runs": 15,
+    "settings": {
+      "dependabot_security_updates": {
+        "status": "disabled"
+      },
+      "secret_scanning": {
+        "status": "enabled"
+      },
+      "secret_scanning_non_provider_patterns": {
+        "status": "disabled"
+      },
+      "secret_scanning_push_protection": {
+        "status": "enabled"
+      },
+      "secret_scanning_validity_checks": {
+        "status": "disabled"
+      }
+    },
+    "state": "active"
+  },
+  "answer": 422,
+  "before": {
+    "alerts": {
+      "1": [
+        "fixed",
+        "2026-12-31T18:06:34Z",
+        null
+      ],
+      "2": [
+        "fixed",
+        "2026-12-25T04:57:15Z",
+        null
+      ],
+      "3": [
+        "fixed",
+        "2026-12-25T04:57:15Z",
+        null
+      ],
+      "4": [
+        "fixed",
+        "2026-12-26T14:50:11Z",
+        null
+      ]
+    },
+    "last_run": [
+      53013772940,
+      "failure",
+      "2026-12-31T18:05:24Z"
+    ],
+    "packages_in_the_graph": 13,
+    "runs": 15,
+    "settings": {
+      "dependabot_security_updates": {
+        "status": "disabled"
+      },
+      "secret_scanning": {
+        "status": "enabled"
+      },
+      "secret_scanning_non_provider_patterns": {
+        "status": "disabled"
+      },
+      "secret_scanning_push_protection": {
+        "status": "enabled"
+      },
+      "secret_scanning_validity_checks": {
+        "status": "disabled"
+      }
+    },
+    "state": "active"
+  },
+  "captured_at_utc": "2027-01-01T15:07:11Z",
+  "checks": {
+    "GitHub shows the job as disabled_manually": false,
+    "alerts, graph and settings are unchanged": true
+  },
+  "message": "Unable to disable this workflow.",
+  "outcome": "REFUSED_BY_GITHUB",
+  "point": "graph",
+  "result": "FAIL",
+  "task": "HDE-CRD-0006-WU-OPS-05-OPS-TASK-v1.1"
+}
