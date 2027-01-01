@@ -541,13 +541,14 @@ def text(facts: dict) -> tuple[str, str]:
     test = "[TEST] " if facts["kind"].startswith("test-") else ""
     kind = facts["kind"].removeprefix("test-")
     rows = []
+    left = kind == "newer-patch" and facts.get("unlisted")  # main has another version now, so nobody brings the severity up to date
     if kind in ("flaw", "newer-patch"):
         word = facts["severity"]
         date = due(facts)
         shown = {None: "not published, so the strict rule applies", "NONE": "None, scored 0"}.get(word, str(word).capitalize())
         where = ", ".join(facts["places"]) or ("nowhere any more" if facts.get("gone") else "not in `main` any more" if kind == "newer-patch" else
                                                "not known while a record can't be read")
-        rows = [("Where", where), ("Severity", shown + (f" ({facts['source']})" if facts["source"] else "")), ("First seen", facts["first_seen"]),
+        rows = [("Where", where), *([] if left else [("Severity", shown + (f" ({facts['source']})" if facts["source"] else ""))]), ("First seen", facts["first_seen"]),
                 ("Decide by", "Nothing to decide" if facts.get("gone") else f"See #{facts['same_as']}" if "same_as" in facts else
                  "No date. " + ("The flaw database doesn't list it any more" if kind == "flaw" else "`main` has another version now") if facts.get("unlisted") else
                  _utc(date) if date else "No date. Decide when the next change is planned")]
@@ -560,7 +561,7 @@ def text(facts: dict) -> tuple[str, str]:
     elif kind == "newer-patch":
         title = f"Security alert: {_what(facts)} has a newer version, {facts['title']}"
         lead = f"Python {facts['title']} is out, and `main` " + (
-            f"doesn't have {facts['version']} any more. The job closes this alert when that version is no longer shipped anywhere." if facts.get("unlisted") else
+            f"doesn't have {facts['version']} any more. The job closes this alert when that version is no longer shipped anywhere." if left else
             f"has {facts['version']}. What was accepted \"until the next patch\" ends now. Please decide again.")
     else:
         title = {"failed-check": "Security check failed", "missed-daily-run": "Security check hasn't run"}[kind]
@@ -584,7 +585,7 @@ def text(facts: dict) -> tuple[str, str]:
             if kind in ("flaw", "newer-patch") else
             "Usually nothing: the next complete run closes this issue. If it is still open tomorrow, start a Claude session and give it the link.")
     guide = "The rules are in the engine's README, \"Known flaws in what we ship\"."
-    nothing = "same_as" in facts or facts.get("gone") or kind == "newer-patch" and facts.get("unlisted")
+    nothing = "same_as" in facts or facts.get("gone") or left
     return test + title, f"@{OWNER} {lead}\n\n{table}\n\n{'' if nothing else todo + ' '}{guide}\n\n{_marked(facts)}"
 
 

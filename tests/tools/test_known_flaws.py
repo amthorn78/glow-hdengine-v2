@@ -1475,6 +1475,7 @@ def test_the_alert_of_a_newer_patch_says_only_what_is_true_after_main_left(world
     after = patch["body"]
     assert _facts(patch)["places"] == [] and "| Where | not in `main` any more |" in after and "`main` has another version now" in after
     assert "`main` doesn't have 3.14.11 any more" in after and "`main` has 3.14.11" not in after and "Please decide" not in after and "You choose" not in after
+    assert "Severity" not in after  # it follows main's flaws, and main has others now
     ship(**moved | {"main": lambda: tool.of_commit(lambda ref, path: "", "HEAD", "main")})  # today nobody knows what main has
     assert _alerts(world, key, NOW + timedelta(days=2)) == 1 and patch["body"] == after
     ship(staging=main, production=main)
