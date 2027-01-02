@@ -207,7 +207,7 @@ The two registration files and `tools/evidence/update_evidence_index.py`, not th
 * Compat identity hash: `artifacts/compat/identity_hash.txt`, a placeholder-era capture kept as history, not current proof. The real-path compat-body identity per tuning run is `audit/qa/hde-epic042/pr-01/tuning_identity_hash.txt`.
 * Writer readback log: `artifacts/writer/conjunction_write_readback.log`
 * Writer summary: `artifacts/writer/conjunction_writer_summary.json`
-* Generator posture: `python tools/evidence/generate_conjunction_writer_evidence.py` requires explicit open rails from the caller (`SAFE_MODE=0` and `ALLOW_NETWORK=1`) when resolver/provider acquisition is needed.
+* Generator posture: `python tools/evidence/generate_conjunction_writer_evidence.py` requires closed rails (`SAFE_MODE=1` and `ALLOW_NETWORK=0`) and refuses any other. It never reaches a vendor.
 
 ## CLI installability/help/version artifacts (EPIC027)
 * Installability summary: `artifacts/cli/install/installability_summary.json`
