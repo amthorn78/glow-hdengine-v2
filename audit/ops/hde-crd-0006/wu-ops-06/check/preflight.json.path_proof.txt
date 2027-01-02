@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/check/preflight.json
+size_bytes: 6686
+sha256: ea1352d69adc4f007a938f848ce3e749a8f3afc712bd85c453265ac9111cb3e7
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:02:56Z

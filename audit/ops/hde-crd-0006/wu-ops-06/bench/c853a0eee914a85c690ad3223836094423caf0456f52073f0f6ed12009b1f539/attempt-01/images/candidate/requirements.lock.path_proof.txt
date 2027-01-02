@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/images/candidate/requirements.lock
+size_bytes: 32111
+sha256: 74366c9d9c070007498848c9e5ef2f0be03ad74cf6206a2314259a1e48438a1b
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:01:32Z

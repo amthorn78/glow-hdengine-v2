@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/failure_codes/02/record.json
+size_bytes: 35944
+sha256: fd7194626dbd94049eba515ca2b790469d3e9bf5b0b8b2c755dcb7e69ffff266
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:01:32Z

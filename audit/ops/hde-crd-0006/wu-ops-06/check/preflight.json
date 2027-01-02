@@ -1,0 +1,141 @@
+{
+  "checked_at_utc": "2027-01-02T13:30:15Z",
+  "delegation_ref": "Claude Code session cbf0ef8b-1fe1-4ab1-b55f-9f47340081cd on Nathan's workstation (a local session, so it has no session URL): Nathan's OPS-20 invocation of task v1.0 on 2027-01-02 and his yes to section 1's question, recorded at 2027-01-02T13:29:47Z",
+  "docs_main": "f4ac049e50bc2c0f1d21196ec0ea972b109b583a",
+  "engine_main": "ff4384578719678cd9c84e2ed05e0e33e694fa54",
+  "gates": {
+    "build_notes": {
+      "entries": [
+        "2.1",
+        "2.19",
+        "2.20",
+        "2.21",
+        "2.22",
+        "2.27"
+      ],
+      "paths": [
+        "docs/hde/pfcanon/PF10-HDE-Build-Notes-v15.7.38a.md",
+        "docs/hde/pfcanon/PF10-HDE-Build-Notes-v15.7.38b.md"
+      ]
+    },
+    "check_files": {
+      "commit": "ff4384578719678cd9c84e2ed05e0e33e694fa54",
+      "files": 27,
+      "list": "docs/ephemeral/HDE-CRD-0006-WU-PR-13-evidence-v2.0/check-files.json",
+      "map_sha256": "44f7ca9852b8a393e33166ef22530159965af3deebe0aa4ca9d9226221f3a103",
+      "same_as_the_controls": true
+    },
+    "controls_review": {
+      "path": "docs/ephemeral/HDE-CRD-0006-WU-PR-13-pr-work-unit-lineage-review-v2.0.md",
+      "sha256": "39b83e17da2b6891d7242571409449ab25760d8d4b731b5a743973d9aff01da2"
+    },
+    "documentation_completion": {
+      "path": "docs/ephemeral/HDE-CRD-0006-WU-DOC-01-documentation-completion-v2.0.md",
+      "sha256": "1cfcd404b5353e8c610b0b56607ae143d5b3f76b41f59e539d76156a0d934ed8"
+    },
+    "helpers": {
+      "HDE-CRD-0006-WU-OPS-02-reader-check-v1.1.py": "cca3755fb33ee89268c8b9cb73d6ae4fb493526379ad6d7b425a92637fc54099",
+      "HDE-CRD-0006-WU-OPS-02-serving-check-v1.1.py": "cafcaec69239102f2b4d5df9666571c323ec4aca56fd122c763d2dae0fdbbccf",
+      "HDE-EPIC044-WU-OPS-02-capture-verify-v1.0.py": "927d43efba64466ea74009d6121dcb267e15f274180ec42e514784e01a222286",
+      "HDE-EPIC044-WU-OPS-02-env-names-v1.0.py": "df6bc0b4fc0d2a72685c3e6808cdb44c591a47c0b62b2b9302560db2446e4235"
+    },
+    "hosted_controls": {
+      "slow_control": {
+        "conclusion": "failure",
+        "event": "workflow_dispatch",
+        "head": "98c8f16b074d10234a1d07aa1c5d1fb65f2a6a66",
+        "run": 52577310760
+      },
+      "unchanged_control": {
+        "conclusion": "success",
+        "event": "pull_request",
+        "head": "98c8f16b074d10234a1d07aa1c5d1fb65f2a6a66",
+        "run": 52574342122
+      }
+    },
+    "images": {
+      "candidate": {
+        "digest": "sha256:c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539",
+        "files": {
+          "catalog/manifest.json": "3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+          "config/env_key_table_v1.json": "ca101c588d2ba51cbed70cf9932ac5237a766cc1d32caca871110c0aa23662f1",
+          "engine/cli/main.py": "5fb00cb083f9b7b128c043267916f4a6107c4775ae253e88aa3c2f21bd969590",
+          "requirements.lock": "74366c9d9c070007498848c9e5ef2f0be03ad74cf6206a2314259a1e48438a1b",
+          "scripts/ops/post_deploy_smoke.py": "3f605285107521492ce1efe4d1eb16dd930184c97ab9835369eed9cedd2aa84a"
+        },
+        "inside_the_image": {
+          "compared_files": 5,
+          "installed_set": "exact:16",
+          "members": 52
+        },
+        "lock_sha256": "74366c9d9c070007498848c9e5ef2f0be03ad74cf6206a2314259a1e48438a1b",
+        "pack_sha": "11f45057a23b8fbbe8fa7ca798d1740bc8dd0ee0bf99925754e18007c9dac9af",
+        "packages": 16,
+        "python": "3.14.11",
+        "record_sha256": "0512e6342c64cec4a251c3361d9ccb59c2a80b6e2f30243cafd006e04fb44a8f",
+        "reference": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539",
+        "registry": "RESOLVED_BY_DIGEST",
+        "release_id": "3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+        "service_user": "10001:10001",
+        "source_commit": "ff4384578719678cd9c84e2ed05e0e33e694fa54"
+      },
+      "last_known_good": {
+        "a7_report": "artifacts/bench/bench_report_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.json",
+        "a7_report_sha256": "b150e06e31ab33cc6c4c453ec0e040cfa318e1dbe03f5db35ec23c5e8ce46357",
+        "digest": "sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+        "files": {
+          "catalog/manifest.json": "3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+          "config/env_key_table_v1.json": "825963b5956dd22cf195ee2780faff2b549f057b63d91ab6cfb9ae28328675d9",
+          "engine/cli/main.py": "5fb00cb083f9b7b128c043267916f4a6107c4775ae253e88aa3c2f21bd969590",
+          "requirements.lock": "1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27",
+          "scripts/ops/post_deploy_smoke.py": "3f605285107521492ce1efe4d1eb16dd930184c97ab9835369eed9cedd2aa84a"
+        },
+        "lock_sha256": "1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27",
+        "pack_sha": "11f45057a23b8fbbe8fa7ca798d1740bc8dd0ee0bf99925754e18007c9dac9af",
+        "packages": 17,
+        "python": "3.12.16",
+        "record_sha256": "b9c93db9b03d85162138ca958fdc90fb02f4b778b2dd16e88fc698cc490112fb",
+        "reference": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:18d0b6919bb83ef252556423a2ec8cd4be9ec346b30d97b69132eb4d329fae6c",
+        "registry": "RESOLVED_BY_DIGEST",
+        "release_id": "3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+        "service_user": "10001:10001",
+        "source_commit": "4910c433b0be34b3a4396623c5241a6e31d19680"
+      }
+    },
+    "machine": {
+      "autocrlf": "unset",
+      "gh": "gh version 2.46.0 (2025-12-13 Ubuntu 2.46.0-4)",
+      "git": "git version 2.53.0",
+      "python": "3.14.11",
+      "system": "Linux x86_64"
+    },
+    "merges": {
+      "all_of": "HDE-CRD-0006",
+      "count": 23,
+      "first": "86e50ae2d9dc070c21a359a11f2841c9988a0f7d",
+      "last": "ff4384578719678cd9c84e2ed05e0e33e694fa54"
+    },
+    "pin": {
+      "newest_3_14_patch": "3.14.11",
+      "package_flaws": 0,
+      "package_versions_asked": 16,
+      "python": "3.14.11",
+      "python_flaws": 3,
+      "python_flaws_decided": 3
+    },
+    "release": {
+      "manifest_sha256": "3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3",
+      "members": 52,
+      "version": "2.0.4"
+    },
+    "run_script": {
+      "path": "docs/ephemeral/HDE-CRD-0006-WU-OPS-06-run-v1.0.py",
+      "sha256": "fbd4ad89c99224f535326e8568e98f2573ce74359f46b4bed63d6859432d1ced"
+    }
+  },
+  "operator": "Claude Code, a PO-delegated automated session agent (OPS-20 010127.1)",
+  "railway_cli": "railway 5.71.0",
+  "rehearsal": null,
+  "result": "PASS",
+  "task": "HDE-CRD-0006-WU-OPS-06-OPS-TASK v1.0"
+}

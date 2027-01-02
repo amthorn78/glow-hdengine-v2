@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/images/candidate/identity.json
+size_bytes: 8618
+sha256: a83fb53dc2d4c14fdba3106d6a71c33e4fc0aedd98049d0389db758650ed18c7
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:01:32Z

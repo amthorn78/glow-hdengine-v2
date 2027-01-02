@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/images/candidate/installed.json
+size_bytes: 452
+sha256: 2d0942dd51b06b34d989c0e7a3464feab60ae5a72ed5782d117b9dc0f4dec919
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:01:32Z

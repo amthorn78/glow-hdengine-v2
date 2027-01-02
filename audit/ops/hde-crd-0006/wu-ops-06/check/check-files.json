@@ -1,0 +1,110 @@
+{
+ ".github/workflows/release-bench.yml": {
+  "sha256": "6c445dbe41060d6d7be209d1d8ed03180543ebb3d4d8b1477d9a051b1609420c",
+  "size": 2365
+ },
+ "ci/checks/run_rails_job_definitions.py": {
+  "sha256": "7199c08c5aeabcd94188b20cdeda9798a2a7e4411bab41535754776340376d97",
+  "size": 18556
+ },
+ "ci/jobs/bench_math_transport.yml": {
+  "sha256": "f9c7585b3b8c87af744777e02d798ea179ae408345e9313bf5f2957827d17a93",
+  "size": 933
+ },
+ "ci/jobs/slo_verify.yml": {
+  "sha256": "bdafe5b5b5a8928e3e1ac7ebd22432f068ce9118aecd01387f5154c83a0a5617",
+  "size": 602
+ },
+ "fixtures/charts/alice.json": {
+  "sha256": "9e4237b9cc406d2fc21d83789536a3dd892c808f68a18bb1a21ee569fa4a87ed",
+  "size": 540
+ },
+ "fixtures/charts/bob.json": {
+  "sha256": "18b5240c60fd631258c5fb90cd6b0cdcb81342d0e6f3480c280c3dcb424bd4c9",
+  "size": 486
+ },
+ "tools/bench/__init__.py": {
+  "sha256": "f1a7c781c3cf4adc25b9ff90600cbcd0134ab0bd2938512cc6b8c98320a3e391",
+  "size": 294
+ },
+ "tools/bench/__main__.py": {
+  "sha256": "cbb4bed94dfbd0fb41a13e5424eb45afc77268ea3fd6f62d7c39582cbd0346b0",
+  "size": 5973
+ },
+ "tools/bench/child.py": {
+  "sha256": "5e54145f831f2ddd1c44f80248f5910231f7b7a1ea1006bb7b13aa05c9490835",
+  "size": 14180
+ },
+ "tools/bench/compare.py": {
+  "sha256": "59359aad8d403135dfa7fdeb402f3985a47122366124d37fadfa7deaa55a7ee4",
+  "size": 24057
+ },
+ "tools/bench/corpus.py": {
+  "sha256": "5200c608fec66f49d4b4a77af3fe0213d33fe6317d1dbbf6e811ef25cca57409",
+  "size": 5280
+ },
+ "tools/bench/expected.py": {
+  "sha256": "120480184b75c792c96b9e0a1066d39e2ef80edb3e1f6901b1281187dc5f95db",
+  "size": 7712
+ },
+ "tools/bench/expected_results.json": {
+  "sha256": "0557bd2f72c58cd3de09c4f5813fb769ce2aace7f2078be2e79bcc02fa355798",
+  "size": 7529
+ },
+ "tools/bench/fixture_manifest.json": {
+  "sha256": "a7b19d5c7d1672d0c4f99ad74aca07be9ec4c2f6c6214681f447335ec748ee93",
+  "size": 339
+ },
+ "tools/bench/governance_table.py": {
+  "sha256": "092e62404f6c46d8f0fece8fc6ae1a89b0a8d76e834b586b34c6d54baf7cb202",
+  "size": 6131
+ },
+ "tools/bench/guard.py": {
+  "sha256": "9f5901232c6df53270a40fbc742e8a135c8b131fabdaaa39734548b5ac0d1843",
+  "size": 2068
+ },
+ "tools/bench/harness.py": {
+  "sha256": "36d4b3ee98f1b8390efe08000ac860df60437376e677dae0b2dd7b0ee3d4da5e",
+  "size": 33984
+ },
+ "tools/bench/parity.py": {
+  "sha256": "439d5a878c8c95556772f14dcc039cc260a975969419120328e7183ab257e96a",
+  "size": 19456
+ },
+ "tools/bench/process_guard/sitecustomize.py": {
+  "sha256": "383bd7c723fc9ee0a43064d9750573707f7107715c681c7d218fe33a1b4e093c",
+  "size": 1658
+ },
+ "tools/bench/release_record.py": {
+  "sha256": "72cee4bbcd7b4fa3a2645f34e6a59955e4d00f4a5299d6dfd7b751c2b52db0cf",
+  "size": 53449
+ },
+ "tools/bench/release_speed.py": {
+  "sha256": "48b712161e515b55c16e01865186c817bfa1e4d8884a9b07205eec3ad1ade6d4",
+  "size": 2630
+ },
+ "tools/bench/report.py": {
+  "sha256": "78913dc29aa5e242ec64f1aa538bd39700dd46eb93eb15cc4a9297e19a67ed4f",
+  "size": 21878
+ },
+ "tools/bench/slo_verify.py": {
+  "sha256": "a214b6f2fd012abdbda08d4ff0d465eec7d6f712016a5b1d5dc7cc5488c08b83",
+  "size": 7368
+ },
+ "tools/bench/stats.py": {
+  "sha256": "b2ce6abc187e8ad53c4ef0c3e457ebf0529564205fa8181882fc3f193da70176",
+  "size": 7550
+ },
+ "tools/bench/surfaces.py": {
+  "sha256": "c65372c05ada33a214a3bcd23884f33863fcfc926eeaecc65bec588d7248e008",
+  "size": 11963
+ },
+ "tools/bench/vendor_profile.py": {
+  "sha256": "450becc36fcb08a2cc3c3dc1bcf435025d7031b726a9634ec5769e4de9da352e",
+  "size": 15193
+ },
+ "tools/ci/release_bench.py": {
+  "sha256": "912ffd8d607fcad4d288a53ef1610b16bf0e1897a4eb434f1a37c6dc84e11b65",
+  "size": 31916
+ }
+}

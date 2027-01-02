@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/round-05/candidate/parity_identity_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.log
+size_bytes: 3518
+sha256: 13aec1a0186c14fa139a5e4dd74b0594d2a74828dfc5daae0839320ae37ae848
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:01:32Z

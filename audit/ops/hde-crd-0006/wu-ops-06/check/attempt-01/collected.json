@@ -1,0 +1,26 @@
+{
+  "attempt": 1,
+  "collected_at_utc": "2027-01-02T14:02:46Z",
+  "job_log": {
+    "bytes": 19228,
+    "sha256": "aad3eb2c9da9c15e9b4d0b0d47630c02a26659f4b4e5d06cecd60f91da5bc5ce",
+    "stored": true
+  },
+  "logged_answer": {
+    "answer": "PASS",
+    "manifest_sha256": "a026fc980082910dccec09e3dd8061c294d4a037f7a98b5e66579ea824cb0c44",
+    "purpose": "release"
+  },
+  "record": {
+    "digest": "sha256:89398b40253ffb93730fadf8f9d01d7cedd9f2e8e5a17d95ee0aac30002382b9",
+    "expires_at": "2027-04-02T13:32:40Z",
+    "files": 106,
+    "id": 18470015320,
+    "name": "release-bench-ff4384578719678cd9c84e2ed05e0e33e694fa54-53304370759-1",
+    "size_in_bytes": 797599
+  },
+  "release_lines": [
+    "RELEASE_MANIFEST size=76266 sha256=a026fc980082910dccec09e3dd8061c294d4a037f7a98b5e66579ea824cb0c44",
+    "RELEASE_CHECK release PASS run=53304370759 attempt=1 manifest_sha256=a026fc980082910dccec09e3dd8061c294d4a037f7a98b5e66579ea824cb0c44"
+  ]
+}

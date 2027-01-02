@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/check/attempt-01/job-log.txt
+size_bytes: 19228
+sha256: aad3eb2c9da9c15e9b4d0b0d47630c02a26659f4b4e5d06cecd60f91da5bc5ce
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:02:56Z

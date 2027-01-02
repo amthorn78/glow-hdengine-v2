@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/check/attempt-01/run.json
+size_bytes: 625
+sha256: c55731fedb66355faeeb96723e81419cd1fe7bec02bc1456426819e6c2e80af6
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:02:56Z

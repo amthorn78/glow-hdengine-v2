@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/images/candidate/expected_results.json
+size_bytes: 7529
+sha256: 0557bd2f72c58cd3de09c4f5813fb769ce2aace7f2078be2e79bcc02fa355798
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:01:32Z

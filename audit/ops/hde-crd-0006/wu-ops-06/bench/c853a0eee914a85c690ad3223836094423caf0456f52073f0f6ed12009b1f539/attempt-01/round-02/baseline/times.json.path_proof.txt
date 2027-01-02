@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/round-02/baseline/times.json
+size_bytes: 169376
+sha256: c3975135c6611238704858baa1eddd86fa72c0e00a4de5f0dc11c5921362f078
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:01:32Z
