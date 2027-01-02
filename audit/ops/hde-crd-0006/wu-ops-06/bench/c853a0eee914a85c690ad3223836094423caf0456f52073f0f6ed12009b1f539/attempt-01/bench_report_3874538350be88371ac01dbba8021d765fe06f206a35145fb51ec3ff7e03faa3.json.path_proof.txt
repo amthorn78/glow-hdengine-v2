@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/bench_report_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.json
+size_bytes: 102952
+sha256: d678a1f831c8dbea211fc4e1d30d0e0cbb1b12a3211307f76dcfd685fe851444
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:01:32Z

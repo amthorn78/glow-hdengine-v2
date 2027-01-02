@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/check/check-files.json
+size_bytes: 3580
+sha256: 434b04eb920757a79e4d4e9f4fbabea5befce79c71565ddc71c60c7782fd97ca
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:02:56Z

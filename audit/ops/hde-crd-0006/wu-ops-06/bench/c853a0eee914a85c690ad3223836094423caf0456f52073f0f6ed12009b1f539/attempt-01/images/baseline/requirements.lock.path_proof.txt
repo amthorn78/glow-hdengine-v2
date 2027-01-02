@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/images/baseline/requirements.lock
+size_bytes: 32339
+sha256: 1dc1da79e67d100a341d35aa0a12e3cf13e206b89037622cb340544d92931a27
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:01:32Z

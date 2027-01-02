@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/round-02/candidate/transport_headers_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3/writer_no_store.headers.txt
+size_bytes: 89
+sha256: 7a09f05acf0b30ad8fa7757203153c7581fe8ebf0004e218daec9ab0af881bfa
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:01:32Z

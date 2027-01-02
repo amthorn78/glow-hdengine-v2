@@ -1,0 +1,42 @@
+{
+  "all_attempts": {
+    "exit": 0,
+    "line": "RELEASE_CHECK release PASS",
+    "stderr": []
+  },
+  "answer": "PASS",
+  "attempts": [
+    {
+      "attempt": 1,
+      "commands": {
+        "verify --report": {
+          "exit": 0,
+          "line": "RELEASE_CHECK release PASS",
+          "stderr": []
+        },
+        "verify-release --run": {
+          "exit": 0,
+          "line": "RELEASE_CHECK release PASS",
+          "stderr": []
+        }
+      },
+      "logged": "PASS"
+    }
+  ],
+  "expected_purpose": "release",
+  "judged_at_utc": "2027-01-02T14:02:56Z",
+  "report": {
+    "a7_capture": "PASS",
+    "image": "ghcr.io/amthorn78/glow-hdengine-v2@sha256:c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539",
+    "parts": {
+      "failure_codes": "PASS",
+      "installed": "PASS",
+      "limits": "PASS",
+      "speed": "PASS"
+    },
+    "path": "audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/bench_report_3874538350be88371ac01dbba8021d765fe06f206a35145fb51ec3ff7e03faa3.json",
+    "sha256": "d678a1f831c8dbea211fc4e1d30d0e0cbb1b12a3211307f76dcfd685fe851444"
+  },
+  "retry": "NO",
+  "rule": "PASS: part two may start once this evidence is on main. FAIL: final for this image. NOT_JUDGED: never a pass. UNCLEAR: stop, OPS-30 decides"
+}

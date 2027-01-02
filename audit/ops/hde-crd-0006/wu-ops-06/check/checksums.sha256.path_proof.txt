@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/check/checksums.sha256
+size_bytes: 1229
+sha256: 9d44a7ffddc8edfdeb4c58b51a44dba86d1322b98e13a74bb7a03b9e7ac11050
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:03:38Z

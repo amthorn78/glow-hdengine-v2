@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/round-04/candidate/times.json
+size_bytes: 169258
+sha256: c15c1eabd838193d3a8a91d8742b695ccf7108a9c0135db4b6f39aff9b9ad736
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:01:32Z

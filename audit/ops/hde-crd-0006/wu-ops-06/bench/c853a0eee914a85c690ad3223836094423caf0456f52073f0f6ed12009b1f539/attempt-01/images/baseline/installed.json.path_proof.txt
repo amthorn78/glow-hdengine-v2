@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/bench/c853a0eee914a85c690ad3223836094423caf0456f52073f0f6ed12009b1f539/attempt-01/images/baseline/installed.json
+size_bytes: 483
+sha256: 84c3855898a0e5d3ba994b87d257cc046a24ca3737f82c8607cce0c4ce88a4c7
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:01:32Z

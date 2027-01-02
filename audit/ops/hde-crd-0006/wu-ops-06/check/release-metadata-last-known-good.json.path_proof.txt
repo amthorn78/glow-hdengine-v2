@@ -1,0 +1,5 @@
+path: audit/ops/hde-crd-0006/wu-ops-06/check/release-metadata-last-known-good.json
+size_bytes: 433
+sha256: b9c93db9b03d85162138ca958fdc90fb02f4b778b2dd16e88fc698cc490112fb
+mtime_utc: 2027-01-02T14:03:39Z
+produced_at_utc: 2027-01-02T14:02:56Z
