@@ -18,7 +18,7 @@
 - QA harnesses: closed-rails healthcheck and Live QA (`scripts/qa/dev_sampler_healthcheck.py`, `scripts/qa/dev_sampler_live_qa.py`) plus open-rails vendor Live QA (`scripts/qa/d6_live_vendor_qa.py`, controlled vendor identity). Outputs are governed evidence under `audit/qa/hde-epic019/`; EPIC020 evidence families live under `errors/` and `parity/` (error envelopes), `artifacts/presenter/` (presenter identity proofs), and `artifacts/ops/internal_version/` + `artifacts/math/` (internal identity).
 
 ## Evidence coupling
-- Governed artifacts using the presenter/emitter must carry `.path_proof.txt` files, human index entries, and machine mirror entries. Update with `tools/evidence/update_evidence_index.py` and validate with `tools/evidence/orientation_demo.py`.
+- Governed artifacts using the presenter/emitter must carry `.path_proof.txt` files, human index entries, and machine mirror entries. Update with `tools/evidence/update_evidence_index.py`, then regenerate the snapshot, last, with `tools/evidence/generate_evidence_index_snapshot.py`, and validate with `tools/evidence/orientation_demo.py`.
 - Sanity pipeline (`tools/evidence/run_sanity_pipeline.py`) asserts serializer parity, presenter identity outputs, mirror posture, and LF termination for emitter outputs.
 
 See PF12 — Schemas & Artifacts, PF05 — CLI/API/Vendor Ref, and PF14 — Mechanics Guide for canonical rules (title references only).

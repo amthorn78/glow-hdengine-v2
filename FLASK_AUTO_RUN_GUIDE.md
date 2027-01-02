@@ -1,5 +1,7 @@
 # Flask Auto-Run Environment Setup - glow-hdengine-v2
 
+> **This guide is old. To start the service locally, use `docs/RUN.md`.** It is kept as a description of `run_flask.py` and `run_flask_dev.sh`. What it says about `DEV_SAMPLER_URL`, `FLASK_ENV`, the rails, its own error handlers and the Gunicorn line no longer holds. The four install commands under "Issue 1" below are current: on a fresh machine, run them in your checkout before the start command of `docs/RUN.md`.
+
 ## Overview
 
 This document provides a comprehensive guide to the Flask auto-run environment setup for the **glow-hdengine-v2** project. The setup enables automatic Flask server initialization and operation within the development virtual environment.
@@ -107,7 +109,7 @@ The server will start on `http://127.0.0.1:5000` by default.
 
 **Contains**:
 - Python 3.14.11 interpreter
-- Flask 3.1.2 and dependencies
+- Flask 3.1.3 and dependencies
 - The runtime set from `requirements.lock`
 - Pip and setuptools
 
@@ -415,7 +417,7 @@ python -m pip install 'setuptools>=68' wheel -r requirements-dev.txt -e .
 **Solution**:
 ```bash
 source .venv/bin/activate
-pip install flask
+python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
 ```
 
 ### Issue 4: Permission Denied on Shell Script

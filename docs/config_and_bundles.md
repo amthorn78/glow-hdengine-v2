@@ -18,7 +18,7 @@
 ## Typed bundles (D6)
 - Generated with `python tools/config/generate_bundles.py` under the same rails. The governed regeneration is `python tools/config/generate_config_artifacts.py --publish-family`, which writes the bundles together with the catalog logs; `python tools/config/generate_bundles.py --check` validates them without writing.
 - Schemas: `docs/schemas/config_bundle_fe.json` (frontend) and `docs/schemas/config_bundle_be.json` (backend). Bundles mirror governed config and registry state. Both schemas (Draft-07; identities unchanged) accept, in each `bands` block, one set of four strictly ascending integers ending at 100 per category, in catalog order, and refuse the v1 global shape (HDE-SEPA008.1).
-- Bundle outputs are governed: add `.path_proof.txt` siblings and update evidence indexes via `tools/evidence/update_evidence_index.py`.
+- Bundle outputs are governed: add `.path_proof.txt` siblings and update evidence indexes via `tools/evidence/update_evidence_index.py`, then regenerate the snapshot, last, with `tools/evidence/generate_evidence_index_snapshot.py`.
 
 ## Registry alignment
 - Config and bundles align with the registry report produced by the ordering/mechanics stack; use PF14 — Mechanics for canonical definitions.

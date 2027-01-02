@@ -23,4 +23,4 @@ Use the canonical serializer instead. Run `python tools/cli/serializer_grep_guar
 Both guard scripts invoke `engine.runtime.determinism_env.ensure_determinism_env`, which pins `LC_ALL=C LANG=C TZ=UTC SAFE_MODE=1 ALLOW_NETWORK=0`. Do not bypass these rails.
 
 ## Evidence posture
-Guard outputs are governed evidence: index them via `tools/evidence/update_evidence_index.py` and validate path proofs and mirrors with the orientation demo and sanity pipeline. No manual edits. EPIC020 evidence families include `ERROR_*`, `PRESENTER_*`, and `INTVER_*` artifacts.
+Guard outputs are governed evidence: index them via `tools/evidence/update_evidence_index.py`, then regenerate the snapshot, last, with `tools/evidence/generate_evidence_index_snapshot.py`, and validate path proofs and mirrors with the orientation demo and sanity pipeline. No manual edits. EPIC020 evidence families include `ERROR_*`, `PRESENTER_*`, and `INTVER_*` artifacts.

@@ -10,6 +10,10 @@
 - `GEO_API_KEY` - Geocoding credential. Logs and evidence may record only `SET`/`UNSET` or `REDACTED`.
 - `HD_API_BASE_URL` and compatibility-only `HDAPI_BASE_URL` are endpoint configuration. Treat concrete base URLs as sensitive operational configuration in step logs; record `SET`/`UNSET` or `REDACTED`, not the value.
 
+## Secret of the alerts for known flaws
+
+- `KNOWN_FLAWS_APP_KEY` - Private key of the GitHub App that writes the alerts. It exists only in this repository's environment `security-alerts` on GitHub, never in a deployment, a file, a chat or a log. What it may do, and how to stop the alerts: `README.md`, "Known flaws in what we ship (HDE-CRD-0006 S05)".
+
 ## Rails and application posture
 
 - Closed rails default to `SAFE_MODE=1` and `ALLOW_NETWORK=0`.
